@@ -95,9 +95,10 @@ function morning(date, i) {
 /**
  * The account as of `today`. `state`: 'story' (everything the story has by then), 'empty' (a new
  * account: this morning's check-in and nothing else). `hamstring` adds the injury nobody wrote
- * about for a week.
+ * about for a week. `unwritten`: how many days before today have no rows yet (1 = nothing was
+ * written about yesterday, which is what the step after the morning check-in asks about).
  */
-export function createTelo({ today = '2027-01-14', state = 'story', hamstring = false } = {}) {
+export function createTelo({ today = '2027-01-14', state = 'story', hamstring = false, unwritten = 0 } = {}) {
   const db = { entries: [], rows: [], checkins: new Map(), marks: new Map(), nextEntry: 100, nextRow: 1000 }
 
   const blankEntry = { area: null, label: null, severity: null, note: null, value: null, resolved: false, resolved_on: null, affects_running: null, imported: false, side: null, ask_after: null }
@@ -108,7 +109,7 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
       db.entries.push({ ...blankEntry, client_id: `story-entry-${e.id}`, version: 1, updated_at: stamp(e.date, 20), ...fields })
     }
     for (const [entry_id, date, rating, taps, note] of STORY.rows) {
-      if (date >= today || !db.entries.some((e) => e.id === entry_id)) continue
+      if (date >= shift(today, -unwritten) || !db.entries.some((e) => e.id === entry_id)) continue
       const illness = Array.isArray(taps)
       db.rows.push({ id: db.nextRow++, entry_id, client_id: `story-row-${entry_id}-${date}`, version: 1, date, kind: 'log', rating, training: illness ? null : taps, symptoms: illness ? taps : [], note, updated_at: stamp(date, 21) })
     }
@@ -335,6 +336,7 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     if (isStale(entry, b)) return stale(entry, entryView)
     if (b.type !== undefined && b.type !== entry.type && rowsOf(entry.id).length) return refuse('type', 'has_followups')
     if (b.date !== undefined && b.date > today) return refuse('date', 'future_date')
+    if (b.date !== undefined && rowsOf(entry.id).some((r) => r.date < b.date)) return refuse('date', 'after_followups')
     if (b.ask_after && b.ask_after < today) return refuse('ask_after', 'past_date')
     for (const key of ['date', 'type', 'side', 'ask_after', 'severity', 'affects_running', 'resolved', 'resolved_on']) if (b[key] !== undefined) entry[key] = b[key]
     for (const key of ['area', 'label', 'note']) if (b[key] !== undefined) entry[key] = text(b[key])
@@ -345,14 +347,15 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
   function storeRow(entry, b) {
     const again = db.rows.find((r) => r.client_id === b.client_id)
     if (again) return { status: 200, body: { followup: rowView(again), entry: entryView(entry), replayed: true } }
-    if (!tracked(entry)) return refuse('entry', 'not_tracked')
+    if (!tracked(entry)) return refuse('entry', 'no_thread')
     const kind = b.kind ?? 'log'
     if (!b.date || b.date > today) return refuse('date', 'future_date')
     if (b.date < entry.date) return refuse('date', 'before_start')
     if (kind === 'closed' && entry.resolved) return refuse('kind', 'already_closed')
     if (kind === 'reopened' && !entry.resolved) return refuse('kind', 'not_closed')
     if (kind === 'log' && entry.resolved && entry.resolved_on && b.date > entry.resolved_on) return refuse('date', 'after_closed')
-    if (kind === 'log' && b.rating == null && b.training == null && !(b.symptoms ?? []).length && !text(b.note)) return refuse('rating', 'required')
+    if (kind === 'reopened' && entry.resolved_on && b.date < entry.resolved_on) return refuse('date', 'before_closed')
+    if (kind === 'log' && b.rating == null && b.training == null && !(b.symptoms ?? []).length && !text(b.note)) return refuse('followup', 'empty')
     const row = addRow(entry, b, b.client_id)
     settle(entry)
     return { status: 201, body: { followup: rowView(row), entry: entryView(entry), replayed: false } }
@@ -371,7 +374,7 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
 
   function destroyRow(entry, row) {
     const events = rowsOf(entry.id).filter((r) => r.kind !== 'log')
-    if (row.kind !== 'log' && events[events.length - 1]?.id !== row.id) return refuse('followup', 'not_newest')
+    if (row.kind !== 'log' && events[events.length - 1]?.id !== row.id) return refuse('followup', 'not_newest_event')
     db.rows = db.rows.filter((r) => r.id !== row.id)
     settle(entry)
     return { followup: null, entry: entryView(entry) }
