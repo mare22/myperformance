@@ -4,7 +4,7 @@
 // check-in form, a field being typed in or another dialog, and not within ten minutes of a close.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { COOLDOWN_MS, autoOpenVeto } from '../src/lib/inbox.ts'
+import { COOLDOWN_MS, autoOpenVeto, quietRoute } from '../src/lib/inbox.ts'
 
 const NOW = Date.parse('2026-11-20T07:30:00Z')
 const run = { key: 'activity/12', kind: 'activity' }
@@ -30,6 +30,14 @@ test('never over the check-in form, typing, another dialog, or a device that tur
   assert.equal(autoOpenVeto({ ...base, items: [run], device: fresh, typing: true }), 'typing')
   assert.equal(autoOpenVeto({ ...base, items: [run], device: fresh, dialog: true }), 'another dialog is open')
   assert.equal(autoOpenVeto({ ...base, items: [run], device: fresh, off: true }), 'off on this device')
+})
+
+test("a form of Telo is a route with its own form; its pages that only show are not", () => {
+  for (const path of ['/checkin', '/checkin?date=2026-11-19', '/telo/novo', '/telo/novo/povreda', '/telo/novo/beleska', '/telo/12/zapis', '/telo/12/zapis?log=4', '/telo/12/izmena', '/telo/jutro']) {
+    assert.equal(quietRoute(path), true, path)
+    assert.equal(autoOpenVeto({ ...base, items: [run], device: fresh, path }), 'route has its own form', path)
+  }
+  for (const path of ['/', '/telo', '/telo/12', '/telo/proslo', '/trening/12']) assert.equal(quietRoute(path), false, path)
 })
 
 test('closed a moment ago: shut until the cooldown has passed', () => {

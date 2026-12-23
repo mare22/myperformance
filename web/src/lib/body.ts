@@ -11,6 +11,7 @@
  * Unit-tested with `node --test scripts/test-body.mjs`.
  */
 
+import type { DayBar } from '../components/ui/types'
 import type {
   BodyDay,
   BodyOpenCard,
@@ -84,17 +85,9 @@ export function recordTitle(entry: { type: JournalType; area: string | null; lab
 
 // ------------------------------------------------------------------------------- bars
 
-export interface DayBar {
-  key: string
-  /** the worst rating of the day; null = nothing rated (a dot, never a bar of zero height) */
-  value: number | null
-  label?: string
-  /** today, still to be written */
-  pending?: boolean
-}
-
 /**
- * A series of daily ratings as bars. `today` marks today's slot as still to be written while it
+ * A series of daily ratings as the bars MpDaybars draws: the worst rating of each day, null where
+ * nothing was rated (a dot, never a bar of zero height). `today` marks today's slot as still to be written while it
  * has no rating (leave it out for a closed record: its last day is over). `label` names the days
  * under a large chart; when the series is long only every second or fourth day is named, counted
  * from the first, so the names never touch.
