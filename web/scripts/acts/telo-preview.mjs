@@ -4,7 +4,8 @@
 // It acts by the route it is given and by what the page offers (the same route under another mock
 // is another state): the diary's filter and "Starije"; a card that asks, its closing sheet and
 // its snooze; a record's closing sheet, menu and delete dialog; a row that went stale (409: the
-// mock answers it to a note containing "409"); a new injury started; on "/telo/1?scena=offline" a
+// mock answers it to a note containing "409"); a new injury started; on "/telo/5?scena=brisanje"
+// a record without rows deleted and put back from the toast; on "/telo/1?scena=offline" a
 // row written from the record's page without a connection (queued); on "/telo?scena=jutro" the
 // way from the diary's morning row through the check-in to the step after it and back; and, on
 // "/telo?inbox=open&scena=kartica" (mock telo-inbox.mjs), the same step reached from the inbox card.
@@ -62,13 +63,26 @@ async function record(page, { shot }) {
   if (!(await menu.isVisible().catch(() => false))) return
   await menu.click()
   await sheetShot(page, shot, 'menu')
+  // a record without rows is deleted at once (the toast undoes it): that is its own scene
+  if ((await page.locator('.mp-thread__row:not([data-variant])').count()) === 0) return page.keyboard.press('Escape')
   await page.locator('.mp-sheet').getByText('Obriši', { exact: true }).click()
+  await page.locator('.mp-modal').waitFor({ state: 'visible', timeout: 5000 })
   await settle(page)
-  if (await page.locator('.mp-modal').isVisible().catch(() => false)) {
-    await shot('confirm', false)
-    await page.locator('.mp-modal').getByRole('button', { name: 'Otkaži' }).click()
-    await settle(page)
-  }
+  await shot('confirm', false)
+  await page.locator('.mp-modal').getByRole('button', { name: 'Otkaži' }).click()
+  await settle(page)
+}
+
+async function deleteBare(page, { shot }) {
+  await button(page, 'Još opcija').click()
+  await page.locator('.mp-sheet').waitFor({ state: 'visible', timeout: 5000 })
+  await page.locator('.mp-sheet').getByText('Obriši', { exact: true }).click()
+  await page.waitForURL(/\/telo$/, { timeout: 8000 })
+  await settle(page, 700)
+  await shot('deleted', false)
+  await button(page, 'Vrati').click()
+  await settle(page, 900)
+  await shot('restored')
 }
 
 async function staleRow(page, { shot, expect }) {
@@ -151,6 +165,7 @@ export default async function act(page, ctx) {
   if (route.includes('scena=jutro')) return morning(page, ctx)
   if (route.includes('scena=offline')) return queuedRow(page, ctx)
   if (route.includes('scena=kartica')) return inboxCard(page, ctx)
+  if (route.includes('scena=brisanje')) return deleteBare(page, ctx)
   if (path === '/telo') return home(page, ctx)
   if (/^\/telo\/\d+$/.test(path)) return record(page, ctx)
   if (/^\/telo\/\d+\/zapis$/.test(path) && route.includes('log=')) return staleRow(page, ctx)

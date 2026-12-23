@@ -325,7 +325,7 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     if (again) return { status: 200, body: { entry: entryView(again), replayed: true } }
     const date = b.date ?? today
     if (date > today) return refuse('date', 'future_date')
-    const entry = { ...blankEntry, id: db.nextEntry++, client_id: b.client_id ?? null, version: 1, date, type: b.type, area: text(b.area), label: text(b.label), note: text(b.note), side: b.side ?? null, updated_at: stamp(today, 9) }
+    const entry = { ...blankEntry, id: db.nextEntry++, client_id: b.client_id ?? null, version: 1, date, type: b.type, area: text(b.area), label: text(b.label), note: text(b.note), side: b.side ?? null, severity: b.severity ?? null, affects_running: b.affects_running ?? null, resolved: b.resolved === true, resolved_on: b.resolved === true ? (b.resolved_on ?? null) : null, updated_at: stamp(today, 9) }
     db.entries.push(entry)
     const first = b.first ?? {}
     if (tracked(entry) && (first.rating != null || first.training != null || (first.symptoms ?? []).length || text(first.note))) addRow(entry, { ...first, date }, `${b.client_id}:1`)
