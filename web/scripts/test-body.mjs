@@ -1,13 +1,16 @@
 // Unit tests of Telo's rules (src/lib/body.ts), node's own test runner:
 //   node --test scripts/test-body.mjs      (from web/; Node 22.18+ strips the types itself)
-// A record's name, a day's label, a series as bars, a thread with its gaps, the diary's filter,
-// what a row's form sends, and when the step after the morning check-in is shown. Throughout:
-// a day without a rating is unknown, never zero, and "today" is the one handed in.
+// A record's name, a day's label, a series as bars, a thread with its gaps, the stretch a record
+// is in and the days a row or a closing may carry, the diary's filter, what a row's form sends
+// and what it keeps when the row changed elsewhere, and when the step after the morning check-in
+// is shown. Throughout: a day without a rating is unknown, never zero, and "today" is the one
+// handed in.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   askable,
   clampDay,
+  closingMin,
   dayLabel,
   daysApart,
   emptyLog,
@@ -19,10 +22,13 @@ import {
   logSaysSomething,
   morningDue,
   nothingYet,
+  rebaseDraft,
   recordTitle,
   relativeDay,
+  rowDays,
   seriesBars,
   shiftDay,
+  stretchStart,
   threadItems,
   writtenOn,
 } from '../src/lib/body.ts'
@@ -41,6 +47,10 @@ test('days are counted without a clock, across a month and a year', () => {
   assert.equal(clampDay('2027-01-02', '2027-01-04', TODAY), '2027-01-04')
   assert.equal(clampDay('2027-01-20', '2027-01-04', TODAY), TODAY)
   assert.equal(clampDay('2027-01-08', '2027-01-04', TODAY), '2027-01-08')
+  // limits that cross: never a day after the upper one
+  assert.equal(clampDay('2027-01-08', '2027-01-20', TODAY), TODAY)
+  assert.equal(clampDay('2027-01-30', '2027-01-20', TODAY), TODAY)
+  assert.equal(clampDay('2027-01-08', null, null), '2027-01-08')
 })
 
 test('a day block is headed "Danas · date", "Juče · date", otherwise the date alone', () => {
@@ -198,8 +208,90 @@ test('an edit sends only what changed; a cleared rating goes as null and the ord
   assert.deepEqual(saved.symptoms, ['fever', 'nose'])
 })
 
+test('a draft whose row changed elsewhere keeps what was changed here and takes the rest from the row', () => {
+  const base = logFromRow(row('2027-01-10', { rating: 6, training: 'felt_it', symptoms: ['fever', 'nose'], note: 'synthetic' }))
+  // here: the rating and the text; elsewhere: the day, the rating, the training and a symptom
+  const draft = { ...base, symptoms: [...base.symptoms], rating: 4, note: 'synthetic, longer' }
+  const current = logFromRow(row('2027-01-09', { rating: 7, training: 'shortened', symptoms: ['fever', 'nose', 'cough'], note: 'synthetic' }))
+  const merged = rebaseDraft(base, draft, current)
+  assert.deepEqual(merged, { date: '2027-01-09', rating: 4, training: 'shortened', symptoms: ['fever', 'nose', 'cough'], note: 'synthetic, longer' })
+  // the next save sends the athlete's changes only
+  assert.deepEqual(logPatch(current, merged, 'illness'), { rating: 4, note: 'synthetic, longer' })
+  // a cleared rating is a change, and so is a symptom taken off; the same taps in another order are not
+  assert.equal(rebaseDraft(base, { ...base, rating: null }, current).rating, null)
+  assert.deepEqual(rebaseDraft(base, { ...base, symptoms: ['nose'] }, current).symptoms, ['nose'])
+  assert.deepEqual(rebaseDraft(base, { ...base, symptoms: ['nose', 'fever'] }, current).symptoms, ['fever', 'nose', 'cough'])
+  // space around untouched text is no change
+  assert.equal(rebaseDraft(base, { ...base, note: 'synthetic ' }, { ...current, note: 'synthetic, theirs' }).note, 'synthetic, theirs')
+  // nothing changed here: the draft is the row as it now is, with lists of its own
+  const untouched = rebaseDraft(base, { ...base, symptoms: [...base.symptoms] }, current)
+  assert.deepEqual(untouched, current)
+  assert.notEqual(untouched.symptoms, current.symptoms)
+  // any flat draft: a record's own fields
+  assert.deepEqual(
+    rebaseDraft({ date: '2027-01-04', side: 'left', label: '' }, { date: '2027-01-04', side: 'left', label: 'Synthetic knee' }, { date: '2027-01-03', side: 'right', label: '' }),
+    { date: '2027-01-03', side: 'right', label: 'Synthetic knee' },
+  )
+})
+
+const stretch = (over = {}) => ({ date: '2026-12-08', day: null, resolved: false, resolved_on: null, last: null, ...over })
+
+test('the stretch a record is in begins `day - 1` days before its last day, never before the record', () => {
+  // never came back: its own date
+  assert.equal(stretchStart(stretch({ date: '2027-01-04', day: 9 }), TODAY), '2027-01-04')
+  // came back two days ago
+  assert.equal(stretchStart(stretch({ day: 3 }), TODAY), '2027-01-10')
+  // closed: counted to the day it was resolved; one resolved on a day still to come is counted to today
+  assert.equal(stretchStart(stretch({ day: 5, resolved: true, resolved_on: '2027-01-08' }), TODAY), '2027-01-04')
+  assert.equal(stretchStart(stretch({ day: 5, resolved: true, resolved_on: '2027-02-01' }), TODAY), '2027-01-08')
+  // closed without a date: no count, only its own date
+  assert.equal(stretchStart(stretch({ resolved: true }), TODAY), '2026-12-08')
+  // a count longer than the record's life does not reach before it
+  assert.equal(stretchStart(stretch({ date: '2027-01-11', day: 9 }), TODAY), '2027-01-11')
+})
+
+test('a new closing is offered no day before the newest row the screen knows of', () => {
+  // only the card: the newest rated row, or the first day of the stretch
+  assert.equal(closingMin(stretch({ date: '2027-01-04', day: 9, last: { date: '2027-01-10', rating: 2 } }), TODAY), '2027-01-10')
+  assert.equal(closingMin(stretch({ day: 3 }), TODAY), '2027-01-10')
+  assert.equal(closingMin(stretch({ date: '2027-01-04', day: 9 }), TODAY), '2027-01-04')
+  // rows the screen holds: an unrated row or a reopening counts, an older closing does not
+  const rows = [{ date: '2027-01-11', kind: 'log' }, { date: '2027-01-09', kind: 'reopened' }, { date: '2027-01-12', kind: 'closed' }]
+  assert.equal(closingMin(stretch({ date: '2027-01-04', day: 9, last: { date: '2027-01-10', rating: 2 } }), TODAY, rows), '2027-01-11')
+  assert.equal(closingMin(stretch({ date: '2027-01-04', day: 9 }), '2027-01-10', [{ date: '2027-01-10', kind: 'log' }]), '2027-01-10')
+})
+
+test('a row is offered only the days the order of its thread allows', () => {
+  const open = { date: '2027-01-02', resolved: false, resolved_on: null }
+  const shut = { date: '2027-01-02', resolved: true, resolved_on: '2027-01-10' }
+  const thread = [
+    { id: 1, date: '2027-01-02', kind: 'log' },
+    { id: 2, date: '2027-01-04', kind: 'log' },
+    { id: 3, date: '2027-01-05', kind: 'closed' },
+    { id: 4, date: '2027-01-08', kind: 'reopened' },
+    { id: 5, date: '2027-01-09', kind: 'log' },
+    { id: 6, date: '2027-01-10', kind: 'closed' },
+  ]
+  // a day's row: from the record's first day to today, or to the day a closed record was resolved
+  assert.deepEqual(rowDays(open, thread.slice(0, 2), 'log', null, TODAY), { min: '2027-01-02', max: TODAY })
+  assert.deepEqual(rowDays(shut, thread, 'log', thread[4], TODAY), { min: '2027-01-02', max: '2027-01-10' })
+  assert.deepEqual(rowDays({ ...shut, resolved_on: '2027-02-01' }, thread, 'log', thread[4], TODAY), { min: '2027-01-02', max: TODAY })
+  // a new reopening: not before the day it was resolved
+  assert.deepEqual(rowDays(shut, thread, 'reopened', null, TODAY), { min: '2027-01-10', max: TODAY })
+  // an old reopening stays between the closing before it and the closing after it
+  assert.deepEqual(rowDays(shut, thread, 'reopened', thread[3], TODAY), { min: '2027-01-05', max: '2027-01-10' })
+  // the closing the record stands on: not before its newest row
+  assert.deepEqual(rowDays(shut, thread, 'closed', thread[5], TODAY), { min: '2027-01-09', max: TODAY })
+  // an older closing: not before the rows written up to it, not after the reopening that followed
+  assert.deepEqual(rowDays(shut, thread, 'closed', thread[2], TODAY), { min: '2027-01-04', max: '2027-01-08' })
+  // a new closing: not before the newest row or reopening
+  assert.deepEqual(rowDays(open, thread.slice(0, 5), 'closed', null, TODAY), { min: '2027-01-09', max: TODAY })
+  // a record resolved without a date gives a reopening only the record's own limits
+  assert.deepEqual(rowDays({ date: '2027-01-02', resolved: true, resolved_on: null }, thread.slice(0, 2), 'reopened', null, TODAY), { min: '2027-01-02', max: TODAY })
+})
+
 const card = (id, date) => ({ entry: { id, date }, series: [], ask: null, quiet_days: 0 })
-const BODY = { today: TODAY, open: [card(1, '2027-01-04'), card(2, '2027-01-09')], days: DAYS }
+const BODY = { today: TODAY, from: '2026-12-30', open: [card(1, '2027-01-04'), card(2, '2027-01-09')], days: DAYS }
 
 test('a day can be asked about for the records begun by then that have no row for it', () => {
   assert.equal(writtenOn(BODY, 1, '2027-01-11'), true)
@@ -209,6 +301,9 @@ test('a day can be asked about for the records begun by then that have no row fo
   assert.deepEqual(askable(BODY, '2027-01-10').map((c) => c.entry.id), [1, 2])
   assert.deepEqual(askable(BODY, '2027-01-09').map((c) => c.entry.id), [2])
   assert.deepEqual(askable(BODY, '2027-01-08').map((c) => c.entry.id), [1])
+  // a day before the window: its rows are not here, so nothing is asked about it
+  assert.deepEqual(askable({ ...BODY, from: '2027-01-09' }, '2027-01-08').map((c) => c.entry.id), [])
+  assert.deepEqual(askable({ ...BODY, from: '2027-01-09' }, '2027-01-10').map((c) => c.entry.id), [1, 2])
   // a note of that day is not a row of the record
   assert.equal(writtenOn({ days: [{ date: TODAY, checkin: null, items: [entryItem(TODAY, 'note', 1)] }] }, 1, TODAY), false)
 })

@@ -1,8 +1,9 @@
 /**
  * Telo's rules that need no screen: what a record is called, how a day of the diary is labelled,
  * how a series of daily ratings becomes bars, which word a row of a thread carries, where the
- * thread has days nobody wrote about, what the diary's filter keeps, what a row's form sends and
- * what the step after the morning check-in may ask.
+ * thread has days nobody wrote about, which days a row or a closing may carry, what the diary's
+ * filter keeps, what a row's form sends (and keeps when the row changed elsewhere) and what the
+ * step after the morning check-in may ask.
  *
  * Pure: no Vue, no i18n, no clock. Words and date formats are handed in by the caller (they are
  * the screen's, chosen at render time) and "today" is always the API's (the user's local date),
@@ -18,6 +19,7 @@ import type {
   BodyPayload,
   DayRating,
   FollowupKind,
+  JournalEntry,
   JournalFollowup,
   JournalFollowupPatch,
   JournalSymptom,
@@ -56,12 +58,18 @@ export function dayLabel(date: string, today: string, words: { today: string; ye
   return rel ? `${rel === 'today' ? words.today : words.yesterday} · ${text}` : text
 }
 
-/** A day kept inside what a form allows (an entry's own date at the earliest, today at the latest). */
+/**
+ * A day kept inside what a form allows (an entry's own date at the earliest, today at the latest).
+ * Where the two limits cross, the upper one holds: a form never starts on a day after today.
+ */
 export function clampDay(date: string, min: string | null | undefined, max: string | null | undefined): string {
-  if (min && date < min) return min
   if (max && date > max) return max
+  if (min && date < min) return max && min > max ? max : min
   return date
 }
+
+const later = (a: string, b: string | null | undefined): string => (b && b > a ? b : a)
+const earlier = (a: string, b: string | null | undefined): string => (b && b < a ? b : a)
 
 // ------------------------------------------------------------------------------- a record's name
 
@@ -159,6 +167,72 @@ export function threadItems(thread: JournalFollowup[], start: string): ThreadIte
   return out
 }
 
+// ------------------------------------------------------------------------------- the stretch and its days
+
+type Stretch = Pick<JournalEntry, 'date' | 'day' | 'resolved' | 'resolved_on'>
+
+/**
+ * The first day of the stretch a record is in. The API's `day` counts that stretch, both ends
+ * included: from the day the record last came back (its own date when it never did) to today
+ * while it is open, to the day it was resolved when closed, never past today. So the stretch
+ * began `day - 1` days before its last day. A record without a count (closed without a date) has
+ * only its own date.
+ */
+export function stretchStart(entry: Stretch, today: string): string {
+  if (entry.day === null) return entry.date
+  const end = entry.resolved ? earlier(today, entry.resolved_on) : today
+  return later(entry.date, shiftDay(end, 1 - entry.day))
+}
+
+type DatedRow = Pick<JournalFollowup, 'date' | 'kind'>
+
+/**
+ * The earliest day a new closing may carry: the API refuses one dated before the record's newest
+ * row (a day's row or a reopening). `rows` is what the screen holds of the record's rows: the
+ * whole thread on its page, the rows inside the diary's window on the Body page. Without them the
+ * newest rated row (`last`) and the first day of the stretch (the newest reopening) still tell.
+ */
+export function closingMin(entry: Stretch & Pick<JournalEntry, 'last'>, today: string, rows: DatedRow[] = []): string {
+  let min = later(stretchStart(entry, today), entry.last?.date)
+  for (const row of rows) if (row.kind !== 'closed') min = later(min, row.date)
+  return earlier(min, today)
+}
+
+/**
+ * The days a row of a thread may carry, by the API's rules of order, so its form offers no day
+ * that would be refused. Nothing stands before the record or after today. A day's row under a
+ * closed record ends on the day it was resolved. A reopening stands between the closing before it
+ * and the closing after it (a new one: from the day the record was resolved). A closing stands on
+ * or after the newest day's row or reopening written up to it (the record's newest for the closing
+ * it stands on) and not after the reopening that follows it. `row` is the row being edited, null
+ * for a new one.
+ */
+export function rowDays(
+  entry: Pick<JournalEntry, 'date' | 'resolved' | 'resolved_on'>,
+  thread: Array<DatedRow & { id: number }>,
+  kind: FollowupKind,
+  row: { id: number; date: string } | null,
+  today: string,
+): { min: string; max: string } {
+  const start = entry.date
+  // a record resolved on a day still to come counts as resolved today
+  const closedOn = entry.resolved && entry.resolved_on ? later(start, earlier(today, entry.resolved_on)) : null
+  if (kind === 'log') return { min: start, max: closedOn ?? today }
+  // the record's closings and reopenings, newest first: the one before this row in time comes after it here
+  const events = thread.filter((r) => r.kind !== 'log').sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1))
+  const at = row ? events.findIndex((e) => e.id === row.id) : -1
+  const before = events[at + 1]
+  const after = at > 0 ? events[at - 1] : undefined
+  let min = later(start, before?.date)
+  if (kind === 'reopened' && !row) min = later(min, closedOn)
+  if (kind === 'closed') {
+    const standing = !row || (at === 0 && entry.resolved)
+    for (const r of thread) if (r.kind !== 'closed' && (standing || r.date <= row!.date)) min = later(min, r.date)
+  }
+  const max = earlier(today, after?.date)
+  return { min: earlier(min, max), max }
+}
+
 // ------------------------------------------------------------------------------- the diary
 
 export type DiaryFilter = 'all' | 'records' | 'notes' | 'mornings'
@@ -223,8 +297,10 @@ export function logFields(draft: LogDraft, type: JournalType): LogFields {
   return type === 'illness' ? { rating: draft.rating, symptoms: [...draft.symptoms], note } : { rating: draft.rating, training: draft.training, note }
 }
 
+/** Whether two values of a field say the same: taps in any order, text whatever stands around it. */
 function same(a: unknown, b: unknown): boolean {
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && [...a].sort().join() === [...b].sort().join()
+  if (typeof a === 'string' && typeof b === 'string') return a.trim() === b.trim()
   return a === b
 }
 
@@ -237,6 +313,23 @@ export function logPatch(base: LogDraft, draft: LogDraft, type: JournalType): Jo
   return out as JournalFollowupPatch
 }
 
+/**
+ * A form's draft after what it edits was changed elsewhere (409, which answers the row as it now
+ * is): every field the athlete changed here stays as typed, every field they left alone takes the
+ * row's value. The next save then sends their changes only and overwrites nothing they never
+ * touched. `base` is what the draft started from; `current` holds the same fields of the row as
+ * it now is, and is the base from here on.
+ */
+export function rebaseDraft<T extends object>(base: T, draft: T, current: T): T {
+  const out = { ...draft }
+  for (const key of Object.keys(current) as Array<keyof T>) {
+    if (!same(draft[key], base[key])) continue
+    const value = current[key]
+    out[key] = (Array.isArray(value) ? [...value] : value) as T[keyof T]
+  }
+  return out
+}
+
 // ------------------------------------------------------------------------------- the morning step
 
 /** Whether a row was written under an entry for a day, as far as the diary's window shows. */
@@ -245,8 +338,13 @@ export function writtenOn(body: Pick<BodyPayload, 'days'>, entryId: number, date
   return !!day && day.items.some((item) => item.kind === 'followup' && item.followup.entry_id === entryId)
 }
 
-/** The open records a day can still be asked about: begun by then, with nothing written for it. */
-export function askable(body: Pick<BodyPayload, 'open' | 'days'>, date: string): BodyOpenCard[] {
+/**
+ * The open records a day can still be asked about: begun by then, with nothing written for it. A
+ * day before the window (`from`) is never asked about: its rows are not here to tell what is
+ * already written.
+ */
+export function askable(body: Pick<BodyPayload, 'open' | 'days' | 'from'>, date: string): BodyOpenCard[] {
+  if (date < body.from) return []
   return body.open.filter((card) => card.entry.date <= date && !writtenOn(body, card.entry.id, date))
 }
 
@@ -260,7 +358,7 @@ export interface MorningMark {
  * Whether the step after the morning check-in is shown: something is open that yesterday can
  * still be asked about, and the step was neither finished nor skipped today on this device.
  */
-export function morningDue(body: Pick<BodyPayload, 'today' | 'open' | 'days'> | null | undefined, mark: MorningMark | null): boolean {
+export function morningDue(body: Pick<BodyPayload, 'today' | 'from' | 'open' | 'days'> | null | undefined, mark: MorningMark | null): boolean {
   if (!body) return false
   if (mark && mark.date === body.today) return false
   return askable(body, shiftDay(body.today, -1)).length > 0
