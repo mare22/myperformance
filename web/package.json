@@ -17,6 +17,7 @@
     "test:markdown": "node --test scripts/test-markdown.mjs",
     "test:polarity": "node --test scripts/test-polarity.mjs",
     "test:inbox": "node --test scripts/test-inbox.mjs",
+    "test:carry": "node --test scripts/test-carry.mjs",
     "test:about": "node --test scripts/test-about.mjs",
     "test:zones": "node --test scripts/test-zones.mjs",
     "test:timezone": "node --test scripts/test-timezone.mjs",

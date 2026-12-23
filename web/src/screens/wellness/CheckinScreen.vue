@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { MpActionbar, MpAlert, MpButton, MpEmpty, MpPage, MpSkeleton, type IconName } from '../../components/ui'
 import { PageTopbar } from '../../layouts/templates'
 import { dateFull, time } from '../../lib/format'
+import { takeCheckin } from './carry'
 import CheckinFields from './checkin/CheckinFields.vue'
 import CheckinSummary from './checkin/CheckinSummary.vue'
 import { useCheckinForm } from './checkin/useCheckinForm'
@@ -21,18 +22,19 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const asked = computed(() => (typeof route.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date) ? route.query.date : null))
-const form = useCheckinForm(asked)
+// taken as the screen opens, used or not: a later visit starts from the server
+const form = useCheckinForm(asked, takeCheckin())
 const payload = computed(() => form.payload.value)
 const future = computed(() => !!payload.value?.is_future)
 
-/** The form, or the saved morning folded into its summary. Opens on the summary when all five are answered. */
+/** The form, or the saved morning folded into its summary. Opens on the summary when all five are answered and nothing carried in is unsaved. */
 const editing = ref(true)
 watch(
   () => payload.value?.date ?? null,
   (d) => {
     if (!d) return
     const r = payload.value?.record
-    editing.value = !(r && r.answered >= r.of && r.of > 0)
+    editing.value = form.dirty.value || !(r && r.answered >= r.of && r.of > 0)
   },
   { immediate: true },
 )

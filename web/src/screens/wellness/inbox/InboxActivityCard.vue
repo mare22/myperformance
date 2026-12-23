@@ -6,6 +6,7 @@ import { MpButton, MpCard, MpCardNote } from '../../../components/ui'
 import { climb, dateWeekday, distance, duration, hr, pace } from '../../../lib/format'
 import { sportIcon, sportTone } from '../../../lib/sport'
 import { useTrainingWords } from '../../training/shared'
+import { carryRating, takeRating } from '../carry'
 import RpeFields from '../rpe/RpeFields.vue'
 
 /**
@@ -13,7 +14,8 @@ import RpeFields from '../rpe/RpeFields.vue'
  * the sport cannot have), the Borg scale and a note when it waits for a rating, the way to the gym
  * logger when it waits for its exercises. Save hands the rating to the sheet (which writes it and
  * then the `saved` mark); Preskoči is the sheet's (undoable). The draft lives here, so a skip and
- * its Vrati come back to what was entered.
+ * its Vrati come back to what was entered; the way to the gym logger, which has no rating, carries
+ * it to the next form that rates this session (this card again, or the activity's own).
  */
 const props = defineProps<{ item: InboxActivityItem; shown: number; busy?: boolean }>()
 const emit = defineEmits<{ save: [rating: { rpe: number | null; note: string | null }]; skip: []; leave: [] }>()
@@ -23,8 +25,9 @@ const words = useTrainingWords()
 const a = computed(() => props.item.activity)
 const needsRpe = computed(() => props.item.needs.includes('rpe'))
 const needsStrength = computed(() => props.item.needs.includes('strength'))
-const rpe = ref<number | null>(props.item.have.rpe_source === 'session' ? props.item.have.rpe : null)
-const note = ref(props.item.have.note ?? '')
+const carried = needsRpe.value ? takeRating(props.item.activity.id) : null
+const rpe = ref<number | null>(carried?.rpe ?? (props.item.have.rpe_source === 'session' ? props.item.have.rpe : null))
+const note = ref(carried?.note ?? props.item.have.note ?? '')
 const ready = computed(() => rpe.value !== null || note.value.trim() !== (props.item.have.note ?? '').trim())
 
 const when = computed(() => [dateWeekday(a.value.local_date), a.value.start_local].filter(Boolean).join(' · '))
@@ -54,6 +57,16 @@ const figures = computed(() =>
     .join(' · '),
 )
 
+function toLogger(): void {
+  if (needsRpe.value) {
+    carryRating(a.value.id, {
+      ...(rpe.value !== null ? { rpe: rpe.value } : {}),
+      ...(note.value.trim() !== (props.item.have.note ?? '').trim() ? { note: note.value } : {}),
+    })
+  }
+  emit('leave')
+}
+
 function save(): void {
   emit('save', { rpe: rpe.value, note: note.value.trim() || null })
 }
@@ -65,7 +78,7 @@ function save(): void {
     <RpeFields v-if="needsRpe" v-model:rpe="rpe" v-model:note="note" />
     <template v-if="needsStrength">
       <MpCardNote>{{ item.have.strength_line ? t('wellness.inbox.strengthWaiting', { line: item.have.strength_line }) : t('wellness.inbox.strengthNone') }}</MpCardNote>
-      <MpButton variant="soft" tone="strength" icon="bold-barbell" block :to="{ name: 'strength-new', query: { activity: String(a.id) } }" @click="emit('leave')">
+      <MpButton variant="soft" tone="strength" icon="bold-barbell" block :to="{ name: 'strength-new', query: { activity: String(a.id) } }" @click="toLogger">
         {{ t('wellness.inbox.logExercises') }}
       </MpButton>
     </template>
