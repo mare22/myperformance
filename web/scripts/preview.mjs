@@ -28,10 +28,11 @@
 // grows the viewport to the page's height instead and shoots that; what is fixed to the screen
 // (the tab bar, a floating button) is then at the foot of the picture.
 // `--act <module.mjs>`: after each route has loaded and been shot, the module's default export
-// runs as `await act(page, { route, width, shot, offline })` to tap, type or open a sheet;
+// runs as `await act(page, { route, width, shot, offline, expect })` to tap, type or open a sheet;
 // `await shot('name')` saves <route-slug>-<name>-<width>.png (the whole page; `shot('name', false)`
-// the screen as it stands, for a sheet or a dialog) and `await offline(true|false)` takes the page
-// off the network (its failed requests are then not flagged). The same checks apply to what it does.
+// the screen as it stands, for a sheet or a dialog), `await offline(true|false)` takes the page
+// off the network (its failed requests are then not flagged) and `expect(409)` says an API answer
+// with that status is the state the act is after, not a fault. The same checks apply to what it does.
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -192,6 +193,7 @@ async function shoot() {
           await page.screenshot({ path });
           await page.setViewportSize(screen);
         };
+        const expected = new Set();
         page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
         // the browser logs every 4xx as "Failed to load resource"; API answers are judged below instead
         page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) problems.push(`console: ${m.text()}`); });
@@ -200,6 +202,7 @@ async function shoot() {
           if (!u.pathname.startsWith('/api/') || r.status() < 400) return;
           if (r.status() === 401 && u.pathname === '/api/v1/user' && user === 'none') return; // signed out: expected
           if (r.status() === 404) return; // not mocked: reported from the server log
+          if (expected.has(r.status())) return; // the act said this refusal is the state it is after
           problems.push(`API ${r.status()}: ${r.request().method()} ${u.pathname}`);
         });
         page.on('requestfailed', (r) => {
@@ -248,7 +251,8 @@ async function shoot() {
         }
         if (act) {
           const shot = (label, whole = true) => capture(file.replace(/-(\d+)\.png$/, `-${label}-$1.png`), whole);
-          await act(page, { route, width: w, shot, offline }).catch((e) => problems.push(`act: ${e.message.split('\n')[0]}`));
+          const expect = (status) => expected.add(status);
+          await act(page, { route, width: w, shot, offline, expect }).catch((e) => problems.push(`act: ${e.message.split('\n')[0]}`));
           const after = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth }));
           if (after.scrollW > after.clientW) problems.push(`OVERFLOW after act: page is ${after.scrollW}px wide at ${w}px`);
           if (phone) {

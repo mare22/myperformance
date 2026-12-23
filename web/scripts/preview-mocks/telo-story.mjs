@@ -6,7 +6,7 @@
 // every answer is built from them the way the contract says (src/api/wellness/types.ts), so one
 // story serves every state of the screens (`today` cuts it at a day) and a write changes what
 // the next read answers. Reads: GET /wellness/body, /wellness/journal/{id},
-// /wellness/journal/closed, /wellness/journal, /wellness/checkin[/{date}], /wellness/inbox.
+// /wellness/journal/closed, /wellness/checkin[/{date}], /wellness/inbox.
 // Writes: the journal's entries and rows, the check-in, the inbox marks. A PATCH with a `version`
 // that is not the row's answers 409 `stale`; a note that contains "409" forces one, so a screen's
 // stale state can be shot without a second device. Anything else is left unmocked on purpose (the
@@ -97,8 +97,9 @@ function morning(date, i) {
  * account: this morning's check-in and nothing else). `hamstring` adds the injury nobody wrote
  * about for a week. `unwritten`: how many days before today have no rows yet (1 = nothing was
  * written about yesterday, which is what the step after the morning check-in asks about).
+ * `morning: false` leaves today's check-in unwritten, so the inbox has its card waiting.
  */
-export function createTelo({ today = '2027-01-14', state = 'story', hamstring = false, unwritten = 0 } = {}) {
+export function createTelo({ today = '2027-01-14', state = 'story', hamstring = false, unwritten = 0, morning: checkedIn = true } = {}) {
   const db = { entries: [], rows: [], checkins: new Map(), marks: new Map(), nextEntry: 100, nextRow: 1000 }
 
   const blankEntry = { area: null, label: null, severity: null, note: null, value: null, resolved: false, resolved_on: null, affects_running: null, imported: false, side: null, ask_after: null }
@@ -121,7 +122,7 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     }
   }
   const firstMorning = state === 'story' ? '2026-12-20' : today
-  for (let d = firstMorning, i = 0; d <= today; d = shift(d, 1), i++) db.checkins.set(d, morning(d, i))
+  for (let d = firstMorning, i = 0; d <= today; d = shift(d, 1), i++) if (d < today || checkedIn) db.checkins.set(d, morning(d, i))
 
   // ---- the views, as the contract describes them --------------------------------------------
 
@@ -207,7 +208,6 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     const rows = rowsOf(e.id)
     const life = series(e, 100_000)
     const written = new Set(rows.map((r) => r.date))
-    const newest = rows.length ? rows[rows.length - 1].date : e.date
     const rated = life.filter((d) => d.rating !== null)
     return {
       today,
@@ -217,8 +217,8 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
       stats: {
         logs: rows.filter((r) => r.kind === 'log').length,
         rated_days: rated.length,
-        // days between the first day and the newest row that have no row at all
-        empty_days: life.filter((d) => d.date <= newest && !written.has(d.date)).length,
+        // days of the record that have no row at all; while it is open, today is still to be written
+        empty_days: life.filter((d) => (e.resolved || d.date < today) && !written.has(d.date)).length,
         peak: rated.length ? Math.max(...rated.map((d) => d.rating)) : null,
       },
       ask: askOf(e),
@@ -427,10 +427,6 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     }
     if (path === '/wellness/journal') {
       if (method === 'POST') return storeEntry(b ?? {})
-      if (method === 'GET') {
-        const entries = db.entries.map(entryView).sort((x, y) => (x.date === y.date ? y.id - x.id : x.date < y.date ? 1 : -1))
-        return { from: shift(today, -179), to: today, today, count: entries.length, counts: { by_type: Object.fromEntries(['injury', 'illness', 'note', 'weight'].map((t) => [t, entries.filter((e) => e.type === t).length])) }, entries, open_before: [], types: ['injury', 'illness', 'note', 'weight'], filters: { active: [], unreadable: [] } }
-      }
     }
     if ((m = /^\/wellness\/journal\/(\d+)$/.exec(path))) {
       const entry = db.entries.find((e) => e.id === Number(m[1]))
