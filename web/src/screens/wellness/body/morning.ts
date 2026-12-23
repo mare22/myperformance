@@ -35,13 +35,18 @@ export function useMorningStep() {
   /**
    * Whether to show the step now, right after a check-in was saved. Asks the API what is open;
    * without a connection it goes by the Body page as this device last saw it, and without that
-   * there is nothing to ask about.
+   * there is nothing to ask about. The answer must come now or not at all: the request runs
+   * whatever the browser says about the network (`networkMode: 'always'`, where the default would
+   * hold it until the connection is back and answer minutes later), fails at once without one,
+   * is not tried again, and does not join a request of the Body page that is itself waiting for
+   * the connection.
    */
   async function due(): Promise<boolean> {
     const key = wellnessKeys.body({})
     let body: BodyPayload | undefined
     try {
-      body = await qc.fetchQuery({ queryKey: key, queryFn: ({ signal }) => fetchBody(signal), staleTime: 0 })
+      if (qc.getQueryState(key)?.fetchStatus === 'paused') throw new Error('offline')
+      body = await qc.fetchQuery({ queryKey: key, queryFn: ({ signal }) => fetchBody(signal), staleTime: 0, networkMode: 'always', retry: false })
     } catch {
       body = qc.getQueryData<BodyPayload>(key)
     }

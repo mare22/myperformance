@@ -48,10 +48,12 @@ function go(date: string | null): void {
 
 const step = useMorningStep()
 async function save(): Promise<void> {
+  const here = route.fullPath
   const r = await form.submit()
-  // while an injury or an illness is open, this morning's check-in is followed by one more page
+  // while an injury or an illness is open, this morning's check-in is followed by one more page;
+  // only from the page the save was tapped on: an athlete who has gone elsewhere meanwhile stays there
   if ((r === 'sent' || r === 'queued') && payload.value?.is_today && (await step.due())) {
-    void router.replace({ name: 'body-morning' })
+    if (router.currentRoute.value.fullPath === here) void router.replace({ name: 'body-morning' })
     return
   }
   if (r === 'sent') {

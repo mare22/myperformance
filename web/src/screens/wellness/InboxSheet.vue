@@ -144,17 +144,22 @@ async function saveActivity(item: InboxItem, rating: { rpe: number | null; note:
 }
 
 async function saveCheckin(item: InboxItem, outcome: SaveOutcome, answered: number): Promise<void> {
+  // the sheet as it was opened and the page under it: what the save was tapped in
+  const cards = shown.value
+  const here = route.fullPath
   done[item.key] = { kind: 'saving' }
   const m = await writeMark(item.key, 'saved')
   done[item.key] = { kind: outcome === 'queued' || m === 'queued' ? 'queued' : 'saved', what: t('wellness.inbox.savedCheckin', { n: answered }) }
   busy[item.key] = false
-  // while an injury or an illness is open, this morning's check-in is followed by one more page;
-  // the sheet steps aside for it and comes back when cards were left in it
-  if (item.kind === 'checkin' && item.date === payload.value?.date && (await step.due())) {
-    const left = shown.value.some((i) => i.key !== item.key && !done[i.key])
-    closeInbox()
-    void router.push({ name: 'body-morning', state: { inbox: left } })
-  }
+  // while an injury or an illness is open, a morning check-in that was written is followed by one
+  // more page (a save that changed nothing is not); the sheet steps aside for it and comes back
+  // when cards were left in it. Only while this sheet is still the one on screen: an athlete who
+  // closed it or went elsewhere meanwhile stays where they are.
+  if (outcome === 'nothing' || item.kind !== 'checkin' || item.date !== payload.value?.date) return
+  if (!(await step.due()) || !inboxSheet.open || shown.value !== cards || route.fullPath !== here) return
+  const left = shown.value.some((i) => i.key !== item.key && !done[i.key])
+  closeInbox()
+  void router.push({ name: 'body-morning', state: { inbox: left } })
 }
 
 async function skip(item: InboxItem): Promise<void> {
