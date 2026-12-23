@@ -73,3 +73,22 @@ it('stores the same track rows as the reference derive_tracks', function () {
         Golden::assertMatches($c['expected'], Route::track($c['latlng'], $c['polyline']), $c['name']);
     }
 });
+
+it('leaves the samples without a GPS fix out of the track', function () {
+    $case = collect(Golden::load('route')['track'])->firstWhere('name', 'stream');
+    $gaps = [null, null, null];
+    $latlng = [...$gaps, ...array_slice($case['latlng'], 0, 40), ...$gaps, ...array_slice($case['latlng'], 40), ...$gaps];
+
+    Golden::assertMatches($case['expected'], Route::track($latlng, null), 'a list');
+    Golden::assertMatches($case['expected'], Route::track(['data' => $latlng], null), 'a stream object');
+});
+
+it('takes the polyline when the stream has no two GPS fixes', function (array $latlng) {
+    $case = collect(Golden::load('route')['track'])->firstWhere('name', 'polyline');
+
+    Golden::assertMatches($case['expected'], Route::track($latlng, $case['polyline']), 'polyline');
+    expect(Route::track($latlng, null))->toMatchArray(['track' => null, 'points' => 0, 'source' => null, 'shape' => null]);
+})->with([
+    'none at all' => [[null, null, null]],
+    'a single one' => [[null, [46.3625, 14.11], null]],
+]);

@@ -445,7 +445,11 @@ final class Route
      * real coordinates (rounded to 5 decimals), its bounds [min lng, min lat, max lng, max lat],
      * where it came from, and the card shape. No GPS at all is a row of nulls with 0 points.
      *
-     * @param  list<array<int, float|int>>|array<string, mixed>|null  $latlngStream  the latlng stream (a list, or {data: list})
+     * A stream has one entry per sample, and it is null for a second without a GPS fix (a Garmin
+     * file has those: the start indoors, a tunnel). Such a second is left out, never drawn as
+     * 0,0: the line joins the points on either side of it.
+     *
+     * @param  list<array<int, float|int>|null>|array<string, mixed>|null  $latlngStream  the latlng stream (a list, or {data: list})
      * @return array{track: ?list<array{0: float, 1: float}>, points: int, bounds: ?list<float>, source: ?string, shape: ?list<int>, shape_pts: ?int, shape_breaks: ?list<int>, shape_aspect: ?float, span_m: ?int}
      */
     public static function track(?array $latlngStream, ?string $polyline, int $budget = self::MAP_TRACK_POINTS): array
@@ -455,8 +459,9 @@ final class Route
         }
         $latlng = null;
         $source = null;
-        if (is_array($latlngStream) && count($latlngStream) > 1) {
-            $latlng = array_map(static fn ($p) => [(float) $p[0], (float) $p[1]], $latlngStream);
+        $fixes = array_values(array_filter(is_array($latlngStream) ? $latlngStream : [], static fn ($p) => is_array($p) && isset($p[0], $p[1])));
+        if (count($fixes) > 1) {
+            $latlng = array_map(static fn (array $p) => [(float) $p[0], (float) $p[1]], $fixes);
             $source = 'stream';
         }
         if ($latlng === null && $polyline) {

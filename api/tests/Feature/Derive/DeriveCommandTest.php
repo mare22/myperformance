@@ -141,6 +141,24 @@ it('stores the route track and card shape, from the stream first and the polylin
     expect(ActivityTrack::forUser($this->user)->count())->toBe(16);
 });
 
+it('derives an activity whose watch had no GPS fix for a while, with the map of the rest and the same load', function () {
+    $latlng = $this->tracks['stream']['latlng'];
+    $whole = $this->activities['flat_run'];
+    $gappy = DeriveFixture::activity($this->user, $this->cases['flat_run'], $whole->local_date->format('Y-m-d'),
+        [null, null, ...array_slice($latlng, 0, 40), null, ...array_slice($latlng, 40)]);
+
+    [$code] = deriveRun(['user' => $this->user->id, '--activity' => "{$whole->id},{$gappy->id}"]);
+
+    $track = fn (Activity $a) => ActivityTrack::forUser($this->user)->where('activity_id', $a->id)->firstOrFail()
+        ->only(['source', 'track', 'points', 'bounds', 'shape']);
+    $load = fn (Activity $a) => ActivityMetric::forUser($this->user)->where('activity_id', $a->id)->value('load');
+    expect($code)->toBe(0)
+        ->and($gappy->refresh()->derived_at)->not->toBeNull()
+        ->and($track($gappy))->toEqual($track($whole))
+        ->and($track($gappy)['points'])->toBeGreaterThan(1)
+        ->and($load($gappy))->not->toBeNull()->toEqual($load($whole));
+});
+
 it('rebuilds the daily load to today in the user\'s time zone', function () {
     [, $out] = deriveRun(['user' => $this->user->id, '--all' => true]);
 
