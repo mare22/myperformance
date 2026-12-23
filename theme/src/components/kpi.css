@@ -160,6 +160,9 @@
     padding: 6px 0 4px;
   }
   .mp-bignum__label { font-size: var(--text-label); font-weight: 500; color: var(--text-2); }
+  /* the answer of a form: its label is an eyebrow in the tone, with the "i" at the end of the line */
+  .mp-bignum__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; align-self: stretch; min-height: 24px; }
+  .mp-bignum__head > .mp-bignum__label { font-size: var(--text-eyebrow); line-height: var(--text-eyebrow--line-height); letter-spacing: var(--text-eyebrow--letter-spacing); font-weight: 600; text-transform: uppercase; color: var(--tone); }
   .mp-bignum > .mp-num,
   .mp-bignum__value {
     display: inline-flex;

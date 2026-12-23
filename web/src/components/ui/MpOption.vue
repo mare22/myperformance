@@ -13,6 +13,8 @@ const props = defineProps<{
   value: string | number
   title: string
   sub?: string
+  /** one short figure the option stands for, already formatted ("2.367 kcal") */
+  note?: string
   icon?: IconName
   tone?: Tone
   disabled?: boolean
@@ -34,6 +36,7 @@ function change(event: Event): void {
     <input v-bind="$attrs" :type="multi ? 'checkbox' : 'radio'" :value="value" :checked="isOn()" :disabled="disabled" @change="change" />
     <MpIconTile v-if="icon" :icon="icon" :tone="tone" size="sm" />
     <span class="mp-option__main"><span class="mp-option__title">{{ title }}</span><span v-if="sub" class="mp-option__sub">{{ sub }}</span></span>
+    <span v-if="note" class="mp-option__note">{{ note }}</span>
     <span class="mp-option__mark"><MpIcon name="bold-check" /></span>
   </label>
 </template>

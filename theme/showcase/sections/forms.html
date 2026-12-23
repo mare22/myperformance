@@ -377,6 +377,28 @@ mrtvo 3x5 110</textarea>
   </div>
 </div>
 
+<!-- ============ IZNOS ============ -->
+<div class="sc-sub">
+  <h3>Iznos i opcija sa brojem</h3>
+  <p><span class="sc-kbd">.mp-amount</span> je red malog računa: naziv, kratko polje i na šta izlazi; red bez polja je ostatak. <span class="sc-kbd">.mp-option__note</span> je jedan broj uz opciju.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen flex flex-col gap-3">
+      <div class="mp-amount"><label class="mp-amount__label" for="am-p">Proteini</label><div class="mp-input-group"><input class="mp-input mp-num" id="am-p" inputmode="decimal" value="2"><span class="mp-input-group__trailing"><span class="mp-input-group__unit">g/kg</span></span></div><span class="mp-amount__result mp-num">145 g</span></div>
+      <div class="mp-amount"><label class="mp-amount__label" for="am-f">Masti</label><div class="mp-input-group"><input class="mp-input mp-num" id="am-f" inputmode="decimal" value="1"><span class="mp-input-group__trailing"><span class="mp-input-group__unit">g/kg</span></span></div><span class="mp-amount__result mp-num">72 g</span></div>
+      <div class="mp-amount"><span class="mp-amount__label">Ugljeni hidrati</span><span class="mp-amount__result mp-num">160 g</span></div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-3">
+      <div class="sc-label">greška</div>
+      <div class="mp-amount"><label class="mp-amount__label" for="am-e3">Proteini</label><div class="mp-input-group"><input class="mp-input mp-num" id="am-e3" inputmode="decimal" value="20" aria-invalid="true" aria-describedby="am-e3-e"><span class="mp-input-group__trailing"><span class="mp-input-group__unit">g/kg</span></span></div><span class="mp-amount__result mp-num"><span class="mp-dash">—</span></span><span class="mp-field__error" id="am-e3-e" role="alert"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning-circle"/></svg>Mora biti između 0,1 i 5.</span></div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-2" role="radiogroup" aria-label="Koliko trošim">
+      <label class="mp-option" data-tone="accent"><input type="radio" name="spend" checked><span class="mp-option__main"><span class="mp-option__title">Procena aplikacije</span></span><span class="mp-option__note">2.367 kcal</span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+      <label class="mp-option" data-tone="accent"><input type="radio" name="spend" ><span class="mp-option__main"><span class="mp-option__title">Svoj broj</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+      <label class="mp-option" data-tone="accent"><input type="radio" name="spend" disabled><span class="mp-option__main"><span class="mp-option__title">Nije u ponudi</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+    </div>
+  </div>
+</div>
+
 <!-- ============ SLIDER ============ -->
 <div class="sc-sub">
   <h3>Klizač</h3>

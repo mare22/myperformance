@@ -10,6 +10,7 @@
    .mp-segmented    [aria-pressed] pill slider
    .mp-toggle       switch;  .mp-check  checkbox / radio at a 44 px hit
    .mp-slider       range with tone track, 28 px thumb (--mp-progress)
+   .mp-amount       a line of a calculation: name, short field, what it comes to
    .mp-datepicker   month grid; .mp-rangepicker  range band + presets row
    .mp-scale        RPE 0-10 (or 1-5) buttons, selected = accent; data-previous = yesterday's answer;
                     data-zero = a wide, worded 0 above 1-10 in two rows of five
@@ -495,6 +496,10 @@
   .mp-option__main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
   .mp-option__title { font-size: var(--text-body); font-weight: 600; color: var(--text-1); }
   .mp-option__sub { font-size: var(--text-caption); color: var(--text-3); }
+  /* one short figure the option stands for ("2.367 kcal"), beside the mark */
+  .mp-option__note { flex: none; font-size: var(--text-label); font-weight: 500; color: var(--text-2); white-space: nowrap; }
+  .mp-option:has(> input:disabled) { cursor: default; }
+  .mp-option:has(> input:disabled) .mp-option__title { color: var(--text-disabled); }
   .mp-option__mark {
     display: inline-flex;
     align-items: center;
@@ -512,6 +517,21 @@
   .mp-option:has(> input[type="checkbox"]) > .mp-option__mark { border-radius: var(--radius-xs); }
   .mp-option:has(> input:checked) > .mp-option__mark { background: var(--tone); box-shadow: none; }
   .mp-option:has(> input:checked) > .mp-option__mark > .mp-icon { opacity: 1; }
+
+  /* ---- Amount ------------------------------------------------------------ */
+  /* One line of a small calculation: what it is, the short field that is typed, and what it comes
+     to. Lines under each other keep their fields and results in columns; a line without a field
+     (what is left over) is only its name and its result.
+       <div class="mp-amount">
+         <label class="mp-amount__label" for="p">Proteini</label>
+         <div class="mp-input-group">input + g/kg</div>
+         <span class="mp-amount__result mp-num">145 g</span>
+         <span class="mp-field__error" role="alert">...</span>
+       </div> */
+  .mp-amount { display: grid; grid-template-columns: minmax(0, 1fr) 112px 60px; align-items: center; gap: 6px 12px; min-height: var(--control-h); }
+  .mp-amount__label { grid-column: 1; font-size: var(--text-body); font-weight: 600; line-height: 1.3; color: var(--text-1); }
+  .mp-amount__result { grid-column: 3; justify-self: end; font-size: var(--text-num-sm); font-weight: 700; color: var(--text-1); white-space: nowrap; }
+  .mp-amount > .mp-field__error { grid-column: 1 / -1; }
 
   /* ---- Slider ------------------------------------------------------------ */
   .mp-slider {
