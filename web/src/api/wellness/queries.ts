@@ -12,7 +12,7 @@ import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { http } from '../http'
 import { toQuery } from '../plans/queries'
-import type { BodyPayload, CheckinDayPayload, InboxPayload, JournalClosedPayload, JournalEntryDetail, JournalPayload, JournalQueryParams, RpePayload } from './types'
+import type { BodyPayload, CheckinDayPayload, InboxPayload, JournalClosedPayload, JournalEntryDetail, RpePayload } from './types'
 
 type Query = Record<string, string>
 
@@ -21,7 +21,6 @@ export const wellnessKeys = {
   /** 'today' until the server says which date today is for the user */
   checkin: (date: string | null) => ['wellness', 'checkin', date ?? 'today'] as const,
   rpe: (activityId: number) => ['wellness', 'rpe', 'activity', activityId] as const,
-  journal: (q: Query) => ['wellness', 'journal', q] as const,
   body: (q: Query) => ['wellness', 'body', q] as const,
   entry: (id: number) => ['wellness', 'journal', 'entry', id] as const,
   closed: () => ['wellness', 'journal', 'closed'] as const,
@@ -52,16 +51,6 @@ export function useRpeQuery(activityId: MaybeRefOrGetter<number | null | undefin
     queryKey: computed(() => wellnessKeys.rpe(toValue(activityId) ?? 0)),
     queryFn: ({ signal }) => get<RpePayload>(`/wellness/rpe/${toValue(activityId)}`, {}, signal),
     enabled: () => !!toValue(activityId),
-  })
-}
-
-/** The journal: injuries, illnesses, notes, weights (filters: type, dates, open, words). */
-export function useJournalQuery(params: MaybeRefOrGetter<JournalQueryParams> = {}) {
-  const key = computed(() => wellnessKeys.journal(toQuery(toValue(params))))
-  return useQuery({
-    queryKey: key,
-    queryFn: ({ queryKey, signal }) => get<JournalPayload>('/wellness/journal', queryKey[2], signal),
-    placeholderData: keepPreviousData,
   })
 }
 
