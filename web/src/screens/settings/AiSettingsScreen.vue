@@ -1,20 +1,7 @@
 <script setup lang="ts">
-import { useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  aiKeys,
-  useAiSettingsQuery,
-  useForgetAiSecretMutation,
-  useRunQuery,
-  useSetAiSecretMutation,
-  useTestAiMutation,
-  useUpdateAiSettingsMutation,
-  type AiEffort,
-  type AiModel,
-  type AiProvider,
-  type AiRun,
-} from '../../api/ai'
+import { useAiSettingsQuery, useForgetAiSecretMutation, useUpdateAiSettingsMutation, type AiEffort, type AiModel, type AiProvider } from '../../api/ai'
 import { toApiError } from '../../api/errors'
 import {
   MpAlert,
@@ -40,6 +27,7 @@ import { PageTopbar } from '../../layouts/templates'
 import { useMedia } from '../training/useMedia'
 import { date, num, parseDecimal } from '../../lib/format'
 import { toast } from '../../lib/toast'
+import { useAiCredential } from './aiCredential'
 
 /**
  * Podešavanja -> AI (`/settings/ai`; GET/PUT /api/v1/ai/settings):
@@ -59,9 +47,7 @@ const wide = useMedia('(min-width: 1280px)')
 const query = useAiSettingsQuery()
 const s = computed(() => query.data.value)
 const update = useUpdateAiSettingsMutation()
-const setSecret = useSetAiSecretMutation()
 const forget = useForgetAiSecretMutation()
-const test = useTestAiMutation()
 
 function failed(error: unknown): void {
   const e = toApiError(error)
@@ -110,69 +96,32 @@ function keepProvider(): void {
 }
 const providerIcon = { subscription: 'duotone-chat-circle-dots', api_key: 'duotone-key', disabled: 'duotone-plugs-connected' } as const
 
-// ------------------------------------------------------------------ the credential
+// ------------------------------------------------------------------ the credential and "Test veze"
+const credential = useAiCredential()
+const { secretError, testRun, testState, errorText } = credential
 const secretText = ref('')
 const replacing = ref(false)
-const secretError = ref('')
 const kind = computed<'subscription' | 'api_key' | null>(() => (s.value?.provider === 'subscription' || s.value?.provider === 'api_key' ? s.value.provider : null))
 const askSecret = computed(() => !!kind.value && (!s.value?.secret.set || replacing.value))
 async function saveSecret(): Promise<void> {
-  const value = secretText.value.trim()
-  if (!value || setSecret.isPending.value) return
-  secretError.value = ''
-  try {
-    await setSecret.mutateAsync(value)
-    secretText.value = ''
-    replacing.value = false
-    testRunId.value = null
-    toast({ title: t('aiSettings.secret.saved'), tone: 'ok' })
-  } catch (error) {
-    const e = toApiError(error)
-    const code = e.fields.secret?.[0] ?? e.code
-    secretError.value = code && te(`aiSettings.errors.${code}`) ? t(`aiSettings.errors.${code}`) : t('aiSettings.errors.invalid')
-  }
+  if (!(await credential.saveSecret(secretText.value))) return
+  secretText.value = ''
+  replacing.value = false
+  toast({ title: t('aiSettings.secret.saved'), tone: 'ok' })
 }
 async function forgetSecret(): Promise<void> {
   try {
     await forget.mutateAsync()
-    testRunId.value = null
+    credential.resetTest()
     toast({ title: t('aiSettings.secret.forgotten'), tone: 'info' })
   } catch (error) {
     failed(error)
   }
 }
 const hint = computed(() => (s.value?.secret.hint ? `•••• ${s.value.secret.hint}` : '••••'))
-
-// ------------------------------------------------------------------ Test veze
-const testRunId = ref<number | null>(null)
-const testRun = useRunQuery(testRunId, 2000)
-const qc = useQueryClient()
-// a test is a run like any other: when it ends, this month's usage has it
-watch(
-  () => testRun.data.value?.active,
-  (active, was) => {
-    if (was && active === false) void qc.invalidateQueries({ queryKey: aiKeys.settings() })
-  },
-)
-const testState = computed<'idle' | 'running' | 'ok' | 'failed'>(() => {
-  if (test.isPending.value) return 'running'
-  const run = testRun.data.value
-  if (!testRunId.value || !run) return testRunId.value ? 'running' : 'idle'
-  if (run.active) return 'running'
-  return run.status === 'succeeded' ? 'ok' : 'failed'
-})
 async function runTest(): Promise<void> {
-  try {
-    const run = await test.mutateAsync()
-    testRunId.value = run.id
-  } catch (error) {
-    const e = toApiError(error)
-    toast({ title: t('aiSettings.test.notStarted'), text: e.code && te(`aiSettings.errors.${e.code}`) ? t(`aiSettings.errors.${e.code}`, { s: e.retryAfter ?? 60 }) : t('common.error'), tone: 'watch' })
-  }
-}
-function errorText(run: AiRun | undefined): string {
-  const k = run?.error?.kind ?? 'internal'
-  return te(`obradi.reason.${k}`) ? t(`obradi.reason.${k}`) : t('obradi.reason.internal')
+  const refused = await credential.runTest()
+  if (refused) toast({ title: t('aiSettings.test.notStarted'), text: refused, tone: 'watch' })
 }
 
 // ------------------------------------------------------------------ model and effort
@@ -316,7 +265,7 @@ const loading = computed(() => !s.value && query.isPending.value)
               <MpInput v-model="secretText" type="password" mono autocomplete="off" autocapitalize="off" spellcheck="false" :invalid="!!secretError" :placeholder="kind === 'subscription' ? 'sk-ant-oat01-…' : 'sk-ant-api03-…'" />
             </MpField>
             <div class="flex flex-wrap gap-2">
-              <MpButton type="submit" variant="primary" icon="bold-check" :loading="setSecret.isPending.value" :disabled="!secretText.trim()">{{ t('aiSettings.secret.save') }}</MpButton>
+              <MpButton type="submit" variant="primary" icon="bold-check" :loading="credential.saving.value" :disabled="!secretText.trim()">{{ t('aiSettings.secret.save') }}</MpButton>
               <MpButton v-if="replacing" variant="ghost" @click="(replacing = false), (secretText = ''), (secretError = '')">{{ t('aiSettings.secret.cancel') }}</MpButton>
             </div>
           </form>

@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  useConnectGarminMutation,
-  useDisconnectGarminMutation,
-  useGarminSyncMutation,
-  useReplaceGarminKeyMutation,
-  useSourcesQuery,
-} from '../../api/sources'
+import { useDisconnectGarminMutation, useGarminSyncMutation, useSourcesQuery } from '../../api/sources'
 import {
   MpAlert,
   MpButton,
@@ -29,7 +23,8 @@ import {
 import { PageTopbar } from '../../layouts/templates'
 import { dateLong, num } from '../../lib/format'
 import { toast } from '../../lib/toast'
-import { garminCode, garminError, garminRunNote, keyDaysLabel } from './sources'
+import { useGarminKeyForm } from './garminKeyForm'
+import { garminCode, garminError, garminRunNote } from './sources'
 import { ago, at } from './when'
 
 /**
@@ -83,44 +78,27 @@ const share = (p: { done: number; total: number }) => (p.total > 0 ? p.done / p.
 
 // ------------------------------------------------------------------ the key: connect (or switch), a new one
 const sheet = ref<'connect' | 'key' | null>(null)
-const key = ref('')
-const days = ref(365)
-const formError = ref('')
-const connectGarmin = useConnectGarminMutation()
-const replaceKey = useReplaceGarminKeyMutation()
-const dayOptions = computed(() => (garmin.value?.key_valid_days ?? [30, 90, 180, 365]).map((d) => ({ value: d, label: keyDaysLabel(d, t) })))
+const form = useGarminKeyForm(s)
 const switching = computed(() => sheet.value === 'connect' && stravaLive.value)
 
 function openSheet(mode: 'connect' | 'key'): void {
-  key.value = ''
-  days.value = 365
-  formError.value = ''
+  form.reset()
   sheet.value = mode
 }
 async function submitKey(): Promise<void> {
-  formError.value = ''
-  const apiKey = key.value.trim()
-  if (!apiKey) {
-    formError.value = t('garminSettings.key.keyMissing')
-    return
+  if (sheet.value === 'key') {
+    if (!(await form.replaceKey())) return
+    toast({ title: t('garminSettings.key.keySaved'), tone: 'ok' })
+  } else {
+    const result = await form.connect(switching.value)
+    if (!result) return
+    toast({
+      title: t('garminSettings.key.connected'),
+      text: result.revoked_at_strava === false ? t('garminSettings.key.stravaNotRevoked') : t('garminSettings.key.connectedText'),
+      tone: 'ok',
+    })
   }
-  try {
-    if (sheet.value === 'key') {
-      await replaceKey.mutateAsync({ api_key: apiKey, key_valid_days: days.value })
-      toast({ title: t('garminSettings.key.keySaved'), tone: 'ok' })
-    } else {
-      const result = await connectGarmin.mutateAsync({ api_key: apiKey, key_valid_days: days.value, replace: switching.value })
-      toast({
-        title: t('garminSettings.key.connected'),
-        text: result.revoked_at_strava === false ? t('garminSettings.key.stravaNotRevoked') : t('garminSettings.key.connectedText'),
-        tone: 'ok',
-      })
-    }
-    key.value = ''
-    sheet.value = null
-  } catch (error) {
-    formError.value = garminError(error, t, te)
-  }
+  sheet.value = null
 }
 
 // ------------------------------------------------------------------ connected: sync, disconnect
@@ -231,15 +209,15 @@ async function doDisconnect(): Promise<void> {
           {{ t('garminSettings.key.step1') }}
           <MpLink :href="garmin?.key_page" target="_blank" rel="noopener noreferrer" icon="regular-arrow-square-out">{{ t('garminSettings.key.openKeyPage') }}</MpLink>
         </p>
-        <MpField :label="t('garminSettings.key.keyLabel')" :hint="t('garminSettings.key.keyHint')" :error="formError || undefined">
-          <MpInput v-model="key" type="password" autocomplete="off" spellcheck="false" mono :invalid="!!formError" />
+        <MpField :label="t('garminSettings.key.keyLabel')" :hint="t('garminSettings.key.keyHint')" :error="form.error.value || undefined">
+          <MpInput v-model="form.key.value" type="password" autocomplete="off" spellcheck="false" mono :invalid="!!form.error.value" />
         </MpField>
-        <MpSegmented v-model="days" :label="t('garminSettings.key.validLabel')" :options="dayOptions" block />
+        <MpSegmented v-model="form.days.value" :label="t('garminSettings.key.validLabel')" :options="form.dayOptions.value" block />
         <p>{{ t('garminSettings.key.validHint') }}</p>
       </div>
       <template #footer>
         <MpButton @click="sheet = null">{{ t('garminSettings.key.cancel') }}</MpButton>
-        <MpButton variant="primary" :loading="connectGarmin.isPending.value || replaceKey.isPending.value" @click="submitKey">
+        <MpButton variant="primary" :loading="form.saving.value" @click="submitKey">
           {{ sheet === 'key' ? t('garminSettings.key.saveKey') : switching ? t('garminSettings.key.switchConfirm') : t('garminSettings.key.connect') }}
         </MpButton>
       </template>

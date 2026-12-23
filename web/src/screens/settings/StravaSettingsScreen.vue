@@ -2,12 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSourcesQuery } from '../../api/sources'
-import {
-  useDisconnectStravaMutation,
-  useStartStravaConnect,
-  useStravaStatusQuery,
-  useStravaSyncMutation,
-} from '../../api/strava'
+import { useDisconnectStravaMutation, useStravaStatusQuery, useStravaSyncMutation } from '../../api/strava'
 import {
   MpAlert,
   MpButton,
@@ -28,6 +23,7 @@ import { PageTopbar } from '../../layouts/templates'
 import { dateLong, num } from '../../lib/format'
 import { toast } from '../../lib/toast'
 import { backfill, runNote, stravaCode, stravaError, stravaView } from './strava'
+import { useStravaConnect } from './stravaConnect'
 import { ago, at } from './when'
 
 /**
@@ -52,17 +48,10 @@ const sources = useSourcesQuery()
 const garminLive = computed(() => sources.data.value?.active === 'garmin')
 const anchor = computed(() => (sources.data.value?.switch.anchor ? dateLong(sources.data.value.switch.anchor) : null))
 const confirmSwitch = ref(false)
-const start = useStartStravaConnect()
-const connectError = ref('')
+const strava = useStravaConnect()
+const connectError = strava.error
 async function connect(): Promise<void> {
-  connectError.value = ''
-  try {
-    const url = await start.mutateAsync(garminLive.value)
-    window.location.assign(url)
-  } catch (error) {
-    confirmSwitch.value = false
-    connectError.value = stravaError(error, t, te)
-  }
+  if (!(await strava.connect(garminLive.value))) confirmSwitch.value = false
 }
 /** a connection Strava stopped honouring: say so above the button */
 const broken = computed(() => {
@@ -141,8 +130,8 @@ async function doDisconnect(): Promise<void> {
         <MpCardNote>{{ t('stravaSettings.connect.scope') }}</MpCardNote>
         <MpAlert v-if="connectError" tone="watch" variant="compact" :text="connectError" />
         <div>
-          <MpButton variant="primary" size="lg" icon="regular-plugs-connected" :loading="start.isPending.value" @click="garminLive ? (confirmSwitch = true) : connect()">
-            {{ start.isPending.value ? t('stravaSettings.connect.going') : garminLive ? t('stravaSettings.switch.confirm') : t(broken ? 'stravaSettings.connect.again' : 'stravaSettings.connect.action') }}
+          <MpButton variant="primary" size="lg" icon="regular-plugs-connected" :loading="strava.pending.value" @click="garminLive ? (confirmSwitch = true) : connect()">
+            {{ strava.pending.value ? t('stravaSettings.connect.going') : garminLive ? t('stravaSettings.switch.confirm') : t(broken ? 'stravaSettings.connect.again' : 'stravaSettings.connect.action') }}
           </MpButton>
         </div>
         <MpCardNote>{{ t('stravaSettings.connect.first') }}</MpCardNote>
@@ -217,7 +206,7 @@ async function doDisconnect(): Promise<void> {
       <p>{{ anchor ? t('stravaSettings.switch.text', { date: anchor }) : t('stravaSettings.switch.textNoDate') }}</p>
       <template #footer>
         <MpButton @click="confirmSwitch = false">{{ t('stravaSettings.switch.cancel') }}</MpButton>
-        <MpButton variant="primary" :loading="start.isPending.value" @click="connect">{{ t('stravaSettings.switch.confirm') }}</MpButton>
+        <MpButton variant="primary" :loading="strava.pending.value" @click="connect">{{ t('stravaSettings.switch.confirm') }}</MpButton>
       </template>
     </MpModal>
 

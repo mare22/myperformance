@@ -12,6 +12,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { http } from '../http'
+import { sourcesKeys } from '../sources/queries'
 import { stravaKeys } from './queries'
 import type { StravaCallbackQuery, StravaDisconnectResult, StravaStatus } from './types'
 
@@ -40,7 +41,11 @@ export function useCompleteStravaConnect() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (callback: StravaCallbackQuery) => (await http.post<StravaStatus>('/strava/connect/complete', callback)).data,
-    onSuccess: (data) => qc.setQueryData(stravaKeys.status(), data),
+    onSuccess: (data) => {
+      qc.setQueryData(stravaKeys.status(), data)
+      // the source that brings activities changed too (GET /sources)
+      void qc.invalidateQueries({ queryKey: sourcesKeys.status() })
+    },
   })
 }
 
