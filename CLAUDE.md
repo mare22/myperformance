@@ -77,7 +77,7 @@ in `agent/`. CI (`.github/workflows/ci.yml`) runs the same on a fresh install, t
   `docker/nginx/snippets/security-headers.conf`, included from
   `docker/nginx/templates/default.conf.template`. After an edit under `docker/nginx/` run
   `./mp nginx-reload`, which tests the configuration before it reloads.
-  `docker/reverse-proxy/site.conf.example` is only an example for a TLS proxy in front. The CSP
+  `docker/reverse-proxy.example.conf` is only an example for a TLS proxy in front. The CSP
   is why `web/` has no inline script, no `eval`, no injected `<style>` and no other origin.
 - **The AI worker is a confinement, not just a service** (`agent/`, the `agent` and `egress`
   services). Never give it a mount, a shell, a network, a capability, a tool, a settings source

@@ -238,9 +238,9 @@ your phone, put it behind a reverse proxy that ends TLS and run setup again:
 - `--proxy-network` is the Docker network your proxy is on (`docker network ls`).
 - `--trusted-proxy` is the proxy's address on that network (`docker inspect` on the proxy).
 
-For nginx, copy [`site.conf.example`](docker/reverse-proxy/site.conf.example) into the proxy and
-change the host name and the ACME folder in it (and `mp-nginx`, if you gave setup `--name`); it
-sets up TLS, HSTS and rate limits. Other proxies are untested: they must set `X-Forwarded-For`
+For nginx, copy [`reverse-proxy.example.conf`](docker/reverse-proxy.example.conf) into the proxy
+and change the host name and the ACME folder in it (and `mp-nginx`, if you gave setup `--name`).
+It sets up TLS, HSTS and rate limits. Other proxies are untested: they must set `X-Forwarded-For`
 themselves and must not buffer `/api/v1/ai/`, where the coach's answers stream. Then turn on
 two-step verification in Settings.
 

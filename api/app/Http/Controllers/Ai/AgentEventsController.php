@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
  * the web and api groups). Three gates, each enough to refuse:
  *
  * 1. mp-nginx answers 404 to any peer outside the mp-agent network ($mp_mcp_peer), and a
- *    reverse proxy set up as docker/reverse-proxy/site.conf.example shows does too;
+ *    reverse proxy set up as docker/reverse-proxy.example.conf shows does too;
  * 2. here, the peer itself must be in ai.agent.callback_peers: MP_PEER_ADDR, the address that
  *    connected to mp-nginx ($realip_remote_addr, set for this location only), never REMOTE_ADDR,
  *    which nginx's realip module rewrites from X-Forwarded-For for what comes through the

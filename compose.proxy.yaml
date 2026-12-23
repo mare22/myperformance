@@ -3,7 +3,7 @@
 # (MP_PROXY_NETWORK, which must exist already), so the proxy reaches it as <MP_NAME>-nginx:80.
 # Also set in mp.env: MP_URL to the public https address, and MP_TRUSTED_PROXY to the proxy's
 # address on that network, the one peer whose X-Forwarded-For mp-nginx believes.
-# An example site for the proxy: docker/reverse-proxy/site.conf.example.
+# An example site for the proxy: docker/reverse-proxy.example.conf.
 services:
   mp-nginx:
     networks:

@@ -1920,7 +1920,7 @@ For a second copy on one machine, or when a default does not fit:
   --node container|host   build web/ in a container, or with the       MP_NODE          container
                        Node on this machine
 
-Behind a reverse proxy that ends TLS (docker/reverse-proxy/site.conf.example), with --url https://...:
+Behind a reverse proxy that ends TLS (docker/reverse-proxy.example.conf), with --url https://...:
   --proxy-network NET  the proxy's Docker network, which the stack's   MP_PROXY_NETWORK
                        nginx joins (compose.proxy.yaml)
   --trusted-proxy IP   the proxy's address on it (or its network, a    MP_TRUSTED_PROXY
@@ -2297,7 +2297,7 @@ setup() {
   fi
   if [ "$URL_SCHEME" = https ] && [ -z "$MP_PROXY_NETWORK" ]; then
     echo "note: $MP_URL is https, and the stack itself speaks plain http on 127.0.0.1:$MP_HTTP_PORT: a reverse"
-    echo "      proxy must end TLS in front of it (docker/reverse-proxy/site.conf.example, --proxy-network)."
+    echo "      proxy must end TLS in front of it (docker/reverse-proxy.example.conf, --proxy-network)."
   fi
   write_settings
   write_stack_env
