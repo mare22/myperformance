@@ -1667,7 +1667,6 @@
         }
       },
       "wider": "Prikaži duži period",
-      "strength": "Snaga",
       "nutrition": "Ishrana"
     },
     "records": {
@@ -1921,22 +1920,6 @@
         "reps": "Ponavljanja"
       }
     },
-    "exercise": {
-      "title": "Vežba",
-      "history": "Istorija",
-      "notFound": {
-        "title": "Vežba nije pronađena",
-        "text": "Ova vežba nije u tvojoj listi.",
-        "back": "Nazad na statistiku"
-      },
-      "error": {
-        "title": "Vežba se nije učitala",
-        "text": "Proveri vezu i pokušaj ponovo.",
-        "retry": "Pokušaj ponovo"
-      },
-      "empty": "Za ovu vežbu još nema upisanih serija.",
-      "placeholder": "Ovde stiže istorija vežbe: serije sa poslednjih treninga i grafikon najteže serije."
-    },
     "activity": {
       "title": "Vežbe",
       "log": "Upiši vežbe",
@@ -1945,65 +1928,6 @@
       "pending": "Upisano rečima, čeka obradu.",
       "candidates": "Tog dana je upisan trening bez sata; ako je to ovaj, poveži ga: | Tog dana su upisana {n} treninga bez sata; poveži onaj koji je ovaj: | Tog dana je upisano {n} treninga bez sata; poveži onaj koji je ovaj:",
       "setsShort": "serija | serije | serija"
-    },
-    "stats": {
-      "placeholder": "Ovde stižu maksimumi sa tabelom procenata, istorija svake vežbe i serije po mišiću nedeljno.",
-      "maxes": "Maksimumi",
-      "oneRm": "1RM",
-      "oneRmLong": "maksimum za jedno ponavljanje",
-      "heaviest": "Najteža serija",
-      "notOneRm": "nije 1RM",
-      "empty": {
-        "title": "Još nema maksimuma",
-        "text": "Kad upišeš serije osnovnih dizanja ili testirani maksimum, ovde se pojavljuju kartice."
-      },
-      "maxesEyebrow": "u teretani",
-      "sessions": "Treninzi po nedelji",
-      "sessionsNote": "Treninzi u teretani sa sata i oni upisani bez sata; povezan par se broji jednom. Nedelja bez stuba nema trening u teretani.",
-      "thisWeek": "Ova nedelja",
-      "weekOf": "Nedelja od {date}",
-      "partialWeek": "u toku",
-      "noGym": "Te nedelje nije bilo teretane.",
-      "noSessions": "U ovom periodu nema treninga u teretani.",
-      "noSessionsTitle": "Nema treninga u teretani",
-      "recentTitle": "Poslednji treninzi",
-      "recentEmpty": "Još nema upisanih treninga snage.",
-      "newSession": "Novi trening",
-      "recentWatch": "sa sata",
-      "recentStandalone": "bez sata",
-      "tip": {
-        "withSets": "Sa upisanim serijama",
-        "watchOnly": "Samo sa sata",
-        "sets": "Radne serije",
-        "minutes": "Minuti"
-      },
-      "kpi": {
-        "sessions": "Treninzi",
-        "withSets": "{n} sa upisanim serijama | {n} sa upisanim serijama | {n} sa upisanim serijama",
-        "perWeek": "Nedeljno",
-        "fullWeeks": "prosek {n} cele nedelje | prosek {n} cele nedelje | prosek {n} celih nedelja",
-        "sets": "Radne serije",
-        "working": "bez zagrevanja",
-        "watchOnly": "Samo sa sata",
-        "watchOnlySub": "serije nisu upisane"
-      },
-      "muscles": {
-        "title": "Serije po mišiću",
-        "prev": "Prethodna nedelja",
-        "next": "Sledeća nedelja",
-        "notWritten": "Serije te nedelje nisu upisane",
-        "notWrittenText": "Trening je bio, ali bez upisanih serija: to nije nula.",
-        "zero": "Bez ijedne serije te nedelje: {list}.",
-        "counting": "Glavni mišić vežbe broji celu seriju, pomoćni pola, pa ima i polovina. Zagrevanje se ne broji.",
-        "bands": "Opis, ne ocena: ispod {lo} serije nedeljno, od {lo} do {hi}, {hi} i više."
-      },
-      "caveats": {
-        "clamped": "Prozor počinje od prvog treninga u teretani.",
-        "no_sets": "U ovom periodu nijedan trening nema upisane serije.",
-        "watch_only": "Neki treninzi su samo sa sata: vreme i puls postoje, serije ne.",
-        "tonnage_floor": "Tonaža je negde donja granica: neka serija nema upisan teg."
-      },
-      "weeksTitle": "Treninzi i serije"
     },
     "status": {
       "pending": "Čeka obradu",
@@ -2070,7 +1994,6 @@
       "ambiguous": "To ime odgovara za više vežbi; izaberi jednu.",
       "exists": "Ta vežba već postoji.",
       "not_found": "Nije pronađeno.",
-      "future": "Maksimum ne može biti u budućnosti.",
       "order_mismatch": "Redosled ne odgovara vežbama treninga.",
       "linked_date": "Trening vezan za sat ima datum tog treninga.",
       "too_many_exercises": "Previše vežbi u jednom treningu.",
@@ -2162,7 +2085,6 @@
       "notePlaceholder": "npr. uska stopala, pauza dole",
       "up": "Pomeri gore",
       "down": "Pomeri dole",
-      "history": "Istorija vežbe",
       "remove": "Ukloni",
       "save": "Sačuvaj"
     },
@@ -2209,110 +2131,6 @@
       "secondary": "Pomoćni: {list}.",
       "partial": "Deo treninga čeka obradu, pa lista može biti nepotpuna.",
       "untagged": "Bez mišića u katalogu: {list}."
-    },
-    "max": {
-      "title": "Maksimum",
-      "oneRm": "Maksimum iz jednog ponavljanja",
-      "heaviest": "Najteža serija",
-      "notOneRm": "{date} · nije maksimum iz jednog ponavljanja",
-      "noTable": "Tabela procenata traži jednicu: testiraj maksimum ili upiši seriju od jednog ponavljanja.",
-      "badgeTested": "testirano",
-      "badgeLogged": "sa treninga",
-      "tested": "test {dates}",
-      "logged": "jednica sa treninga {dates}",
-      "liftedToo": "podignuto i {dates}",
-      "ratio": "{r} × telesne mase",
-      "heavyLast": "Poslednja teška serija (≥ {kg} kg, {pct})",
-      "heavyNone": "nijedna u upisu",
-      "today": "danas",
-      "daysAgo": "pre {n} dan | pre {n} dana | pre {n} dana",
-      "since": "Najteže od tada: {set} · {pct}",
-      "caveat": {
-        "heavier_set": "U upisu je i teža serija ({set}): maksimum je bar toliki.",
-        "logged_single": "Maksimum je jednica sa treninga, ne test.",
-        "no_single": "Nema jednice: nema ni maksimuma ni procenata."
-      },
-      "percentages": "Procenti",
-      "tableCaption": "Procenti od {kg} kg",
-      "col": {
-        "pct": "Procenat",
-        "kg": "Na šipci",
-        "plates": "Po strani"
-      },
-      "emptyBar": "prazna šipka",
-      "calc": "Drugi procenat",
-      "calcHint": "Zaokruženo na {step} kg.",
-      "calcResult": "{exact} kg → na šipci {kg} kg",
-      "addTest": "Upiši testirani maksimum",
-      "history": "Istorija vežbe",
-      "noCard": "Za ovu vežbu još nema serije sa tegom ni testa.",
-      "noWeight": "Vežba bez tega: nema maksimuma ni procenata."
-    },
-    "maxSheet": {
-      "today": "danas",
-      "pickDay": "Izaberi dan",
-      "title": "Testirani maksimum",
-      "subtitle": "test, ne procena",
-      "exercise": "Vežba",
-      "day": "Dan testa",
-      "kg": "Kilogrami",
-      "reps": "Ponavljanja",
-      "repsHint": "Samo jedno ponavljanje je maksimum; ovo se čuva kao teška serija.",
-      "note": "Beleška",
-      "notePlaceholder": "npr. sa pojasom",
-      "cancel": "Otkaži",
-      "save": "Sačuvaj",
-      "saved": "Maksimum je upisan.",
-      "queued": "Maksimum čeka vezu i šalje se sam."
-    },
-    "history": {
-      "emptyText": "Kad je upišeš u trening, ovde se pojavi grafik i serije.",
-      "kpi": {
-        "last": "Poslednji put",
-        "heaviest": "Najteže",
-        "best_reps": "Najviše ponavljanja",
-        "best_s": "Najduže",
-        "best_m": "Najdalje",
-        "sessions": "Treninga",
-        "since": "od {date}",
-        "sets": "Serija",
-        "working": "radnih"
-      },
-      "chart": {
-        "title": "Najteža serija po treningu",
-        "name": "Najteža serija",
-        "reps": "Ponavljanja",
-        "set": "Serija",
-        "window": "{n} trening | {n} treninga | {n} treninga",
-        "label": "{name}: najteža serija svakog treninga",
-        "empty": "Nema serija u ovoj jedinici.",
-        "oneRm": "1RM {kg} kg",
-        "heavy": "{pct} · {kg} kg",
-        "latest": "Poslednji",
-        "first": "Prvi",
-        "axisFrom": "Osa počinje od {v}"
-      },
-      "unplotted": "{n} serija bez vrednosti u ovoj jedinici nije na grafiku; ima je u redovima. | {n} serije bez vrednosti u ovoj jedinici nisu na grafiku; ima ih u redovima. | {n} serija bez vrednosti u ovoj jedinici nije na grafiku; ima ih u redovima.",
-      "unitNote": {
-        "reps": "Vežba se meri u ponavljanjima, ne u kilogramima.",
-        "s": "Vežba se meri u sekundama.",
-        "m": "Vežba se meri u metrima."
-      },
-      "fewPoints": "Manje od tri treninga: linija još ne govori mnogo.",
-      "rowsTitle": "Serije po treningu",
-      "rowsWindow": "{n} trening | {n} treninga | {n} treninga",
-      "top": "najteža {set}",
-      "ofMax": "maks.",
-      "more": "Prikaži starije",
-      "test": "test",
-      "records": {
-        "title": "Najteže po broju ponavljanja",
-        "reps": "Ponavljanja",
-        "kg": "Najteže",
-        "when": "Kada",
-        "note": "Iz upisanih serija i testova; bez formule."
-      },
-      "warmups": "zagrevanje {sets}"
     }
   },
   "nutrition": {

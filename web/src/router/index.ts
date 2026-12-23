@@ -10,7 +10,7 @@ import { installAuthGuards, type Access } from './guards'
  * screen belongs to, `section` which sidebar link.
  * A resource is a path parameter (/trening/:id), a view a search parameter.
  */
-const STATS_TABS = ['trcanje', 'opterecenje', 'zone', 'efikasnost', 'snaga', 'ishrana'] as const
+const STATS_TABS = ['trcanje', 'opterecenje', 'zone', 'efikasnost', 'ishrana'] as const
 export type StatsTab = (typeof STATS_TABS)[number]
 
 const routes: RouteRecordRaw[] = [
@@ -56,13 +56,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../screens/strength/StrengthSessionScreen.vue'),
     props: true,
     meta: { titleKey: 'strength.session.title', tab: 'training' },
-  },
-  {
-    path: '/snaga/vezba/:id(\\d+)',
-    name: 'strength-exercise',
-    component: () => import('../screens/strength/ExerciseHistoryScreen.vue'),
-    props: true,
-    meta: { titleKey: 'strength.exercise.title', tab: 'training', section: 'stats' },
   },
   {
     path: '/rekordi',

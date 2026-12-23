@@ -1667,7 +1667,6 @@
         }
       },
       "wider": "Show a longer window",
-      "strength": "Strength",
       "nutrition": "Nutrition"
     },
     "records": {
@@ -1921,22 +1920,6 @@
         "reps": "Reps"
       }
     },
-    "exercise": {
-      "title": "Exercise",
-      "history": "History",
-      "notFound": {
-        "title": "Exercise not found",
-        "text": "This exercise is not in your list.",
-        "back": "Back to statistics"
-      },
-      "error": {
-        "title": "The exercise did not load",
-        "text": "Check the connection and try again.",
-        "retry": "Try again"
-      },
-      "empty": "No sets of this exercise logged yet.",
-      "placeholder": "The exercise's history comes here: the sets of recent sessions and a chart of the heaviest set."
-    },
     "activity": {
       "title": "Exercises",
       "log": "Log exercises",
@@ -1945,65 +1928,6 @@
       "pending": "Written in words, waiting to be processed.",
       "candidates": "A session without a watch is logged that day; if it is this one, tie it: | {n} sessions without a watch are logged that day; tie the one that is this:",
       "setsShort": "set | sets"
-    },
-    "stats": {
-      "placeholder": "Maxes with their percentage tables, each exercise's history and weekly sets per muscle come here.",
-      "maxes": "Maxes",
-      "oneRm": "1RM",
-      "oneRmLong": "one-rep max",
-      "heaviest": "Heaviest set",
-      "notOneRm": "not a 1RM",
-      "empty": {
-        "title": "No maxes yet",
-        "text": "Once you log sets of the main lifts or a tested max, the cards appear here."
-      },
-      "maxesEyebrow": "in the gym",
-      "sessions": "Sessions per week",
-      "sessionsNote": "Gym sessions from the watch and those logged without one; a tied pair counts once. A week without a bar had no gym.",
-      "thisWeek": "This week",
-      "weekOf": "Week of {date}",
-      "partialWeek": "in progress",
-      "noGym": "No gym that week.",
-      "noSessions": "No gym sessions in this period.",
-      "noSessionsTitle": "No gym sessions",
-      "recentTitle": "Latest sessions",
-      "recentEmpty": "No strength sessions logged yet.",
-      "newSession": "New session",
-      "recentWatch": "with the watch",
-      "recentStandalone": "no watch",
-      "tip": {
-        "withSets": "With sets logged",
-        "watchOnly": "Watch only",
-        "sets": "Working sets",
-        "minutes": "Minutes"
-      },
-      "kpi": {
-        "sessions": "Sessions",
-        "withSets": "{n} with sets logged | {n} with sets logged",
-        "perWeek": "Per week",
-        "fullWeeks": "average of {n} full week | average of {n} full weeks",
-        "sets": "Working sets",
-        "working": "without warm-ups",
-        "watchOnly": "Watch only",
-        "watchOnlySub": "sets not logged"
-      },
-      "muscles": {
-        "title": "Sets per muscle",
-        "prev": "Previous week",
-        "next": "Next week",
-        "notWritten": "Sets were not logged that week",
-        "notWrittenText": "There was a session but no sets logged: that is not zero.",
-        "zero": "Not a single set that week: {list}.",
-        "counting": "An exercise's main muscle counts a whole set, a helper half, so halves appear. Warm-ups do not count.",
-        "bands": "A description, not a verdict: under {lo} sets a week, {lo} to {hi}, {hi} and more."
-      },
-      "caveats": {
-        "clamped": "The window starts at the first gym session.",
-        "no_sets": "No session in this period has sets logged.",
-        "watch_only": "Some sessions are watch only: time and heart rate exist, sets do not.",
-        "tonnage_floor": "Tonnage is a floor somewhere: a set has no weight written."
-      },
-      "weeksTitle": "Sessions and sets"
     },
     "status": {
       "pending": "Waiting to be processed",
@@ -2070,7 +1994,6 @@
       "ambiguous": "That name fits more than one exercise; pick one.",
       "exists": "That exercise exists already.",
       "not_found": "Not found.",
-      "future": "A max cannot be in the future.",
       "order_mismatch": "The order does not match the session's exercises.",
       "linked_date": "A session linked to the watch has that session's date.",
       "too_many_exercises": "Too many exercises in one session.",
@@ -2162,7 +2085,6 @@
       "notePlaceholder": "e.g. narrow stance, pause at the bottom",
       "up": "Move up",
       "down": "Move down",
-      "history": "Exercise history",
       "remove": "Remove",
       "save": "Save"
     },
@@ -2209,110 +2131,6 @@
       "secondary": "Helpers: {list}.",
       "partial": "Part of the session waits to be processed, so the list may be incomplete.",
       "untagged": "No muscles in the catalogue: {list}."
-    },
-    "max": {
-      "title": "Max",
-      "oneRm": "One-rep max",
-      "heaviest": "Heaviest set",
-      "notOneRm": "{date} · not a one-rep max",
-      "noTable": "The percentage table needs a single: test a max or log a one-rep set.",
-      "badgeTested": "tested",
-      "badgeLogged": "from training",
-      "tested": "test {dates}",
-      "logged": "single in training {dates}",
-      "liftedToo": "also lifted {dates}",
-      "ratio": "{r} × body mass",
-      "heavyLast": "Last heavy set (≥ {kg} kg, {pct})",
-      "heavyNone": "none on file",
-      "today": "today",
-      "daysAgo": "{n} day ago | {n} days ago",
-      "since": "Heaviest since: {set} · {pct}",
-      "caveat": {
-        "heavier_set": "A heavier set is on file ({set}): the max is at least that.",
-        "logged_single": "The max is a single from training, not a test.",
-        "no_single": "No single: no max and no percentages."
-      },
-      "percentages": "Percentages",
-      "tableCaption": "Percentages of {kg} kg",
-      "col": {
-        "pct": "Percent",
-        "kg": "On the bar",
-        "plates": "Per side"
-      },
-      "emptyBar": "empty bar",
-      "calc": "Another percentage",
-      "calcHint": "Rounded to {step} kg.",
-      "calcResult": "{exact} kg → on the bar {kg} kg",
-      "addTest": "Log a tested max",
-      "history": "Exercise history",
-      "noCard": "No weighted set or test for this exercise yet.",
-      "noWeight": "An exercise without weight: no max and no percentages."
-    },
-    "maxSheet": {
-      "today": "today",
-      "pickDay": "Pick a day",
-      "title": "Tested max",
-      "subtitle": "a test, not an estimate",
-      "exercise": "Exercise",
-      "day": "Day of the test",
-      "kg": "Kilograms",
-      "reps": "Reps",
-      "repsHint": "Only a single is a max; this is kept as a heavy set.",
-      "note": "Note",
-      "notePlaceholder": "e.g. with a belt",
-      "cancel": "Cancel",
-      "save": "Save",
-      "saved": "Max logged.",
-      "queued": "The max waits for a connection and sends itself."
-    },
-    "history": {
-      "emptyText": "Once you log it in a session, the chart and the sets appear here.",
-      "kpi": {
-        "last": "Last time",
-        "heaviest": "Heaviest",
-        "best_reps": "Most reps",
-        "best_s": "Longest",
-        "best_m": "Farthest",
-        "sessions": "Sessions",
-        "since": "since {date}",
-        "sets": "Sets",
-        "working": "working"
-      },
-      "chart": {
-        "title": "Heaviest set per session",
-        "name": "Heaviest set",
-        "reps": "Reps",
-        "set": "Set",
-        "window": "{n} session | {n} sessions",
-        "label": "{name}: the heaviest set of every session",
-        "empty": "No sets in this unit.",
-        "oneRm": "1RM {kg} kg",
-        "heavy": "{pct} · {kg} kg",
-        "latest": "Latest",
-        "first": "First",
-        "axisFrom": "The axis starts at {v}"
-      },
-      "unplotted": "{n} set without a value in this unit is not on the chart; it is in the rows. | {n} sets without a value in this unit are not on the chart; they are in the rows.",
-      "unitNote": {
-        "reps": "This exercise is measured in reps, not kilograms.",
-        "s": "This exercise is measured in seconds.",
-        "m": "This exercise is measured in metres."
-      },
-      "fewPoints": "Fewer than three sessions: the line does not say much yet.",
-      "rowsTitle": "Sets per session",
-      "rowsWindow": "{n} session | {n} sessions",
-      "top": "heaviest {set}",
-      "ofMax": "of max",
-      "more": "Show older",
-      "test": "test",
-      "records": {
-        "title": "Heaviest per rep count",
-        "reps": "Reps",
-        "kg": "Heaviest",
-        "when": "When",
-        "note": "From logged sets and tests; no formula."
-      },
-      "warmups": "warm-up {sets}"
     }
   },
   "nutrition": {

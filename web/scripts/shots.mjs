@@ -11,8 +11,7 @@
 // id of the first row of GET /api/v1/training/activities?<feed query>&limit=1 for the signed-in
 // throwaway, e.g. '/trening/{activity:sport=TrailRun}' or '/trening/{activity:has_gps=0&sport=Run}'.
 // `{api:<path>|<dot path>}` is any value of a GET /api/v1<path> answer, e.g.
-// '/snaga/{api:/strength/sessions?status=parsed&limit=1|sessions.0.id}' or
-// '/snaga/vezba/{api:/strength/maxes|cards.0.user_exercise_id}'.
+// '/snaga/{api:/strength/sessions?status=parsed&limit=1|sessions.0.id}'.
 // The PNG is named after the route as written (the placeholder, not the id).
 //
 // `--act <module.mjs>`: after each route has loaded and been shot, the module's default export
