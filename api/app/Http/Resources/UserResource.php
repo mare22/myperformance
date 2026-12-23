@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The signed-in user's own profile (GET/PATCH /api/v1/user).
+ * The signed-in user's own profile (GET/PATCH /api/v1/user, POST /api/v1/user/onboarding).
  *
  * @mixin User
  */
@@ -28,6 +28,8 @@ class UserResource extends JsonResource
             'two_factor_enabled' => $this->hasConfirmedTwoFactor(),
             // A temporary password that must be replaced (403 "password_change_required" until then).
             'password_change_required' => $this->hasTemporaryPassword(),
+            // False until the first-run setup is finished or skipped: the app then opens on it.
+            'onboarded' => $this->isOnboarded(),
         ];
     }
 }

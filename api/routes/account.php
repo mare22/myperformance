@@ -14,4 +14,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [UserController::class, 'show'])->name('api.v1.user.show');
     Route::patch('/user', [UserController::class, 'update'])->name('api.v1.user.update');
+    Route::post('/user/onboarding', [UserController::class, 'completeOnboarding'])
+        ->middleware('throttle:30,1,user-onboarding')->name('api.v1.user.onboarding.complete');
 });

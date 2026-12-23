@@ -26,6 +26,7 @@ it('returns the profile with its defaults', function () {
             'week_start' => 'monday',
             'two_factor_enabled' => true,
             'password_change_required' => false,
+            'onboarded' => true,
         ]]);
 });
 
