@@ -6,6 +6,9 @@
  * - an edit sends only the fields that changed (null clears) plus the integer `version` it was made
  *   against (`versionField: 'version'`); waiting PUTs of one day coalesce, keeping the first
  *   version, and a landed write moves the waiting ones on (`versionPath`);
+ * - a row under an injury or an illness (a follow-up) is created with a client_id under its
+ *   entry's URL and edited with its own `version`; closing and reopening are rows too, so one
+ *   write moves the entry with them and the answer carries both;
  * - Za upis: Save writes the data (check-in or rating) AND then the mark - two writes, both in the
  *   outbox; Skip writes the mark; Vrati (undo) deletes it; Close writes nothing.
  * A write resolves as { status: 'sent', data } or { status: 'queued' } (offline); a refusal (422
@@ -16,12 +19,29 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { newClientId, type OutboxRequest } from '../../lib/outbox'
 import { submitWrite } from '../../lib/useOutbox'
 import { wellnessKeys } from './queries'
-import type { CheckinPatch, CheckinWriteResult, InboxMarkResult, JournalBody, JournalPatch, JournalWriteResult, RpePatch, RpeWriteResult } from './types'
+import type {
+  CheckinPatch,
+  CheckinWriteResult,
+  FollowupWriteResult,
+  InboxMarkResult,
+  JournalBody,
+  JournalFollowupBody,
+  JournalFollowupPatch,
+  JournalPatch,
+  JournalWriteResult,
+  RpePatch,
+  RpeWriteResult,
+} from './types'
 
 export type WriteOutcome<T> = { status: 'sent'; data: T } | { status: 'queued' }
 
 /** What a wellness write refetches once it lands (Danas reads the check-in and the ratings). */
 const LANDS: unknown[][] = [[...wellnessKeys.all], ['training', 'today']]
+/**
+ * A journal write also changes the day block of that day's activities. Telo, an entry's page and
+ * the closed list are wellness keys, so the prefix above already covers them.
+ */
+const JOURNAL_LANDS: unknown[][] = [...LANDS, ['training', 'activities', 'detail']]
 
 async function write<T>(request: Omit<OutboxRequest, 'scope'> & { scope?: string }): Promise<WriteOutcome<T>> {
   const r = await submitWrite({ scope: 'wellness', invalidate: LANDS, ...request })
@@ -70,27 +90,58 @@ export function usePutRpeMutation() {
   })
 }
 
-/** POST /wellness/journal (idempotent by client_id). */
+/**
+ * POST /wellness/journal (idempotent by client_id). An injury or an illness may carry `first`:
+ * the first row of its thread, written with it in the same request.
+ */
 export function useAddJournalEntryMutation() {
   return useMutation({
     mutationFn: (body: JournalBody) => {
       const withId = { ...body, client_id: body.client_id || newClientId() }
-      return write<JournalWriteResult>({ method: 'POST', url: '/wellness/journal', body: { ...withId }, clientId: withId.client_id })
+      return write<JournalWriteResult>({ method: 'POST', url: '/wellness/journal', body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
     },
   })
 }
 
-/** PATCH /wellness/journal/{id}: only the changed fields, plus the version. */
+/** PATCH /wellness/journal/{id}: only the changed fields (`side` and `ask_after` among them), plus the version when the edit must not overwrite a newer one. */
 export function usePatchJournalEntryMutation() {
   return useMutation({
     mutationFn: ({ id, patch }: { id: number; patch: JournalPatch }) =>
-      write<JournalWriteResult>({ method: 'PATCH', url: `/wellness/journal/${id}`, body: { ...patch }, versionField: 'version', versionPath: 'entry.version' }),
+      write<JournalWriteResult>({ method: 'PATCH', url: `/wellness/journal/${id}`, body: { ...patch }, versionField: 'version', versionPath: 'entry.version', invalidate: JOURNAL_LANDS }),
   })
 }
 
 export function useDeleteJournalEntryMutation() {
   return useMutation({
-    mutationFn: ({ id }: { id: number }) => write<{ deleted: number }>({ method: 'DELETE', url: `/wellness/journal/${id}` }),
+    mutationFn: ({ id }: { id: number }) => write<{ deleted: number }>({ method: 'DELETE', url: `/wellness/journal/${id}`, invalidate: JOURNAL_LANDS }),
+  })
+}
+
+const followupsUrl = (entryId: number) => `/wellness/journal/${entryId}/followups`
+
+/** POST /wellness/journal/{entry}/followups (idempotent by client_id): a day's row, or with `kind` the closing or the reopening of the entry. */
+export function useAddFollowupMutation() {
+  return useMutation({
+    mutationFn: ({ entryId, body }: { entryId: number; body: Omit<JournalFollowupBody, 'client_id'> & { client_id?: string } }) => {
+      const withId = { ...body, client_id: body.client_id || newClientId() }
+      return write<FollowupWriteResult>({ method: 'POST', url: followupsUrl(entryId), body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
+    },
+  })
+}
+
+/** PATCH /wellness/journal/{entry}/followups/{id}: only the changed fields, plus the row's version. */
+export function usePatchFollowupMutation() {
+  return useMutation({
+    mutationFn: ({ entryId, id, patch }: { entryId: number; id: number; patch: JournalFollowupPatch }) =>
+      write<FollowupWriteResult>({ method: 'PATCH', url: `${followupsUrl(entryId)}/${id}`, body: { ...patch }, versionField: 'version', versionPath: 'followup.version', invalidate: JOURNAL_LANDS }),
+  })
+}
+
+/** DELETE /wellness/journal/{entry}/followups/{id}: removing a closing or a reopening puts the entry back as it was before it. */
+export function useDeleteFollowupMutation() {
+  return useMutation({
+    mutationFn: ({ entryId, id }: { entryId: number; id: number }) =>
+      write<FollowupWriteResult>({ method: 'DELETE', url: `${followupsUrl(entryId)}/${id}`, invalidate: JOURNAL_LANDS }),
   })
 }
 
