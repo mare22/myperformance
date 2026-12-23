@@ -43,6 +43,8 @@ function journalSub(e: JournalEntryRow): string | undefined {
 /** That day's rows under an injury or an illness (an answer from before they existed has none). */
 const body = useBodyWords()
 const followups = computed<JournalFollowupRow[]>(() => day.value.followups ?? [])
+/** An injury or illness that began that day is said by its opening row, not twice. */
+const journal = computed(() => day.value.journal.filter((e) => !followups.value.some((f) => f.entry_id === e.id)))
 function followupTitle(f: JournalFollowupRow): string {
   return [body.title(f), f.kind === 'log' ? null : body.rowWord({ kind: f.kind, opens: false })].filter(Boolean).join(' · ')
 }
@@ -88,7 +90,7 @@ const hasDay = computed(() => day.value.journal.length > 0 || followups.value.le
 
   <MpCard v-else-if="part === 'day' && hasDay" :title="t('screens.activity.sections.day')" :window="date(day.date)" icon="duotone-calendar-dots" tone="recovery">
     <MpList v-if="day.journal.length || followups.length" variant="plain">
-      <MpRow v-for="e in day.journal" :key="e.id" :icon="journalIcon(e)" :tone="journalTone(e)" :title="journalTitle(e)" :sub="journalSub(e) ?? e.note ?? undefined" :trailing="e.type === 'weight' && e.value !== null ? kg(e.value) : undefined" :trailing-unit="e.type === 'weight' ? 'kg' : undefined" />
+      <MpRow v-for="e in journal" :key="e.id" :icon="journalIcon(e)" :tone="journalTone(e)" :title="journalTitle(e)" :sub="journalSub(e) ?? e.note ?? undefined" :trailing="e.type === 'weight' && e.value !== null ? kg(e.value) : undefined" :trailing-unit="e.type === 'weight' ? 'kg' : undefined" />
       <MpRow
         v-for="f in followups"
         :key="`f${f.id}`"
