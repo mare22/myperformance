@@ -80,6 +80,27 @@ it('makes a throwaway as before its first sign-in with --setup: a temporary pass
     $this->getJson('/api/v1/user')->assertOk()->assertJsonPath('data.password_change_required', true);
 });
 
+it('makes a throwaway that has been through the first-run setup, unless asked for one that has not', function () {
+    expect(e2eCreate('e2e-shots-c-1@example.com'))->toBe(0);
+    $ready = User::query()->where('email', 'e2e-shots-c-1@example.com')->firstOrFail();
+
+    expect(Artisan::call('mp:e2e-user', [
+        'action' => 'create', 'email' => 'e2e-2-1@example.com', '--setup' => true, '--password-file' => $this->dir.'/setup.txt',
+    ]))->toBe(0);
+    $setup = User::query()->where('email', 'e2e-2-1@example.com')->firstOrFail();
+
+    expect(Artisan::call('mp:e2e-user', [
+        'action' => 'create', 'email' => 'e2e-3-1@example.com', '--setup' => true, '--first-run' => true,
+        '--password-file' => $this->dir.'/first-run.txt',
+    ]))->toBe(0);
+    $firstRun = User::query()->where('email', 'e2e-3-1@example.com')->firstOrFail();
+
+    expect($ready->isOnboarded())->toBeTrue()
+        ->and($setup->isOnboarded())->toBeTrue()
+        ->and($firstRun->isOnboarded())->toBeFalse()
+        ->and($firstRun->hasTemporaryPassword())->toBeTrue();
+});
+
 it('refuses an address that is not a throwaway, and missing or existing secret files', function () {
     foreach (['someone@example.com', 'e2e-x@example.org', 'e2e-@example.com', 'x-e2e-a@example.com'] as $email) {
         expect(e2eCreate($email))->toBe(1);
