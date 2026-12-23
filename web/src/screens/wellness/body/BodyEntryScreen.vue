@@ -17,7 +17,8 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
 /**
  * An injury's or an illness's own page (/telo/:id, GET /wellness/journal/{entry}): whether it is
  * still going on and which day it is on (or how long it lasted), the worst rating of each of the
- * last 28 days as bars (a dot for a day without a rating: unknown, never zero), and "Tok": every
+ * last 28 days as bars (a dot for a day without a rating: unknown, never zero; no chart at all
+ * while nothing was ever rated), and "Tok": every
  * row newest first, with the days nobody wrote about standing between them as what they are. An
  * open record offers a new row and "Prošlo je" (the closing sheet); a closed one "Vratilo se",
  * which continues the same thread. A row opens its own form. The menu edits the record's own
@@ -64,9 +65,12 @@ const period = computed(() => {
   if (!e.resolved) return t('wellness.body.record.since', { date: day(e.date) })
   return `${day(e.date)} – ${e.resolved_on ? day(e.resolved_on) : t('wellness.body.closed.noDate')}`
 })
-/** what the athlete wrote when closing it, said under the heading of a closed record */
-const closingNote = computed(() => (entry.value?.resolved ? detail.value?.thread.find((r) => r.kind === 'closed')?.note ?? null : null))
+/** the row that closed it, while it is closed: what the athlete wrote then is said under the heading */
+const closing = computed(() => (entry.value?.resolved ? detail.value?.thread.find((r) => r.kind === 'closed') ?? null : null))
+const closingNote = computed(() => closing.value?.note ?? null)
 
+/** a record nobody rated has no chart: a row of dots would say nothing */
+const rated = computed(() => !!detail.value && detail.value.series.some((d) => d.rating !== null))
 const bars = computed(() => (detail.value ? seriesBars(detail.value.series, { today: entry.value?.resolved ? null : detail.value.today, label: dayOfMonth }) : []))
 const summary = computed(() => {
   const d = detail.value
@@ -94,6 +98,8 @@ const startText = computed(() => {
   if (!e) return ''
   return [e.severity !== null ? t('wellness.body.entry.severity', { n: num(e.severity) }) : null, e.note].filter(Boolean).join(' · ')
 })
+/** a row's own words; the closing's are already under the heading */
+const rowText = (row: JournalFollowup) => (row.id === closing.value?.id ? null : row.note)
 const editor = (row: JournalFollowup) => formLink({ name: 'body-log', params: { id: props.id }, query: { log: row.id } })
 const rowMeta = (row: JournalFollowup) => [words.rowWord(row), words.rowMeta(row)].filter(Boolean).join(' · ') || undefined
 function gapHead(item: Extract<ThreadItem, { kind: 'gap' }>): string {
@@ -161,7 +167,7 @@ async function destroy(): Promise<void> {
     <template v-else>
       <MpPageHeader :eyebrow="eyebrow" :eyebrow-tone="bodyTone(entry.type)" :title="status" :window="period" />
       <MpCardNote v-if="closingNote">{{ closingNote }}</MpCardNote>
-      <MpCard :title="t(entry.type === 'illness' ? 'wellness.body.entry.chartIllness' : 'wellness.body.entry.chartInjury')" :window="`${num(detail.scale.min)}–${num(detail.scale.max)}`">
+      <MpCard v-if="rated" :title="t(entry.type === 'illness' ? 'wellness.body.entry.chartIllness' : 'wellness.body.entry.chartInjury')" :window="`${num(detail.scale.min)}–${num(detail.scale.max)}`">
         <MpDaybars :days="bars" :label="words.bars(title, detail.series, entry.resolved ? null : detail.today)" :max="detail.scale.max" size="lg" :muted="entry.resolved" :tone="bodyTone(entry.type)" />
         <MpCardNote>{{ summary }}</MpCardNote>
       </MpCard>
@@ -185,7 +191,9 @@ async function destroy(): Promise<void> {
                 <MpButton variant="ghost" tone="accent" :to="formLink({ name: 'body-log', params: { id }, query: { date: item.to } })">{{ t('wellness.body.entry.log') }}</MpButton>
               </template>
             </MpThreadRow>
-            <MpThreadRow v-else-if="item.row.kind === 'closed'" variant="event" icon="regular-check" :head="t('wellness.body.entry.closedOn')" :meta="day(item.row.date)" :to="editor(item.row)">{{ item.row.note }}</MpThreadRow>
+            <MpThreadRow v-else-if="item.row.kind === 'closed'" variant="event" icon="regular-check" :head="t('wellness.body.entry.closedOn')" :meta="day(item.row.date)" :to="editor(item.row)">
+              <template v-if="rowText(item.row)" #default>{{ rowText(item.row) }}</template>
+            </MpThreadRow>
             <MpThreadRow
               v-else-if="item.row.kind === 'reopened' && item.row.rating === null"
               variant="event"
@@ -194,11 +202,15 @@ async function destroy(): Promise<void> {
               :meta="[day(item.row.date), words.rowMeta(item.row)].filter(Boolean).join(' · ')"
               :to="editor(item.row)"
             >
-              {{ item.row.note }}
+              <template v-if="rowText(item.row)" #default>{{ rowText(item.row) }}</template>
             </MpThreadRow>
-            <MpThreadRow v-else :head="day(item.row.date)" :meta="rowMeta(item.row)" :value="item.row.rating" :to="editor(item.row)">{{ item.row.note }}</MpThreadRow>
+            <MpThreadRow v-else :head="day(item.row.date)" :meta="rowMeta(item.row)" :value="item.row.rating" :to="editor(item.row)">
+              <template v-if="rowText(item.row)" #default>{{ rowText(item.row) }}</template>
+            </MpThreadRow>
           </template>
-          <MpThreadRow v-if="bareStart && !hidden" variant="event" icon="regular-plus" :head="t('wellness.body.entry.began', { date: day(entry.date) })">{{ startText }}</MpThreadRow>
+          <MpThreadRow v-if="bareStart && !hidden" variant="event" icon="regular-plus" :head="t('wellness.body.entry.began', { date: day(entry.date) })">
+            <template v-if="startText" #default>{{ startText }}</template>
+          </MpThreadRow>
         </MpThread>
         <template v-if="hidden > 0" #foot>
           <MpButton variant="ghost" @click="whole = true">{{ t('wellness.body.entry.showAll', { n: num(hidden) }) }}</MpButton>
