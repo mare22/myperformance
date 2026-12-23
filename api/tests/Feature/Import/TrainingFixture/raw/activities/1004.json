@@ -1,0 +1,59 @@
+{
+ "summary": {
+  "resource_state": 2,
+  "athlete": {
+   "id": 1,
+   "resource_state": 1
+  },
+  "name": "Synthetic race",
+  "distance": 10000.0,
+  "moving_time": 2700,
+  "elapsed_time": 2710,
+  "total_elevation_gain": 0,
+  "type": "Run",
+  "sport_type": "Run",
+  "workout_type": 1,
+  "id": 1004,
+  "id_str": "1004",
+  "start_date": "2026-03-08T08:00:00Z",
+  "start_date_local": "2026-03-08T09:00:00Z",
+  "timezone": "(GMT+01:00) Europe/Belgrade",
+  "utc_offset": 3600.0,
+  "kudos_count": 0,
+  "map": {
+   "id": "a1004",
+   "summary_polyline": "",
+   "resource_state": 2
+  },
+  "trainer": false,
+  "commute": false,
+  "manual": false,
+  "private": false,
+  "visibility": "everyone",
+  "flagged": false,
+  "gear_id": null,
+  "start_latlng": [
+   10.0,
+   20.0
+  ],
+  "end_latlng": [
+   10.0,
+   20.0
+  ],
+  "average_speed": 3.704,
+  "max_speed": 4.5,
+  "has_heartrate": false,
+  "heartrate_opt_out": false,
+  "pr_count": 0,
+  "achievement_count": 0,
+  "upload_id": 9001004,
+  "external_id": "synthetic-1004.fit",
+  "device_name": "Synthetic Watch",
+  "elev_high": 75.0,
+  "elev_low": 70.0
+ },
+ "detail": {},
+ "fetched": {
+  "summary": "2026-03-08T12:00:00+00:00"
+ }
+}

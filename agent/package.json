@@ -1,0 +1,17 @@
+{
+  "name": "mp-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MyPerformance AI worker: runs one confined Claude Code process per run, limited to the app's MCP tools",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12 <23"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/unit/*.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.312"
+  }
+}

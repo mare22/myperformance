@@ -1,0 +1,230 @@
+{
+ "summary": {
+  "resource_state": 2,
+  "athlete": {
+   "id": 1,
+   "resource_state": 1
+  },
+  "name": "Synthetic easy run",
+  "distance": 3000.0,
+  "moving_time": 1080,
+  "elapsed_time": 1100,
+  "total_elevation_gain": 21.4,
+  "type": "Run",
+  "sport_type": "Run",
+  "workout_type": null,
+  "id": 1001,
+  "id_str": "1001",
+  "start_date": "2026-03-02T06:00:00Z",
+  "start_date_local": "2026-03-02T07:00:00Z",
+  "timezone": "(GMT+01:00) Europe/Belgrade",
+  "utc_offset": 3600.0,
+  "kudos_count": 0,
+  "map": {
+   "id": "a1001",
+   "summary_polyline": "_ibE_seK_seK_seK",
+   "resource_state": 2
+  },
+  "trainer": false,
+  "commute": false,
+  "manual": false,
+  "private": false,
+  "visibility": "everyone",
+  "flagged": false,
+  "gear_id": null,
+  "start_latlng": [
+   10.0,
+   20.0
+  ],
+  "end_latlng": [
+   10.001,
+   20.001
+  ],
+  "average_speed": 2.778,
+  "max_speed": 3.9,
+  "has_heartrate": true,
+  "heartrate_opt_out": false,
+  "pr_count": 0,
+  "achievement_count": 0,
+  "upload_id": 9001001,
+  "external_id": "synthetic-1001.fit",
+  "device_name": "Synthetic Watch",
+  "elev_high": 88.2,
+  "elev_low": 70.0,
+  "average_heartrate": 141.5,
+  "max_heartrate": 158.0,
+  "average_cadence": 84.0,
+  "suffer_score": 12.0
+ },
+ "detail": {
+  "resource_state": 3,
+  "athlete": {
+   "id": 1,
+   "resource_state": 1
+  },
+  "name": "Synthetic easy run",
+  "distance": 3000.0,
+  "moving_time": 1080,
+  "elapsed_time": 1100,
+  "total_elevation_gain": 21.4,
+  "type": "Run",
+  "sport_type": "Run",
+  "workout_type": null,
+  "id": 1001,
+  "id_str": "1001",
+  "start_date": "2026-03-02T06:00:00Z",
+  "start_date_local": "2026-03-02T07:00:00Z",
+  "timezone": "(GMT+01:00) Europe/Belgrade",
+  "utc_offset": 3600.0,
+  "kudos_count": 0,
+  "map": {
+   "id": "a1001",
+   "summary_polyline": "_ibE_seK_seK_seK",
+   "resource_state": 2
+  },
+  "trainer": false,
+  "commute": false,
+  "manual": false,
+  "private": false,
+  "visibility": "everyone",
+  "flagged": false,
+  "gear_id": null,
+  "start_latlng": [
+   10.0,
+   20.0
+  ],
+  "end_latlng": [
+   10.001,
+   20.001
+  ],
+  "average_speed": 2.778,
+  "max_speed": 3.9,
+  "has_heartrate": true,
+  "heartrate_opt_out": false,
+  "pr_count": 0,
+  "achievement_count": 0,
+  "upload_id": 9001001,
+  "external_id": "synthetic-1001.fit",
+  "device_name": "Synthetic Watch",
+  "elev_high": 88.2,
+  "elev_low": 70.0,
+  "average_heartrate": 141.5,
+  "max_heartrate": 158.0,
+  "average_cadence": 84.0,
+  "suffer_score": 12.0,
+  "description": "Synthetic description.",
+  "calories": 210.0,
+  "perceived_exertion": null,
+  "laps": [
+   {
+    "id": 51,
+    "name": "Lap 1",
+    "lap_index": 1,
+    "split": 1,
+    "distance": 2000.0,
+    "elapsed_time": 720,
+    "moving_time": 715,
+    "average_speed": 2.797,
+    "max_speed": 3.9,
+    "average_heartrate": 139.0,
+    "max_heartrate": 150.0,
+    "average_cadence": 84.0,
+    "total_elevation_gain": 14.0,
+    "start_index": 0,
+    "end_index": 4,
+    "pace_zone": 2,
+    "start_date_local": "2026-03-02T07:00:00Z"
+   },
+   {
+    "id": 52,
+    "name": "Lap 2",
+    "lap_index": 2,
+    "split": 2,
+    "distance": 1000.0,
+    "elapsed_time": 380,
+    "moving_time": 365,
+    "average_speed": 2.74,
+    "max_speed": 3.5,
+    "average_heartrate": 146.0,
+    "max_heartrate": 158.0,
+    "average_cadence": 84.0,
+    "total_elevation_gain": 7.4,
+    "start_index": 5,
+    "end_index": 9,
+    "pace_zone": 2,
+    "start_date_local": "2026-03-02T07:12:00Z"
+   }
+  ],
+  "splits_metric": [
+   {
+    "split": 1,
+    "distance": 1000.0,
+    "elapsed_time": 360,
+    "moving_time": 358,
+    "elevation_difference": 5.0,
+    "average_speed": 2.79,
+    "average_grade_adjusted_speed": 2.9,
+    "average_heartrate": 138.0,
+    "pace_zone": 2
+   },
+   {
+    "split": 2,
+    "distance": 1000.0,
+    "elapsed_time": 362,
+    "moving_time": 357,
+    "elevation_difference": -3.2,
+    "average_speed": 2.8,
+    "average_grade_adjusted_speed": 2.75,
+    "average_heartrate": 142.0,
+    "pace_zone": 2
+   },
+   {
+    "split": 3,
+    "distance": 1000.0,
+    "elapsed_time": 378,
+    "moving_time": 365,
+    "elevation_difference": 0.0,
+    "average_speed": 2.74,
+    "average_grade_adjusted_speed": 2.74,
+    "average_heartrate": 146.0,
+    "pace_zone": 2
+   }
+  ],
+  "splits_standard": [
+   {
+    "split": 1,
+    "distance": 1609.3
+   }
+  ],
+  "best_efforts": [
+   {
+    "id": 71,
+    "name": "400m",
+    "distance": 400,
+    "elapsed_time": 140,
+    "moving_time": 140,
+    "pr_rank": null,
+    "start_index": 0,
+    "end_index": 2,
+    "start_date_local": "2026-03-02T07:01:00Z"
+   },
+   {
+    "id": 72,
+    "name": "1K",
+    "distance": 1000,
+    "elapsed_time": 352,
+    "moving_time": 352,
+    "pr_rank": 2,
+    "start_index": 0,
+    "end_index": 4,
+    "start_date_local": "2026-03-02T07:00:30Z"
+   }
+  ],
+  "segment_efforts": [],
+  "private_note": "Synthetic private note."
+ },
+ "fetched": {
+  "summary": "2026-03-02T08:00:00+00:00",
+  "detail": "2026-03-02T08:05:00+00:00"
+ }
+}

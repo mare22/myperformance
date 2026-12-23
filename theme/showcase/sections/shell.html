@@ -1,0 +1,254 @@
+<!-- Shell: app shell, top bar, tab bar, sidebar, page header, sub bar, phone frame. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Okvir</span>
+  <h2>Jedan okvir, pet vrata</h2>
+  <p>Telefon ima traku sa pet kartica dole, desktop bočnu navigaciju od 1024 px. Gornja traka je staklo, sadržaj ima jednu maksimalnu širinu, zadatu jednom.</p>
+</div>
+
+<!-- ============ PHONE ============ -->
+<div class="sc-sub">
+  <h3>Telefon · 390 px</h3>
+  <p><span class="sc-kbd">.mp-phone</span> je okvir samo za prikaz. Unutra je pravi <span class="sc-kbd">.mp-shell</span>: pozdravna gornja traka, stranica, traka sa karticama sa <span class="sc-kbd">safe-area-inset-bottom</span>.</p>
+  <div class="sc-row" style="align-items:flex-start; justify-content:center; gap:24px">
+    <div class="mp-phone">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <div class="mp-shell">
+          <div class="mp-shell__main">
+            <div class="mp-phone__status">
+              <span>9:41</span>
+              <span class="flex items-center gap-1">
+                <svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg>
+                <svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg>
+                <svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg>
+              </span>
+            </div>
+            <header class="mp-topbar" data-variant="greeting">
+              <div class="mp-topbar__greeting">
+                <span class="mp-eyebrow">Četvrtak, 12. novembar</span>
+                <h1 class="mp-topbar__name">Dobro jutro, <em>Nikola</em></h1>
+              </div>
+              <a class="mp-avatar" data-size="md" data-tone="accent" href="#" aria-label="Profil">N</a>
+            </header>
+            <main class="mp-page">
+              <section class="mp-card" data-variant="tone" data-tone="form">
+                <header class="mp-card__header">
+                  <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-battery-charging"/></svg></span>
+                  <h3 class="mp-card__title">Spremnost</h3>
+                  <span class="mp-card__window">Danas</span>
+                  <button class="mp-info" aria-label="Šta je spremnost">i</button>
+                </header>
+                <div class="mp-bignum" data-variant="tone" data-size="sm">
+                  <span class="mp-num">−0,7</span>
+                  <div class="mp-bignum__row">
+                    <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 1,2</span><span class="mp-delta__base">od juče</span></span>
+                    <span class="mp-status" data-tone="ok" data-size="sm">U ravnoteži</span>
+                  </div>
+                </div>
+              </section>
+              <section class="mp-card">
+                <header class="mp-card__header">
+                  <span class="mp-icon-tile" data-size="sm" data-tone="volume"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span>
+                  <h3 class="mp-card__title">Ova nedelja</h3>
+                  <span class="mp-card__window">N2 · Povratak</span>
+                  <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                </header>
+                <div class="mp-weekstrip-head" style="--mp-progress: .48">
+                  <div class="mp-weekstrip-head__row">
+                    <span class="mp-weekstrip-head__total mp-num">18,2<span class="mp-num__unit">km</span><span class="mp-weekstrip-head__goal">38</span></span>
+                    <span class="mp-delta" data-dir="up" data-tone="better" data-size="sm"><span class="mp-delta__value">▲ 2,4 km</span><span class="mp-delta__base">od prošle nedelje</span></span>
+                  </div>
+                  <span class="mp-weekstrip-head__bar"></span>
+                </div>
+                <div class="mp-weekstrip">
+                  <button class="mp-weekstrip__day" data-state="done"><span class="mp-weekstrip__name">P</span><span class="mp-weekstrip__dot"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-weekstrip__km">6,2</span></button>
+                  <button class="mp-weekstrip__day" data-state="gym"><span class="mp-weekstrip__name">U</span><span class="mp-weekstrip__dot"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-barbell"/></svg></span><span class="mp-weekstrip__km">S</span></button>
+                  <button class="mp-weekstrip__day" data-state="done"><span class="mp-weekstrip__name">S</span><span class="mp-weekstrip__dot"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-weekstrip__km">12,0</span></button>
+                  <button class="mp-weekstrip__day" data-state="today"><span class="mp-weekstrip__name">Č</span><span class="mp-weekstrip__dot">8</span><span class="mp-weekstrip__km">8</span></button>
+                  <button class="mp-weekstrip__day" data-state="planned"><span class="mp-weekstrip__name">P</span><span class="mp-weekstrip__dot">16</span><span class="mp-weekstrip__km">16</span></button>
+                  <button class="mp-weekstrip__day" data-state="rest"><span class="mp-weekstrip__name">S</span><span class="mp-weekstrip__dot">—</span><span class="mp-weekstrip__km"><span class="mp-dash">—</span></span></button>
+                  <button class="mp-weekstrip__day" data-state="rest"><span class="mp-weekstrip__name">N</span><span class="mp-weekstrip__dot">—</span><span class="mp-weekstrip__km"><span class="mp-dash">—</span></span></button>
+                </div>
+              </section>
+              <div class="mp-section" data-size="sm">
+                <div class="mp-section__text"><span class="mp-section__eyebrow">Danas po planu</span></div>
+                <a class="mp-section__action" href="#">Ceo plan <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></a>
+              </div>
+              <a class="mp-session" data-state="today" data-variant="card" href="#">
+                <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+                <span class="mp-session__main"><span class="mp-session__title">8 km lagano</span><span class="mp-session__target">Puls do 155 · ravno</span></span>
+                <span class="mp-session__meta"><span class="mp-session__minutes mp-num">~50<span class="mp-num__unit">min</span></span><span class="mp-session__state">Danas</span></span>
+              </a>
+              <div class="mp-kpi-grid" data-cols="2">
+                <div class="mp-kpi" data-tone="kcal" data-size="sm"><span class="mp-kpi__label">Ostalo danas</span><span class="mp-kpi__value mp-num">651<span class="mp-num__unit">kcal</span></span></div>
+                <div class="mp-kpi" data-tone="protein" data-size="sm"><span class="mp-kpi__label">Proteini</span><span class="mp-kpi__value mp-num">118<span class="mp-num__unit">/ 164 g</span></span></div>
+              </div>
+            </main>
+          </div>
+          <nav class="mp-tabbar" aria-label="Glavna navigacija">
+            <a class="mp-tabbar__item" href="#" aria-current="page"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-house"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-house"/></svg>Danas</a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-person-simple-run"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-person-simple-run"/></svg>Trening</a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-bowl-food"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-bowl-food"/></svg>Ishrana<span class="mp-tabbar__count">2</span></a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-chat-circle-dots"/></svg>Trener</a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-calendar-dots"/></svg>Plan</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3" style="flex: 1 1 320px; max-width: 420px; min-width: 0">
+      <div class="sc-specimen" data-on="canvas" style="padding:0; overflow:hidden; position:relative">
+        <div class="sc-label" style="padding:10px 14px 0">standardna gornja traka · nazad, naslov, radnje</div>
+        <header class="mp-topbar">
+          <div class="mp-topbar__lead"><a class="mp-topbar__btn" href="#" aria-label="Nazad"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></a></div>
+          <h1 class="mp-topbar__title">Intervali · 6 × 1 km<span class="mp-topbar__sub">Sre 11. nov · 12:10</span></h1>
+          <div class="mp-topbar__actions">
+            <button class="mp-topbar__btn" aria-label="Podeli"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-share-network"/></svg></button>
+            <button class="mp-topbar__btn" aria-label="Više"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-dots-three-vertical"/></svg></button>
+          </div>
+        </header>
+      </div>
+      <div class="sc-specimen" data-on="canvas" style="padding:0; overflow:hidden; position:relative">
+        <div class="sc-label" style="padding:10px 14px 0">naslov ekrana bez „nazad“</div>
+        <header class="mp-topbar">
+          <div class="mp-topbar__lead"></div>
+          <h1 class="mp-topbar__title">Trening</h1>
+          <div class="mp-topbar__actions">
+            <button class="mp-topbar__btn" aria-label="Pretraga"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-magnifying-glass"/></svg></button>
+            <button class="mp-topbar__btn" aria-label="Filteri"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-sliders-horizontal"/></svg></button>
+          </div>
+        </header>
+      </div>
+      <div class="sc-specimen" data-on="canvas" style="padding:0; overflow:hidden; position:relative">
+        <div class="sc-label" style="padding:10px 14px 0">sub-traka · lepljivi filteri ispod gornje trake</div>
+        <div style="padding: 10px 16px 0">
+          <div class="mp-subbar" style="position:static">
+            <button class="mp-chip" aria-pressed="true">4 nedelje</button>
+            <button class="mp-chip">3 meseca</button>
+            <button class="mp-chip">Godina</button>
+            <button class="mp-chip">Sve</button>
+            <span class="mp-subbar__spacer"></span>
+            <button class="mp-chip" data-variant="outline"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-funnel"/></svg>Trčanje</button>
+          </div>
+        </div>
+      </div>
+      <div class="sc-specimen" data-on="canvas" style="padding:0 16px 16px">
+        <div class="sc-label" style="padding:10px 0 0">zaglavlje stranice · eyebrow, naslov, prozor, radnje</div>
+        <div class="mp-page-header">
+          <div class="mp-page-header__text">
+            <span class="mp-eyebrow" data-tone="fitness">Statistika</span>
+            <h1 class="mp-page-header__title">Opterećenje</h1>
+            <span class="mp-page-header__window"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-calendar-blank"/></svg>14. okt – 12. nov · 28 dana</span>
+          </div>
+          <div class="mp-page-header__actions">
+            <button class="mp-btn" data-variant="secondary" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-sliders-horizontal"/></svg>Filteri</button>
+          </div>
+        </div>
+      </div>
+      <p class="sc-note">Traka sa karticama: ikona <span class="sc-kbd">regular</span> u miru, <span class="sc-kbd">bold</span> pod <span class="sc-kbd">[aria-current="page"]</span>, lime crtica iznad aktivne. Broj na kartici je ono što čeka (2 obroka za obradu).</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DESKTOP ============ -->
+<div class="sc-sub">
+  <h3>Desktop · od 1024 px</h3>
+  <p>Bočna navigacija od 264 px: logo, stavke sa ikonom, aktivna u lime-soft podlozi sa lime crticom, profil dole. Glavna kolona ima <span class="sc-kbd">--page-max</span> primenjen jednom - ekrani ne postavljaju svoju širinu.</p>
+  <div class="sc-specimen" data-on="canvas" style="padding:0; overflow:hidden; height:640px; --sidebar-h: 640px">
+    <div class="mp-shell" style="min-height:640px">
+      <aside class="mp-sidebar" style="display:flex">
+        <div class="mp-sidebar__logo">
+          <a class="mp-logo" data-variant="horizontal" data-size="sm" href="#" aria-label="MyPerformance - početna"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" aria-hidden="true"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></a>
+        </div>
+        <nav class="mp-sidebar__nav" aria-label="Glavna navigacija">
+          <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-house"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-house"/></svg><span class="mp-sidebar__label">Danas</span><span class="mp-sidebar__kbd">1</span></a>
+          <a class="mp-sidebar__item" href="#" aria-current="page"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-person-simple-run"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-person-simple-run"/></svg><span class="mp-sidebar__label">Trening</span><span class="mp-sidebar__kbd">2</span></a>
+          <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-bowl-food"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-bowl-food"/></svg><span class="mp-sidebar__label">Ishrana</span><span class="mp-sidebar__count">2</span></a>
+          <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-chat-circle-dots"/></svg><span class="mp-sidebar__label">Trener</span><span class="mp-sidebar__kbd">4</span></a>
+          <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-calendar-dots"/></svg><span class="mp-sidebar__label">Plan</span><span class="mp-sidebar__kbd">5</span></a>
+          <span class="mp-sidebar__group mp-eyebrow">Više</span>
+          <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg><span class="mp-sidebar__label">Statistika</span></a>
+          <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-barbell"/></svg><span class="mp-sidebar__label">Snaga</span></a>
+          <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-notebook"/></svg><span class="mp-sidebar__label">Dnevnik</span></a>
+        </nav>
+        <span class="mp-sidebar__spacer"></span>
+        <div class="mp-sidebar__footer">
+          <a class="mp-sidebar__profile" href="#">
+            <span class="mp-avatar" data-size="md" data-tone="accent">N</span>
+            <span class="mp-sidebar__profile-text"><span class="mp-sidebar__profile-name">Nikola</span><span class="mp-sidebar__profile-sub">73,4 kg · polumaraton 1:42:10</span></span>
+            <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-gear"/></svg>
+          </a>
+        </div>
+      </aside>
+      <div class="mp-shell__main" style="padding-bottom:24px">
+        <header class="mp-topbar">
+          <div class="mp-topbar__lead"></div>
+          <h1 class="mp-topbar__title" style="text-align:left">Trening</h1>
+          <div class="mp-topbar__actions">
+            <button class="mp-topbar__btn" aria-label="Obaveštenja"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-bell"/></svg></button>
+            <button class="mp-btn" data-variant="primary" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Upiši trening</button>
+          </div>
+        </header>
+        <main class="mp-page">
+          <div class="mp-page-header">
+            <div class="mp-page-header__text">
+              <span class="mp-eyebrow" data-tone="volume">Trening</span>
+              <h1 class="mp-page-header__title">Poslednje 4 nedelje</h1>
+              <span class="mp-page-header__window"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-calendar-blank"/></svg>16. okt – 12. nov · 17 treninga</span>
+            </div>
+            <div class="mp-page-header__actions">
+              <button class="mp-chip" aria-pressed="true">4 nedelje</button>
+              <button class="mp-chip">3 meseca</button>
+              <button class="mp-chip">Godina</button>
+            </div>
+          </div>
+          <div class="mp-kpi-grid" data-cols="4">
+            <div class="mp-kpi" data-tone="volume"><span class="mp-kpi__label">Kilometraža</span><span class="mp-kpi__value mp-num">142,6<span class="mp-num__unit">km</span></span><span class="mp-delta" data-dir="up" data-tone="better" ><span class="mp-delta__value">▲ 11,2</span><span class="mp-delta__base">od prethodne 4</span></span></div>
+            <div class="mp-kpi" data-tone="time"><span class="mp-kpi__label">Vreme</span><span class="mp-kpi__value mp-num">12:48<span class="mp-num__unit">h</span></span><span class="mp-delta" data-dir="up" data-tone="neutral" ><span class="mp-delta__value">▲ 0:52</span><span class="mp-delta__base">od prethodne 4</span></span></div>
+            <div class="mp-kpi" data-tone="pace"><span class="mp-kpi__label">Prosečan tempo</span><span class="mp-kpi__value mp-num">5:24<span class="mp-num__unit">/km</span></span><span class="mp-delta" data-dir="down" data-tone="better" ><span class="mp-delta__value">▼ 0:06</span><span class="mp-delta__base">od prethodne 4</span></span></div>
+            <div class="mp-kpi" data-tone="climb"><span class="mp-kpi__label">Uspon</span><span class="mp-kpi__value mp-num">1.840<span class="mp-num__unit">m</span></span><span class="mp-delta" data-dir="down" data-tone="neutral" ><span class="mp-delta__value">▼ 320</span><span class="mp-delta__base">od prethodne 4</span></span></div>
+          </div>
+          <div class="mp-card-grid">
+            <article class="mp-card" data-tone="fitness">
+              <header class="mp-card__header">
+                <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-trend-up"/></svg></span>
+                <h3 class="mp-card__title">Kondicija</h3>
+                <span class="mp-card__window">Prošli mesec</span>
+                <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+              </header>
+              <div class="mp-bignum" data-size="sm">
+                <span class="mp-num">64</span>
+                <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="better" ><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">od proseka 28 dana</span></span><span class="mp-status" data-tone="ok" data-size="sm">U opsegu</span></div>
+              </div>
+            </article>
+            <article class="mp-card" data-tone="fatigue">
+              <header class="mp-card__header">
+                <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-lightning"/></svg></span>
+                <h3 class="mp-card__title">Umor</h3>
+                <span class="mp-card__window">7 dana</span>
+                <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+              </header>
+              <div class="mp-bignum" data-size="sm">
+                <span class="mp-num">71</span>
+                <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="neutral" ><span class="mp-delta__value">▲ 9</span><span class="mp-delta__base">od proseka 28 dana</span></span><span class="mp-status" data-tone="watch" data-size="sm">Blizu granice</span></div>
+              </div>
+            </article>
+            <article class="mp-card" data-tone="form">
+              <header class="mp-card__header">
+                <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-battery-charging"/></svg></span>
+                <h3 class="mp-card__title">Svežina</h3>
+                <span class="mp-card__window">Danas</span>
+                <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+              </header>
+              <div class="mp-bignum" data-size="sm">
+                <span class="mp-num">−0,7</span>
+                <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 1,2</span><span class="mp-delta__base">od juče</span></span><span class="mp-status" data-tone="ok" data-size="sm">U ravnoteži</span></div>
+              </div>
+            </article>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+  <p class="sc-note">Na desktopu nema trake sa karticama; na telefonu nema bočne navigacije. Isti ekran, isti sadržaj, isti redosled - menja se samo okvir.</p>
+</div>

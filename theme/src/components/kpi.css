@@ -1,0 +1,209 @@
+/* ==========================================================================
+   KPI
+   KPI tile (.mp-kpi: label, .mp-num value + unit, delta pill, optional sparkline slot, data-tone), KPI grid (.mp-kpi-grid 2/3/4 columns, auto-fit), big number hero (.mp-bignum with baseline + status chip).
+   Only var(--...) tokens and Tailwind utilities - no colour literals.
+   Everything goes inside @layer components { }.
+
+   Anatomy
+     <div class="mp-kpi" data-tone="pace">
+       <span class="mp-kpi__label">Tempo</span>
+       <span class="mp-kpi__value mp-num">5:12<span class="mp-num__unit">/km</span></span>
+       <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04</span><span class="mp-delta__base">od proseka</span></span>
+     </div>
+   ========================================================================== */
+@layer components {
+
+  /* ---- KPI tile ---------------------------------------------------------- */
+  .mp-kpi {
+    position: relative;
+    container-type: inline-size;   /* a small tile scales its value to its own width (see data-size="sm") */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    border: 1px solid var(--border-1);
+    color: var(--text-1);
+    overflow: hidden;
+  }
+  /* inside a card the tile is a well, not another card */
+  .mp-card .mp-kpi { background: var(--surface-inset); border-color: transparent; }
+  .mp-card[data-variant="inset"] .mp-kpi { background: var(--surface-1); border-color: var(--border-1); }
+
+  /* one label style in every size: sentence case, caption, at most two lines (never an ellipsis mid-word) */
+  .mp-kpi__label {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-width: 100%;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: var(--text-2);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  /* the family's light: a dot before the label (or an icon tile in __icon) */
+  .mp-kpi__label::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-inline-end: 6px;
+    vertical-align: 1px;
+    border-radius: var(--radius-full);
+    background: var(--tone);
+    box-shadow: 0 0 8px color-mix(in oklab, var(--tone) 60%, transparent);
+  }
+  .mp-kpi:not([data-tone]) .mp-kpi__label::before { display: none; }
+  .mp-kpi__icon { position: absolute; top: 10px; right: 10px; }
+  .mp-kpi__icon + .mp-kpi__label::before,
+  .mp-kpi[data-variant="plain"] .mp-kpi__label::before { display: none; }
+
+  .mp-kpi__value {
+    display: inline-flex;
+    align-items: baseline;
+    max-width: 100%;
+    font-size: var(--text-num-lg);
+    line-height: var(--text-num-lg--line-height);
+    letter-spacing: var(--text-num-lg--letter-spacing);
+    color: var(--text-1);
+    white-space: nowrap;
+  }
+  .mp-kpi__value > .mp-num__unit { font-size: 0.45em; }
+  /* the number itself carries the tone (hero numbers, Statistika tiles) */
+  .mp-kpi[data-variant="tone"] .mp-kpi__value { color: var(--tone); }
+  .mp-kpi__sub { font-size: var(--text-caption); color: var(--text-3); }
+  .mp-kpi > .mp-delta { margin-top: 2px; }
+
+  /* sizes */
+  .mp-kpi[data-size="sm"] { padding: 10px; gap: 3px; }
+  /* 20 px, or a touch less in a tile under ~105 px, so "1:09:17" never touches the edge */
+  .mp-kpi[data-size="sm"] .mp-kpi__value { font-size: min(var(--text-num-sm), 24cqi); line-height: var(--text-num-sm--line-height); letter-spacing: -0.015em; }
+  .mp-kpi[data-size="sm"] > .mp-delta { margin-top: 0; }
+  .mp-kpi[data-size="lg"] { padding: 16px 18px; gap: 8px; }
+  .mp-kpi[data-size="lg"] .mp-kpi__value { font-size: var(--text-num-xl); line-height: var(--text-num-xl--line-height); letter-spacing: var(--text-num-xl--letter-spacing); }
+
+  /* sparkline slot: a 28 px strip under the value, full width, in the tone */
+  .mp-kpi__spark {
+    width: calc(100% + 28px);
+    height: 32px;
+    margin: 4px -14px -12px;
+    color: var(--tone);
+  }
+  .mp-kpi__spark > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .mp-kpi__spark-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .mp-kpi__spark-area { fill: currentColor; opacity: 0.14; }
+  .mp-kpi__spark-dot { fill: currentColor; }
+
+  /* tappable tile (a doorway to its detail) */
+  .mp-kpi[data-variant="interactive"],
+  a.mp-kpi, button.mp-kpi {
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  a.mp-kpi:hover, button.mp-kpi:hover, .mp-kpi[data-variant="interactive"]:hover { background: var(--surface-2); border-color: var(--border-2); }
+  a.mp-kpi:active, button.mp-kpi:active, .mp-kpi[data-variant="interactive"]:active { background: var(--surface-3); transform: scale(0.99); }
+  .mp-kpi:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-md); }
+  .mp-kpi[aria-pressed="true"], .mp-kpi[aria-selected="true"] { border-color: var(--border-accent); background: var(--accent-soft); }
+  .mp-kpi__chevron { position: absolute; top: 12px; right: 10px; width: 18px; height: 18px; color: var(--text-3); vertical-align: 0; }
+
+  /* states */
+  .mp-kpi[data-state="loading"] .mp-kpi__value {
+    display: block;
+    width: 64%;
+    height: 1.1em;
+    border-radius: var(--radius-xs);
+    color: transparent;
+    background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .mp-kpi[data-state="empty"] .mp-kpi__value { color: var(--text-disabled); }
+  .mp-kpi[data-state="empty"] .mp-kpi__label::before { background: var(--text-disabled); box-shadow: none; }
+
+  /* ---- KPI grid ---------------------------------------------------------- */
+  .mp-kpi-grid {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    align-items: stretch;
+  }
+  .mp-kpi-grid > * { min-width: 0; }
+  .mp-kpi-grid[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-kpi-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mp-kpi-grid[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 480px) {
+    .mp-kpi-grid[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .mp-kpi-grid { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+  }
+  /* a tight 3-up row of small tiles on a phone (readiness, activity KPIs) */
+  .mp-kpi-grid[data-cols="3"] .mp-kpi { padding-inline: 12px; }
+
+  /* ---- Big number ------------------------------------------------------ */
+  /* The hero of a screen or a card: one number, its delta with the baseline
+     and, where it helps, a status chip in words. */
+  .mp-bignum {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 0 4px;
+  }
+  .mp-bignum__label { font-size: var(--text-label); font-weight: 500; color: var(--text-2); }
+  .mp-bignum > .mp-num,
+  .mp-bignum__value {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: var(--text-num-xl);
+    line-height: var(--text-num-xl--line-height);
+    letter-spacing: var(--text-num-xl--letter-spacing);
+    color: var(--text-1);
+    white-space: nowrap;
+  }
+  .mp-bignum[data-size="lg"] > .mp-num,
+  .mp-bignum[data-size="lg"] .mp-bignum__value { font-size: var(--text-num-2xl); line-height: var(--text-num-2xl--line-height); letter-spacing: var(--text-num-2xl--letter-spacing); }
+  .mp-bignum[data-size="xl"] > .mp-num,
+  .mp-bignum[data-size="xl"] .mp-bignum__value { font-size: var(--text-num-3xl); line-height: var(--text-num-3xl--line-height); letter-spacing: var(--text-num-3xl--letter-spacing); }
+  .mp-bignum[data-size="sm"] > .mp-num,
+  .mp-bignum[data-size="sm"] .mp-bignum__value { font-size: var(--text-num-lg); line-height: var(--text-num-lg--line-height); letter-spacing: var(--text-num-lg--letter-spacing); }
+  /* the number in the family's light; a goal after it in text-3 */
+  .mp-bignum[data-variant="tone"] > .mp-num,
+  .mp-bignum[data-variant="tone"] .mp-bignum__value { color: var(--tone); text-shadow: 0 0 24px color-mix(in oklab, var(--tone) 35%, transparent); }
+  .mp-bignum__goal {
+    font-family: var(--font-display);
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--text-3);
+    margin-inline-start: 0.25em;
+  }
+  .mp-bignum__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+  .mp-bignum__row > .mp-delta { flex: 0 1 auto; }
+  .mp-bignum__base { font-size: var(--text-caption); color: var(--text-3); }
+  .mp-bignum__words { font-size: var(--text-body); color: var(--text-2); }
+  .mp-bignum__words strong { color: var(--text-1); font-weight: 600; }
+  .mp-bignum__words[data-tone] strong { color: var(--tone); }
+  /* side by side: number left, words right (desktop hero) */
+  @media (min-width: 480px) {
+    .mp-bignum[data-layout="row"] { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .mp-bignum[data-layout="row"] > .mp-num { flex: none; }
+    .mp-bignum[data-layout="row"] .mp-bignum__row { flex: 1 1 140px; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+    .mp-bignum[data-layout="row"] .mp-bignum__base { flex: 1 1 100%; }
+  }
+  .mp-bignum[data-state="empty"] > .mp-num,
+  .mp-bignum[data-state="empty"] .mp-bignum__value { color: var(--text-disabled); }
+
+  /* a row of two or three big numbers that share a baseline (e.g. 18,2 / 38 km) */
+  .mp-bignum-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; }
+  .mp-bignum-row > .mp-bignum { padding: 0; }
+}

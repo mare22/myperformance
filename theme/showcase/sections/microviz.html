@@ -1,0 +1,371 @@
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Mikro-vizuali</span>
+  <h2>Mali grafikoni bez JavaScripta</h2>
+  <p>Čist CSS i SVG: sparkline u pločici, red stubića, kilometri u bojama zona, toplotne ćelije, luk i traka sa opsegom. Vrednost putuje kao <code class="sc-label">--mp-progress</code> (0-1), boja kao <code class="sc-label">data-tone</code>. Rastu sa pločicom, nemaju tekst koji se ne može kopirati.</p>
+</div>
+
+<div class="sc-sub">
+  <h3>Sparkline · <code class="sc-label">.mp-spark</code></h3>
+  <p>Inline SVG sa gradijentom u boji porodice i tačkom na poslednjoj vrednosti (<code class="sc-label">--x</code>/<code class="sc-label">--y</code>). Tempo je obrnut: više je brže. Opseg je traka iza linije; cilj isprekidana linija.</p>
+  <div class="mp-kpi-grid">
+    <div class="mp-kpi" data-tone="pace">
+      <span class="mp-kpi__label">Tempo</span>
+      <span class="mp-kpi__value mp-num">5:12<span class="mp-num__unit">/km</span></span>
+      <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04</span><span class="mp-delta__base">od proseka</span></span>
+      <span class="mp-spark" style="--x: 1; --y: 0.22; margin-top: 6px" role="img" aria-label="Tempo poslednjih 12 trčanja, brže">
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="mv-sp-pace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mp-spark__stop" data-stop="top"/><stop offset="1" class="mp-spark__stop" data-stop="bottom"/></linearGradient></defs>
+          <path class="mp-spark__area" fill="url(#mv-sp-pace)" d="M0 22 L9.1 28 L18.2 17.5 L27.3 25 L36.4 13 L45.5 19 L54.5 10 L63.6 16 L72.7 8.5 L81.8 13 L90.9 4 L100 7 V32 H0 Z"/>
+          <path class="mp-spark__line" d="M0 22 L9.1 28 L18.2 17.5 L27.3 25 L36.4 13 L45.5 19 L54.5 10 L63.6 16 L72.7 8.5 L81.8 13 L90.9 4 L100 7"/>
+        </svg>
+        <i class="mp-spark__dot"></i>
+      </span>
+    </div>
+    <div class="mp-kpi" data-tone="recovery">
+      <span class="mp-kpi__label">HRV</span>
+      <span class="mp-kpi__value mp-num">61<span class="mp-num__unit">ms</span></span>
+      <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 5</span><span class="mp-delta__base">od proseka 7 dana</span></span>
+      <span class="mp-spark" style="--x: 1; --y: 0.125; margin-top: 6px" role="img" aria-label="HRV poslednjih 12 dana, u opsegu">
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="mv-sp-hrv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mp-spark__stop" data-stop="top"/><stop offset="1" class="mp-spark__stop" data-stop="bottom"/></linearGradient></defs>
+          <rect class="mp-spark__band" x="0" y="8" width="100" height="12"/>
+          <path class="mp-spark__area" fill="url(#mv-sp-hrv)" d="M0 28 L9.1 22 L18.2 24 L27.3 16 L36.4 10 L45.5 18 L54.5 12 L63.6 6 L72.7 14 L81.8 14 L90.9 8 L100 4 V32 H0 Z"/>
+          <path class="mp-spark__line" d="M0 28 L9.1 22 L18.2 24 L27.3 16 L36.4 10 L45.5 18 L54.5 12 L63.6 6 L72.7 14 L81.8 14 L90.9 8 L100 4"/>
+        </svg>
+        <i class="mp-spark__dot"></i>
+      </span>
+    </div>
+    <div class="mp-kpi" data-tone="volume">
+      <span class="mp-kpi__label">Kilometraža</span>
+      <span class="mp-kpi__value mp-num">38,4<span class="mp-num__unit">km</span></span>
+      <span class="mp-delta" data-dir="down" data-tone="neutral"><span class="mp-delta__value">▼ 5,7</span><span class="mp-delta__base">od proseka 12 ned.</span></span>
+      <span class="mp-spark" style="--x: 1; --y: 0.66; margin-top: 6px" role="img" aria-label="Kilometraža poslednjih 12 nedelja">
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="mv-sp-vol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mp-spark__stop" data-stop="top"/><stop offset="1" class="mp-spark__stop" data-stop="bottom"/></linearGradient></defs>
+          <path class="mp-spark__goal" d="M0 8 H100"/>
+          <path class="mp-spark__area" fill="url(#mv-sp-vol)" d="M0 22.9 L9.1 17.7 L18.2 15.1 L27.3 28 L36.4 12.6 L45.5 9.1 L54.5 6.6 L63.6 19.4 L72.7 10 L81.8 7.4 L90.9 4 L100 21.1 V32 H0 Z"/>
+          <path class="mp-spark__line" d="M0 22.9 L9.1 17.7 L18.2 15.1 L27.3 28 L36.4 12.6 L45.5 9.1 L54.5 6.6 L63.6 19.4 L72.7 10 L81.8 7.4 L90.9 4 L100 21.1"/>
+        </svg>
+        <i class="mp-spark__dot"></i>
+      </span>
+    </div>
+    <div class="mp-kpi" data-tone="weight">
+      <span class="mp-kpi__label">Težina</span>
+      <span class="mp-kpi__value mp-num"><span class="mp-dash">—</span></span>
+      <span class="sc-note">nije mereno danas</span>
+      <span class="mp-spark" data-state="empty" style="margin-top: 6px" role="img" aria-label="Težina, nema novih merenja">
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="mv-sp-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mp-spark__stop" data-stop="top"/><stop offset="1" class="mp-spark__stop" data-stop="bottom"/></linearGradient></defs>
+          <path class="mp-spark__area" fill="url(#mv-sp-w)" d="M0 4 L9.1 6.8 L18.2 8.2 L27.3 11.1 L36.4 9.6 L45.5 15.3 L54.5 18.1 L63.6 19.5 L72.7 22.4 L81.8 25.2 L90.9 26.6 L100 28 V32 H0 Z"/>
+          <path class="mp-spark__line" d="M0 4 L9.1 6.8 L18.2 8.2 L27.3 11.1 L36.4 9.6 L45.5 15.3 L54.5 18.1 L63.6 19.5 L72.7 22.4 L81.8 25.2 L90.9 26.6 L100 28"/>
+        </svg>
+        <i class="mp-spark__dot"></i>
+      </span>
+    </div>
+  </div>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-specimen flex flex-col gap-3">
+      <span class="sc-label">data-size="sm" · u redu liste</span>
+      <a class="mp-row" href="#">
+        <span class="mp-icon-tile" data-tone="fitness" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-trend-up"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">Kondicija</span><span class="mp-row__sub">raste 6 nedelja</span></span>
+        <span class="mp-spark" data-size="sm" data-tone="fitness" style="--x: 1; --y: 0.125; width: 72px; flex: none" aria-hidden="true">
+          <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+            <defs><linearGradient id="mv-sp-fit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mp-spark__stop" data-stop="top"/><stop offset="1" class="mp-spark__stop" data-stop="bottom"/></linearGradient></defs>
+            <path class="mp-spark__area" fill="url(#mv-sp-fit)" d="M0 28 L9.1 26.5 L18.2 23.5 L27.3 22 L36.4 19 L45.5 17.5 L54.5 14.5 L63.6 13 L72.7 10 L81.8 8.5 L90.9 5.5 L100 4 V32 H0 Z"/>
+            <path class="mp-spark__line" d="M0 28 L9.1 26.5 L18.2 23.5 L27.3 22 L36.4 19 L45.5 17.5 L54.5 14.5 L63.6 13 L72.7 10 L81.8 8.5 L90.9 5.5 L100 4"/>
+          </svg>
+          <i class="mp-spark__dot"></i>
+        </span>
+        <span class="mp-row__trailing mp-num" data-tone="fitness">64</span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+    </div>
+    <div class="sc-specimen flex flex-col gap-3">
+      <span class="sc-label">data-size="lg" · hero</span>
+      <span class="mp-spark" data-size="lg" data-tone="weight" style="--x: 1; --y: 0.875" role="img" aria-label="Težina 60 dana, pada">
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="mv-sp-w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mp-spark__stop" data-stop="top"/><stop offset="1" class="mp-spark__stop" data-stop="bottom"/></linearGradient></defs>
+          <path class="mp-spark__area" fill="url(#mv-sp-w2)" d="M0 4 L9.1 6.8 L18.2 8.2 L27.3 11.1 L36.4 9.6 L45.5 15.3 L54.5 18.1 L63.6 19.5 L72.7 22.4 L81.8 25.2 L90.9 26.6 L100 28 V32 H0 Z"/>
+          <path class="mp-spark__line" d="M0 4 L9.1 6.8 L18.2 8.2 L27.3 11.1 L36.4 9.6 L45.5 15.3 L54.5 18.1 L63.6 19.5 L72.7 22.4 L81.8 25.2 L90.9 26.6 L100 28"/>
+        </svg>
+        <i class="mp-spark__dot"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Red stubića · <code class="sc-label">.mp-bars</code></h3>
+  <p>Oznaka, traka, vrednost. Današnji dan je limeta; cilj je crtica na traci (<code class="sc-label">data-goal</code> + <code class="sc-label">--mp-goal</code>); dan bez podatka ima crtu, ne praznu traku.</p>
+  <div class="sc-grid" data-min="280">
+    <article class="mp-card" data-tone="volume">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span>
+        <h3 class="mp-card__title">Ova nedelja</h3>
+        <span class="mp-card__window">38,4 od 50 km</span>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-bars" role="img" aria-label="Kilometri po danu ove nedelje">
+          <div class="mp-bars__row" data-goal style="--mp-progress: 0.52; --mp-goal: 0.5"><span class="mp-bars__label">Pon</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">8,3</span></div>
+          <div class="mp-bars__row" style="--mp-progress: 0"><span class="mp-bars__label">Uto</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">0</span></div>
+          <div class="mp-bars__row" data-goal style="--mp-progress: 0.75; --mp-goal: 0.62"><span class="mp-bars__label">Sre</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">12,0</span></div>
+          <div class="mp-bars__row" data-state="today" data-goal style="--mp-progress: 0.38; --mp-goal: 0.5"><span class="mp-bars__label">Čet</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">6,1</span></div>
+          <div class="mp-bars__row" data-state="empty"><span class="mp-bars__label">Pet</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value"><span class="mp-dash">—</span></span></div>
+          <div class="mp-bars__row" data-state="empty" data-goal style="--mp-goal: 1"><span class="mp-bars__label">Sub</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value"><span class="mp-dash">—</span></span></div>
+          <div class="mp-bars__row" data-state="empty"><span class="mp-bars__label">Ned</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value"><span class="mp-dash">—</span></span></div>
+        </div>
+      </div>
+    </article>
+    <article class="mp-card">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
+        <h3 class="mp-card__title">Serije po mišićima</h3>
+        <span class="mp-card__window">7 dana</span>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-bars" data-labels="wide" data-tone="strength" role="img" aria-label="Serije po mišićnoj grupi">
+          <div class="mp-bars__row" style="--mp-progress: 1"><span class="mp-bars__label">Noge</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">18</span></div>
+          <div class="mp-bars__row" style="--mp-progress: 0.67"><span class="mp-bars__label">Zadnja loža</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">12</span></div>
+          <div class="mp-bars__row" style="--mp-progress: 0.5"><span class="mp-bars__label">Leđa</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">9</span></div>
+          <div class="mp-bars__row" style="--mp-progress: 0.33"><span class="mp-bars__label">Trup</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">6</span></div>
+          <div class="mp-bars__row" style="--mp-progress: 0.17"><span class="mp-bars__label">Listovi</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">3</span></div>
+        </div>
+      </div>
+    </article>
+    <div class="sc-specimen flex flex-col gap-4">
+      <span class="sc-label">data-size="sm" · makroi u redu</span>
+      <div class="mp-bars" data-size="sm">
+        <div class="mp-bars__row" data-tone="protein" style="--mp-progress: 0.84"><span class="mp-bars__label">Prot.</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">138<span class="mp-num__unit">g</span></span></div>
+        <div class="mp-bars__row" data-tone="carbs" style="--mp-progress: 0.61"><span class="mp-bars__label">UH</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">146<span class="mp-num__unit">g</span></span></div>
+        <div class="mp-bars__row" data-tone="fat" style="--mp-progress: 0.7"><span class="mp-bars__label">Masti</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">52<span class="mp-num__unit">g</span></span></div>
+      </div>
+      <span class="sc-label">data-size="lg"</span>
+      <div class="mp-bars" data-size="lg" data-tone="kcal">
+        <div class="mp-bars__row" data-goal style="--mp-progress: 0.74; --mp-goal: 1"><span class="mp-bars__label">Uneto</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">1.586</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Kilometri u zonama · <code class="sc-label">.mp-splitbars</code></h3>
+  <p>Jedan stubić po kilometru: visina je brzina (brži je viši), boja je zona pulsa, tempo piše iznad. Najbrži svetli. Sa <code class="sc-label">data-dense</code> vrednosti se sklanjaju na telefonu.</p>
+  <div class="sc-grid" data-min="360">
+    <article class="mp-card" data-tone="pace">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-bar"/></svg></span>
+        <h3 class="mp-card__title">Kilometri</h3>
+        <span class="mp-card__window">Tempo · 12,0 km</span>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-splitbars" role="img" aria-label="Tempo po kilometru, 12 kilometara">
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-2" style="--mp-progress: .58"><span class="mp-splitbars__value">5:22</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">1</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-2" style="--mp-progress: .62"><span class="mp-splitbars__value">5:18</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">2</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .72"><span class="mp-splitbars__value">5:05</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">3</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .75"><span class="mp-splitbars__value">5:01</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">4</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .84"><span class="mp-splitbars__value">4:52</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">5</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .88"><span class="mp-splitbars__value">4:48</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">6</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .86"><span class="mp-splitbars__value">4:50</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">7</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .74"><span class="mp-splitbars__value">5:03</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">8</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .87"><span class="mp-splitbars__value">4:49</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">9</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .9"><span class="mp-splitbars__value">4:46</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">10</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-5" data-state="fastest" style="--mp-progress: 1"><span class="mp-splitbars__value">4:41</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">11</span></button>
+          <button type="button" class="mp-splitbars__bar" data-tone="zone-3" data-state="slowest" style="--mp-progress: .55"><span class="mp-splitbars__value">5:08</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">12</span></button>
+        </div>
+      </div>
+      <footer class="mp-card__footer">
+        <div class="mp-legend" data-size="sm">
+          <span class="mp-legend__item" data-tone="zone-2" data-shape="bar"><span class="mp-legend__dot"></span><span class="mp-legend__label">Z2</span></span>
+          <span class="mp-legend__item" data-tone="zone-3" data-shape="bar"><span class="mp-legend__dot"></span><span class="mp-legend__label">Z3</span></span>
+          <span class="mp-legend__item" data-tone="zone-4" data-shape="bar"><span class="mp-legend__dot"></span><span class="mp-legend__label">Z4</span></span>
+          <span class="mp-legend__item" data-tone="zone-5" data-shape="bar"><span class="mp-legend__dot"></span><span class="mp-legend__label">Z5</span></span>
+        </div>
+      </footer>
+    </article>
+    <div class="sc-specimen flex flex-col gap-4">
+      <span class="sc-label">data-size="sm" · u feedu (bez brojeva)</span>
+      <div class="mp-splitbars" data-size="sm" aria-hidden="true">
+        <span class="mp-splitbars__bar" data-tone="zone-2" style="--mp-progress: .58"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-2" style="--mp-progress: .62"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .72"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .75"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .84"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .88"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .86"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .74"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .87"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .9"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-5" data-state="fastest" style="--mp-progress: 1"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .55"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span>
+      </div>
+      <span class="sc-label">data-dense · polumaraton, 21 km</span>
+      <div class="mp-splitbars" data-dense role="img" aria-label="Tempo po kilometru, 21 kilometar">
+        <span class="mp-splitbars__bar" data-tone="zone-2" style="--mp-progress: .6"><span class="mp-splitbars__value">4:58</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">1</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .66"><span class="mp-splitbars__value">4:52</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .68"><span class="mp-splitbars__value">4:50</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">3</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .7"><span class="mp-splitbars__value">4:48</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .7"><span class="mp-splitbars__value">4:48</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">5</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .74"><span class="mp-splitbars__value">4:45</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .72"><span class="mp-splitbars__value">4:46</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">7</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .64"><span class="mp-splitbars__value">4:54</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .62"><span class="mp-splitbars__value">4:56</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">9</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .74"><span class="mp-splitbars__value">4:45</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .76"><span class="mp-splitbars__value">4:43</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">11</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .78"><span class="mp-splitbars__value">4:41</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .78"><span class="mp-splitbars__value">4:41</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">13</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .8"><span class="mp-splitbars__value">4:39</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .76"><span class="mp-splitbars__value">4:43</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">15</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .72"><span class="mp-splitbars__value">4:46</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .7"><span class="mp-splitbars__value">4:48</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">17</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-4" style="--mp-progress: .68"><span class="mp-splitbars__value">4:50</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-5" style="--mp-progress: .74"><span class="mp-splitbars__value">4:45</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">19</span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-5" style="--mp-progress: .84"><span class="mp-splitbars__value">4:36</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key"></span></span>
+        <span class="mp-splitbars__bar" data-tone="zone-5" data-state="fastest" style="--mp-progress: 1"><span class="mp-splitbars__value">4:21</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">21</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Toplotne ćelije · <code class="sc-label">.mp-heat</code></h3>
+  <p>Sedam kolona, nedelja po redu, jedna boja od tamne do pune. Danas ima limeta okvir; dan bez treninga je prazna ćelija; budući dan samo obris. Ćelija može da ispiše dan u mesecu.</p>
+  <div class="sc-grid" data-min="280">
+    <article class="mp-card" data-tone="fatigue">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-calendar-dots"/></svg></span>
+        <h3 class="mp-card__title">Opterećenje</h3>
+        <span class="mp-card__window">Novembar</span>
+      </header>
+      <div class="mp-card__body flex flex-col gap-3">
+        <div class="mp-heat" role="img" aria-label="Dnevno opterećenje u novembru">
+          <span class="mp-heat__head">P</span><span class="mp-heat__head">U</span><span class="mp-heat__head">S</span><span class="mp-heat__head">Č</span><span class="mp-heat__head">P</span><span class="mp-heat__head">S</span><span class="mp-heat__head">N</span>
+          <span class="mp-heat__cell" data-state="empty" aria-hidden="true"></span><span class="mp-heat__cell" data-state="empty" aria-hidden="true"></span><span class="mp-heat__cell" data-state="empty" aria-hidden="true"></span><span class="mp-heat__cell" data-state="empty" aria-hidden="true"></span><span class="mp-heat__cell" data-state="empty" aria-hidden="true"></span>
+          <span class="mp-heat__cell" style="--mp-progress: 0.9" title="sub 1. nov · 118">1</span><span class="mp-heat__cell" data-state="empty" title="ned 2. nov · odmor">2</span>
+          <span class="mp-heat__cell" style="--mp-progress: 0.3" title="pon 3. nov · 42">3</span><span class="mp-heat__cell" style="--mp-progress: 0.4" title="uto 4. nov · 51">4</span><span class="mp-heat__cell" style="--mp-progress: 0.75" title="sre 5. nov · 96">5</span><span class="mp-heat__cell" data-state="empty" title="čet 6. nov · odmor">6</span><span class="mp-heat__cell" style="--mp-progress: 0.35" title="pet 7. nov · 46">7</span><span class="mp-heat__cell" style="--mp-progress: 1" title="sub 8. nov · 132">8</span><span class="mp-heat__cell" data-state="empty" title="ned 9. nov · odmor">9</span>
+          <span class="mp-heat__cell" style="--mp-progress: 0.28" title="pon 10. nov · 38">10</span><span class="mp-heat__cell" style="--mp-progress: 0.6" title="uto 11. nov · 77">11</span><span class="mp-heat__cell" data-state="today" style="--mp-progress: 0.5" title="sre 12. nov · 64 · danas">12</span><span class="mp-heat__cell" data-state="future" title="čet 13. nov">13</span><span class="mp-heat__cell" data-state="future">14</span><span class="mp-heat__cell" data-state="future">15</span><span class="mp-heat__cell" data-state="future">16</span>
+          <span class="mp-heat__cell" data-state="future">17</span><span class="mp-heat__cell" data-state="future">18</span><span class="mp-heat__cell" data-state="future">19</span><span class="mp-heat__cell" data-state="future">20</span><span class="mp-heat__cell" data-state="future">21</span><span class="mp-heat__cell" data-state="future">22</span><span class="mp-heat__cell" data-state="future">23</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="sc-note">bez treninga · lagano · teško</span>
+          <span class="mp-heat-scale" aria-hidden="true"><span class="mp-heat-scale__step" style="--mp-progress: 0"></span><span class="mp-heat-scale__step" style="--mp-progress: .25"></span><span class="mp-heat-scale__step" style="--mp-progress: .5"></span><span class="mp-heat-scale__step" style="--mp-progress: .75"></span><span class="mp-heat-scale__step" style="--mp-progress: 1"></span></span>
+        </div>
+      </div>
+    </article>
+    <div class="sc-specimen flex flex-col gap-3">
+      <span class="sc-label">data-layout="weeks" · data-size="sm" · 16 nedelja u profilu</span>
+      <div class="mp-heat" data-layout="weeks" data-size="sm" data-tone="volume" role="img" aria-label="Trčanja u poslednjih 16 nedelja" id="mv-heat-weeks"></div>
+      <span class="sc-note">Dani idu naniže (pon-ned), nedelje udesno. Limeta: kilometri su tvoji.</span>
+    </div>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Luk · <code class="sc-label">.mp-gauge</code></h3>
+  <p>Luk od 240° sa <code class="sc-label">--mp-progress</code>; ciljni opseg kao tanji spoljni luk (<code class="sc-label">--mp-band-lo/hi</code>). Broj je u Space Grotesku, ispod njega reč. Bez boje presude: luk je u boji porodice bez obzira na vrednost.</p>
+  <div class="sc-row items-end">
+    <div class="sc-specimen flex flex-col items-center gap-2">
+      <span class="mp-gauge" data-tone="form" data-size="sm" style="--mp-progress: 0.64" role="img" aria-label="Spremnost 64 od 100">
+        <svg viewBox="0 0 100 80" aria-hidden="true"><path class="mp-gauge__track" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/><path class="mp-gauge__fill" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/></svg>
+        <span class="mp-gauge__label"><span class="mp-gauge__value mp-num">64</span></span>
+      </span>
+      <span class="sc-label">sm · 84</span>
+    </div>
+    <div class="sc-specimen flex flex-col items-center gap-2">
+      <span class="mp-gauge" data-tone="form" data-size="md" style="--mp-progress: 0.64; --mp-band-lo: 0.55; --mp-band-hi: 0.8" role="img" aria-label="Spremnost 64 od 100, u opsegu 55 do 80">
+        <svg viewBox="0 0 100 80" aria-hidden="true"><path class="mp-gauge__band" d="M9.3 73.5 A47 47 0 1 1 90.7 73.5" pathLength="100"/><path class="mp-gauge__track" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/><path class="mp-gauge__fill" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/></svg>
+        <span class="mp-gauge__label"><span class="mp-gauge__value mp-num">64</span><span class="mp-gauge__sub">spremnost</span></span>
+        <span class="mp-gauge__min">0</span><span class="mp-gauge__max">100</span>
+      </span>
+      <span class="sc-label">md · 120 · sa opsegom</span>
+    </div>
+    <div class="sc-specimen flex flex-col items-center gap-2">
+      <span class="mp-gauge" data-tone="kcal" data-size="lg" style="--mp-progress: 0.74" role="img" aria-label="1.586 od 2.137 kcal">
+        <svg viewBox="0 0 100 80" aria-hidden="true"><path class="mp-gauge__track" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/><path class="mp-gauge__fill" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/></svg>
+        <span class="mp-gauge__label"><span class="mp-gauge__value mp-num">551</span><span class="mp-gauge__sub">kcal ostalo</span></span>
+        <span class="mp-gauge__min">0</span><span class="mp-gauge__max">2.137</span>
+      </span>
+      <span class="sc-label">lg · 168</span>
+    </div>
+    <div class="sc-specimen flex flex-col items-center gap-2">
+      <span class="mp-gauge" data-tone="recovery" data-size="md" style="--mp-progress: 1" role="img" aria-label="San 8:12 od cilja 7:30, preko cilja">
+        <svg viewBox="0 0 100 80" aria-hidden="true"><path class="mp-gauge__track" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/><path class="mp-gauge__fill" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/></svg>
+        <span class="mp-gauge__label"><span class="mp-gauge__value mp-num">8:12</span><span class="mp-gauge__sub">preko cilja</span></span>
+      </span>
+      <span class="sc-label">preko cilja 7:30 · pun luk, reči</span>
+    </div>
+    <div class="sc-specimen flex flex-col items-center gap-2">
+      <span class="mp-gauge" data-tone="form" data-size="md" data-state="empty" style="--mp-progress: 0" role="img" aria-label="Spremnost nije izračunata">
+        <svg viewBox="0 0 100 80" aria-hidden="true"><path class="mp-gauge__track" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/><path class="mp-gauge__fill" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/></svg>
+        <span class="mp-gauge__label"><span class="mp-gauge__value mp-num"><span class="mp-dash">—</span></span><span class="mp-gauge__sub">bez prijave</span></span>
+      </span>
+      <span class="sc-label">data-state="empty"</span>
+    </div>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Traka sa opsegom · <code class="sc-label">.mp-band</code></h3>
+  <p>Gde je vrednost u odnosu na tvoj normalan opseg: traka, osvetljen deo za opseg, marker za danas. Krajevi skale pišu jedinicu; reč u boji porodice kaže gde je, nikad crveno.</p>
+  <div class="sc-grid" data-min="280">
+    <article class="mp-card" data-tone="recovery">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-moon-stars"/></svg></span>
+        <h3 class="mp-card__title">Oporavak</h3>
+        <span class="mp-card__window">Jutros</span>
+      </header>
+      <div class="mp-card__body flex flex-col gap-5">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-baseline justify-between gap-3"><span class="mp-kpi__label">HRV</span><span class="mp-num text-num-sm">58<span class="mp-num__unit">ms</span></span></div>
+          <div class="mp-band" style="--mp-band-lo: 0.2; --mp-band-hi: 0.6; --mp-progress: 0.45" role="img" aria-label="HRV 58 ms, u opsegu 48 do 64">
+            <span class="mp-band__track"><span class="mp-band__range"></span><span class="mp-band__marker"></span></span>
+            <span class="mp-band__scale"><span>40 ms</span><span class="mp-band__note">u tvom opsegu 48–64</span><span>80 ms</span></span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-baseline justify-between gap-3"><span class="mp-kpi__label">Puls u miru</span><span class="mp-num text-num-sm">57<span class="mp-num__unit">otk/min</span></span></div>
+          <div class="mp-band" style="--mp-band-lo: 0.25; --mp-band-hi: 0.55; --mp-progress: 0.7" role="img" aria-label="Puls u miru 57, iznad opsega 49 do 55">
+            <span class="mp-band__track"><span class="mp-band__range"></span><span class="mp-band__marker"></span></span>
+            <span class="mp-band__scale"><span>44</span><span class="mp-band__note">2 iznad tvog opsega</span><span>64</span></span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-baseline justify-between gap-3"><span class="mp-kpi__label">San</span><span class="mp-num text-num-sm"><span class="mp-dash">—</span></span></div>
+          <div class="mp-band" data-state="empty" style="--mp-band-lo: 0.5; --mp-band-hi: 0.8" role="img" aria-label="San, nema podatka">
+            <span class="mp-band__track"><span class="mp-band__range"></span><span class="mp-band__marker"></span></span>
+            <span class="mp-band__scale"><span>5 h</span><span class="mp-band__note">sat nije sinhronizovan</span><span>10 h</span></span>
+          </div>
+        </div>
+      </div>
+    </article>
+    <div class="sc-specimen flex flex-col gap-5">
+      <span class="sc-label">data-size="lg" · težina prema ciljnom opsegu</span>
+      <div class="mp-band" data-size="lg" data-tone="weight" style="--mp-band-lo: 0.3; --mp-band-hi: 0.5; --mp-progress: 0.58" role="img" aria-label="Težina 73,4 kg, 0,4 iznad cilja 71 do 73">
+        <span class="mp-band__track"><span class="mp-band__range"></span><span class="mp-band__marker"></span></span>
+        <span class="mp-band__scale"><span>68 kg</span><span class="mp-band__note">0,4 kg do ciljnog opsega</span><span>78 kg</span></span>
+      </div>
+      <span class="sc-label">data-size="sm" · u redu liste</span>
+      <div class="mp-band" data-size="sm" data-tone="form" style="--mp-band-lo: 0.4; --mp-band-hi: 0.7; --mp-progress: 0.55" role="img" aria-label="Svežina u opsegu">
+        <span class="mp-band__track"><span class="mp-band__range"></span><span class="mp-band__marker"></span></span>
+        <span class="mp-band__scale"><span>−30</span><span class="mp-band__note">svež</span><span>+20</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* Only fills the 16-week heat grid (112 cells) so the partial stays readable; the markup is the same as above. */
+  var el = document.getElementById('mv-heat-weeks'); if (!el) return;
+  var s = 11, r = function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+  var html = '';
+  for (var i = 0; i < 112; i++) {
+    var wd = i % 7, v = wd === 6 ? null : wd === 5 ? 0.75 + r() * 0.25 : wd === 2 ? 0.5 + r() * 0.3 : r() < 0.3 ? null : 0.2 + r() * 0.3;
+    if (i > 108) html += '<span class="mp-heat__cell" data-state="future"></span>';
+    else if (i === 108) html += '<span class="mp-heat__cell" data-state="today" style="--mp-progress: 0.5"></span>';
+    else if (v == null) html += '<span class="mp-heat__cell" data-state="empty"></span>';
+    else html += '<span class="mp-heat__cell" style="--mp-progress: ' + v.toFixed(2) + '"></span>';
+  }
+  el.innerHTML = html;
+})();
+</script>

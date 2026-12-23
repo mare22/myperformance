@@ -1,0 +1,222 @@
+<!-- Actions: buttons, button group, FAB, link. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Dugmad</span>
+  <h2>Jedna primarna radnja po ekranu</h2>
+  <p>Primarno dugme svetli lime i jedino je koje svetli. Sekundarno je podignuta površina, ghost se pojavi tek na prelazu, danger služi samo brisanju - nikad za ocenu podatka.</p>
+</div>
+
+<!-- ============ VARIANTS ============ -->
+<div class="sc-sub">
+  <h3>Varijante</h3>
+  <p><span class="sc-kbd">data-variant="primary | secondary | ghost | danger | soft"</span> - bez atributa je secondary.</p>
+  <div class="sc-specimen">
+    <div class="sc-row">
+      <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-play"/></svg><span class="mp-btn__label">Započni trening</span></button>
+      <button class="mp-btn" data-variant="secondary"><span class="mp-btn__label">Sačuvaj kao nacrt</span></button>
+      <button class="mp-btn" data-variant="ghost"><span class="mp-btn__label">Otkaži</span></button>
+      <button class="mp-btn" data-variant="soft"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-share-network"/></svg><span class="mp-btn__label">Podeli</span></button>
+      <button class="mp-btn" data-variant="danger"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg><span class="mp-btn__label">Obriši trening</span></button>
+    </div>
+  </div>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:12px">soft prati data-tone</div>
+      <div class="sc-row">
+        <button class="mp-btn" data-variant="soft" data-tone="fitness"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trend-up"/></svg><span class="mp-btn__label">Kondicija</span></button>
+        <button class="mp-btn" data-variant="soft" data-tone="recovery"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-moon-stars"/></svg><span class="mp-btn__label">Oporavak</span></button>
+        <button class="mp-btn" data-variant="soft" data-tone="coach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg><span class="mp-btn__label">Pitaj trenera</span></button>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:12px">ghost prati data-tone</div>
+      <div class="sc-row">
+        <button class="mp-btn" data-variant="ghost" data-tone="hr"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-heartbeat"/></svg><span class="mp-btn__label">Puls</span></button>
+        <button class="mp-btn" data-variant="ghost" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-fire"/></svg><span class="mp-btn__label">Kalorije</span></button>
+        <button class="mp-btn" data-variant="ghost" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-barbell"/></svg><span class="mp-btn__label">Snaga</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SIZES ============ -->
+<div class="sc-sub">
+  <h3>Veličine</h3>
+  <p><span class="sc-kbd">data-size="sm | md | lg"</span> - 36 / 44 / 52 px. <strong>sm</strong> je 36 px samo za miš; na dodir ostaje 44 px sa manjim slovima. <span class="sc-kbd">data-block</span> zauzima celu širinu.</p>
+  <div class="sc-specimen">
+    <div class="sc-row">
+      <button class="mp-btn" data-variant="primary" data-size="sm"><span class="mp-btn__label">Sačuvaj</span></button>
+      <button class="mp-btn" data-variant="primary" data-size="md"><span class="mp-btn__label">Sačuvaj</span></button>
+      <button class="mp-btn" data-variant="primary" data-size="lg"><span class="mp-btn__label">Sačuvaj</span></button>
+      <button class="mp-btn" data-variant="secondary" data-size="sm"><span class="mp-btn__label">Uredi</span></button>
+      <button class="mp-btn" data-variant="secondary" data-size="md"><span class="mp-btn__label">Uredi</span></button>
+      <button class="mp-btn" data-variant="secondary" data-size="lg"><span class="mp-btn__label">Uredi</span></button>
+    </div>
+    <div class="sc-row" style="margin-top:12px">
+      <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Detalji</span></button>
+      <button class="mp-btn" data-variant="ghost" data-size="md"><span class="mp-btn__label">Detalji</span></button>
+      <button class="mp-btn" data-variant="ghost" data-size="lg"><span class="mp-btn__label">Detalji</span></button>
+      <button class="mp-btn" data-variant="soft" data-size="sm"><span class="mp-btn__label">Podeli</span></button>
+      <button class="mp-btn" data-variant="soft" data-size="md"><span class="mp-btn__label">Podeli</span></button>
+      <button class="mp-btn" data-variant="soft" data-size="lg"><span class="mp-btn__label">Podeli</span></button>
+    </div>
+  </div>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:12px">data-block · dno sheet-a ili forme</div>
+      <div class="flex flex-col gap-2">
+        <button class="mp-btn" data-variant="primary" data-size="lg" data-block><span class="mp-btn__label">Upiši obrok · <span class="mp-num">612</span>&nbsp;kcal</span></button>
+        <button class="mp-btn" data-variant="ghost" data-block><span class="mp-btn__label">Ne sada</span></button>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:12px">dva dugmeta u redu · primarno desno</div>
+      <div class="flex gap-2">
+        <button class="mp-btn" data-variant="secondary" data-block><span class="mp-btn__label">Nazad</span></button>
+        <button class="mp-btn" data-variant="primary" data-block><span class="mp-btn__label">Dalje</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-arrow-right"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STATES ============ -->
+<div class="sc-sub">
+  <h3>Stanja</h3>
+  <p>Prelaz, pritisak, fokus (prsten iz osnove), onemogućeno i učitavanje. Učitavanje: <span class="sc-kbd">data-state="loading"</span> + <span class="sc-kbd">.mp-spinner</span> pre teksta koji kaže šta se dešava.</p>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">normalno</div><button class="mp-btn" data-variant="primary"><span class="mp-btn__label">Sačuvaj</span></button></div>
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">:disabled</div><button class="mp-btn" data-variant="primary" disabled><span class="mp-btn__label">Sačuvaj</span></button></div>
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">data-state="loading"</div><button class="mp-btn" data-variant="primary" data-state="loading" aria-busy="true"><span class="mp-spinner" aria-hidden="true"></span><span class="mp-btn__label">Čuvam…</span></button></div>
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">loading · secondary</div><button class="mp-btn" data-variant="secondary" data-state="loading" aria-busy="true"><span class="mp-spinner" aria-hidden="true"></span><span class="mp-btn__label">Sinhronizujem…</span></button></div>
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">secondary :disabled</div><button class="mp-btn" data-variant="secondary" disabled><span class="mp-btn__label">Uredi</span></button></div>
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">ghost :disabled</div><button class="mp-btn" data-variant="ghost" disabled><span class="mp-btn__label">Otkaži</span></button></div>
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">danger :disabled</div><button class="mp-btn" data-variant="danger" disabled><span class="mp-btn__label">Obriši</span></button></div>
+    <div class="sc-specimen"><div class="sc-label" style="margin-bottom:10px">sa brojem</div><button class="mp-btn" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-funnel"/></svg><span class="mp-btn__label">Filteri</span><span class="mp-count">3</span></button></div>
+  </div>
+</div>
+
+<!-- ============ ICON-ONLY ============ -->
+<div class="sc-sub">
+  <h3>Samo ikona</h3>
+  <p>Jedno <span class="sc-kbd">.mp-icon</span> dete + <span class="sc-kbd">aria-label</span> = kvadrat. Ovo je dugme u zaglavlju kartice, u traci alata i uz polje.</p>
+  <div class="sc-specimen">
+    <div class="sc-row">
+      <button class="mp-btn" data-variant="primary" aria-label="Dodaj"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+      <button class="mp-btn" data-variant="secondary" aria-label="Kalendar"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg></button>
+      <button class="mp-btn" data-variant="ghost" aria-label="Još opcija"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-dots-three"/></svg></button>
+      <button class="mp-btn" data-variant="soft" aria-label="Podeli"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-share-network"/></svg></button>
+      <button class="mp-btn" data-variant="danger" aria-label="Obriši"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button>
+      <span class="sc-label">·</span>
+      <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Detalji"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+      <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Šta je ovo"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-info"/></svg></button>
+      <button class="mp-btn" data-variant="secondary" data-size="sm" aria-label="Uredi"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-simple"/></svg></button>
+      <button class="mp-btn" data-variant="secondary" data-size="lg" aria-label="Kamera"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-camera"/></svg></button>
+      <span class="sc-label">·</span>
+      <span class="relative inline-flex"><button class="mp-btn" data-variant="ghost" aria-label="Obaveštenja, 2 nova"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-bell"/></svg></button><span class="mp-count" data-attached>2</span></span>
+      <span class="relative inline-flex"><button class="mp-btn" data-variant="ghost" aria-label="Trener, nova poruka"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg></button><span class="mp-count" data-attached data-variant="dot" data-tone="coach"></span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GROUP ============ -->
+<div class="sc-sub">
+  <h3>Grupa dugmadi</h3>
+  <p><span class="sc-kbd">.mp-btn-group</span> spaja sekundarna dugmad; izbor je <span class="sc-kbd">aria-pressed</span>. Za prebacivanje prikaza unutar kartice koristi segmented kontrolu iz formi.</p>
+  <div class="sc-specimen">
+    <div class="sc-row">
+      <div class="mp-btn-group" role="group" aria-label="Period">
+        <button class="mp-btn" data-size="sm" aria-pressed="false"><span class="mp-btn__label">7 d</span></button>
+        <button class="mp-btn" data-size="sm" aria-pressed="true"><span class="mp-btn__label">28 d</span></button>
+        <button class="mp-btn" data-size="sm" aria-pressed="false"><span class="mp-btn__label">90 d</span></button>
+        <button class="mp-btn" data-size="sm" aria-pressed="false"><span class="mp-btn__label">1 g</span></button>
+      </div>
+      <div class="mp-btn-group" role="group" aria-label="Nedelja">
+        <button class="mp-btn" aria-label="Prethodna nedelja"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></button>
+        <button class="mp-btn"><span class="mp-btn__label">10. – 16. nov</span></button>
+        <button class="mp-btn" aria-label="Sledeća nedelja"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+      </div>
+    </div>
+    <div class="mp-btn-group" role="group" aria-label="Jedinice" data-block style="margin-top:12px">
+      <button class="mp-btn" aria-pressed="true"><span class="mp-btn__label">km</span></button>
+      <button class="mp-btn" aria-pressed="false"><span class="mp-btn__label">mi</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FAB ============ -->
+<div class="sc-sub">
+  <h3>Plutajuće dugme</h3>
+  <p><span class="sc-kbd">.mp-fab</span> je 56 px, lime, jedino svetli; stoji iznad tab bara na telefonu i u uglu na desktopu. <span class="sc-kbd">data-variant="extended"</span> nosi reč. Ovde je prikazano statično.</p>
+  <div class="sc-specimen" data-on="canvas">
+    <div class="sc-row">
+      <button class="mp-fab static" aria-label="Upiši obrok"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+      <button class="mp-fab static" data-variant="extended"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-fork-knife"/></svg>Upiši obrok</button>
+      <button class="mp-fab static" data-variant="extended" data-tone="coach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-chat-circle"/></svg>Pitaj trenera</button>
+      <button class="mp-fab static" aria-label="Novi trening" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-barbell"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ACTION BAR ============ -->
+<div class="sc-sub">
+  <h3>Traka za čuvanje</h3>
+  <p><span class="sc-kbd">.mp-actionbar</span> je lepljivo dno dugačke forme (jutarnji unos): staklena traka iznad tab bara, sa redom stanja levo (<span class="sc-kbd">__status</span>, <span class="sc-kbd">data-tone</span> boji ikonicu) i dugmetom desno. Ovde je prikazana statično.</p>
+  <div class="sc-grid" data-min="320">
+    <div class="sc-specimen" data-on="canvas">
+      <div class="mp-actionbar static m-0">
+        <span class="mp-actionbar__status">3 od 5 odgovoreno</span>
+        <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg><span class="mp-btn__label">Sačuvaj</span></button>
+      </div>
+    </div>
+    <div class="sc-specimen" data-on="canvas">
+      <div class="mp-actionbar static m-0">
+        <span class="mp-actionbar__status" data-tone="info" role="status"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-cloud-slash"/></svg>Sačuvano, poslaće se kad bude signala</span>
+        <button class="mp-btn" data-variant="secondary"><span class="mp-btn__label">Gotovo</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LINK ============ -->
+<div class="sc-sub">
+  <h3>Veza u tekstu</h3>
+  <p><span class="sc-kbd">.mp-link</span> za „vidi sve“, „promeni“ i slične radnje u rečenici. Strelica na kraju se pomeri na prelaz.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <p>Ove nedelje si istrčao <span class="mp-num" style="font-size:var(--text-num-sm)">42,2</span> km. <a class="mp-link" href="#">Vidi sve treninge<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-arrow-right"/></svg></a></p>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-row">
+        <a class="mp-link" href="#">Vidi sve</a>
+        <a class="mp-link" href="#" data-variant="muted">Promeni cilj</a>
+        <a class="mp-link" href="#" data-tone="coach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Objasni mi</a>
+        <button class="mp-link" data-variant="danger">Odjavi se</button>
+        <a class="mp-link" aria-disabled="true">Nedostupno</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ IN CONTEXT ============ -->
+<div class="sc-sub">
+  <h3>U kontekstu</h3>
+  <p>Kraj treninga: jedna primarna radnja, sekundarna pored nje, ghost za sve ostalo.</p>
+  <div class="sc-specimen" style="max-width:420px">
+    <div class="flex items-center gap-3" style="margin-bottom:16px">
+      <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span>
+      <div class="flex-1 min-w-0">
+        <div style="font-weight:700">Lagano trčanje</div>
+        <div style="font-size:var(--text-caption);color:var(--text-3)">Danas · 7:42 · kej</div>
+      </div>
+      <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Još opcija"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-dots-three"/></svg></button>
+    </div>
+    <div class="flex items-baseline gap-3" style="margin-bottom:18px">
+      <span class="mp-num" style="font-size:var(--text-num-xl);line-height:1">12,4<span class="mp-num__unit">km</span></span>
+      <span class="mp-num" style="font-size:var(--text-num);color:var(--text-2)">5:12<span class="mp-num__unit">/km</span></span>
+    </div>
+    <div class="flex gap-2">
+      <button class="mp-btn" data-variant="secondary" aria-label="Podeli"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-share-network"/></svg></button>
+      <button class="mp-btn" data-variant="secondary" data-block><span class="mp-btn__label">Oceni napor</span></button>
+      <button class="mp-btn" data-variant="primary" data-block><span class="mp-btn__label">Sačuvaj</span></button>
+    </div>
+  </div>
+</div>

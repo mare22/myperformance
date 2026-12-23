@@ -1,0 +1,295 @@
+<!-- Foundations: the colour system, type, radii, elevation, spacing, motion. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Osnove</span>
+  <h2>Boja koja nešto znači, brojevi koji se vide iz daljine</h2>
+  <p>Tamna podloga u tri koraka dubine, jedan lime akcenat za ono što je tvoje, i po jedna boja za svaku porodicu metrika - ista na grafikonu, pločici i isticanju, na svakom ekranu.</p>
+</div>
+
+<!-- ============ SURFACES ============ -->
+<div class="sc-sub">
+  <h3>Površine i dubina</h3>
+  <p>Svaki korak je jedan nivo bliže oku. Kartica na platnu, pločica u kartici, dugme na pločici - nikad obrnuto.</p>
+  <div class="sc-specimen" data-on="canvas" style="padding: 24px">
+    <div class="sc-label" style="margin-bottom: 12px">surface-0 · platno</div>
+    <div class="sc-specimen" style="box-shadow: var(--shadow-2)">
+      <div class="sc-label" style="margin-bottom: 12px">surface-1 · kartica</div>
+      <div class="sc-specimen" data-on="inset" style="border-radius: var(--radius-md)">
+        <div class="sc-label" style="margin-bottom: 12px">surface-inset · udubljenje u kartici</div>
+        <div class="sc-row">
+          <span style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border-2);font-weight:600">surface-2 · podignuto</span>
+          <span style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:var(--radius-sm);background:var(--surface-3);border:1px solid var(--border-2);font-weight:600">surface-3 · pritisnuto</span>
+          <span style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:var(--radius-sm);background:var(--accent);color:var(--text-on-accent);font-weight:700;box-shadow:var(--glow-accent)">accent</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sc-grid">
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-0)"></div><span class="sc-swatch__name">surface-0</span><span class="sc-swatch__val">#0A0C10 · platno</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-inset)"></div><span class="sc-swatch__name">surface-inset</span><span class="sc-swatch__val">#0F1217 · udubljenje</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-1)"></div><span class="sc-swatch__name">surface-1</span><span class="sc-swatch__val">#13161C · kartica</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-2)"></div><span class="sc-swatch__name">surface-2</span><span class="sc-swatch__val">#1A1E26 · podignuto</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-3)"></div><span class="sc-swatch__name">surface-3</span><span class="sc-swatch__val">#232834 · pritisnuto</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-1);border:1px solid var(--border-1)"></div><span class="sc-swatch__name">border-1</span><span class="sc-swatch__val">#252A33 · tanka linija</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-1);border:1px solid var(--border-2)"></div><span class="sc-swatch__name">border-2</span><span class="sc-swatch__val">#333944 · jaka ivica</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-1);border:1px dashed var(--border-3)"></div><span class="sc-swatch__name">border-3</span><span class="sc-swatch__val">#4A5160 · isprekidano</span></div>
+  </div>
+</div>
+
+<!-- ============ TEXT ============ -->
+<div class="sc-sub">
+  <h3>Tekst u tri sloja</h3>
+  <p>Primarni za ono što se čita, sekundarni za oznake, tercijarni za sitnice. Nedostajući podatak je crta u onemogućenom sloju, nikad nula.</p>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-specimen"><div style="font-size:var(--text-title);font-weight:700;color:var(--text-1)">Dobro jutro</div><span class="sc-label">text-1 · #F3F5F8 · 16,6:1</span></div>
+    <div class="sc-specimen"><div style="font-size:var(--text-title);font-weight:600;color:var(--text-2)">Od proseka 28 dana</div><span class="sc-label">text-2 · #A7AFBC · 8,2:1</span></div>
+    <div class="sc-specimen"><div style="font-size:var(--text-title);font-weight:600;color:var(--text-3)">Sinhronizovano u 7:42</div><span class="sc-label">text-3 · #7E8796 · 5,0:1</span></div>
+    <div class="sc-specimen"><div class="mp-num" style="font-size:var(--text-title);color:var(--text-disabled)">—</div><span class="sc-label">text-disabled · nedostaje · nikad 0</span></div>
+    <div class="sc-specimen" style="background:var(--accent)"><div style="font-size:var(--text-title);font-weight:700;color:var(--text-on-accent)">Sačuvaj</div><span class="sc-label" style="color:var(--text-on-accent);opacity:.7">text-on-accent · #0A0C10</span></div>
+    <div class="sc-specimen"><div style="font-size:var(--text-title);font-weight:700;color:var(--accent-text)">Vidi sve</div><span class="sc-label">accent-text · link</span></div>
+  </div>
+</div>
+
+<!-- ============ ACCENT ============ -->
+<div class="sc-sub">
+  <h3>Akcenat</h3>
+  <p>Lime je ono što je tvoje: primarna radnja, današnji dan, kilometri. Ne boji ekran - bljesne tamo gde treba.</p>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--accent)"></div><span class="sc-swatch__name">accent</span><span class="sc-swatch__val">#C8F135</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--accent-hover)"></div><span class="sc-swatch__name">accent-hover</span><span class="sc-swatch__val">#DBFF6B</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--accent-pressed)"></div><span class="sc-swatch__name">accent-pressed</span><span class="sc-swatch__val">#9BC21A</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--accent-soft)"></div><span class="sc-swatch__name">accent-soft</span><span class="sc-swatch__val">14&nbsp;% · pločica, selekcija</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--accent-soft-2)"></div><span class="sc-swatch__name">accent-soft-2</span><span class="sc-swatch__val">26&nbsp;% · aktivno</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--gradient-hero)"></div><span class="sc-swatch__name">gradient-hero</span><span class="sc-swatch__val">hero kartica</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--gradient-accent)"></div><span class="sc-swatch__name">gradient-accent</span><span class="sc-swatch__val">primarno dugme</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--surface-0);background-image:var(--gradient-aurora)"></div><span class="sc-swatch__name">gradient-aurora</span><span class="sc-swatch__val">prijava, hero</span></div>
+  </div>
+</div>
+
+<!-- ============ METRIC FAMILIES ============ -->
+<div class="sc-sub">
+  <h3>Porodice metrika</h3>
+  <p>Jedna boja po porodici: linija na grafikonu, pločica sa ikonicom i isticanje - isto na svakom ekranu. <span class="sc-kbd">data-tone="fitness"</span> na bilo kom elementu i sve u njemu dobija tu boju.</p>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-specimen" data-tone="volume" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-path"/></svg></span><div style="min-width:0"><div style="font-weight:600">Kilometraža</div><span class="sc-label">volume · #C8F135</span></div></div>
+    <div class="sc-specimen" data-tone="pace" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-gauge"/></svg></span><div style="min-width:0"><div style="font-weight:600">Tempo i brzina</div><span class="sc-label">pace · #22D3EE</span></div></div>
+    <div class="sc-specimen" data-tone="hr" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-heartbeat"/></svg></span><div style="min-width:0"><div style="font-weight:600">Puls</div><span class="sc-label">hr · #FB7185</span></div></div>
+    <div class="sc-specimen" data-tone="climb" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-mountains"/></svg></span><div style="min-width:0"><div style="font-weight:600">Uspon</div><span class="sc-label">climb · #34D399</span></div></div>
+    <div class="sc-specimen" data-tone="time" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-timer"/></svg></span><div style="min-width:0"><div style="font-weight:600">Vreme</div><span class="sc-label">time · #CBD5E1</span></div></div>
+    <div class="sc-specimen" data-tone="fitness" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-trend-up"/></svg></span><div style="min-width:0"><div style="font-weight:600">Kondicija</div><span class="sc-label">fitness · #FF8A2A</span></div></div>
+    <div class="sc-specimen" data-tone="fatigue" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-lightning"/></svg></span><div style="min-width:0"><div style="font-weight:600">Umor i opterećenje</div><span class="sc-label">fatigue · #F472B6</span></div></div>
+    <div class="sc-specimen" data-tone="form" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-battery-charging"/></svg></span><div style="min-width:0"><div style="font-weight:600">Svežina</div><span class="sc-label">form · #60A5FA</span></div></div>
+    <div class="sc-specimen" data-tone="prediction" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-flag-checkered"/></svg></span><div style="min-width:0"><div style="font-weight:600">Predikcija trke</div><span class="sc-label">prediction · #818CF8</span></div></div>
+    <div class="sc-specimen" data-tone="recovery" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-moon-stars"/></svg></span><div style="min-width:0"><div style="font-weight:600">San i oporavak</div><span class="sc-label">recovery · #2DD4BF</span></div></div>
+    <div class="sc-specimen" data-tone="kcal" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-fire"/></svg></span><div style="min-width:0"><div style="font-weight:600">Kalorije</div><span class="sc-label">kcal · #FBBF24</span></div></div>
+    <div class="sc-specimen" data-tone="weight" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-scales"/></svg></span><div style="min-width:0"><div style="font-weight:600">Težina</div><span class="sc-label">weight · #E879F9</span></div></div>
+    <div class="sc-specimen" data-tone="strength" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-barbell"/></svg></span><div style="min-width:0"><div style="font-weight:600">Snaga</div><span class="sc-label">strength · #A78BFA</span></div></div>
+    <div class="sc-specimen" data-tone="coach" style="display:flex;gap:14px;align-items:center"><span class="mp-icon-tile"><svg class="mp-icon"><use href="#ph-duotone-chat-circle-dots"/></svg></span><div style="min-width:0"><div style="font-weight:600">Trener</div><span class="sc-label">coach · #8B9CFF</span></div></div>
+  </div>
+
+  <!-- the same family on a tile, a line and a number -->
+  <div class="sc-grid" data-min="280" style="margin-top:8px">
+    <div class="sc-specimen" data-tone="fitness" style="background:var(--gradient-tone)">
+      <div style="display:flex;align-items:center;gap:12px"><span class="mp-icon-tile" data-size="sm"><svg class="mp-icon"><use href="#ph-duotone-trend-up"/></svg></span><span style="font-weight:600;flex:1">Kondicija</span><span class="sc-label">Prošli mesec</span></div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin-top:14px"><span class="mp-num" style="font-size:var(--text-num-xl);line-height:1">64</span><span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--better) 16%,transparent);color:var(--better);font-weight:600;font-size:var(--text-label)">▲ 6 od proseka 28 dana</span></div>
+      <svg viewBox="0 0 280 56" style="width:100%;height:56px;margin-top:12px;overflow:visible" aria-hidden="true"><defs><linearGradient id="f-fit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tone)" stop-opacity=".35"/><stop offset="1" stop-color="var(--tone)" stop-opacity="0"/></linearGradient></defs><path d="M0 44 C30 42 50 38 80 36 S130 30 160 26 S220 14 280 10 L280 56 L0 56 Z" fill="url(#f-fit)"/><path d="M0 44 C30 42 50 38 80 36 S130 30 160 26 S220 14 280 10" fill="none" stroke="var(--tone)" stroke-width="2.5" stroke-linecap="round"/><circle cx="280" cy="10" r="8" fill="var(--tone)" opacity=".25"/><circle cx="280" cy="10" r="4" fill="var(--tone)"/></svg>
+    </div>
+    <div class="sc-specimen" data-tone="recovery" style="background:var(--gradient-tone)">
+      <div style="display:flex;align-items:center;gap:12px"><span class="mp-icon-tile" data-size="sm"><svg class="mp-icon"><use href="#ph-duotone-moon-stars"/></svg></span><span style="font-weight:600;flex:1">San</span><span class="sc-label">Noćas</span></div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin-top:14px"><span class="mp-num" style="font-size:var(--text-num-xl);line-height:1">7:51</span><span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--status-ok) 16%,transparent);color:var(--status-ok);font-weight:600;font-size:var(--text-label)">U opsegu</span></div>
+      <svg viewBox="0 0 280 56" style="width:100%;height:56px;margin-top:12px;overflow:visible" aria-hidden="true"><rect x="0" y="18" width="280" height="22" fill="var(--tone)" opacity=".12" rx="4"/><defs><linearGradient id="f-rec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tone)" stop-opacity=".35"/><stop offset="1" stop-color="var(--tone)" stop-opacity="0"/></linearGradient></defs><path d="M0 30 C20 26 40 38 60 34 S100 20 130 28 S180 40 210 30 S250 18 280 24 L280 56 L0 56 Z" fill="url(#f-rec)"/><path d="M0 30 C20 26 40 38 60 34 S100 20 130 28 S180 40 210 30 S250 18 280 24" fill="none" stroke="var(--tone)" stroke-width="2.5" stroke-linecap="round"/><circle cx="280" cy="24" r="8" fill="var(--tone)" opacity=".25"/><circle cx="280" cy="24" r="4" fill="var(--tone)"/></svg>
+    </div>
+    <div class="sc-specimen" data-tone="kcal" style="background:var(--gradient-tone)">
+      <div style="display:flex;align-items:center;gap:12px"><span class="mp-icon-tile" data-size="sm"><svg class="mp-icon"><use href="#ph-duotone-fire"/></svg></span><span style="font-weight:600;flex:1">Kalorije</span><span class="sc-label">Danas</span></div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin-top:14px"><span class="mp-num" style="font-size:var(--text-num-xl);line-height:1">1.486<span class="mp-num__unit">/ 2.137</span></span></div>
+      <div style="height:10px;border-radius:var(--radius-full);background:var(--surface-inset);margin-top:18px;overflow:hidden"><div style="width:69.5%;height:100%;border-radius:inherit;background:var(--tone)"></div></div>
+      <div class="sc-label" style="margin-top:8px">preko cilja nikad ne crveni</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DELTAS & STATUS ============ -->
+<div class="sc-sub">
+  <h3>Bolje, gore, u opsegu</h3>
+  <p>Promena nabolje je zelena, nagore crvena - uvek sa osnovom poređenja. Status je zelen ili žut, nikad presuda.</p>
+  <div class="sc-row">
+    <span style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--better) 16%,transparent);color:var(--better);font-weight:600;font-size:var(--text-label)"><span class="mp-num" style="font-weight:700">▲ 1,4 km</span><span style="opacity:.75;font-weight:500">od proseka 28 dana</span></span>
+    <span style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--worse) 16%,transparent);color:var(--worse);font-weight:600;font-size:var(--text-label)"><span class="mp-num" style="font-weight:700">▼ 4 ms</span><span style="opacity:.75;font-weight:500">od proseka 7 dana</span></span>
+    <span style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--radius-full);background:var(--surface-2);color:var(--text-2);font-weight:600;font-size:var(--text-label)"><span class="mp-num" style="font-weight:700">● 0</span><span style="opacity:.75;font-weight:500">isto kao prošle nedelje</span></span>
+    <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--status-ok) 16%,transparent);color:var(--status-ok);font-weight:600;font-size:var(--text-label)"><span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>U opsegu</span>
+    <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--status-watch) 16%,transparent);color:var(--status-watch);font-weight:600;font-size:var(--text-label)"><span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>Blizu granice</span>
+    <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:var(--radius-full);background:color-mix(in oklab,var(--status-info) 16%,transparent);color:var(--status-info);font-weight:600;font-size:var(--text-label)"><span style="width:7px;height:7px;border-radius:50%;background:currentColor"></span>Nema podataka za 3 dana</span>
+  </div>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--better)"></div><span class="sc-swatch__name">better</span><span class="sc-swatch__val">#34D399 · nabolje</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--worse)"></div><span class="sc-swatch__name">worse</span><span class="sc-swatch__val">#F87171 · nagore</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--status-ok)"></div><span class="sc-swatch__name">status-ok</span><span class="sc-swatch__val">#34D399 · u opsegu</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--status-watch)"></div><span class="sc-swatch__name">status-watch</span><span class="sc-swatch__val">#FBBF24 · blizu granice</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--status-info)"></div><span class="sc-swatch__name">status-info</span><span class="sc-swatch__val">#60A5FA · obaveštenje</span></div>
+    <div class="sc-swatch"><div class="sc-swatch__chip" style="background:var(--danger)"></div><span class="sc-swatch__name">danger</span><span class="sc-swatch__val">#F87171 · samo brisanje</span></div>
+  </div>
+</div>
+
+<!-- ============ ZONES ============ -->
+<div class="sc-sub">
+  <h3>Zone pulsa</h3>
+  <p>Sportska konvencija: siva, plava, zelena, narandžasta, crvena za petu. Svaki segment ispisuje svoj broj.</p>
+  <div class="sc-specimen">
+    <div style="display:flex;gap:3px;height:44px;border-radius:var(--radius-sm);overflow:hidden">
+      <div style="flex:1.2;background:var(--zone-1);display:flex;align-items:center;justify-content:center;color:var(--text-on-color);font-weight:700" class="mp-num">1&nbsp;%</div>
+      <div style="flex:47.5;background:var(--zone-2);display:flex;align-items:center;justify-content:center;color:var(--text-on-color);font-weight:700" class="mp-num">47&nbsp;%</div>
+      <div style="flex:30.9;background:var(--zone-3);display:flex;align-items:center;justify-content:center;color:var(--text-on-color);font-weight:700" class="mp-num">31&nbsp;%</div>
+      <div style="flex:20.4;background:var(--zone-4);display:flex;align-items:center;justify-content:center;color:var(--text-on-color);font-weight:700" class="mp-num">20&nbsp;%</div>
+      <div style="flex:1;min-width:12px;background:var(--zone-5)"></div>
+    </div>
+    <div class="sc-grid" style="margin-top:16px;grid-template-columns:repeat(5,minmax(0,1fr))">
+      <div class="sc-swatch"><div class="sc-swatch__chip" style="height:28px;background:var(--zone-1)"></div><span class="sc-swatch__name">Z1 · Oporavak</span><span class="sc-swatch__val">#94A3B8</span></div>
+      <div class="sc-swatch"><div class="sc-swatch__chip" style="height:28px;background:var(--zone-2)"></div><span class="sc-swatch__name">Z2 · Lagano</span><span class="sc-swatch__val">#3B82F6</span></div>
+      <div class="sc-swatch"><div class="sc-swatch__chip" style="height:28px;background:var(--zone-3)"></div><span class="sc-swatch__name">Z3 · Tempo</span><span class="sc-swatch__val">#22C55E</span></div>
+      <div class="sc-swatch"><div class="sc-swatch__chip" style="height:28px;background:var(--zone-4)"></div><span class="sc-swatch__name">Z4 · Prag</span><span class="sc-swatch__val">#F59E0B</span></div>
+      <div class="sc-swatch"><div class="sc-swatch__chip" style="height:28px;background:var(--zone-5)"></div><span class="sc-swatch__name">Z5 · Maks</span><span class="sc-swatch__val">#EF4444</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MACROS ============ -->
+<div class="sc-sub">
+  <h3>Makrosi</h3>
+  <p>Proteini narandžasti, ugljeni hidrati tirkizni, masti ljubičaste - jedna boja svuda, od trake do krofne.</p>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-specimen" data-tone="protein"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Proteini</span><span class="mp-num" style="font-size:var(--text-num-sm)">118<span class="mp-num__unit">/ 164 g</span></span></div><div style="height:8px;border-radius:var(--radius-full);background:var(--surface-inset);margin-top:12px;overflow:hidden"><div style="width:72%;height:100%;background:var(--tone);border-radius:inherit"></div></div><span class="sc-label" style="display:block;margin-top:10px">protein · #F97316</span></div>
+    <div class="sc-specimen" data-tone="carbs"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Ugljeni hidrati</span><span class="mp-num" style="font-size:var(--text-num-sm)">152<span class="mp-num__unit">/ 204 g</span></span></div><div style="height:8px;border-radius:var(--radius-full);background:var(--surface-inset);margin-top:12px;overflow:hidden"><div style="width:74.5%;height:100%;background:var(--tone);border-radius:inherit"></div></div><span class="sc-label" style="display:block;margin-top:10px">carbs · #2DD4BF</span></div>
+    <div class="sc-specimen" data-tone="fat"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600">Masti</span><span class="mp-num" style="font-size:var(--text-num-sm)">49<span class="mp-num__unit">/ 74 g</span></span></div><div style="height:8px;border-radius:var(--radius-full);background:var(--surface-inset);margin-top:12px;overflow:hidden"><div style="width:66%;height:100%;background:var(--tone);border-radius:inherit"></div></div><span class="sc-label" style="display:block;margin-top:10px">fat · #A78BFA</span></div>
+  </div>
+</div>
+
+<!-- ============ SPORTS ============ -->
+<div class="sc-sub">
+  <h3>Sportovi</h3>
+  <p>Boja sporta je tačka u kalendaru i nedeljnoj traci, pločica u feedu. Nikad ne boji ceo ekran.</p>
+  <div class="sc-row">
+    <span class="sc-specimen" data-tone="run" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-full)"><span style="width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px var(--tone-soft)"></span>Trčanje</span>
+    <span class="sc-specimen" data-tone="strength" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-full)"><span style="width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px var(--tone-soft)"></span>Snaga</span>
+    <span class="sc-specimen" data-tone="ride" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-full)"><span style="width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px var(--tone-soft)"></span>Bicikl</span>
+    <span class="sc-specimen" data-tone="hike" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-full)"><span style="width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px var(--tone-soft)"></span>Planinarenje</span>
+    <span class="sc-specimen" data-tone="walk" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-full)"><span style="width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px var(--tone-soft)"></span>Hodanje</span>
+    <span class="sc-specimen" data-tone="other" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-full)"><span style="width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 3px var(--tone-soft)"></span>Ostalo</span>
+  </div>
+</div>
+
+<!-- ============ TYPE ============ -->
+<div class="sc-sub">
+  <h3>Tipografija</h3>
+  <p>Inter za sve što se čita. Space Grotesk, tabelarne cifre, za svaki broj koji treba da se vidi iz daljine. JetBrains Mono za ono što je korisnik sam napisao.</p>
+  <div class="sc-specimen" style="display:grid;gap:22px">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-num" style="font-size:var(--text-num-3xl);line-height:1;letter-spacing:-0.04em">42,2<span class="mp-num__unit">km</span></span><span class="sc-label">num-3xl · 72 · hero broj</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-num" style="font-size:var(--text-num-2xl);line-height:1;letter-spacing:-0.035em">−0,7</span><span class="sc-label">num-2xl · 56 · spremnost</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-num" style="font-size:var(--text-num-xl);line-height:1;letter-spacing:-0.03em">1:09:17</span><span class="sc-label">num-xl · 44 · veliki broj kartice</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-num" style="font-size:var(--text-num-lg);line-height:1.05">5:12<span class="mp-num__unit">/km</span></span><span class="sc-label">num-lg · 32 · KPI pločica</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-num" style="font-size:var(--text-num)">161<span class="mp-num__unit">otk/min</span></span><span class="sc-label">num · 24 · red u listi</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-num" style="font-size:var(--text-num-sm);font-weight:600">2.340 kcal</span><span class="sc-label">num-sm · 20 · u tekstu</span></div>
+    <hr>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span style="font-size:var(--text-heading);font-weight:700;letter-spacing:-0.02em">Dobro jutro, Nikola</span><span class="sc-label">heading · 24 · 700</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span style="font-size:var(--text-title);font-weight:700;letter-spacing:-0.01em">Intervali · 6 × 1 km</span><span class="sc-label">title · 20 · 700</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span style="font-size:var(--text-lead);font-weight:600">Puls do 155, ravno, bez žurbe</span><span class="sc-label">lead · 17 · 600</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span style="font-size:var(--text-body);max-width:52ch">Sinoć si spavao 7 h 51 min, što je 12 minuta iznad tvog proseka za poslednjih 28 dana. Varijabilnost pulsa je u opsegu, pa je plan za danas nepromenjen: 8 km lagano.</span><span class="sc-label">body · 15 · 400</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span style="font-size:var(--text-label);color:var(--text-2)">Od proseka 28 dana · Čet, 12. nov · Sinhronizovano</span><span class="sc-label">label · 13 · text-2</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span style="font-size:var(--text-caption);color:var(--text-3)">Procena na osnovu 14 trčanja u poslednjih 90 dana</span><span class="sc-label">caption · 12 · text-3</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-eyebrow" data-tone="accent">Spremnost</span><span class="mp-eyebrow">Ova nedelja</span><span class="sc-label">eyebrow · 11 · 600 · +8&nbsp;%</span></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px"><span class="mp-mono" style="color:var(--text-2)">„2 kiflice, jogurt 0,5 l, jabuka"</span><span class="sc-label">mono · korisnikove reči</span></div>
+  </div>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen"><div style="font-family:var(--font-sans);font-size:28px;font-weight:700;letter-spacing:-0.02em">Inter Variable</div><div style="font-family:var(--font-sans);font-size:var(--text-label);color:var(--text-2);margin-top:6px">ČĆŠŽĐ čćšžđ · 400 500 600 700 · tekst, oznake, dugmad</div></div>
+    <div class="sc-specimen"><div class="mp-num" style="font-size:28px">Space Grotesk 0123456789</div><div style="font-size:var(--text-label);color:var(--text-2);margin-top:6px">tnum · 500 600 700 · svaki broj od 20 px naviše</div></div>
+    <div class="sc-specimen"><div class="mp-mono" style="font-size:24px;font-weight:500">JetBrains Mono</div><div style="font-size:var(--text-label);color:var(--text-2);margin-top:6px">korisnikove reči, sirove vrednosti, kodovi</div></div>
+  </div>
+</div>
+
+<!-- ============ SHAPE / RADII ============ -->
+<div class="sc-sub">
+  <h3>Oblik</h3>
+  <p>Mekani uglovi koji rastu sa elementom: 6 za sitno, 12 za kontrole, 14 za pločice, 20 za kartice, 28 za panele. Pilula za čipove i male oznake.</p>
+  <div class="sc-row" style="align-items:flex-end">
+    <div class="sc-swatch" style="width:72px"><div style="height:56px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--radius-xs)"></div><span class="sc-swatch__name">xs</span><span class="sc-swatch__val">6 · ćelija, kbd</span></div>
+    <div class="sc-swatch" style="width:88px"><div style="height:64px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--radius-sm)"></div><span class="sc-swatch__name">sm</span><span class="sc-swatch__val">12 · dugme, polje</span></div>
+    <div class="sc-swatch" style="width:104px"><div style="height:80px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--radius-md)"></div><span class="sc-swatch__name">md</span><span class="sc-swatch__val">14 · pločica, red</span></div>
+    <div class="sc-swatch" style="width:128px"><div style="height:96px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--radius-lg)"></div><span class="sc-swatch__name">lg</span><span class="sc-swatch__val">20 · kartica</span></div>
+    <div class="sc-swatch" style="width:160px"><div style="height:112px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--radius-xl) var(--radius-xl) 0 0"></div><span class="sc-swatch__name">xl</span><span class="sc-swatch__val">28 · panel odozdo</span></div>
+    <div class="sc-swatch" style="width:120px"><div style="height:44px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--radius-full)"></div><span class="sc-swatch__name">full</span><span class="sc-swatch__val">čip, pilula</span></div>
+  </div>
+</div>
+
+<!-- ============ ELEVATION ============ -->
+<div class="sc-sub">
+  <h3>Dubina i sjaj</h3>
+  <p>Na tamnom dubina je svetlija površina plus tanka ivica; senka se vidi tek na slojevima iznad ekrana. Sjaj je rezervisan za akcenat i za „sada" tačku na grafikonu.</p>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-specimen" style="box-shadow:var(--shadow-1)"><div style="font-weight:600">shadow-1</div><span class="sc-label">kartica na platnu</span></div>
+    <div class="sc-specimen" style="box-shadow:var(--shadow-2);background:var(--surface-2)"><div style="font-weight:600">shadow-2</div><span class="sc-label">meni, popover</span></div>
+    <div class="sc-specimen" style="box-shadow:var(--shadow-3);background:var(--surface-2)"><div style="font-weight:600">shadow-3</div><span class="sc-label">modal, panel</span></div>
+    <div class="sc-specimen" style="box-shadow:var(--glow-accent);border-color:var(--border-accent)"><div style="font-weight:600;color:var(--accent-text)">glow-accent</div><span class="sc-label">primarno dugme, danas</span></div>
+    <div class="sc-specimen" data-tone="hr" style="box-shadow:var(--glow-tone);border-color:color-mix(in oklab,var(--tone) 40%,transparent)"><div style="font-weight:600;color:var(--tone)">glow-tone</div><span class="sc-label">istaknuta metrika</span></div>
+    <div class="sc-specimen" style="background:var(--surface-glass);backdrop-filter:blur(14px)"><div style="font-weight:600">surface-glass</div><span class="sc-label">lepljivi header, tab bar</span></div>
+  </div>
+</div>
+
+<!-- ============ SPACING ============ -->
+<div class="sc-sub">
+  <h3>Razmak i gustina</h3>
+  <p>Mreža od 4 px. Kartica ima 18 px unutra i 12 px do susede; margina ekrana 16 px na telefonu. Svaka kontrola je bar 44 px visoka, svako polje bar 16 px slova.</p>
+  <div class="sc-specimen">
+    <div class="sc-grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr));align-items:end">
+      <div class="sc-swatch"><div style="width:4px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">1 · 4</span></div>
+      <div class="sc-swatch"><div style="width:8px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">2 · 8</span></div>
+      <div class="sc-swatch"><div style="width:12px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">3 · 12 gap</span></div>
+      <div class="sc-swatch"><div style="width:16px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">4 · 16 margina</span></div>
+      <div class="sc-swatch"><div style="width:18px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">4,5 · 18 kartica</span></div>
+      <div class="sc-swatch"><div style="width:24px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">6 · 24</span></div>
+      <div class="sc-swatch"><div style="width:32px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">8 · 32</span></div>
+      <div class="sc-swatch"><div style="width:44px;height:44px;background:var(--accent-soft-2);border:1px dashed var(--accent);border-radius:var(--radius-sm)"></div><span class="sc-swatch__val">44 · dodir</span></div>
+      <div class="sc-swatch"><div style="width:48px;height:32px;background:var(--accent);border-radius:2px"></div><span class="sc-swatch__val">12 · 48 sekcija</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MOTION ============ -->
+<div class="sc-sub">
+  <h3>Pokret</h3>
+  <p>Kratko i zasluženo: 120 ms za stanja, 180–240 ms za ulazak, 600 ms za prvo punjenje prstena ili trake. Brojevi se zakotrljaju samo kad se vrednost promeni. Smanjen pokret se poštuje.</p>
+  <div class="sc-grid" data-min="200">
+    <div class="sc-specimen"><div class="mp-num" style="font-size:var(--text-num)">120<span class="mp-num__unit">ms</span></div><span class="sc-label">dur-1 · hover, pritisak</span></div>
+    <div class="sc-specimen"><div class="mp-num" style="font-size:var(--text-num)">180<span class="mp-num__unit">ms</span></div><span class="sc-label">dur-2 · fade, tooltip</span></div>
+    <div class="sc-specimen"><div class="mp-num" style="font-size:var(--text-num)">240<span class="mp-num__unit">ms</span></div><span class="sc-label">dur-3 · panel, kartica ulazi</span></div>
+    <div class="sc-specimen"><div class="mp-num" style="font-size:var(--text-num)">400<span class="mp-num__unit">ms</span></div><span class="sc-label">dur-4 · prelaz ekrana</span></div>
+    <div class="sc-specimen"><div class="mp-num" style="font-size:var(--text-num)">600<span class="mp-num__unit">ms</span></div><span class="sc-label">dur-fill · prsten, traka, ease-out</span></div>
+    <div class="sc-specimen"><div style="font-family:var(--font-mono);font-size:var(--text-label)">.2 .8 .2 1</div><span class="sc-label">ease-out · sve što ulazi</span></div>
+  </div>
+</div>
+
+<!-- ============ ICON WEIGHTS ============ -->
+<div class="sc-sub">
+  <h3>Ikonice</h3>
+  <p>Phosphor i ništa drugo. Duotone u obojenoj pločici za sadržaj; regular i bold u boji teksta za kontrole. Bez 3D, bez zvezdica za AI.</p>
+  <div class="sc-row" style="gap:20px">
+    <div class="sc-specimen" style="display:flex;align-items:center;gap:16px" data-tone="hr"><span class="mp-icon-tile" data-size="lg"><svg class="mp-icon"><use href="#ph-duotone-heartbeat"/></svg></span><div><div style="font-weight:600">duotone u pločici</div><span class="sc-label">sadržaj, kategorija, metrika</span></div></div>
+    <div class="sc-specimen" style="display:flex;align-items:center;gap:16px"><svg class="mp-icon" data-size="lg" style="color:var(--text-1)"><use href="#ph-regular-heartbeat"/></svg><div><div style="font-weight:600">regular</div><span class="sc-label">kontrole, navigacija</span></div></div>
+    <div class="sc-specimen" style="display:flex;align-items:center;gap:16px"><svg class="mp-icon" data-size="lg" style="color:var(--text-1)"><use href="#ph-bold-heartbeat"/></svg><div><div style="font-weight:600">bold</div><span class="sc-label">aktivna stavka tab bara</span></div></div>
+    <div class="sc-specimen" style="display:flex;align-items:center;gap:16px"><svg class="mp-icon" data-size="lg" style="color:var(--accent)"><use href="#ph-fill-heartbeat"/></svg><div><div style="font-weight:600">fill</div><span class="sc-label">samo kad je stanje „uključeno"</span></div></div>
+  </div>
+  <div class="sc-row" style="gap:10px">
+    <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-person-simple-run"/></svg></span>
+    <span class="mp-icon-tile" data-tone="strength" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-barbell"/></svg></span>
+    <span class="mp-icon-tile" data-tone="kcal" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-bowl-food"/></svg></span>
+    <span class="mp-icon-tile" data-tone="recovery" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-moon-stars"/></svg></span>
+    <span class="mp-icon-tile" data-tone="hr" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-heartbeat"/></svg></span>
+    <span class="mp-icon-tile" data-tone="climb" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-mountains"/></svg></span>
+    <span class="mp-icon-tile" data-tone="time" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-timer"/></svg></span>
+    <span class="mp-icon-tile" data-tone="kcal" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-fire"/></svg></span>
+    <span class="mp-icon-tile" data-tone="ride" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-bicycle"/></svg></span>
+    <span class="mp-icon-tile" data-tone="hike" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-person-simple-hike"/></svg></span>
+    <span class="mp-icon-tile" data-tone="prediction" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-flag-checkered"/></svg></span>
+    <span class="mp-icon-tile" data-tone="coach" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
+    <span class="mp-icon-tile" data-tone="weight" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-scales"/></svg></span>
+    <span class="mp-icon-tile" data-tone="volume" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-calendar-dots"/></svg></span>
+    <span class="mp-icon-tile" data-tone="form" data-size="md"><svg class="mp-icon"><use href="#ph-duotone-sun-horizon"/></svg></span>
+  </div>
+</div>

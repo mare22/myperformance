@@ -1,0 +1,290 @@
+/* ==========================================================================
+   BRAND SHOWCASE - SHOWCASE ONLY, never shipped to the app.
+   The showcase hero (.mp-hero: aurora, light trails, headline, phone mock,
+   fonts) and the sc-brand-* specimens. A file of its own so the app
+   entry (src/app.css) can leave it out; theme.css imports it right after
+   brand.css.
+   ========================================================================== */
+@layer components {
+  /* ---- Hero (showcase opening) -----------------------------------------
+     <section class="mp-hero">
+       <canvas class="mp-hero__sky" aria-hidden="true"></canvas>
+       <div class="mp-hero__inner">
+         <div class="mp-hero__copy"> eyebrow · logo · title · lead · actions · fonts </div>
+         <div class="mp-hero__phone"> .mp-phone with a Today screen </div>
+       </div>
+     </section>
+     ------------------------------------------------------------------- */
+  .mp-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-inline: calc(-1 * var(--page-gutter));   /* bleeds to the edges on phone */
+    padding: 40px var(--page-gutter) 32px;
+    border-block: 1px solid var(--border-1);
+    background:
+      var(--gradient-aurora),
+      radial-gradient(80% 60% at 50% 110%, color-mix(in oklab, var(--accent) 10%, transparent) 0%, transparent 70%),
+      var(--surface-0);
+    color: var(--text-1);
+  }
+  .mp-hero__sky {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.95;
+  }
+  /* the floor: a hairline grid that fades in from the bottom - wet asphalt */
+  .mp-hero::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 46%;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--text-1) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--text-1) 5%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: linear-gradient(to top, color-mix(in oklab, var(--surface-0) 100%, transparent) 0%, transparent 100%);
+    mask-image: linear-gradient(to top, var(--surface-0) 0%, transparent 100%);
+  }
+  .mp-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    max-width: var(--page-max);
+    margin-inline: auto;
+  }
+  .mp-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    min-width: 0;
+  }
+  .mp-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .mp-hero__eyebrow .mp-badge { text-transform: none; letter-spacing: 0.01em; }
+  .mp-hero__title {
+    font-family: var(--font-display);
+    font-size: var(--text-num-xl);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    color: var(--text-1);
+    text-wrap: balance;
+    max-width: 14ch;
+  }
+  .mp-hero__title em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .mp-hero__lead {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    color: var(--text-2);
+    max-width: 44ch;
+    text-wrap: pretty;
+  }
+  .mp-hero__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mp-hero__actions .mp-btn[data-variant="primary"] { box-shadow: var(--glow-accent); }
+
+  /* the three families, each shown in itself */
+  .mp-hero__fonts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .mp-hero__font {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-glass);
+    border: 1px solid var(--border-1);
+    backdrop-filter: blur(10px);
+    min-width: 0;
+  }
+  .mp-hero__font-sample {
+    grid-column: 1;
+    font-size: var(--text-title);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--text-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mp-hero__font[data-font="display"] .mp-hero__font-sample { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+  .mp-hero__font[data-font="mono"] .mp-hero__font-sample { font-family: var(--font-mono); font-weight: 500; letter-spacing: -0.01em; font-size: var(--text-lead); }
+  .mp-hero__font-name {
+    grid-column: 1;
+    font-size: var(--text-caption);
+    color: var(--text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mp-hero__font-role {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .mp-hero__phone {
+    position: relative;
+    justify-self: center;
+    width: 100%;
+    max-width: 390px;
+    min-width: 0;
+  }
+  /* the phone floats on a pool of light; the lime one is "today" */
+  .mp-hero__phone::before {
+    content: "";
+    position: absolute;
+    inset: 10% -10% -6% -10%;
+    z-index: -1;
+    border-radius: 50%;
+    background:
+      radial-gradient(45% 40% at 50% 60%, color-mix(in oklab, var(--accent) 22%, transparent) 0%, transparent 70%),
+      radial-gradient(40% 35% at 20% 30%, color-mix(in oklab, var(--metric-form) 16%, transparent) 0%, transparent 70%);
+    filter: blur(12px);
+    pointer-events: none;
+  }
+  .mp-hero__phone .mp-phone { box-shadow: var(--shadow-3), var(--glow-accent), inset 0 0 0 8px var(--surface-inset), inset 0 0 0 9px var(--border-1); }
+
+  /* the meaning of the trails: a small legend under the copy */
+  .mp-hero__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: var(--text-caption);
+    color: var(--text-3);
+  }
+  .mp-hero__legend > span { display: inline-flex; align-items: center; gap: 6px; }
+  .mp-hero__legend > span::before {
+    content: "";
+    width: 18px;
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(to right, transparent, var(--tone));
+  }
+
+  @media (min-width: 768px) {
+    .mp-hero { padding: 56px 32px 48px; margin-inline: 0; border: 1px solid var(--border-1); border-radius: var(--radius-lg); }
+    .mp-hero__fonts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mp-hero__title { font-size: var(--text-num-2xl); }
+  }
+  @media (min-width: 1024px) {
+    .mp-hero { padding: 72px 56px 64px; }
+    .mp-hero__inner { grid-template-columns: minmax(0, 1fr) 408px; gap: 56px; align-items: center; }
+    .mp-hero__title { font-size: var(--text-num-3xl); }
+    .mp-hero__phone { justify-self: end; }
+    /* beside the phone the copy column is ~650 px: the specimens stack so no sample is cut */
+    .mp-hero__fonts { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  }
+
+  /* ---- Showcase-only brand specimens (sc-: never used by the app) ------- */
+  .sc-brand-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 280px;
+    padding: 32px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-1);
+    background: var(--gradient-aurora), var(--surface-0);
+    overflow: hidden;
+  }
+  .sc-brand-stage[data-on="accent"] { background: var(--accent); border-color: transparent; }
+  .sc-brand-stage[data-on="card"] { background: var(--surface-1); }
+  .sc-brand-stage[data-on="canvas"] { background: var(--surface-0); }
+  .sc-brand-stage[data-on="light"] { background: var(--color-white); border-color: transparent; }
+  .sc-brand-stage[data-on="light"] .mp-logo { color: var(--color-ink-0); }
+  .sc-brand-stage[data-size="sm"] { min-height: 150px; padding: 20px; }
+  .sc-brand-stage > .sc-label { position: absolute; left: 14px; top: 12px; }
+  .sc-brand-stage[data-on="accent"] > .sc-label,
+  .sc-brand-stage[data-on="light"] > .sc-label { color: color-mix(in oklab, var(--color-ink-0) 60%, transparent); }
+  .sc-brand-sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px; }
+  .sc-brand-sizes > span { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .sc-brand-sizes .sc-label { white-space: nowrap; }
+  /* clear space: a dashed box one "stride" (the first peak, x) around the mark */
+  .sc-brand-space {
+    --_x: 40px;                       /* x = 1/3 of the mark height */
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    padding: var(--_x);
+    border: 1px dashed var(--border-3);
+    border-radius: 4px;
+  }
+  .sc-brand-space::before, .sc-brand-space::after {
+    content: "x";
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--text-3);
+  }
+  .sc-brand-space::before { top: 50%; left: 8px; translate: 0 -50%; }
+  .sc-brand-space::after { left: 50%; top: 8px; translate: -50% 0; }
+  .sc-brand-space > .mp-logo { outline: 1px dashed color-mix(in oklab, var(--accent) 40%, transparent); outline-offset: 0; }
+  .sc-brand-dont { position: relative; }
+  .sc-brand-dont::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 28px; height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--surface-0);
+    box-shadow: 0 0 0 2px var(--worse);
+    background-image: linear-gradient(45deg, transparent 44%, var(--worse) 44%, var(--worse) 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--worse) 44%, var(--worse) 56%, transparent 56%);
+    translate: 0 48px;
+  }
+  .sc-brand-files { width: 100%; border-collapse: collapse; font-size: var(--text-label); }
+  .sc-brand-files th { text-align: left; font-size: var(--text-eyebrow); letter-spacing: var(--text-eyebrow--letter-spacing); text-transform: uppercase; color: var(--text-3); padding: 8px 10px; border-bottom: 1px solid var(--border-1); font-weight: 600; }
+  .sc-brand-files td { padding: 10px; border-bottom: 1px solid var(--border-1); vertical-align: middle; color: var(--text-2); }
+  .sc-brand-files td:first-child { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--text-1); white-space: nowrap; }
+  .sc-brand-files tr:last-child td { border-bottom: 0; }
+  .sc-brand-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px 0 10px;
+    border-radius: 10px 10px 0 0;
+    font-size: var(--text-label);
+    font-weight: 500;
+    max-width: 100%;
+  }
+  .sc-brand-tab[data-on="light"] { background: var(--color-white); color: var(--color-ink-0); }
+  .sc-brand-tab[data-on="dark"] { background: var(--surface-2); color: var(--text-1); }
+  .sc-brand-tab > .mp-appicon { flex: none; }
+  .sc-brand-tab > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

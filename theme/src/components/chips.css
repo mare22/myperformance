@@ -1,0 +1,347 @@
+/* ==========================================================================
+   CHIPS
+   .mp-tabs      underline (default) | data-variant="pill"; data-size="sm" (compact underline); [aria-selected]
+   .mp-badge     small label, tone soft; data-variant="solid|outline"; data-size="sm|md"
+   .mp-chip      filter chip; selectable [aria-pressed]; removable .mp-chip__remove
+   .mp-delta     change pill: data-dir="up|down|flat", data-tone="better|worse|neutral"
+                 .mp-delta__value (.mp-num, carries the glyph ▲ ▼ ●) + .mp-delta__base
+   .mp-status    dot + word: data-tone="ok|watch|info"
+   .mp-avatar    initial | image; data-size="xs|sm|md|lg|xl"; .mp-avatar-group
+   .mp-count     notification count
+   Only var(--...) tokens - no colour literals.
+   ========================================================================== */
+@layer components {
+  /* ---- Tabs -------------------------------------------------------------- */
+  .mp-tabs {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: inset 0 -1px 0 var(--border-1);
+  }
+  .mp-tabs::-webkit-scrollbar { display: none; }
+  .mp-tabs__tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: none;
+    min-height: var(--control-h);
+    padding: 0 10px;
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--text-2);
+    border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  }
+  .mp-tabs__tab > .mp-icon { width: 18px; height: 18px; vertical-align: 0; }
+  .mp-tabs__tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 6px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .mp-tabs__tab:hover { color: var(--text-1); }
+  .mp-tabs__tab[aria-selected="true"] { color: var(--text-1); }
+  .mp-tabs__tab[aria-selected="true"]::after { transform: scaleX(1); box-shadow: 0 0 12px -2px var(--accent); }
+  .mp-tabs__tab:disabled { color: var(--text-disabled); pointer-events: none; }
+  .mp-tabs__tab:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-tabs__tab > .mp-count { margin-inline-start: 2px; }
+  .mp-tabs[data-block] > .mp-tabs__tab { flex: 1 1 0; }
+  /* Compact underline tabs: a narrow column (a ~270 px side panel) holds four short labels
+     without scrolling. The height stays (44 px on touch). */
+  .mp-tabs[data-size="sm"] { gap: 0; }
+  .mp-tabs[data-size="sm"] > .mp-tabs__tab { padding: 0 6px; font-size: var(--text-label); }
+  .mp-tabs[data-tone] .mp-tabs__tab::after { background: var(--tone); }
+  .mp-tabs[data-tone] .mp-tabs__tab[aria-selected="true"]::after { box-shadow: 0 0 12px -2px var(--tone); }
+
+  /* Pill tabs: a sliding family of views inside a card */
+  .mp-tabs[data-variant="pill"] {
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radius-full);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-1);
+    width: fit-content;
+    max-width: 100%;
+  }
+  .mp-tabs[data-variant="pill"] > .mp-tabs__tab {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: var(--text-label);
+    border-radius: var(--radius-full);
+  }
+  /* 36 px is a pointer density: on touch a pill tab is the full 44 px */
+  @media (pointer: coarse) { .mp-tabs[data-variant="pill"] > .mp-tabs__tab { min-height: var(--control-h); } }
+  .mp-tabs[data-variant="pill"] > .mp-tabs__tab::after { display: none; }
+  .mp-tabs[data-variant="pill"] > .mp-tabs__tab:hover { background: var(--surface-2); }
+  .mp-tabs[data-variant="pill"] > .mp-tabs__tab[aria-selected="true"] {
+    background: var(--surface-3);
+    color: var(--text-1);
+    box-shadow: var(--shadow-1);
+  }
+  .mp-tabs[data-variant="pill"][data-block] { width: 100%; }
+  .mp-tabs[data-variant="pill"] > .mp-tabs__tab:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+
+  /* ---- Badge ------------------------------------------------------------- */
+  .mp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    background: var(--tone-soft);
+    color: var(--tone);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 16%, transparent);
+  }
+  .mp-badge:not([data-tone]) { --tone: var(--text-2); }
+  .mp-badge > .mp-icon { width: 13px; height: 13px; vertical-align: 0; }
+  .mp-badge[data-variant="solid"] { background: var(--tone); color: var(--text-on-color); box-shadow: none; }
+  .mp-badge[data-variant="outline"] { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 45%, transparent); }
+  .mp-badge[data-size="sm"] { height: 18px; padding: 0 6px; font-size: var(--text-eyebrow); }
+  .mp-badge[data-size="lg"] { height: 26px; padding: 0 10px; font-size: var(--text-label); }
+  .mp-badge[data-variant="eyebrow"] { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--text-eyebrow); }
+
+  /* ---- Chip (filter) ----------------------------------------------------- */
+  .mp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--text-2);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  }
+  @media (pointer: coarse) { .mp-chip { min-height: var(--control-h); min-width: var(--control-h); justify-content: center; padding: 0 16px; } }
+  .mp-chip > .mp-icon { width: 16px; height: 16px; vertical-align: 0; }
+  .mp-chip:hover { color: var(--text-1); background: var(--surface-3); }
+  .mp-chip:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+  .mp-chip[aria-pressed="true"] {
+    color: var(--tone);
+    background: var(--tone-soft-2);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 45%, transparent);
+  }
+  .mp-chip:disabled { color: var(--text-disabled); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--border-1); cursor: not-allowed; }
+  .mp-chip:is(span, div) { cursor: default; }
+  .mp-chip[data-tone]:not([aria-pressed]) > .mp-icon { color: var(--tone); }
+  .mp-chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); flex: none; }
+  .mp-chip__remove {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-inline-end: -8px;
+    border-radius: var(--radius-full);
+    color: inherit;
+    opacity: 0.7;
+    transition: background-color var(--dur-1), opacity var(--dur-1);
+  }
+  .mp-chip__remove > .mp-icon { width: 14px; height: 14px; }
+  /* on touch the x reaches 44 x 44 px (the chip's own height, and past its end) */
+  @media (pointer: coarse) { .mp-chip__remove::after { content: ""; position: absolute; inset: -10px -10px -10px -10px; } }
+  .mp-chip__remove:hover { opacity: 1; background: color-mix(in oklab, currentColor 18%, transparent); }
+  .mp-chip__remove:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+  .mp-chip[data-variant="outline"] { background: transparent; }
+  /* sm is a desktop density: 28 px with a fine pointer; on touch it keeps the 44 px of every chip */
+  .mp-chip[data-size="sm"] { padding: 0 12px; font-size: var(--text-caption); }
+  @media (pointer: fine) { .mp-chip[data-size="sm"] { min-height: 28px; padding: 0 10px; } }
+  .mp-chip-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
+  .mp-chip-row::-webkit-scrollbar { display: none; }
+  .mp-chip-row > .mp-chip { flex: none; }
+  .mp-chip-row[data-wrap] { flex-wrap: wrap; overflow: visible; }
+
+  /* ---- Delta pill --------------------------------------------------------
+     The pill holds the glyph and the value; the baseline is a line of text
+     beside it that drops under the pill when the column is narrow - never a
+     two-line blob and never past the card edge. The base is always drawn;
+     data-base="parent" hides it only where the parent prints the baseline
+     once for every pill (e.g. .mp-readiness__base above the three tiles). */
+  .mp-delta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 7px;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--tone);
+    vertical-align: middle;
+  }
+  .mp-delta:not([data-tone]), .mp-delta[data-dir="flat"]:not([data-tone]) { --tone: var(--neutral); }
+  .mp-delta__value {
+    display: inline-flex;
+    align-items: baseline;
+    box-sizing: border-box;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: color-mix(in oklab, var(--tone) 16%, transparent);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .mp-delta__base {
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text-2);
+    min-width: 0;
+  }
+  .mp-delta[data-base="parent"] > .mp-delta__base { display: none; }
+  .mp-delta[data-size="sm"] { font-size: var(--text-caption); gap: 2px 6px; }
+  .mp-delta[data-size="sm"] > .mp-delta__value { padding: 2px 7px; }
+  .mp-delta[data-size="lg"] { font-size: var(--text-body); gap: 4px 8px; }
+  .mp-delta[data-size="lg"] > .mp-delta__value { padding: 6px 12px; }
+  .mp-delta[data-size="lg"] > .mp-delta__base { font-size: var(--text-label); }
+  .mp-delta[data-variant="bare"] > .mp-delta__value { padding: 0; background: none; border-radius: 0; }
+
+  /* ---- Status chip ------------------------------------------------------- */
+  .mp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    padding: 5px 11px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    background: color-mix(in oklab, var(--tone) 16%, transparent);
+    color: var(--tone);
+    vertical-align: middle;
+  }
+  .mp-status:not([data-tone]) { --tone: var(--neutral); }
+  .mp-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+    flex: none;
+  }
+  .mp-status[data-size="sm"] { padding: 3px 8px; font-size: var(--text-caption); gap: 5px; }
+  .mp-status[data-size="sm"]::before { width: 6px; height: 6px; }
+  .mp-status[data-variant="bare"] { padding: 0; background: none; }
+
+  /* ---- Avatar ------------------------------------------------------------ */
+  .mp-avatar {
+    --_size: 40px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--_size);
+    height: var(--_size);
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+    color: var(--text-1);
+    font-weight: 600;
+    font-size: calc(var(--_size) * 0.4);
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    user-select: none;
+  }
+  .mp-avatar > img { width: 100%; height: 100%; object-fit: cover; }
+  .mp-avatar > .mp-icon { width: 55%; height: 55%; vertical-align: 0; color: var(--text-2); }
+  .mp-avatar[data-tone] { background: var(--tone-soft-2); color: var(--tone); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 30%, transparent); }
+  .mp-avatar[data-size="xs"] { --_size: 24px; }
+  .mp-avatar[data-size="sm"] { --_size: 32px; }
+  .mp-avatar[data-size="md"] { --_size: 40px; }
+  .mp-avatar[data-size="lg"] { --_size: 56px; }
+  .mp-avatar[data-size="xl"] { --_size: 80px; font-weight: 700; }
+  /* a tappable avatar (the profile doorway in the top bar) is a 44 px target on touch */
+  @media (pointer: coarse) {
+    a.mp-avatar[data-size="md"], button.mp-avatar[data-size="md"],
+    a.mp-avatar:not([data-size]), button.mp-avatar:not([data-size]) { --_size: var(--control-h); }
+  }
+  .mp-avatar[data-state="online"]::after,
+  .mp-avatar[data-state="offline"]::after {
+    content: "";
+    position: absolute;
+    right: 4%;
+    bottom: 4%;
+    width: 26%;
+    height: 26%;
+    border-radius: 50%;
+    background: var(--status-ok);
+    box-shadow: 0 0 0 2px var(--surface-1);
+  }
+  .mp-avatar[data-state="offline"]::after { background: var(--text-disabled); }
+  .mp-avatar-group { display: inline-flex; align-items: center; }
+  .mp-avatar-group > .mp-avatar { box-shadow: 0 0 0 2px var(--surface-1), inset 0 0 0 1px var(--border-2); }
+  .mp-avatar-group > .mp-avatar + .mp-avatar { margin-inline-start: calc(var(--_size) * -0.3); }
+  .mp-avatar-group > .mp-avatar[data-tone] { box-shadow: 0 0 0 2px var(--surface-1); }
+  .mp-avatar-group > .mp-avatar[data-variant="more"] { background: var(--surface-2); color: var(--text-2); font-size: calc(var(--_size) * 0.32); }
+
+  /* ---- Count ------------------------------------------------------------- */
+  .mp-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-full);
+    background: var(--tone);
+    color: var(--text-on-color);
+    font-family: var(--font-display);
+    font-size: var(--text-eyebrow);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .mp-count[data-variant="soft"] { background: var(--tone-soft-2); color: var(--tone); }
+  .mp-count[data-variant="dot"] { min-width: 8px; width: 8px; height: 8px; padding: 0; font-size: 0; box-shadow: 0 0 8px var(--tone); }
+  .mp-count[data-attached] {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    box-shadow: 0 0 0 2px var(--surface-1);
+  }
+  .mp-count[data-attached][data-variant="dot"] { top: 2px; inset-inline-end: 2px; box-shadow: 0 0 0 2px var(--surface-1), 0 0 8px var(--tone); }
+}

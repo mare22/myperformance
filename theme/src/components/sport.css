@@ -1,0 +1,1259 @@
+/* ==========================================================================
+   SPORT
+   Ring (.mp-ring, SVG with --mp-progress), zone bar (.mp-zonebar, segments printing their number), week strip (.mp-weekstrip) and day strip (.mp-daystrip), calendar with sport dots (.mp-calendar), PR medals (.mp-medal), activity feed card with route thumbnail (.mp-activity), strength set table with previous column (.mp-sets), meal card (.mp-meal) with macro bars (.mp-macro) and quick add (.mp-quickadd), plan session card (.mp-session), readiness card (.mp-readiness).
+   Only var(--...) tokens and Tailwind utilities - no colour literals.
+   Everything goes inside @layer components { }.
+   ========================================================================== */
+
+/* --mp-progress / --mp-load are registered in tokens.css (the 600 ms first fill);
+   medal colours and data-tone="gold|silver|bronze" live in tokens.css too. */
+@layer components {
+
+  /* =====================================================================
+     RING - progress ring, --mp-progress 0-1, label inside
+     <span class="mp-ring" data-tone="kcal" data-size="md" style="--mp-progress: 0.7" role="img" aria-label="651 kcal ostalo">
+       <svg viewBox="0 0 100 100"><circle class="mp-ring__track" cx="50" cy="50" r="44"/><circle class="mp-ring__fill" cx="50" cy="50" r="44" pathLength="100"/></svg>
+       <span class="mp-ring__label"><span class="mp-ring__value mp-num">651</span><span class="mp-ring__sub">ostalo</span></span>
+     </span>
+     ===================================================================== */
+  .mp-ring {
+    --_size: 84px;
+    --_stroke: 9;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--_size);
+    height: var(--_size);
+    color: var(--tone);
+    animation: var(--animate-fill);
+  }
+  .mp-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+  .mp-ring__track { fill: none; stroke: var(--surface-3); stroke-width: var(--_stroke); }
+  .mp-ring__fill {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--_stroke);
+    stroke-linecap: round;
+    stroke-dasharray: calc(max(0, min(1, var(--mp-progress, 0))) * 100) 100;
+    transition: stroke-dasharray var(--dur-fill) var(--ease-out);
+    filter: drop-shadow(0 0 6px color-mix(in oklab, currentColor 45%, transparent));
+  }
+  .mp-ring[data-size="sm"] { --_size: 44px; --_stroke: 10; }
+  .mp-ring[data-size="md"] { --_size: 84px; --_stroke: 9; }
+  .mp-ring[data-size="lg"] { --_size: 120px; --_stroke: 8; }
+  .mp-ring[data-size="xl"] { --_size: 160px; --_stroke: 7; }
+  .mp-ring__label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    max-width: 72%;
+    text-align: center;
+    color: var(--text-1);
+    line-height: 1;
+  }
+  .mp-ring__value { font-size: var(--text-num); letter-spacing: -0.02em; white-space: nowrap; }
+  .mp-ring__value .mp-num__unit { font-size: 0.5em; margin-inline-start: 0.1em; }
+  .mp-ring__sub { font-size: var(--text-caption); font-weight: 500; color: var(--text-3); white-space: nowrap; }
+  .mp-ring[data-size="sm"] .mp-ring__value { font-size: var(--text-label); }
+  .mp-ring[data-size="sm"] .mp-ring__sub { display: none; }
+  .mp-ring[data-size="sm"] > svg { filter: none; }
+  .mp-ring[data-size="lg"] .mp-ring__value { font-size: var(--text-num-lg); }
+  .mp-ring[data-size="xl"] .mp-ring__value { font-size: var(--text-num-xl); }
+  .mp-ring[data-size="xl"] .mp-ring__sub { font-size: var(--text-label); }
+  .mp-ring[data-state="empty"] { color: var(--text-disabled); }
+  .mp-ring[data-state="empty"] .mp-ring__fill { filter: none; stroke-opacity: 0; } /* no round-cap dot at 12 o'clock */
+  .mp-ring[data-state="empty"] .mp-ring__value { color: var(--text-disabled); }
+  /* a reading with nothing to fill (no target: food eaten in a slot nothing was planned for) - no round-cap dot */
+  .mp-ring[data-state="zero"] .mp-ring__fill { stroke-opacity: 0; filter: none; }
+  /* over the goal: the ring is full in the same hue, hatched (segmented) - never red */
+  .mp-ring[data-state="over"] .mp-ring__fill { stroke-linecap: butt; stroke-dasharray: 1.6 0.9; }
+  .mp-ring[data-state="over"] .mp-ring__sub { color: var(--tone); }
+  /* a floor (a meal still waits): the rest of the ring is not known - its track is segmented */
+  .mp-ring[data-floor] .mp-ring__track { stroke-dasharray: 1.6 0.9; }
+  /* a long reading ("1.578", five characters and more) steps the number down one size so it stays inside */
+  .mp-ring[data-fit="tight"]:not([data-size="sm"]) .mp-ring__value { font-size: var(--text-num-sm); }
+  .mp-ring[data-fit="tight"][data-size="lg"] .mp-ring__value { font-size: var(--text-num); }
+  .mp-ring[data-fit="tight"][data-size="xl"] .mp-ring__value { font-size: var(--text-num-lg); }
+  /* the meal plan's hairline across the track (where the plan sits against the goal): `--mp-plan` 0-1 */
+  .mp-ring__plan { fill: none; stroke: var(--text-1); stroke-width: calc(var(--_stroke) + 5); stroke-linecap: butt; stroke-dasharray: 0.8 99.2; stroke-dashoffset: calc(0.4 - max(0, min(1, var(--mp-plan, 0))) * 100); }
+  .mp-ring[data-size="sm"] .mp-ring__plan { stroke-dasharray: 1.4 98.6; stroke-dashoffset: calc(0.7 - max(0, min(1, var(--mp-plan, 0))) * 100); }
+  /* ring + text beside it */
+  .mp-ring-row { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .mp-ring-row__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+  /* =====================================================================
+     ZONE BAR - 5 segments, each flex-grows by --mp-progress and prints its %
+     <div class="mp-zonebar" role="img" aria-label="...">
+       <span class="mp-zonebar__seg" data-tone="zone-2" style="--mp-progress: .47">47 %</span> ...
+     </div>
+     ===================================================================== */
+  .mp-zonebar {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+    height: 28px;
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+  }
+  .mp-zonebar__seg {
+    flex: calc(var(--mp-progress, 0) * 1000) 1 6px;
+    min-width: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--tone);
+    color: var(--text-on-color);
+    font-family: var(--font-display);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: flex-grow var(--dur-fill) var(--ease-out);
+    animation: var(--animate-fill);
+  }
+  .mp-zonebar__seg:first-child { border-radius: var(--radius-xs) 0 0 var(--radius-xs); }
+  .mp-zonebar__seg:last-child { border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
+  .mp-zonebar__seg > .mp-zonebar__pct { padding: 0 6px; }
+  /* a segment too narrow for its label hides the label but keeps its colour: `tiny` (under 5 %),
+     whatever the size, and any segment narrower than a label at the width it is drawn (a 7 %
+     segment is 23 px on a phone). The segment is its own size container: its width comes from
+     its share alone, never from the label. */
+  .mp-zonebar__seg { container: mp-zoneseg / inline-size; }
+  .mp-zonebar .mp-zonebar__seg[data-state="tiny"] { font-size: 0; }
+  @container mp-zoneseg (max-width: 43.98px) {
+    .mp-zonebar__pct { display: none; }
+  }
+  .mp-zonebar[data-size="sm"] { height: 8px; gap: 1px; border-radius: var(--radius-full); }
+  .mp-zonebar[data-size="sm"] .mp-zonebar__seg { font-size: 0; min-width: 3px; }
+  .mp-zonebar[data-size="sm"] .mp-zonebar__seg:first-child { border-radius: var(--radius-full) 0 0 var(--radius-full); }
+  .mp-zonebar[data-size="sm"] .mp-zonebar__seg:last-child { border-radius: 0 var(--radius-full) var(--radius-full) 0; }
+  .mp-zonebar[data-size="lg"] { height: 40px; }
+  .mp-zonebar[data-size="lg"] .mp-zonebar__seg:not([data-state="tiny"]) { font-size: var(--text-label); }
+  /* legend under the bar: Z2 · 32:54 · 47 % per zone */
+  .mp-zonebar-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .mp-zonebar-legend__item { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); color: var(--text-2); white-space: nowrap; }
+  .mp-zonebar-legend__item::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-zonebar-legend__item > b { font-weight: 700; color: var(--text-1); }
+  .mp-zonebar-legend__item > .mp-num { font-size: var(--text-label); color: var(--text-1); }
+  /* stacked rows: a row per zone with the label and a bar (the detail screen) */
+  .mp-zonerows { display: flex; flex-direction: column; gap: 8px; }
+  .mp-zonerow { display: grid; grid-template-columns: 56px minmax(0, 1fr) 64px 48px; align-items: center; gap: 10px; font-size: var(--text-label); }
+  .mp-zonerow__name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-1); }
+  .mp-zonerow__name::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-zonerow__bar { height: 10px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
+  .mp-zonerow__bar::before { content: ""; display: block; height: 100%; width: calc(var(--mp-progress, 0) * 100%); border-radius: inherit; background: var(--tone); transition: width var(--dur-fill) var(--ease-out); animation: var(--animate-fill); }
+  .mp-zonerow__time { text-align: right; font-family: var(--font-display); font-weight: 600; color: var(--text-1); }
+  .mp-zonerow__pct { text-align: right; color: var(--text-3); }
+
+  /* =====================================================================
+     WEEK STRIP - 7 days with the state of each (Runna) and km under each
+     <div class="mp-weekstrip">
+       <button class="mp-weekstrip__day" data-state="done"><span class="mp-weekstrip__name">P</span><span class="mp-weekstrip__dot">6,2</span><span class="mp-weekstrip__km">6,2</span></button>
+     </div>
+     data-state: done | gym | today | planned | rest | missed | moved | skipped | unknown
+     ===================================================================== */
+  .mp-weekstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  .mp-weekstrip__day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 0 4px;
+    border-radius: var(--radius-sm);
+    color: var(--text-3);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--dur-1) var(--ease-out);
+  }
+  .mp-weekstrip__day:hover { background: var(--surface-2); }
+  .mp-weekstrip__day:active { background: var(--surface-3); }
+  .mp-weekstrip__day:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-weekstrip__name { font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+  .mp-weekstrip__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid transparent;
+    font-family: var(--font-display);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-disabled);
+    transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .mp-weekstrip__dot > .mp-icon { width: 18px; height: 18px; vertical-align: 0; }
+  .mp-weekstrip__km { font-family: var(--font-display); font-size: var(--text-caption); font-weight: 600; color: var(--text-3); }
+  .mp-weekstrip__km .mp-num__unit { font-size: 0.85em; margin-inline-start: 0.1em; }
+  /* states */
+  .mp-weekstrip__day[data-state="done"] .mp-weekstrip__dot { background: var(--accent); color: var(--text-on-accent); }
+  .mp-weekstrip__day[data-state="done"] .mp-weekstrip__km { color: var(--text-1); }
+  .mp-weekstrip__day[data-state="gym"] .mp-weekstrip__dot { background: color-mix(in oklab, var(--sport-strength) 26%, transparent); color: var(--sport-strength); }
+  .mp-weekstrip__day[data-state="gym"] .mp-weekstrip__km { color: var(--text-2); }
+  .mp-weekstrip__day[data-state="today"] .mp-weekstrip__dot { border-color: var(--accent); color: var(--accent); box-shadow: var(--glow-accent); }
+  .mp-weekstrip__day[data-state="today"] .mp-weekstrip__name { color: var(--accent); }
+  .mp-weekstrip__day[data-state="today"] .mp-weekstrip__km { color: var(--accent); }
+  .mp-weekstrip__day[data-state="planned"] .mp-weekstrip__dot { border: 1.5px dashed var(--border-3); color: var(--text-2); }
+  .mp-weekstrip__day[data-state="planned"] .mp-weekstrip__km { color: var(--text-2); }
+  .mp-weekstrip__day[data-state="rest"] .mp-weekstrip__dot { color: var(--text-disabled); }
+  .mp-weekstrip__day[data-state="missed"] .mp-weekstrip__dot { border: 1.5px dashed var(--border-2); color: var(--text-disabled); }
+  .mp-weekstrip__day[data-state="missed"] .mp-weekstrip__km { color: var(--text-disabled); text-decoration: line-through; }
+  .mp-weekstrip__day[data-state="moved"] .mp-weekstrip__dot { border: 1.5px solid var(--border-2); color: var(--text-2); }
+  /* skipped: the athlete chose not to (a reason is on file) - solid quiet ring, the dose struck; unknown: the day is
+     over but the watch has not synced past it - a dashed ring in the info colour, never drawn as missed */
+  .mp-weekstrip__day[data-state="skipped"] .mp-weekstrip__dot { border: 1.5px solid var(--border-2); color: var(--text-3); }
+  .mp-weekstrip__day[data-state="skipped"] .mp-weekstrip__km { color: var(--text-3); text-decoration: line-through; }
+  .mp-weekstrip__day[data-state="unknown"] .mp-weekstrip__dot { border: 1.5px dashed color-mix(in oklab, var(--status-info) 65%, transparent); color: var(--status-info); }
+  .mp-weekstrip__day[data-state="unknown"] .mp-weekstrip__km { color: var(--text-2); }
+  .mp-weekstrip__day[aria-selected="true"] { background: var(--surface-2); }
+  .mp-weekstrip__day[aria-selected="true"] .mp-weekstrip__dot { transform: scale(1.06); }
+  /* a header with the week total and a progress bar (18,2 / 38 km) */
+  .mp-weekstrip-head { display: flex; flex-direction: column; gap: 8px; }
+  .mp-weekstrip-head__row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .mp-weekstrip-head__total { display: inline-flex; flex: none; align-items: baseline; gap: 4px; font-size: var(--text-num); color: var(--text-1); white-space: nowrap; }
+  .mp-weekstrip-head__total > .mp-num__unit { font-size: 0.55em; }
+  .mp-weekstrip-head__goal { font-family: var(--font-display); font-size: var(--text-num-sm); font-weight: 500; color: var(--text-3); }
+  .mp-weekstrip-head__goal::before { content: "/ "; }
+  .mp-weekstrip-head__bar { height: 6px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
+  .mp-weekstrip-head__bar::before { content: ""; display: block; height: 100%; width: calc(min(1, var(--mp-progress, 0)) * 100%); border-radius: inherit; background: var(--accent); box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 50%, transparent); transition: width var(--dur-fill) var(--ease-out); animation: var(--animate-fill); }
+
+  /* =====================================================================
+     DAY STRIP - scrollable days, sport dots under each, today and selected
+     <div class="mp-daystrip"><button class="mp-daystrip__day" aria-current="date" aria-selected="true">
+       <span class="mp-daystrip__name">Čet</span><span class="mp-daystrip__num mp-num">12</span>
+       <span class="mp-daystrip__dots"><i data-tone="run"></i><i data-tone="strength"></i></span></button>...</div>
+     ===================================================================== */
+  .mp-daystrip {
+    display: flex;
+    gap: 4px;
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding: 2px var(--page-gutter);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mp-daystrip::-webkit-scrollbar { display: none; }
+  .mp-card .mp-daystrip { margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
+  .mp-daystrip__day {
+    flex: none;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 48px;
+    min-height: 64px;
+    padding: 8px 0 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    color: var(--text-2);
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  }
+  .mp-daystrip__day:hover { background: var(--surface-2); }
+  .mp-daystrip__day:active { background: var(--surface-3); }
+  .mp-daystrip__day:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-daystrip__name { font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+  .mp-daystrip__num { font-size: var(--text-num-sm); line-height: 1; color: var(--text-1); }
+  .mp-daystrip__dots { display: flex; gap: 3px; height: 6px; }
+  .mp-daystrip__dots > i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-daystrip__day[aria-current="date"] .mp-daystrip__name { color: var(--accent); }
+  .mp-daystrip__day[aria-current="date"] .mp-daystrip__num { color: var(--accent); }
+  .mp-daystrip__day[aria-selected="true"] { background: var(--surface-2); border-color: var(--border-2); }
+  .mp-daystrip__day[aria-selected="true"][aria-current="date"] { background: var(--accent-soft); border-color: var(--border-accent); }
+  .mp-daystrip__day[data-state="future"] .mp-daystrip__num { color: var(--text-3); }
+  @media (min-width: 1024px) {
+    .mp-daystrip { margin-inline: 0; padding-inline: 0; }
+    .mp-daystrip__day { width: 56px; }
+  }
+
+  /* =====================================================================
+     CALENDAR - month grid, sport dots per day, today marker, load tint
+     <div class="mp-calendar">
+       <div class="mp-calendar__nav">...</div>
+       <div class="mp-calendar__grid">
+         <span class="mp-calendar__wd">Pon</span> x7
+         <button class="mp-calendar__day" style="--mp-load: .6" aria-current="date">
+           <span class="mp-calendar__num">12</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+       </div>
+     </div>
+     ===================================================================== */
+  .mp-calendar { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .mp-calendar__nav { display: flex; align-items: center; gap: 4px; }
+  .mp-calendar__month { flex: 1; font-size: var(--text-body); font-weight: 700; color: var(--text-1); }
+  .mp-calendar__month > .mp-num { font-weight: 500; color: var(--text-3); margin-inline-start: 6px; font-size: var(--text-label); }
+  .mp-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .mp-calendar__wd { padding: 4px 0 6px; text-align: center; font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+  .mp-calendar__day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    aspect-ratio: 1;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: color-mix(in oklab, var(--metric-fatigue) calc(var(--mp-load, 0) * 34%), transparent);
+    color: var(--text-1);
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  }
+  .mp-calendar__day:hover { border-color: var(--border-2); }
+  .mp-calendar__day:active { background: var(--surface-3); }
+  .mp-calendar__day:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-calendar__num { font-family: var(--font-display); font-size: var(--text-label); font-weight: 600; line-height: 1; }
+  .mp-calendar__dots { display: flex; gap: 3px; height: 5px; }
+  .mp-calendar__dots > i { width: 5px; height: 5px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-calendar__day[aria-current="date"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 14px color-mix(in oklab, var(--accent) 35%, transparent); }
+  .mp-calendar__day[aria-current="date"] .mp-calendar__num { color: var(--accent); }
+  .mp-calendar__day[aria-selected="true"] { background: var(--surface-3); border-color: var(--border-2); }
+  .mp-calendar__day[data-state="muted"] { color: var(--text-disabled); background: transparent; }
+  .mp-calendar__day[data-state="muted"] .mp-calendar__dots { visibility: hidden; }
+  .mp-calendar__day[data-state="future"] .mp-calendar__num { color: var(--text-3); }
+  .mp-calendar__day[data-state="planned"]::after { content: ""; position: absolute; inset: 3px; border-radius: 9px; border: 1px dashed var(--border-3); pointer-events: none; }
+  .mp-calendar__day[data-state="race"] .mp-calendar__num { color: var(--metric-prediction); }
+  .mp-calendar__legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 4px; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-calendar__legend > span { display: inline-flex; align-items: center; gap: 6px; }
+  .mp-calendar__legend > span::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-calendar__legend > span[data-variant="load"]::before { border-radius: 2px; width: 10px; height: 10px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--metric-fatigue) 34%, transparent)); border: 1px solid var(--border-2); }
+  @media (min-width: 1024px) {
+    .mp-calendar__grid { gap: 4px; }
+    .mp-calendar__day { aspect-ratio: auto; min-height: 56px; align-items: flex-start; padding: 8px 10px; }
+    .mp-calendar__dots { height: 6px; }
+    .mp-calendar__dots > i { width: 6px; height: 6px; }
+  }
+
+  /* =====================================================================
+     MEDAL - a best effort, tappable (Strava medals)
+     <button class="mp-medal" data-tone="gold"><span class="mp-medal__disc">icon</span>
+       <span class="mp-medal__text"><span class="mp-medal__label">Najbrži 5 km</span><span class="mp-medal__value mp-num">23:41</span></span></button>
+     ===================================================================== */
+  .mp-medal {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 6px 14px 6px 6px;
+    border-radius: var(--radius-md);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-1);
+    color: var(--text-1);
+    text-align: left;
+    text-decoration: none;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .mp-medal:hover { background: var(--surface-2); border-color: var(--border-2); }
+  .mp-medal:active { transform: scale(0.98); }
+  .mp-medal:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-medal__disc {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-full);
+    background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--tone) 85%, var(--color-white)) 0%, var(--tone) 45%, color-mix(in oklab, var(--tone) 70%, var(--surface-0)) 100%);
+    color: var(--text-on-color);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone) 50%, transparent), inset 0 -2px 4px color-mix(in oklab, var(--color-black) 25%, transparent), 0 4px 14px -4px color-mix(in oklab, var(--tone) 70%, transparent);
+  }
+  .mp-medal__disc > .mp-icon { width: 24px; height: 24px; vertical-align: 0; }
+  .mp-medal__disc::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; border: 1px dashed color-mix(in oklab, var(--color-black) 30%, transparent); }
+  .mp-medal__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .mp-medal__label { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); white-space: nowrap; }
+  .mp-medal__value { font-size: var(--text-num-sm); line-height: 1.1; color: var(--text-1); white-space: nowrap; }
+  .mp-medal__date { font-size: var(--text-caption); color: var(--text-3); }
+  .mp-medal[data-size="sm"] { min-height: 44px; padding: 4px 10px 4px 4px; gap: 8px; }
+  .mp-medal[data-size="sm"] .mp-medal__disc { width: 32px; height: 32px; }
+  .mp-medal[data-size="sm"] .mp-medal__disc > .mp-icon { width: 18px; height: 18px; }
+  .mp-medal[data-size="sm"] .mp-medal__value { font-size: var(--text-body); }
+  /* disc only, in a row of medals on a feed card */
+  .mp-medal[data-variant="disc"] { padding: 0; min-height: 0; background: transparent; border: 0; }
+  /* a tappable disc (a link or button, not the span on a feed card's route) reaches 44 px on touch */
+  @media (pointer: coarse) {
+    :is(a, button).mp-medal[data-variant="disc"] { position: relative; }
+    :is(a, button).mp-medal[data-variant="disc"]::after { content: ""; position: absolute; inset: -6px; }
+  }
+  /* a row of medals: full medals share the width two (or more) per row; disc-only medals stay a tight row */
+  .mp-medal-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mp-medal-row > .mp-medal:not([data-variant="disc"]) { flex: 1 1 150px; min-width: 0; }
+  .mp-medal-row > .mp-medal:not([data-variant="disc"]) > .mp-medal__text { flex: 1; }
+  .mp-medal[data-state="new"] .mp-medal__disc { box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone) 60%, transparent), 0 0 20px color-mix(in oklab, var(--tone) 55%, transparent); }
+  .mp-medal__new { font-size: var(--text-eyebrow); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tone); }
+
+  /* =====================================================================
+     ACTIVITY - a feed card: route thumbnail, sport tile, title, KPIs, zones
+     <a class="mp-activity mp-card" data-variant="interactive" data-tone="run" href="#">
+       <header class="mp-card__header">...sport tile + title + date...</header>
+       <div class="mp-activity__route"><svg ...></svg></div>
+       <div class="mp-activity__kpis">...</div>
+       <div class="mp-zonebar" data-size="sm">...</div>
+     </a>
+     ===================================================================== */
+  .mp-activity { gap: 12px; }
+  .mp-activity__route {
+    position: relative;
+    height: 120px;
+    border-radius: var(--radius-md);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-1);
+    overflow: hidden;
+  }
+  .mp-activity__route > svg, .mp-activity__route > img { width: 100%; height: 100%; object-fit: cover; }
+  .mp-activity__route > svg { padding: 12px; overflow: visible; }
+  .mp-activity__path { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 5px color-mix(in oklab, var(--accent) 60%, transparent)); }
+  .mp-activity__path-shadow { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.12; vector-effect: non-scaling-stroke; }
+  .mp-activity__start, .mp-activity__end { r: 3; vector-effect: non-scaling-stroke; }
+  .mp-activity__start { fill: var(--surface-0); stroke: var(--accent); stroke-width: 2; }
+  .mp-activity__end { fill: var(--accent); }
+  .mp-activity__route[data-state="empty"] { display: flex; align-items: center; justify-content: center; color: var(--text-disabled); font-size: var(--text-caption); border-style: dashed; border-color: var(--border-3); }
+  .mp-activity__badge { position: absolute; top: 8px; right: 8px; }
+  .mp-activity__kpis { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .mp-activity__kpi { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+  .mp-activity__kpi-label { font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: var(--text-eyebrow--letter-spacing); text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-activity__kpi-value { font-size: var(--text-num-sm); line-height: 1.1; color: var(--text-1); white-space: nowrap; }
+  .mp-activity__kpi-value .mp-num__unit { font-size: 0.6em; }
+  .mp-activity__kpi[data-tone] .mp-activity__kpi-label::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; border-radius: var(--radius-full); background: var(--tone); vertical-align: 1px; }
+  .mp-activity__kpi .mp-dash { font-family: var(--font-display); }
+  .mp-activity__title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mp-activity__workout { flex: none; }
+  .mp-activity__medals { display: flex; gap: -4px; }
+  .mp-activity__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-caption); color: var(--text-3); }
+  /* wide layout (data-layout="wide", from 768 px): route on the right, content left.
+     The author opts in where the card itself is wide (about 560 px and up: the feed from a
+     1280 px window, the detail head) - never by the window alone, a narrow column breaks it. */
+  @media (min-width: 768px) {
+    /* the route gives way on a narrower wide card (30 %, 140-220 px), so the figures keep ~100 px each */
+    .mp-activity[data-layout="wide"] { display: grid; grid-template-columns: minmax(0, 1fr) clamp(140px, 30%, 220px); grid-template-areas: "head route" "kpis route" "zone route" "foot foot"; column-gap: 20px; }
+    .mp-activity[data-layout="wide"] > .mp-card__header { grid-area: head; }
+    .mp-activity[data-layout="wide"] .mp-activity__route { grid-area: route; height: 100%; min-height: 120px; }
+    .mp-activity[data-layout="wide"] .mp-activity__route > svg { position: absolute; inset: 0; height: 100%; }
+    .mp-activity[data-layout="wide"] > .mp-zonebar { grid-area: zone; align-self: end; }
+    .mp-activity[data-layout="wide"] .mp-activity__foot { grid-area: foot; }
+    /* the figures beside the route: one row, spread (auto margins share the room like
+       space-between, and a row that cannot hold them wraps instead of cutting a label) ... */
+    .mp-activity[data-layout="wide"] .mp-activity__kpis { grid-area: kpis; container: mp-activity-kpis / inline-size; gap: 8px 14px; }
+    .mp-activity[data-layout="wide"] .mp-activity__kpi { flex: 0 1 auto; }
+    .mp-activity[data-layout="wide"] .mp-activity__kpi + .mp-activity__kpi { margin-inline-start: auto; }
+    /* ... except five: three even columns (3 + 2, never 4 + a lone one, and the columns line up
+       from card to card) until the row itself is wide enough for all five */
+    .mp-activity[data-layout="wide"] .mp-activity__kpis:has(> :nth-child(5)) > .mp-activity__kpi { flex: 0 0 calc((100% - 28px) / 3); margin-inline-start: 0; }
+  }
+  /* one row of five once the figure row (the container) holds the longest set with its h:mm:ss
+     time: "Distanca · Vreme · Uspon · Puls · Opterećenje" is ~390 px at the eyebrow size */
+  @container mp-activity-kpis (min-width: 420px) {
+    .mp-activity[data-layout="wide"] .mp-activity__kpis:has(> :nth-child(5)) > .mp-activity__kpi { flex: 0 1 auto; }
+    .mp-activity[data-layout="wide"] .mp-activity__kpis:has(> :nth-child(5)) > .mp-activity__kpi + .mp-activity__kpi { margin-inline-start: auto; }
+  }
+  /* compact feed variant: no route */
+  .mp-activity[data-layout="compact"] .mp-activity__route { display: none; }
+
+  /* =====================================================================
+     MAP - the route hero of one activity, drawn on a styled dark ground
+     (an SVG or canvas the app renders from its own tiles/track; never a
+     third-party tile server in the showcase). Same strokes as the route
+     thumbnail, with km marks and a glass overlay for the headline.
+     <div class="mp-map" data-h="md">
+       <svg class="mp-map__ground" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">...streets, water...</svg>
+       <svg class="mp-map__route" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">
+         <path class="mp-map__path-shadow" d="..."/><path class="mp-map__path" d="..."/>
+         <circle class="mp-map__start" .../><circle class="mp-map__end" .../>
+         <g class="mp-map__km" transform="translate(x y)"><circle r="7"/><text>5</text></g>
+       </svg>
+       <div class="mp-map__overlay">...a .mp-card[data-variant="glass"] or chips...</div>
+       <span class="mp-map__attrib">Mapa: sopstvene pločice</span>
+     </div>
+     ===================================================================== */
+  .mp-map {
+    --_h: 260px;
+    position: relative;
+    isolation: isolate;
+    height: var(--_h);
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-1);
+    overflow: hidden;
+  }
+  .mp-map[data-h="sm"] { --_h: 180px; }
+  .mp-map[data-h="lg"] { --_h: 360px; }
+  .mp-map[data-h="xl"] { --_h: 440px; }
+  .mp-map[data-variant="bleed"] { border-radius: 0; border-inline: 0; }
+  .mp-card > .mp-map:first-child, .mp-card__media > .mp-map { border: 0; border-radius: inherit; }
+  .mp-map__ground, .mp-map__route { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mp-map__ground { color: var(--text-1); }
+  .mp-map__street { fill: none; stroke: color-mix(in oklab, var(--text-1) 7%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .mp-map__street[data-size="major"] { stroke: color-mix(in oklab, var(--text-1) 11%, transparent); stroke-width: 2.5; }
+  .mp-map__water { fill: color-mix(in oklab, var(--metric-form) 16%, var(--surface-inset)); stroke: color-mix(in oklab, var(--metric-form) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .mp-map__park { fill: color-mix(in oklab, var(--metric-climb) 11%, var(--surface-inset)); }
+  .mp-map__path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px color-mix(in oklab, var(--accent) 65%, transparent)); }
+  .mp-map__path[data-tone] { stroke: var(--tone); filter: drop-shadow(0 0 6px color-mix(in oklab, var(--tone) 65%, transparent)); }
+  .mp-map__path-shadow { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: 0.14; vector-effect: non-scaling-stroke; }
+  .mp-map__start, .mp-map__end { r: 4; vector-effect: non-scaling-stroke; }
+  .mp-map__start { fill: var(--surface-0); stroke: var(--accent); stroke-width: 2.5; }
+  .mp-map__end { fill: var(--accent); stroke: var(--surface-0); stroke-width: 2; }
+  .mp-map__km > circle { r: 8; fill: var(--surface-0); stroke: var(--text-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .mp-map__km > text { fill: var(--text-1); font-family: var(--font-display); font-weight: 700; font-size: 9px; text-anchor: middle; dominant-baseline: central; }
+  .mp-map__km[data-state="fastest"] > circle { stroke: var(--accent); fill: var(--accent); }
+  .mp-map__km[data-state="fastest"] > text { fill: var(--text-on-accent); }
+  .mp-map__overlay { position: absolute; inset: auto 12px 12px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; pointer-events: none; }
+  .mp-map__overlay > * { pointer-events: auto; }
+  .mp-map__overlay[data-side="top"] { inset: 12px 12px auto; align-items: flex-start; }
+  .mp-map__attrib { position: absolute; right: 8px; bottom: 4px; z-index: 1; font-size: 10px; color: var(--text-3); opacity: 0.8; }
+  .mp-map__overlay ~ .mp-map__attrib { bottom: auto; top: 6px; }
+  /* a fade so the overlay reads over a busy ground */
+  .mp-map::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; background: linear-gradient(to top, color-mix(in oklab, var(--surface-0) 80%, transparent), transparent); pointer-events: none; }
+  .mp-map[data-overlay="top"]::after { inset: 0 0 auto 0; background: linear-gradient(to bottom, color-mix(in oklab, var(--surface-0) 80%, transparent), transparent); }
+
+  /* =====================================================================
+     SETS - the strength set table (Hevy "previous" column)
+     <div class="mp-sets">
+       <header class="mp-sets__head">...exercise name, note, menu...</header>
+       <div class="mp-sets__cols"><span>Ser.</span><span>Prethodno</span><span>kg</span><span>Pon.</span><span></span></div>
+       <div class="mp-sets__row" data-state="done"> <span class="mp-sets__n">1</span> <span class="mp-sets__prev">80 × 8</span>
+         <input class="mp-sets__input" inputmode="decimal" value="82,5"> <input class="mp-sets__input" inputmode="numeric" value="8">
+         <button class="mp-sets__check" aria-pressed="true">check</button></div>
+     </div>
+     ===================================================================== */
+  .mp-sets { display: flex; flex-direction: column; gap: 6px; min-width: 0; --_cols: 36px minmax(0, 1fr) 76px 64px 44px; }
+  .mp-sets__head { display: flex; align-items: center; gap: 10px; padding-bottom: 4px; }
+  .mp-sets__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mp-sets__name { font-size: var(--text-body); font-weight: 700; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-sets__note { font-size: var(--text-caption); color: var(--text-3); }
+  .mp-sets__note .mp-mono { color: var(--text-2); }
+  .mp-sets__cols, .mp-sets__row {
+    display: grid;
+    grid-template-columns: var(--_cols);
+    align-items: center;
+    gap: 8px;
+  }
+  .mp-sets__cols { padding: 0 2px; font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+  .mp-sets__cols > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-sets__cols > :nth-child(3), .mp-sets__cols > :nth-child(4) { text-align: center; }
+  .mp-sets__row {
+    min-height: 52px;
+    padding: 4px 2px;
+    border-radius: var(--radius-sm);
+    transition: background var(--dur-2) var(--ease-out);
+  }
+  .mp-sets__n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+    font-family: var(--font-display);
+    font-size: var(--text-label);
+    font-weight: 700;
+    color: var(--text-2);
+  }
+  .mp-sets__prev { font-family: var(--font-display); font-size: var(--text-label); font-weight: 500; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-sets__prev .mp-dash { color: var(--text-disabled); }
+  .mp-sets__input {
+    width: 100%;
+    height: var(--control-h);
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-1);
+    color: var(--text-1);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .mp-sets__input::-webkit-outer-spin-button, .mp-sets__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .mp-sets__input:hover { border-color: var(--border-2); }
+  .mp-sets__input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); border-radius: var(--radius-sm); }
+  .mp-sets__input::placeholder { color: var(--text-disabled); font-weight: 500; }
+  .mp-sets__input[aria-invalid="true"] { border-color: var(--worse); }
+  .mp-sets__input:disabled { color: var(--text-3); background: transparent; }
+  /* a read-only value cell (the detail view, not the logging view) */
+  .mp-sets__val { font-family: var(--font-display); font-size: var(--text-body); font-weight: 700; text-align: center; color: var(--text-1); white-space: nowrap; }
+  .mp-sets__val .mp-num__unit { font-size: 0.7em; }
+  .mp-sets__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border-1);
+    color: var(--text-3);
+    transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .mp-sets__check > .mp-icon { width: 22px; height: 22px; vertical-align: 0; }
+  .mp-sets__check:hover { background: var(--surface-3); color: var(--text-1); }
+  .mp-sets__check:active { transform: scale(0.94); }
+  .mp-sets__check[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); box-shadow: var(--glow-accent); }
+  .mp-sets__check:focus-visible { box-shadow: var(--ring-focus); }
+  /* row states */
+  .mp-sets__row[data-state="done"] { background: var(--accent-soft); }
+  .mp-sets__row[data-state="done"] .mp-sets__n { background: var(--accent-soft-2); color: var(--accent); }
+  .mp-sets__row[data-state="done"] .mp-sets__input { background: transparent; border-color: transparent; }
+  .mp-sets__row[data-state="warmup"] .mp-sets__n { background: transparent; border: 1px dashed var(--border-3); color: var(--text-3); font-size: var(--text-caption); }
+  .mp-sets__row[data-state="warmup"] .mp-sets__input,
+  .mp-sets__row[data-state="warmup"] .mp-sets__val { color: var(--text-3); font-weight: 500; }
+  .mp-sets__row[data-state="warmup"] .mp-sets__prev { color: var(--text-disabled); }
+  .mp-sets__row[data-state="active"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border-2); }
+  .mp-sets__row[data-state="skipped"] { opacity: 0.5; }
+  .mp-sets__row[data-state="skipped"] .mp-sets__input { text-decoration: line-through; }
+  /* PR badge beside the value */
+  .mp-sets__pr {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: color-mix(in oklab, var(--medal-gold) 20%, transparent);
+    color: var(--medal-gold);
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .mp-sets__pr > .mp-icon { width: 11px; height: 11px; vertical-align: 0; }
+  .mp-sets__cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+  .mp-sets__cell > .mp-sets__pr { position: absolute; top: -8px; right: -6px; }
+  /* the set number as a button: opens the set's own sheet (kind, per side, steppers, delete);
+     the paint stays 32 px, the hit area grows to 44 px into the gap */
+  button.mp-sets__n { position: relative; padding: 0; border: 1px solid transparent; cursor: pointer; transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+  button.mp-sets__n::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
+  button.mp-sets__n:hover { background: var(--surface-3); color: var(--text-1); }
+  button.mp-sets__n:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+  .mp-sets__row[data-state="warmup"] button.mp-sets__n:hover { background: var(--surface-2); }
+  /* add a set / add exercise */
+  .mp-sets__add { display: flex; gap: 8px; padding-top: 4px; }
+  .mp-sets__add > .mp-btn { flex: 1; }
+  /* rest timer line */
+  .mp-sets__rest { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: var(--radius-sm); background: var(--surface-inset); font-size: var(--text-label); color: var(--text-2); }
+  .mp-sets__rest > .mp-num { font-size: var(--text-num-sm); color: var(--accent); }
+  .mp-sets__rest-bar { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
+  .mp-sets__rest-bar::before { content: ""; display: block; height: 100%; width: calc(var(--mp-progress, 0) * 100%); background: var(--accent); border-radius: inherit; }
+  /* detail layout (read-only): one line per set, no inputs */
+  .mp-sets[data-variant="detail"] { --_cols: 32px minmax(0, 1fr) 72px 56px; }
+  .mp-sets[data-variant="detail"] .mp-sets__row { min-height: 40px; }
+  /* phone: tighter numeric columns */
+  @media (max-width: 479px) {
+    .mp-sets { --_cols: 32px minmax(0, 1fr) 68px 56px 44px; }
+    .mp-sets__cols, .mp-sets__row { gap: 6px; }
+  }
+
+  /* =====================================================================
+     MEAL - one slot of the day: heading + kcal, item rows, planned row, add
+     <section class="mp-meal" data-slot="dorucak">
+       <header class="mp-meal__head"><h3 class="mp-meal__title">Doručak</h3><span class="mp-meal__kcal mp-num">612<span class="mp-num__unit">kcal</span></span></header>
+       <a class="mp-meal__item" href="#"><span class="mp-meal__name">Ovsene pahuljice</span><span class="mp-meal__serving">80 g</span><span class="mp-meal__item-kcal mp-num">303</span></a>
+       <div class="mp-meal__item" data-state="planned">...</div>
+       <button class="mp-meal__add">+ Dodaj</button>
+     </section>
+     ===================================================================== */
+  .mp-meal {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 4px 16px 6px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    border: 1px solid var(--border-1);
+    box-shadow: var(--shadow-1);
+  }
+  .mp-meal__head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0 4px; }
+  .mp-meal__title { flex: 1; min-width: 0; font-size: var(--text-body); font-weight: 700; color: var(--text-1); display: flex; align-items: center; gap: 8px; }
+  .mp-meal__time { font-size: var(--text-caption); font-weight: 500; color: var(--text-3); }
+  .mp-meal__kcal { font-size: var(--text-num-sm); color: var(--text-1); white-space: nowrap; }
+  .mp-meal__kcal .mp-num__unit { font-size: 0.6em; }
+  .mp-meal__kcal[data-state="floor"]::before { content: "≥ "; color: var(--text-3); font-weight: 500; }
+  .mp-meal__kcal > .mp-dash { color: var(--text-disabled); }
+  /* the slot's macros under its title (Dnevnik: kcal + macros in the section head) */
+  .mp-meal__head:has(> .mp-meal__macros) { flex-wrap: wrap; row-gap: 0; padding-bottom: 8px; }
+  .mp-meal__macros { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-meal__macros > span[data-tone] { color: var(--tone); font-weight: 600; }
+  .mp-meal__macros > span > .mp-dash { color: var(--text-disabled); }
+  .mp-meal__macros > span > b { font-weight: inherit; }
+  /* a floor (a meal still waits): each macro is at least its value, like the kcal */
+  .mp-meal__macros[data-state="floor"] > span > b::before { content: "≥ "; color: var(--text-3); font-weight: 500; }
+  .mp-meal__planned-kcal { font-family: var(--font-display); font-size: var(--text-label); font-weight: 500; color: var(--text-3); }
+  .mp-meal__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name kcal" "serving kcal";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 1px;
+    min-height: 52px;
+    padding: 7px 0;
+    border-top: 1px solid var(--border-1);
+    color: var(--text-1);
+    text-align: left;
+    text-decoration: none;
+    width: 100%;
+  }
+  a.mp-meal__item::before, button.mp-meal__item::before { content: ""; position: absolute; inset: 2px -8px; border-radius: var(--radius-sm); z-index: -1; transition: background var(--dur-1) var(--ease-out); }
+  a.mp-meal__item:hover::before, button.mp-meal__item:hover::before { background: var(--surface-2); }
+  a.mp-meal__item:active::before, button.mp-meal__item:active::before { background: var(--surface-3); }
+  .mp-meal__item:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-sm); }
+  .mp-meal__name { grid-area: name; font-size: var(--text-body); font-weight: 500; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-meal__serving { grid-area: serving; font-size: var(--text-caption); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-meal__item-kcal { grid-area: kcal; font-size: var(--text-body); color: var(--text-1); white-space: nowrap; text-align: right; }
+  .mp-meal__item-kcal .mp-num__unit { font-size: 0.75em; }
+  .mp-meal__item-macros { grid-area: serving; display: flex; gap: 8px; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-meal__item-macros > span[data-tone] { color: var(--tone); font-weight: 600; }
+  /* the athlete's own sentence, waiting to be costed */
+  .mp-meal__item[data-state="pending"] .mp-meal__name { font-family: var(--font-mono); font-size: var(--text-label); color: var(--text-2); white-space: normal; }
+  .mp-meal__item[data-state="pending"] .mp-meal__item-kcal { color: var(--text-disabled); }
+  .mp-meal__item[data-state="pending"] .mp-meal__serving { color: var(--status-watch); }
+  /* hatched: the slot and the day are a floor until it is costed */
+  .mp-meal__item[data-state="pending"] { background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--status-watch) 9%, transparent) 0 6px, transparent 6px 12px); border-radius: var(--radius-xs); }
+  /* waiting in the outbox (not on the server yet): dimmed, its caption says so */
+  .mp-meal__item[data-state="queued"] .mp-meal__name, .mp-meal__item[data-state="queued"] .mp-meal__item-kcal { color: var(--text-2); }
+  .mp-meal__item[data-state="queued"] .mp-meal__serving { color: var(--status-info); }
+  /* planned but not logged: dashed, the plan's words, an action */
+  .mp-meal__item[data-state="planned"] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name kcal action" "serving kcal action"; }
+  .mp-meal__item[data-state="planned"]::after { content: ""; position: absolute; inset: 4px -8px; border-radius: var(--radius-sm); border: 1px dashed var(--border-3); pointer-events: none; }
+  .mp-meal__item[data-state="planned"] .mp-meal__name { color: var(--text-2); font-weight: 500; }
+  .mp-meal__item[data-state="planned"] .mp-meal__name::before { content: "Po planu: "; color: var(--text-3); }
+  .mp-meal__item[data-state="planned"] .mp-meal__item-kcal { color: var(--text-3); font-weight: 500; }
+  .mp-meal__item[data-state="planned"] .mp-meal__item-kcal::before { content: "~"; }
+  .mp-meal__item-action { grid-area: action; margin-inline-end: -4px; }
+  /* a waiting sentence with its own action ("Obradi"): a <div> row, tapped through .mp-meal__hit
+     (a button stretched over the row that opens the edit sheet), the action above it */
+  .mp-meal__item[data-state="pending"]:has(> .mp-meal__item-action) { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name kcal action" "serving kcal action"; }
+  .mp-meal__hit { position: absolute; inset: 2px -8px; z-index: 0; border-radius: var(--radius-sm); background: transparent; transition: background var(--dur-1) var(--ease-out); }
+  .mp-meal__hit:hover { background: var(--surface-2); }
+  .mp-meal__hit:active { background: var(--surface-3); }
+  .mp-meal__hit:focus-visible { box-shadow: var(--ring-focus); }
+  /* the words sit above the hit area and let taps through to it; the action takes its own */
+  .mp-meal__item:has(> .mp-meal__hit) > :not(.mp-meal__hit) { position: relative; z-index: 1; pointer-events: none; }
+  .mp-meal__item:has(> .mp-meal__hit) > .mp-meal__item-action { pointer-events: auto; }
+  .mp-meal__item[data-state="pending"] > .mp-meal__item-action { margin-inline-end: 0; }
+  /* just costed by the coach: the new rows glow once, then settle */
+  .mp-meal__item[data-fresh] { animation: mp-meal-fresh 2.4s var(--ease-out) both; }
+  @keyframes mp-meal-fresh { from { background: var(--accent-soft); } to { background: transparent; } }
+  .mp-meal__item[data-state="skipped"] .mp-meal__name { color: var(--text-3); text-decoration: line-through; }
+  .mp-meal__add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: var(--control-h);
+    margin-top: 2px;
+    border-top: 1px solid var(--border-1);
+    color: var(--accent-text);
+    font-size: var(--text-label);
+    font-weight: 600;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .mp-meal__add:hover { color: var(--accent-hover); }
+  .mp-meal__add > .mp-icon { width: 18px; height: 18px; }
+  .mp-meal__add:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-sm); }
+  .mp-meal[data-state="empty"] .mp-meal__kcal { color: var(--text-disabled); }
+  /* two actions side by side at the foot ("Dodaj hranu" · "Kopiraj od juče") */
+  .mp-meal__actions { display: flex; margin-top: 2px; border-top: 1px solid var(--border-1); }
+  .mp-meal__actions > .mp-meal__add { flex: 1 1 0; min-width: 0; margin-top: 0; border-top: 0; }
+  .mp-meal__actions > .mp-meal__add + .mp-meal__add { border-inline-start: 1px solid var(--border-1); }
+  .mp-meal__add[data-variant="secondary"] { color: var(--text-2); }
+  .mp-meal__add[data-variant="secondary"]:hover { color: var(--text-1); }
+  /* a day of meals */
+  .mp-meal-list { display: flex; flex-direction: column; gap: var(--card-gap); }
+
+  /* =====================================================================
+     PHOTOS - pictures of a meal: the dish, or a nutrition label (Deklaracija)
+     <ul class="mp-photos" [data-size="sm"] aria-label="…">
+       <li class="mp-photos__item" [data-kind="food_label"] [data-state="uploading|failed"] [style="--mp-progress: .4"]>
+         <button class="mp-photos__open" type="button" aria-label="…"><img class="mp-photos__img" alt=""></button>
+         <span class="mp-photos__badge">…receipt icon…</span>            the label mark (sm strips)
+         <span class="mp-photos__status">…</span>                        uploading bar / failed mark
+         <button class="mp-photos__remove" type="button" aria-label="…">…x…</button>
+         <button class="mp-photos__kind" type="button" data-kind="meal|food_label">…</button>
+       </li>
+       <li><label class="mp-photos__add"><input class="mp-photos__input" type="file" accept="image/*" multiple>…</label></li>
+     </ul>
+     A square of the picture (cover); the add tile is dashed. Controls stay >= 44 px to the finger:
+     the remove dot is 28 px drawn on a 44 px hit, the kind button is a 44 px row under the tile.
+     ===================================================================== */
+  .mp-photos { --mp-photo: 92px; display: flex; flex-wrap: wrap; gap: 12px 10px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+  .mp-photos[data-size="sm"] { --mp-photo: 52px; gap: 6px; }
+  .mp-photos > li { display: flex; min-width: 0; }
+  .mp-photos__item { position: relative; display: flex; flex-direction: column; gap: 2px; width: var(--mp-photo); }
+  .mp-photos__open {
+    position: relative;
+    display: block;
+    width: var(--mp-photo);
+    height: var(--mp-photo);
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-2);
+    background: var(--surface-inset);
+    cursor: zoom-in;
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+  .mp-photos[data-size="sm"] .mp-photos__open { border-radius: var(--radius-sm); }
+  .mp-photos__open:hover { border-color: var(--border-3); }
+  .mp-photos__open:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-photos__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* a nutrition label: an accent hairline round the square and its mark in the corner */
+  .mp-photos__item[data-kind="food_label"] .mp-photos__open { border-color: var(--accent); }
+  .mp-photos__badge {
+    position: absolute;
+    inset-inline-start: 4px;
+    top: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-full);
+    background: var(--surface-glass);
+    color: var(--accent-text);
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .mp-photos__badge > .mp-icon { width: 14px; height: 14px; }
+  .mp-photos[data-size="sm"] .mp-photos__badge { inset-inline-start: 2px; top: 2px; width: 18px; height: 18px; }
+  .mp-photos[data-size="sm"] .mp-photos__badge > .mp-icon { width: 12px; height: 12px; }
+  /* remove: a 28 px dot on the corner, its hit 44 px (::after) */
+  .mp-photos__remove {
+    position: absolute;
+    inset-inline-end: -6px;
+    top: -6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+    border: 1px solid var(--border-3);
+    color: var(--text-1);
+    box-shadow: var(--shadow-1);
+    transition: background var(--dur-1) var(--ease-out);
+  }
+  .mp-photos__remove::after { content: ""; position: absolute; inset: -8px; }
+  .mp-photos__remove:hover { background: var(--surface-2); }
+  .mp-photos__remove:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-photos__remove > .mp-icon { width: 14px; height: 14px; }
+  /* the kind: Jelo (the dish: portions) or Deklaracija (a label: its numbers are read) */
+  .mp-photos__kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: var(--control-h);
+    padding: 0 2px;
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .mp-photos__kind > .mp-icon { flex: none; width: 14px; height: 14px; }
+  .mp-photos__kind > span { overflow: hidden; text-overflow: ellipsis; }
+  .mp-photos__kind:hover { background: var(--surface-2); color: var(--text-1); }
+  .mp-photos__kind:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-photos__kind[data-kind="food_label"] { color: var(--accent-text); }
+  /* on its way up: the picture dimmed, a bar at its foot (--mp-progress 0-1) */
+  .mp-photos__status {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: var(--mp-photo);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    pointer-events: none;
+    color: var(--text-1);
+  }
+  .mp-photos__item[data-state="uploading"] .mp-photos__img,
+  .mp-photos__item[data-state="failed"] .mp-photos__img { opacity: 0.45; }
+  .mp-photos__item[data-state="uploading"] .mp-photos__status::after {
+    content: "";
+    position: absolute;
+    inset: auto 8px 8px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--accent) calc(var(--mp-progress, 0) * 100%), var(--surface-3) 0);
+    transition: background var(--dur-2) var(--ease-out);
+  }
+  .mp-photos__item[data-state="failed"] .mp-photos__open { border-color: var(--status-watch); }
+  .mp-photos__item[data-state="failed"] .mp-photos__status { color: var(--status-watch); }
+  .mp-photos__status > .mp-icon { width: 24px; height: 24px; }
+  /* failed: the square itself is the retry (a button; the mark says why) */
+  .mp-photos__item[data-state="failed"] .mp-photos__open { cursor: pointer; }
+  /* the add tile: dashed, the file input inside the label (iPhone: camera or library) */
+  .mp-photos__add {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: var(--mp-photo);
+    height: var(--mp-photo);
+    padding: 6px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-3);
+    color: var(--accent-text);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .mp-photos__add:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .mp-photos__add:has(:focus-visible) { box-shadow: var(--ring-focus); }
+  .mp-photos__add > .mp-icon { width: 24px; height: 24px; }
+  .mp-photos__add[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; border-color: var(--border-2); background: transparent; }
+  /* the input covers the whole tile, unseen: a tap anywhere on it is a tap on the input itself */
+  .mp-photos__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .mp-photos__input:disabled { cursor: not-allowed; }
+  /* under a meal's last row in the day (Dnevnik): the foot of that row */
+  .mp-meal > .mp-photos { padding: 2px 0 10px; }
+
+  /* =====================================================================
+     MACRO - a macro bar with its value against the goal, one colour each
+     <div class="mp-macro" data-tone="protein" style="--mp-progress: .72">
+       <span class="mp-macro__label">Proteini</span>
+       <span class="mp-macro__value"><b class="mp-num">118</b> / 164 g</span>
+       <span class="mp-macro__bar"></span>
+     </div>
+     ===================================================================== */
+  .mp-macro { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "bar bar" "note note"; align-items: baseline; gap: 6px 10px; min-width: 0; }
+  .mp-macro__label { grid-area: label; display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
+  .mp-macro__label::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-macro__value { grid-area: value; font-size: var(--text-label); color: var(--text-3); white-space: nowrap; }
+  .mp-macro__value > .mp-num { font-size: var(--text-num-sm); color: var(--text-1); margin-inline-end: 2px; }
+  .mp-macro__bar { grid-area: bar; display: block; height: 6px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
+  .mp-macro__bar::before { content: ""; display: block; height: 100%; width: calc(min(1, var(--mp-progress, 0)) * 100%); border-radius: inherit; background: var(--tone); box-shadow: 0 0 8px color-mix(in oklab, var(--tone) 45%, transparent); transition: width var(--dur-fill) var(--ease-out); animation: var(--animate-fill); }
+  .mp-macro__note { grid-area: note; font-size: var(--text-caption); color: var(--text-3); }
+  /* over the goal: the bar is full and the note says so in the tone - never red */
+  .mp-macro[data-state="over"] .mp-macro__bar::before { width: 100%; }
+  /* over the goal and a floor (a meal still waits) are the same hue hatched - never red */
+  .mp-macro[data-state="over"] .mp-macro__bar::before,
+  .mp-macro[data-floor] .mp-macro__bar::before { background: repeating-linear-gradient(135deg, var(--tone) 0 5px, color-mix(in oklab, var(--tone) 55%, var(--surface-1)) 5px 8px); }
+  .mp-macro[data-state="over"] .mp-macro__note { color: var(--tone); }
+  .mp-macro[data-state="empty"] .mp-macro__value > .mp-num { color: var(--text-disabled); }
+  .mp-macro[data-state="empty"] .mp-macro__bar::before { width: 0; }
+  /* the plan's hairline on the bar (what the meal plan expected) */
+  .mp-macro__bar[data-plan] { position: relative; }
+  .mp-macro__bar[data-plan]::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: calc(var(--mp-plan, 0) * 100%); width: 2px; background: var(--text-1); border-radius: 1px; }
+  .mp-macro-list { display: flex; flex-direction: column; gap: 12px; }
+  .mp-macro[data-size="sm"] { gap: 4px 8px; }
+  .mp-macro[data-size="sm"] .mp-macro__value > .mp-num { font-size: var(--text-body); }
+  .mp-macro[data-size="sm"] .mp-macro__bar { height: 4px; }
+  /* three columns side by side (the day summary): label, value, bar stacked */
+  .mp-macro-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mp-macro-cols > .mp-macro { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "value" "bar" "note"; gap: 4px; }
+  .mp-macro-cols > .mp-macro .mp-macro__value { font-size: var(--text-caption); }
+  .mp-macro-cols > .mp-macro .mp-macro__value > .mp-num { font-size: var(--text-num-sm); }
+
+  /* =====================================================================
+     ENERGY - the kcal header of the day: ring + "cilj − hrana + trening = ostalo"
+     ===================================================================== */
+  .mp-energy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; container: mp-energy / inline-size; }
+  .mp-energy__eq { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px 16px; }
+  .mp-energy__term { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mp-energy__term-value { font-size: var(--text-num-sm); line-height: 1.1; color: var(--text-1); white-space: nowrap; }
+  .mp-energy__term-label { font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: var(--text-eyebrow--letter-spacing); text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-energy__term[data-tone] .mp-energy__term-value { color: var(--tone); }
+  .mp-energy__op { align-self: center; font-family: var(--font-display); font-size: var(--text-num-sm); color: var(--text-disabled); text-align: center; }
+  .mp-energy__note { grid-column: 1 / -1; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-energy__note[data-tone] { color: var(--tone); }
+  @media (max-width: 479px) {
+    .mp-energy__eq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  }
+  /* a narrow card on a wide screen (a column beside a side column at 1024 px): the same two rows */
+  @container mp-energy (max-width: 520px) {
+    .mp-energy__eq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  }
+
+  /* =====================================================================
+     QUICK ADD - kcal and macros without a food (MacroFactor)
+     <form class="mp-quickadd">
+       <label class="mp-quickadd__field" data-tone="kcal"><span>kcal</span><input class="mp-quickadd__input" inputmode="decimal"></label> ...
+       <button class="mp-btn" data-variant="primary">Sačuvaj</button>
+     </form>
+     ===================================================================== */
+  .mp-quickadd { display: flex; flex-direction: column; gap: 12px; }
+  .mp-quickadd__fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .mp-quickadd__field { display: flex; flex-direction: column; gap: 6px; min-width: 0; cursor: text; }
+  .mp-quickadd__field > span { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: var(--text-eyebrow--letter-spacing); text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+  .mp-quickadd__field > span::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-quickadd__field:not([data-tone]) > span::before { display: none; }
+  .mp-quickadd__input {
+    width: 100%;
+    height: 48px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-1);
+    color: var(--text-1);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+  .mp-quickadd__input::-webkit-outer-spin-button, .mp-quickadd__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .mp-quickadd__input::placeholder { color: var(--text-disabled); font-weight: 500; }
+  .mp-quickadd__input:hover { border-color: var(--border-2); }
+  .mp-quickadd__input:focus-visible { border-color: var(--tone); box-shadow: 0 0 0 3px var(--tone-soft); border-radius: var(--radius-sm); }
+  .mp-quickadd__input[aria-invalid="true"] { border-color: var(--worse); }
+  .mp-quickadd__hint { font-size: var(--text-caption); color: var(--text-3); }
+  .mp-quickadd__row { display: flex; gap: 8px; align-items: center; }
+  .mp-quickadd__row > .mp-btn { flex: 1; }
+  @media (max-width: 379px) { .mp-quickadd__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* =====================================================================
+     SESSION - a planned session (the plan week, Danas)
+     <a class="mp-session" data-state="today" href="#">
+       <span class="mp-session__day"><span class="mp-session__wd">Čet</span><span class="mp-session__d mp-num">13</span></span>
+       <span class="mp-icon-tile" data-tone="run" data-size="md">icon</span>
+       <span class="mp-session__main"><span class="mp-session__title">8 km lagano</span><span class="mp-session__target">Puls do 155 · ravno</span></span>
+       <span class="mp-session__meta"><span class="mp-session__minutes mp-num">~50<span class="mp-num__unit">min</span></span><span class="mp-session__state">Danas</span></span>
+     </a>
+     data-state: planned | today | done | missed | moved | skipped | unknown | rest
+     ===================================================================== */
+  .mp-session {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    border: 1px solid var(--border-1);
+    color: var(--text-1);
+    text-align: left;
+    text-decoration: none;
+    width: 100%;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  a.mp-session:hover, button.mp-session:hover { background: var(--surface-2); border-color: var(--border-2); }
+  a.mp-session:active, button.mp-session:active { transform: scale(0.995); }
+  .mp-session:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-md); }
+  .mp-session__day { display: flex; flex-direction: column; align-items: center; gap: 0; width: 34px; color: var(--text-3); }
+  .mp-session__wd { font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .mp-session__d { font-size: var(--text-num-sm); line-height: 1.1; color: var(--text-2); }
+  .mp-session__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mp-session__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--text-body); font-weight: 600; line-height: 1.3; color: var(--text-1); overflow: hidden; overflow-wrap: anywhere; }
+  .mp-session__target { font-size: var(--text-label); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-session__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; white-space: nowrap; }
+  .mp-session__minutes { font-size: var(--text-num-sm); line-height: 1.1; color: var(--text-1); }
+  .mp-session__minutes .mp-num__unit { font-size: 0.6em; }
+  .mp-session__state { font-size: var(--text-caption); font-weight: 600; color: var(--text-3); }
+  .mp-session__check { position: absolute; top: 50%; right: 14px; translate: 0 -50%; display: none; width: 22px; height: 22px; color: var(--accent); }
+  /* states */
+  .mp-session[data-state="today"] { border-color: var(--border-accent); background: var(--gradient-hero); box-shadow: var(--glow-accent); }
+  .mp-session[data-state="today"] .mp-session__day { color: var(--accent); }
+  .mp-session[data-state="today"] .mp-session__d { color: var(--accent); }
+  .mp-session[data-state="today"] .mp-session__state { color: var(--accent); }
+  .mp-session[data-state="done"] .mp-session__title { color: var(--text-2); }
+  .mp-session[data-state="done"] .mp-session__state { color: var(--better); }
+  /* the tick is drawn (a turned corner in the state's colour): the self-hosted fonts have no ✓ */
+  .mp-session[data-state="done"] .mp-session__state::before {
+    content: "";
+    display: inline-block;
+    width: 0.3em;
+    height: 0.6em;
+    margin: 0 0.5em 0.15em 0.1em;
+    border: solid currentColor;
+    border-width: 0 0.14em 0.14em 0;
+    transform: rotate(45deg);
+    vertical-align: middle;
+  }
+  .mp-session[data-state="missed"] { border-style: dashed; border-color: var(--border-2); background: transparent; }
+  .mp-session[data-state="missed"] .mp-session__title { color: var(--text-3); }
+  .mp-session[data-state="missed"] > .mp-icon-tile { opacity: 0.5; }
+  .mp-session[data-state="skipped"] .mp-session__title { color: var(--text-3); text-decoration: line-through; }
+  .mp-session[data-state="moved"] .mp-session__state { color: var(--status-info); }
+  /* unknown: the watch has not synced past the session's day - not missed, not done: a dashed edge and
+     the state word in the info colour */
+  .mp-session[data-state="unknown"] { border-style: dashed; border-color: color-mix(in oklab, var(--status-info) 45%, var(--border-1)); }
+  .mp-session[data-state="unknown"] .mp-session__state { color: var(--status-info); }
+  .mp-session[data-state="rest"] { background: transparent; border-color: transparent; min-height: 52px; }
+  .mp-session[data-state="rest"] .mp-session__title { color: var(--text-3); font-weight: 500; }
+  .mp-session[data-state="rest"] > .mp-icon-tile { opacity: 0.6; }
+  /* Without the day column (a day's sessions under the week strip) the tile, the text and the meta
+     take three columns, so the text keeps the shrinking one and wraps beside the meta. */
+  .mp-session:not(:has(> .mp-session__day)) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  /* card variant: bigger, the hero of Danas */
+  .mp-session[data-variant="card"] { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tile main meta" "desc desc desc"; padding: 14px 16px; border-radius: var(--radius-lg); }
+  .mp-session[data-variant="card"] .mp-session__day { display: none; }
+  .mp-session[data-variant="card"] > .mp-icon-tile { grid-area: tile; }
+  .mp-session[data-variant="card"] .mp-session__main { grid-area: main; }
+  .mp-session[data-variant="card"] .mp-session__meta { grid-area: meta; }
+  .mp-session[data-variant="card"] .mp-session__title { font-size: var(--text-lead); white-space: normal; }
+  .mp-session__desc { grid-area: desc; font-size: var(--text-label); color: var(--text-2); line-height: 1.5; padding-top: 4px; border-top: 1px solid color-mix(in oklab, var(--border-1) 70%, transparent); }
+  .mp-session__steps { grid-area: desc; display: flex; gap: 3px; height: 8px; border-radius: var(--radius-full); overflow: hidden; }
+  .mp-session__steps > i { flex: calc(var(--mp-progress, 1) * 100) 1 4px; background: var(--tone); border-radius: 2px; }
+  .mp-session-list { display: flex; flex-direction: column; gap: 8px; }
+
+  /* =====================================================================
+     WORKOUT - a planned session's parts as bars you tap (.mp-workout)
+     <figure class="mp-workout" data-mode="plan|done">
+       <div class="mp-workout__plot"><div class="mp-workout__area">
+         <span class="mp-workout__guide" style="--mp-at: .38"><span>Z2</span></span>
+         <div class="mp-workout__bars">
+           <button class="mp-workout__step" type="button" data-tone="zone-3" aria-pressed="true"
+                   style="--mp-share: 12; --mp-progress: .8"><span class="mp-workout__bar"></span></button>
+           <span class="mp-workout__spacer" style="--mp-share: 30"></span>
+         </div>
+         <svg class="mp-workout__trace" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="…"/></svg>
+       </div></div>
+       <div class="mp-workout__axis"><span style="--mp-at: 0">0</span>…</div>
+       <div class="mp-workout__pick">.mp-workout__name + .mp-workout__target pills</div>
+     </figure>
+     Width = minutes (--mp-share), height = the part's target HR on the plot's scale (--mp-progress
+     0-1), colour = its zone. One part is always chosen: full, a lime line under it, the rest dimmed;
+     the pills under the plot are that part's. data-mode="done" dims every bar under the HR line.
+     ===================================================================== */
+  .mp-workout { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; }
+  .mp-workout__plot { position: relative; height: var(--_h, 116px); }
+  .mp-workout[data-size="sm"] .mp-workout__plot { --_h: 72px; }
+  .mp-workout__area { position: absolute; inset: 0 24px 8px 0; }
+  .mp-workout__guide { position: absolute; left: 0; right: 0; bottom: calc(var(--mp-at, 0) * 100%); border-top: 1px dashed var(--border-2); pointer-events: none; }
+  .mp-workout__guide > span { position: absolute; right: -24px; top: -7px; width: 20px; font-size: var(--text-eyebrow); line-height: 1; color: var(--text-3); }
+  .mp-workout__bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 3px; }
+  .mp-workout__step {
+    position: relative;
+    display: flex;
+    flex: var(--mp-share, 1) 1 0;
+    align-items: flex-end;
+    min-width: 4px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tone);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mp-workout__step:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-sm); }
+  .mp-workout__bar {
+    display: block;
+    flex: var(--mp-share, 1) 1 0;
+    height: calc(var(--mp-progress, 0.3) * 100%);
+    min-height: 4px;
+    border-radius: 3px 3px 2px 2px;
+    background: var(--tone);
+    transition: opacity var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-out);
+  }
+  .mp-workout__bar[data-part="range"] { background: repeating-linear-gradient(135deg, var(--tone) 0 2px, transparent 2px 5px); }
+  .mp-workout__step[data-state="open"] .mp-workout__bar { box-sizing: border-box; background: color-mix(in oklab, var(--tone) 18%, transparent); border: 1px dashed var(--tone); }
+  .mp-workout__step:hover .mp-workout__bar { filter: brightness(1.15); }
+  .mp-workout[data-mode="plan"] .mp-workout__step[aria-pressed="false"] .mp-workout__bar { opacity: 0.32; }
+  .mp-workout[data-mode="done"] .mp-workout__bar { opacity: 0.4; }
+  .mp-workout__step[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 3px; border-radius: 2px; background: var(--accent); }
+  .mp-workout__spacer { flex: var(--mp-share, 1) 1 0; }
+  .mp-workout__trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .mp-workout__trace polyline { fill: none; stroke: var(--metric-hr); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .mp-workout__end { position: absolute; left: calc(var(--x, 1) * 100%); bottom: calc(var(--y, 0) * 100%); width: 7px; height: 7px; translate: -50% 50%; border-radius: 50%; background: var(--metric-hr); box-shadow: 0 0 0 2px var(--surface-1); pointer-events: none; }
+  .mp-workout__axis { position: relative; height: 12px; margin-right: 24px; font-size: var(--text-eyebrow); line-height: 1; color: var(--text-3); }
+  .mp-workout__axis > span { position: absolute; left: calc(var(--mp-at, 0) * 100%); translate: -50% 0; white-space: nowrap; }
+  .mp-workout__axis > span:first-child { translate: 0 0; }
+  .mp-workout__pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; }
+  .mp-workout__name { margin-right: 2px; font-size: var(--text-label); font-weight: 700; color: var(--text-1); white-space: nowrap; }
+  .mp-workout__target {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px 4px 7px;
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-full);
+    background: var(--surface-inset);
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--text-1);
+    white-space: nowrap;
+  }
+  .mp-workout__target > .mp-icon { width: 16px; height: 16px; color: var(--tone, var(--text-2)); }
+  .mp-workout__target small { font-size: var(--text-caption); font-weight: 500; color: var(--text-3); }
+  @media (prefers-reduced-motion: reduce) { .mp-workout__bar { transition: none; } }
+
+  /* =====================================================================
+     READINESS - the Danas hero: form big number + 3 recovery tiles
+     <section class="mp-readiness mp-card" data-variant="tone" data-tone="form">
+       <header class="mp-card__header">eyebrow + info</header>
+       <div class="mp-bignum" data-variant="tone">...</div>
+       <div class="mp-readiness__tiles">
+         <a class="mp-readiness__tile" data-tone="recovery"><span class="mp-icon-tile" data-size="sm">moon</span><span class="mp-readiness__label">San</span><span class="mp-readiness__value mp-num">7:51</span><span class="mp-delta">...</span></a>
+       </div>
+     </section>
+     ===================================================================== */
+  .mp-readiness { gap: 12px; }
+  .mp-readiness__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  /* the one baseline for the three tiles' deltas (their pills carry data-base="parent") */
+  .mp-readiness__base { grid-column: 1 / -1; font-size: var(--text-caption); font-weight: 500; color: var(--text-3); }
+  .mp-readiness__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 12px 10px;
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--surface-inset) 85%, transparent);
+    border: 1px solid color-mix(in oklab, var(--border-1) 60%, transparent);
+    color: var(--text-1);
+    text-decoration: none;
+    text-align: left;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  }
+  a.mp-readiness__tile:hover, button.mp-readiness__tile:hover { background: var(--surface-2); border-color: var(--border-2); }
+  .mp-readiness__tile:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-md); }
+  .mp-readiness__tile > .mp-icon-tile { --_size: 28px; --_icon: 16px; border-radius: 8px; }
+  .mp-readiness__label { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .mp-readiness__value { font-size: var(--text-num); line-height: 1.05; color: var(--text-1); white-space: nowrap; }
+  .mp-readiness__value .mp-num__unit { font-size: 0.5em; }
+  .mp-readiness__tile > .mp-delta { margin-top: -2px; }
+  .mp-readiness__words { font-size: var(--text-body); color: var(--text-2); }
+  .mp-readiness__words strong { color: var(--text-1); font-weight: 600; }
+  /* desktop: number and words left, tiles right. Not inside a phone frame (shell.css reverts it). */
+  @media (min-width: 1024px) {
+    .mp-readiness { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "head head" "big tiles" "words tiles"; align-items: center; column-gap: 24px; }
+    .mp-readiness > .mp-card__header { grid-area: head; }
+    .mp-readiness > .mp-bignum { grid-area: big; }
+    .mp-readiness__words { grid-area: words; }
+    .mp-readiness__tiles { grid-area: tiles; }
+    .mp-readiness__tile { padding: 14px 14px 12px; }
+  }
+}

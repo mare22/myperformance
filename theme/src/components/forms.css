@@ -1,0 +1,766 @@
+/* ==========================================================================
+   FORMS
+   .mp-field        label + control + hint/error; the control carries [aria-invalid]
+   .mp-input        the control itself (input / textarea / select): 44 px, 16 px font
+   .mp-input-group  input with leading/trailing icon or affix slots
+   .mp-select       select shell with a Phosphor caret
+   .mp-search       search input + .mp-search__menu autosuggest ([aria-selected])
+   .mp-stepper      − value + at 44 px
+   .mp-segmented    [aria-pressed] pill slider
+   .mp-toggle       switch;  .mp-check  checkbox / radio at a 44 px hit
+   .mp-slider       range with tone track, 28 px thumb (--mp-progress)
+   .mp-datepicker   month grid; .mp-rangepicker  range band + presets row
+   .mp-scale        RPE 0-10 (or 1-5) buttons, selected = accent; data-previous = yesterday's answer
+   .mp-dropzone     a region that takes dropped (or pasted) pictures; data-state="active" while a file is over it
+   Only var(--...) tokens - no colour literals.
+   ========================================================================== */
+@layer components {
+  /* ---- Field ------------------------------------------------------------- */
+  .mp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .mp-field__label {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--text-2);
+    line-height: 1.3;
+  }
+  .mp-field__optional { font-weight: 500; color: var(--text-3); }
+  .mp-field__hint { font-size: var(--text-caption); color: var(--text-3); line-height: 1.4; }
+  .mp-field__error {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--worse);
+    line-height: 1.4;
+  }
+  .mp-field__error > .mp-icon { width: 14px; height: 14px; vertical-align: 0; }
+  .mp-field:has(:disabled) > .mp-field__label { color: var(--text-disabled); }
+  .mp-field-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+
+  /* ---- Input ------------------------------------------------------------- */
+  .mp-input {
+    --_h: var(--control-h);
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--_h);
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    color: var(--text-1);
+    font-family: var(--font-sans);
+    font-size: max(16px, var(--text-body));
+    font-weight: 500;
+    line-height: 1.3;
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: box-shadow var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  }
+  .mp-input::placeholder { color: var(--text-3); font-weight: 400; }
+  .mp-input:hover { box-shadow: inset 0 0 0 1px var(--border-3); }
+  .mp-input:focus, .mp-input:focus-visible {
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft);
+  }
+  .mp-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--worse); }
+  .mp-input[aria-invalid="true"]:focus { box-shadow: inset 0 0 0 1px var(--worse), 0 0 0 3px color-mix(in oklab, var(--worse) 20%, transparent); }
+  .mp-input:disabled { color: var(--text-disabled); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--border-1); cursor: not-allowed; }
+  .mp-input:read-only:not(:disabled) { background: var(--surface-1); }
+  /* in a group the group paints the read-only state; the control stays bare so the group's edge survives */
+  .mp-input-group > .mp-input:read-only:not(:disabled) { background: transparent; }
+  .mp-input-group:has(> .mp-input:read-only:not(:disabled)) { background: var(--surface-1); }
+  .mp-input[data-size="lg"] { --_h: 52px; font-size: max(16px, var(--text-lead)); padding: 0 16px; border-radius: var(--radius-md); }
+  .mp-input[data-size="sm"] { font-size: 16px; padding: 0 12px; }
+  @media (pointer: fine) { .mp-input[data-size="sm"] { --_h: var(--control-h-sm); } }
+  .mp-input.mp-num { font-family: var(--font-display); font-weight: 700; font-size: max(16px, var(--text-num-sm)); }
+  .mp-input[data-align="end"] { text-align: end; }
+  textarea.mp-input { height: auto; min-height: 104px; padding: 12px 14px; resize: vertical; line-height: 1.45; }
+  textarea.mp-input.mp-mono { font-family: var(--font-mono); font-size: max(16px, 0.9em); }
+  input[type="search"].mp-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  input[type="number"].mp-input::-webkit-inner-spin-button,
+  input[type="number"].mp-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"].mp-input { -moz-appearance: textfield; }
+
+  /* Input group: the group owns the edge, the control inside goes bare */
+  .mp-input-group {
+    --_h: var(--control-h);
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--_h);
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    transition: box-shadow var(--dur-1) var(--ease-out);
+  }
+  .mp-input-group:hover { box-shadow: inset 0 0 0 1px var(--border-3); }
+  .mp-input-group:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+  .mp-input-group:has(> .mp-input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--worse); }
+  .mp-input-group:has(> .mp-input:disabled) { background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--border-1); }
+  .mp-input-group > .mp-input { flex: 1 1 0; min-width: 0; background: transparent; box-shadow: none; }
+  .mp-input-group > .mp-input:focus { box-shadow: none; }
+  .mp-input-group > .mp-input:first-child { padding-inline-start: 14px; }
+  .mp-input-group > .mp-input:not(:first-child) { padding-inline-start: 4px; }
+  .mp-input-group > .mp-input:not(:last-child) { padding-inline-end: 4px; }
+  .mp-input-group__leading,
+  .mp-input-group__trailing {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: var(--_h);
+    color: var(--text-3);
+    font-size: var(--text-label);
+    font-weight: 500;
+    pointer-events: none;
+  }
+  .mp-input-group__leading { padding-inline-start: 12px; }
+  .mp-input-group__trailing { padding-inline-end: 12px; }
+  .mp-input-group__leading > .mp-icon, .mp-input-group__trailing > .mp-icon { width: 20px; height: 20px; vertical-align: 0; }
+  .mp-input-group:focus-within > .mp-input-group__leading { color: var(--accent); }
+  .mp-input-group__trailing > .mp-btn { pointer-events: auto; margin-inline-end: -6px; }
+  .mp-input-group[data-tone]:focus-within { box-shadow: inset 0 0 0 1px var(--tone), 0 0 0 3px var(--tone-soft); }
+  .mp-input-group[data-tone]:focus-within > .mp-input-group__leading { color: var(--tone); }
+  .mp-input-group__unit { font-family: var(--font-sans); font-weight: 500; color: var(--text-2); }
+  .mp-input-group[data-size="lg"] { --_h: 52px; border-radius: var(--radius-md); }
+  .mp-input-group[data-size="lg"] > .mp-input { font-size: max(16px, var(--text-lead)); }
+  .mp-input-group > .mp-input[data-size] { --_h: inherit; }
+
+  /* Select shell */
+  .mp-select { position: relative; display: block; width: 100%; }
+  .mp-select > .mp-input { padding-inline-end: 44px; cursor: pointer; }
+  .mp-select__caret {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 12px;
+    width: 20px;
+    height: 20px;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    pointer-events: none;
+    transition: color var(--dur-1), transform var(--dur-2) var(--ease-out);
+  }
+  .mp-select:focus-within > .mp-select__caret { color: var(--accent); }
+  .mp-select > .mp-input:disabled ~ .mp-select__caret { color: var(--text-disabled); }
+
+  /* ---- Search + autosuggest --------------------------------------------- */
+  .mp-search { position: relative; width: 100%; }
+  .mp-search > .mp-input-group { border-radius: var(--radius-md); }
+  .mp-search__menu {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 6px);
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    max-height: 332px;
+    overflow-y: auto;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-2), var(--shadow-2);
+    animation: var(--animate-rise);
+    list-style: none;
+    margin: 0;
+  }
+  .mp-search__group {
+    padding: 8px 10px 4px;
+    font-size: var(--text-eyebrow);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .mp-search__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "icon name kcal" "icon meta kcal";
+    column-gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    text-align: start;
+    color: var(--text-1);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .mp-search__item:hover { background: var(--surface-3); }
+  .mp-search__item[aria-selected="true"] { background: var(--surface-3); box-shadow: inset 2px 0 0 var(--accent); }
+  .mp-search__item:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-search__item > .mp-icon-tile, .mp-search__item > .mp-icon { grid-area: icon; }
+  .mp-search__item > .mp-icon { width: 18px; height: 18px; color: var(--text-3); vertical-align: 0; }
+  .mp-search__name { grid-area: name; font-size: var(--text-body); font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-search__meta { grid-area: meta; font-size: var(--text-caption); color: var(--text-3); line-height: 1.3; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+  .mp-search__meta > .mp-icon { width: 13px; height: 13px; vertical-align: 0; }
+  .mp-search__kcal { grid-area: kcal; font-family: var(--font-display); font-weight: 700; font-size: var(--text-num-sm); letter-spacing: -0.01em; color: var(--text-1); white-space: nowrap; }
+  .mp-search__kcal > .mp-num__unit { font-size: 0.6em; }
+  .mp-search__item[data-recent] > .mp-search__name::after,
+  .mp-search__recent { display: inline-flex; align-items: center; color: var(--text-3); }
+  .mp-search__item[data-tone] > .mp-search__kcal { color: var(--tone); }
+  .mp-search__empty { padding: 16px 12px; text-align: center; color: var(--text-3); font-size: var(--text-label); }
+  .mp-search__footer { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--border-1); display: flex; justify-content: center; }
+
+  /* ---- Stepper ----------------------------------------------------------- */
+  .mp-stepper {
+    --_h: var(--control-h);
+    display: inline-flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    height: var(--_h);
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .mp-stepper__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--_h);
+    color: var(--text-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  }
+  .mp-stepper__btn > .mp-icon { width: 20px; height: 20px; vertical-align: 0; }
+  .mp-stepper__btn:hover { background: var(--surface-2); color: var(--text-1); }
+  .mp-stepper__btn:active { background: var(--tone-soft-2); color: var(--tone); }
+  .mp-stepper__btn:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); border-radius: 0; }
+  .mp-stepper__btn:disabled { color: var(--text-disabled); background: transparent; cursor: not-allowed; }
+  .mp-stepper__value {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 3px;
+    min-width: 64px;
+    padding: 0 6px;
+    align-self: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-num-sm);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-1);
+    text-align: center;
+    border: 0;
+    background: transparent;
+    box-shadow: inset 1px 0 0 var(--border-1), inset -1px 0 0 var(--border-1);
+    height: 100%;
+    line-height: var(--_h);
+  }
+  input.mp-stepper__value { width: 72px; min-width: 0; padding: 0; outline: none; font-size: max(16px, var(--text-num-sm)); }
+  input.mp-stepper__value:focus { box-shadow: inset 1px 0 0 var(--accent), inset -1px 0 0 var(--accent); }
+  .mp-stepper__value > .mp-num__unit { font-size: 0.6em; }
+  .mp-stepper[data-size="lg"] { --_h: 52px; border-radius: var(--radius-md); }
+  .mp-stepper[data-size="lg"] > .mp-stepper__value { font-size: var(--text-num); min-width: 80px; }
+  .mp-stepper[data-size="lg"] .mp-stepper__btn > .mp-icon { width: 22px; height: 22px; }
+  .mp-stepper[data-tone] > .mp-stepper__value { color: var(--tone); }
+  .mp-stepper[data-block] { display: flex; width: 100%; }
+  .mp-stepper[data-block] > .mp-stepper__value { flex: 1; }
+
+  /* ---- Segmented control ------------------------------------------------- */
+  /* Items are equal: each column is as wide as the longest label (an inline grid of 1fr columns
+     sizes every column to the widest content), so "Kilometres" beside "Load" keeps its padding.
+     Stretched by its parent and short of room, a column never gets less than its own label and
+     the others share what is left. data-block is a flex row instead (below). */
+  .mp-segmented {
+    --_h: var(--control-h);
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(max-content, 1fr);
+    box-sizing: border-box;
+    min-height: var(--_h);
+    padding: 3px;
+    gap: 2px;
+    border-radius: var(--radius-full);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-1);
+    max-width: 100%;
+  }
+  .mp-segmented__item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 0 14px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--text-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background-color var(--dur-2) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .mp-segmented__item > .mp-icon { width: 18px; height: 18px; vertical-align: 0; }
+  .mp-segmented__item:hover { color: var(--text-1); }
+  .mp-segmented__item[aria-pressed="true"], .mp-segmented__item[aria-checked="true"] {
+    background: var(--surface-3);
+    color: var(--text-1);
+    box-shadow: var(--shadow-1), inset 0 0 0 1px var(--border-2);
+  }
+  .mp-segmented__item:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+  /* on touch each item's hit area fills the 44 px track (the 3 px inset is only paint), and a
+     two-letter item ("SR" / "EN") is never narrower than 44 with its 1 px sides */
+  @media (pointer: coarse) {
+    .mp-segmented__item { min-width: calc(var(--control-h) - 2px); }
+    .mp-segmented__item::after { content: ""; position: absolute; inset: -3px -1px; }
+  }
+  .mp-segmented__item:disabled { color: var(--text-disabled); cursor: not-allowed; }
+  .mp-segmented[data-variant="accent"] .mp-segmented__item[aria-pressed="true"] { background: var(--tone); color: var(--text-on-color); box-shadow: var(--glow-tone); }
+  /* sm is a desktop density: 36 px with a fine pointer, the full 44 px on touch */
+  .mp-segmented[data-size="sm"] { padding: 2px; }
+  @media (pointer: fine) { .mp-segmented[data-size="sm"] { --_h: var(--control-h-sm); } }
+  @media (pointer: coarse) { .mp-segmented[data-size="sm"] > .mp-segmented__item::after { inset: -2px -1px; } }
+  .mp-segmented[data-size="sm"] > .mp-segmented__item { padding: 0 10px; font-size: var(--text-caption); }
+  .mp-segmented[data-block] { display: flex; width: 100%; }
+  /* full width: items share the room after their own label, so a long one ("Opterećenje") never
+     touches its edge on a phone while the short ones still split the rest evenly */
+  .mp-segmented[data-block] > .mp-segmented__item { flex: 1 1 auto; }
+  .mp-segmented[data-shape="square"] { border-radius: var(--radius-sm); }
+  .mp-segmented[data-shape="square"] > .mp-segmented__item { border-radius: 10px; }
+
+  /* ---- Toggle (switch) --------------------------------------------------- */
+  .mp-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--control-h);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  /* the native control covers the whole row, invisible: a tap anywhere (a test's click too) lands on it */
+  .mp-toggle > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; z-index: 1; }
+  .mp-toggle__track {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    transition: background-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .mp-toggle__track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--text-2);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--surface-0) 65%, transparent);
+    transition: transform var(--dur-2) var(--ease-spring), background-color var(--dur-2) var(--ease-out), width var(--dur-1) var(--ease-out);
+  }
+  .mp-toggle > input:checked + .mp-toggle__track { background: var(--tone); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 60%, transparent), 0 0 12px -2px var(--tone); }
+  .mp-toggle > input:checked + .mp-toggle__track::after { transform: translateX(20px); background: var(--text-on-color); }
+  .mp-toggle:active > .mp-toggle__track::after { width: 26px; }
+  .mp-toggle:active > input:checked + .mp-toggle__track::after { transform: translateX(16px); }
+  .mp-toggle > input:focus-visible + .mp-toggle__track { box-shadow: var(--ring-focus); }
+  .mp-toggle > input:disabled + .mp-toggle__track { opacity: 0.45; cursor: not-allowed; }
+  .mp-toggle > input:disabled ~ .mp-toggle__label { color: var(--text-disabled); }
+  .mp-toggle__label { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-body); font-weight: 500; color: var(--text-1); min-width: 0; }
+  .mp-toggle__hint { font-size: var(--text-caption); color: var(--text-3); font-weight: 400; }
+  .mp-toggle[data-layout="row"] { display: flex; width: 100%; justify-content: space-between; }
+  .mp-toggle[data-layout="row"] > .mp-toggle__track { order: 2; }
+  .mp-toggle[data-size="sm"] > .mp-toggle__track { width: 40px; height: 24px; }
+  .mp-toggle[data-size="sm"] > .mp-toggle__track::after { width: 18px; height: 18px; }
+  .mp-toggle[data-size="sm"] > input:checked + .mp-toggle__track::after { transform: translateX(16px); }
+
+  /* ---- Check (checkbox / radio) ----------------------------------------- */
+  .mp-check {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--control-h);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  /* the native control covers the whole row, invisible: a tap anywhere (a test's click too) lands on it */
+  .mp-check > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; z-index: 1; }
+  .mp-check__box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-xs);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1.5px var(--border-3);
+    color: var(--text-on-accent);
+    transition: background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  }
+  .mp-check__box > .mp-icon { width: 15px; height: 15px; vertical-align: 0; opacity: 0; transform: scale(0.6); transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-2) var(--ease-spring); }
+  .mp-check:hover > .mp-check__box { box-shadow: inset 0 0 0 1.5px var(--text-3); }
+  .mp-check > input:checked + .mp-check__box { background: var(--tone); box-shadow: inset 0 0 0 1.5px var(--tone); }
+  .mp-check > input:checked + .mp-check__box > .mp-icon { opacity: 1; transform: scale(1); }
+  .mp-check > input:indeterminate + .mp-check__box { background: var(--tone-soft-2); box-shadow: inset 0 0 0 1.5px var(--tone); }
+  .mp-check > input:indeterminate + .mp-check__box::after { content: ""; width: 10px; height: 2px; border-radius: 1px; background: var(--tone); }
+  .mp-check > input:focus-visible + .mp-check__box { box-shadow: var(--ring-focus); }
+  .mp-check > input:disabled + .mp-check__box { opacity: 0.45; cursor: not-allowed; }
+  .mp-check > input:disabled ~ .mp-check__label { color: var(--text-disabled); }
+  .mp-check > input[type="radio"] + .mp-check__box { border-radius: 50%; }
+  .mp-check > input[type="radio"] + .mp-check__box::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-on-color);
+    transform: scale(0);
+    transition: transform var(--dur-2) var(--ease-spring);
+  }
+  .mp-check > input[type="radio"]:checked + .mp-check__box::after { transform: scale(1); }
+  .mp-check > input[type="radio"] + .mp-check__box > .mp-icon { display: none; }
+  .mp-check__label { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-body); font-weight: 500; color: var(--text-1); min-width: 0; }
+  .mp-check__hint { font-size: var(--text-caption); color: var(--text-3); font-weight: 400; }
+  .mp-check[data-layout="row"] { display: flex; width: 100%; justify-content: space-between; }
+  .mp-check[data-layout="row"] > .mp-check__box { order: 2; }
+  .mp-check[aria-invalid="true"] > .mp-check__box, .mp-check:has(> input[aria-invalid="true"]) > .mp-check__box { box-shadow: inset 0 0 0 1.5px var(--worse); }
+  .mp-check-list { display: flex; flex-direction: column; }
+  .mp-check-list > .mp-check { min-height: 52px; padding: 0 2px; }
+  .mp-check-list > .mp-check + .mp-check { box-shadow: inset 0 1px 0 var(--border-1); }
+  /* a to-do list (Kupovina): a ticked row steps back - dimmed and struck - but keeps its place */
+  .mp-check-list[data-variant="tasks"] > .mp-check { min-height: 56px; }
+  .mp-check-list[data-variant="tasks"] .mp-check__box { width: 26px; height: 26px; }
+  .mp-check-list[data-variant="tasks"] .mp-check__box > .mp-icon { width: 17px; height: 17px; }
+  .mp-check-list[data-variant="tasks"] > .mp-check > input:checked ~ .mp-check__label { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--text-disabled); }
+  .mp-check-list[data-variant="tasks"] > .mp-check > input:checked ~ .mp-check__label > .mp-check__hint { color: var(--text-disabled); }
+
+  /* Card-style option (radio with a surface) */
+  .mp-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    min-height: 56px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-1);
+    cursor: pointer;
+    transition: box-shadow var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  }
+  /* the native control covers the whole row, invisible: a tap anywhere (a test's click too) lands on it */
+  .mp-option > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; z-index: 1; }
+  .mp-option:hover { box-shadow: inset 0 0 0 1px var(--border-2); }
+  .mp-option:has(> input:checked) { background: var(--tone-soft); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 50%, transparent); }
+  .mp-option:has(> input:focus-visible) { box-shadow: var(--ring-focus); }
+  .mp-option__main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
+  .mp-option__title { font-size: var(--text-body); font-weight: 600; color: var(--text-1); }
+  .mp-option__sub { font-size: var(--text-caption); color: var(--text-3); }
+  .mp-option__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--border-3);
+    color: var(--text-on-color);
+    transition: background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  }
+  .mp-option__mark > .mp-icon { width: 14px; height: 14px; vertical-align: 0; opacity: 0; }
+  .mp-option:has(> input:checked) > .mp-option__mark { background: var(--tone); box-shadow: none; }
+  .mp-option:has(> input:checked) > .mp-option__mark > .mp-icon { opacity: 1; }
+
+  /* ---- Slider ------------------------------------------------------------ */
+  .mp-slider {
+    --mp-progress: 0;
+    --_track: linear-gradient(to right, var(--tone) 0 calc(var(--mp-progress) * 100%), var(--surface-3) calc(var(--mp-progress) * 100%) 100%);
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--control-h);
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mp-slider::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-full); background: var(--_track); }
+  .mp-slider::-moz-range-track { height: 6px; border-radius: var(--radius-full); background: var(--surface-3); }
+  .mp-slider::-moz-range-progress { height: 6px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: var(--surface-1);
+    border: 0;
+    box-shadow: inset 0 0 0 3px var(--tone), 0 2px 6px color-mix(in oklab, var(--surface-0) 70%, transparent), 0 0 14px -4px var(--tone);
+    transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  }
+  .mp-slider::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface-1);
+    border: 0;
+    box-shadow: inset 0 0 0 3px var(--tone), 0 2px 6px color-mix(in oklab, var(--surface-0) 70%, transparent), 0 0 14px -4px var(--tone);
+    transition: transform var(--dur-1) var(--ease-out);
+  }
+  .mp-slider:hover::-webkit-slider-thumb, .mp-slider:active::-webkit-slider-thumb { transform: scale(1.08); }
+  .mp-slider:active::-webkit-slider-thumb { background: var(--tone); }
+  .mp-slider:active::-moz-range-thumb { background: var(--tone); }
+  .mp-slider:focus-visible { box-shadow: none; }
+  .mp-slider:focus-visible::-webkit-slider-thumb { box-shadow: var(--ring-focus), inset 0 0 0 3px var(--tone); }
+  .mp-slider:focus-visible::-moz-range-thumb { box-shadow: var(--ring-focus), inset 0 0 0 3px var(--tone); }
+  .mp-slider:disabled { cursor: not-allowed; opacity: 0.45; }
+  .mp-slider-field { display: flex; flex-direction: column; gap: 2px; }
+  .mp-slider-field__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .mp-slider-field__head > .mp-field__label { margin: 0; }
+  .mp-slider-field__value { font-family: var(--font-display); font-weight: 700; font-size: var(--text-num-sm); letter-spacing: -0.01em; color: var(--tone); }
+  .mp-slider-field__value > .mp-num__unit { font-size: 0.6em; }
+  .mp-slider-field__ticks { display: flex; justify-content: space-between; font-size: var(--text-caption); color: var(--text-3); margin-top: -6px; }
+
+  /* ---- Date picker ------------------------------------------------------- */
+  .mp-datepicker, .mp-rangepicker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 372px;
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-2), var(--shadow-2);
+  }
+  .mp-datepicker[data-variant="inline"], .mp-rangepicker[data-variant="inline"] { background: transparent; box-shadow: none; padding: 0; }
+  .mp-datepicker__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mp-datepicker__month { flex: 1; text-align: center; font-size: var(--text-body); font-weight: 700; color: var(--text-1); letter-spacing: -0.01em; }
+  .mp-datepicker__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  .mp-datepicker__dow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .mp-datepicker__dow[data-weekend] { color: var(--text-2); }
+  .mp-datepicker__day {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    width: 100%;
+    min-height: 40px;
+    max-height: 48px;
+    border-radius: var(--radius-full);
+    font-family: var(--font-display);
+    font-size: var(--text-body);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-1);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  }
+  /* on touch every day is a 44 px target (::before/::after are the dots, so no invisible hit
+     area): the columns spend no width on gaps, the frame is 8 px and the day grid reaches 4 px
+     into it - 7 x 44 fits a picker 316 px wide (a card on a 390 px phone) - and a day keeps
+     44 px of height where its column is a hair narrower */
+  @media (pointer: coarse) {
+    .mp-datepicker:not([data-variant="inline"]), .mp-rangepicker:not([data-variant="inline"]) { padding: 8px; }
+    .mp-datepicker:not([data-variant="inline"]) .mp-datepicker__grid,
+    .mp-rangepicker:not([data-variant="inline"]) .mp-datepicker__grid { margin-inline: -4px; }
+    .mp-datepicker__grid { column-gap: 0; }
+    .mp-datepicker__day { min-height: var(--control-h); max-height: none; }
+  }
+  .mp-datepicker__day:hover { background: var(--surface-3); }
+  .mp-datepicker__day:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+  .mp-datepicker__day[data-outside] { color: var(--text-disabled); font-weight: 500; }
+  .mp-datepicker__day:disabled { color: var(--text-disabled); cursor: not-allowed; background: none; }
+  .mp-datepicker__day[data-state="today"] { color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent-soft-2); }
+  .mp-datepicker__day[data-state="today"]::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+  }
+  .mp-datepicker__day[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-weight: 700;
+    box-shadow: var(--glow-accent);
+  }
+  .mp-datepicker__day[aria-selected="true"]::after { background: var(--text-on-accent); box-shadow: none; }
+  .mp-datepicker__day[data-dot]::before {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+  .mp-datepicker__day[aria-selected="true"][data-dot]::before { background: var(--text-on-accent); }
+  .mp-datepicker__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-1); }
+
+  /* Range: a band through the selected days, round ends */
+  .mp-rangepicker__presets { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .mp-rangepicker__presets::-webkit-scrollbar { display: none; }
+  .mp-rangepicker__presets > .mp-chip { flex: none; }
+  .mp-rangepicker .mp-datepicker__grid { row-gap: 4px; column-gap: 0; }
+  .mp-rangepicker .mp-datepicker__day { border-radius: 0; }
+  .mp-rangepicker .mp-datepicker__day:hover { border-radius: var(--radius-full); }
+  .mp-rangepicker .mp-datepicker__day[data-range="in"] { background: var(--accent-soft); color: var(--text-1); }
+  .mp-rangepicker .mp-datepicker__day[data-range="start"],
+  .mp-rangepicker .mp-datepicker__day[data-range="end"] {
+    color: var(--text-on-accent);
+    font-weight: 700;
+    background: linear-gradient(to right, transparent 50%, var(--accent-soft) 50%);
+  }
+  .mp-rangepicker .mp-datepicker__day[data-range="end"] { background: linear-gradient(to right, var(--accent-soft) 50%, transparent 50%); }
+  .mp-rangepicker .mp-datepicker__day[data-range="start"][data-range-single],
+  .mp-rangepicker .mp-datepicker__day[data-range="start"]:last-child { background: none; }
+  .mp-rangepicker .mp-datepicker__day[data-range="start"]::before,
+  .mp-rangepicker .mp-datepicker__day[data-range="end"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    box-shadow: var(--glow-accent);
+    z-index: -1;
+  }
+  .mp-rangepicker .mp-datepicker__day { isolation: isolate; }
+  .mp-rangepicker .mp-datepicker__day[data-range="start"][data-state="today"],
+  .mp-rangepicker .mp-datepicker__day[data-range="end"][data-state="today"] { box-shadow: none; }
+  .mp-rangepicker .mp-datepicker__day[data-range="start"]::after,
+  .mp-rangepicker .mp-datepicker__day[data-range="end"]::after { background: var(--text-on-accent); box-shadow: none; }
+  .mp-rangepicker .mp-datepicker__day[data-range="in"]:nth-child(7n + 1) { border-start-start-radius: var(--radius-full); border-end-start-radius: var(--radius-full); }
+  .mp-rangepicker .mp-datepicker__day[data-range="in"]:nth-child(7n) { border-start-end-radius: var(--radius-full); border-end-end-radius: var(--radius-full); }
+  .mp-rangepicker__summary { display: flex; align-items: center; gap: 8px; font-size: var(--text-label); color: var(--text-2); }
+  .mp-rangepicker__summary > .mp-num { font-size: var(--text-body); color: var(--text-1); }
+  .mp-rangepicker__summary > .mp-icon { width: 16px; height: 16px; color: var(--text-3); vertical-align: 0; }
+
+  /* ---- Scale (RPE 0-10, Likert 1-5) ------------------------------------- */
+  .mp-scale { display: flex; flex-direction: column; gap: 8px; }
+  .mp-scale__row { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+  .mp-scale[data-count="5"] > .mp-scale__row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* RPE 0-10: a 6 + 5 grid on phone (never a lone "10" on a third row), one row from lg */
+  .mp-scale[data-count="11"] > .mp-scale__row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  @media (min-width: 1024px) { .mp-scale[data-count="11"] > .mp-scale__row { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
+  .mp-scale__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 48px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    font-family: var(--font-display);
+    font-size: var(--text-num-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .mp-scale__btn > .mp-icon { width: 22px; height: 22px; vertical-align: 0; }
+  .mp-scale__btn:hover { background: var(--surface-2); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--border-3); }
+  .mp-scale__btn:active { transform: scale(0.96); }
+  .mp-scale__btn:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-sm); }
+  .mp-scale__btn[aria-pressed="true"] {
+    background: var(--tone);
+    color: var(--text-on-color);
+    box-shadow: var(--glow-tone);
+  }
+  .mp-scale__btn:disabled { color: var(--text-disabled); cursor: not-allowed; }
+  /* the answer of the day before, faint: a small dot under its number (the reading names it) */
+  .mp-scale__btn[data-previous] { position: relative; }
+  .mp-scale__btn[data-previous]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: var(--radius-full);
+    background: var(--text-3);
+  }
+  .mp-scale__btn[data-previous][aria-pressed="true"]::after { background: var(--text-on-color); opacity: 0.55; }
+  .mp-scale__prev { margin-inline-start: auto; font-size: var(--text-caption); color: var(--text-3); white-space: nowrap; }
+  .mp-scale__legend { display: flex; justify-content: space-between; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-scale__legend > [data-tone] { color: var(--tone); }
+  .mp-scale__reading { display: flex; align-items: baseline; gap: 8px; font-size: var(--text-label); color: var(--text-2); min-height: 20px; }
+  .mp-scale__reading > .mp-num { font-size: var(--text-num-sm); color: var(--tone); }
+  .mp-scale[data-size="lg"] .mp-scale__btn { min-height: 56px; font-size: var(--text-num); }
+
+  /* ---- Drop zone ----------------------------------------------------------
+     A region that also takes a dropped (or pasted) picture. It looks like nothing until a file is
+     dragged over it; then an accent dashed frame and one line say where to let go.
+     <div class="mp-dropzone" [data-state="active"]>…the form…<div class="mp-dropzone__hint" aria-hidden="true">icon Pusti sliku ovde</div></div> */
+  .mp-dropzone { position: relative; min-width: 0; }
+  .mp-dropzone__hint {
+    position: absolute;
+    inset: -6px;
+    z-index: 2;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 2px dashed var(--accent);
+    background: color-mix(in oklab, var(--surface-1) 82%, transparent);
+    color: var(--accent-text);
+    font-size: var(--text-label);
+    font-weight: 600;
+    text-align: center;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .mp-dropzone__hint > .mp-icon { width: 32px; height: 32px; }
+  .mp-dropzone[data-state="active"] > .mp-dropzone__hint { display: flex; animation: var(--animate-fade); }
+}

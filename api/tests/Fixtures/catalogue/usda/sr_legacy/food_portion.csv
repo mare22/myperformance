@@ -1,0 +1,8 @@
+"id","fdc_id","seq_num","amount","measure_unit_id","portion_description","modifier","gram_weight","data_points","footnote","min_year_acquired"
+"501","900001","1","1","9999","","cup","158","","",""
+"502","900001","2","1","9999","","oz","28.35","","",""
+"503","900002","1","1","9999","","large","200","","",""
+"504","900002","2","0.5","9999","","breast, bone and skin removed","118","","",""
+"505","900003","1","8","9999","","fl oz","240","","",""
+"506","900003","2","1","9999","","cubic inch","16","","",""
+"507","900002","0","1","9999","","unit (yield from 1 lb ready-to-cook chicken)","57","","",""

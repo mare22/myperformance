@@ -1,0 +1,263 @@
+<!-- Cards: the card family, THE card header, section header, info button and sheet, divider. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Kartice</span>
+  <h2>Jedna kartica, jedno zaglavlje</h2>
+  <p>Svaka kartica u aplikaciji je <span class="sc-kbd">.mp-card</span> sa istim zaglavljem: pločica sa ikonom, naslov, prozor, strelica. Varijanta je <span class="sc-kbd">data-variant</span>, boja porodice je <span class="sc-kbd">data-tone</span>.</p>
+</div>
+
+<!-- ============ VARIANTS ============ -->
+<div class="sc-sub">
+  <h3>Varijante</h3>
+  <p><span class="sc-kbd">default</span> na platnu · <span class="sc-kbd">hero</span> ono što je tvoje danas · <span class="sc-kbd">tone</span> svetlo porodice bledi u karticu · <span class="sc-kbd">glass</span> nad mapom · <span class="sc-kbd">interactive</span> cela kartica su vrata · <span class="sc-kbd">inset</span> udubljenje u drugoj kartici.</p>
+  <div class="sc-grid" data-min="280">
+    <article class="mp-card">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="time"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-timer"/></svg></span>
+        <h3 class="mp-card__title">Vreme u pokretu</h3>
+        <span class="mp-card__window">Ova nedelja</span>
+      </header>
+      <div class="mp-bignum" data-size="sm">
+        <span class="mp-num">3:12<span class="mp-num__unit">h</span></span>
+        <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="neutral"><span class="mp-delta__value">▲ 0:24</span><span class="mp-delta__base">od proseka 4 nedelje</span></span></div>
+      </div>
+      <span class="sc-label">default</span>
+    </article>
+    <article class="mp-card" data-variant="hero">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="accent"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span>
+        <h3 class="mp-card__title">Ova nedelja</h3>
+        <span class="mp-card__window">N2 · Povratak</span>
+        <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </header>
+      <div class="mp-bignum" data-size="sm">
+        <span class="mp-num">18,2<span class="mp-num__unit">/ 38 km</span></span>
+        <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 2,4 km</span><span class="mp-delta__base">od prošle nedelje</span></span></div>
+      </div>
+      <span class="sc-label">hero · gradient-hero + border-accent</span>
+    </article>
+    <article class="mp-card" data-variant="tone" data-tone="recovery">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-moon-stars"/></svg></span>
+        <h3 class="mp-card__title">San</h3>
+        <span class="mp-card__window">Noćas</span>
+        <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </header>
+      <div class="mp-bignum" data-size="sm">
+        <span class="mp-num">7:51</span>
+        <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 0:12</span><span class="mp-delta__base">od proseka 28 dana</span></span><span class="mp-status" data-tone="ok">U opsegu</span></div>
+      </div>
+      <span class="sc-label">tone · data-tone="recovery"</span>
+    </article>
+    <article class="mp-card" data-variant="tone" data-tone="hr">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span>
+        <h3 class="mp-card__title">Puls na treningu</h3>
+        <span class="mp-card__window">Juče</span>
+        <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </header>
+      <div class="mp-bignum" data-size="sm">
+        <span class="mp-num">161<span class="mp-num__unit">otk/min</span></span>
+        <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="neutral"><span class="mp-delta__value">▲ 4</span><span class="mp-delta__base">od proseka za intervale</span></span></div>
+      </div>
+      <span class="sc-label">tone · data-tone="hr"</span>
+    </article>
+    <a class="mp-card" data-variant="interactive" href="#">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="prediction"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-flag-checkered"/></svg></span>
+        <h3 class="mp-card__title">Predikcija · polumaraton</h3>
+        <span class="mp-card__window">Danas</span>
+        <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </header>
+      <div class="mp-bignum" data-size="sm">
+        <span class="mp-num">1:40:35</span>
+        <div class="mp-bignum__row"><span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 1:35</span><span class="mp-delta__base">od ličnog rekorda</span></span></div>
+      </div>
+      <span class="sc-label">interactive · &lt;a&gt; · hover podiže</span>
+    </a>
+    <div class="sc-specimen" data-on="canvas" style="padding:0; position:relative; overflow:hidden; border-radius:20px; min-height:200px; background: var(--gradient-aurora), var(--surface-inset)">
+      <article class="mp-card" data-variant="glass" style="position:absolute; inset:auto 14px 14px 14px">
+        <header class="mp-card__header">
+          <span class="mp-icon-tile" data-size="sm" data-tone="climb"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-mountains"/></svg></span>
+          <h3 class="mp-card__title">Uspon</h3>
+          <span class="mp-card__window">Na mapi</span>
+        </header>
+        <span class="mp-num text-num">412<span class="mp-num__unit">m</span></span>
+        <span class="sc-label">glass · nad mapom</span>
+      </article>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ANATOMY ============ -->
+<div class="sc-sub">
+  <h3>Anatomija zaglavlja</h3>
+  <p>Pločica <span class="sc-kbd">sm</span> + naslov + prozor + strelica ili dugme. Naslov se seče na jedan red; prozor je uvek vidljiv jer kaže iz kog perioda je broj.</p>
+  <div class="sc-grid" data-min="280">
+    <article class="mp-card" data-tone="fitness">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-trend-up"/></svg></span>
+        <h3 class="mp-card__title">Kondicija</h3>
+        <span class="mp-card__window">Prošli mesec</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Detalji"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-bignum" data-size="sm">
+          <span class="mp-num">64</span>
+          <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">od proseka 28 dana</span></span><span class="mp-status" data-tone="ok">U opsegu</span></div>
+        </div>
+      </div>
+      <footer class="mp-card__footer">
+        <span>Raste 3 nedelje zaredom</span>
+        <a class="mp-link" href="#">Istorija</a>
+      </footer>
+    </article>
+    <article class="mp-card">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
+        <div class="mp-card__heading">
+          <h3 class="mp-card__title">Čučanj</h3>
+          <span class="mp-card__subtitle">Najteža serija · poslednjih 8 treninga</span>
+        </div>
+        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Više"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-dots-three"/></svg></button>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-bignum" data-size="sm">
+          <span class="mp-num">100<span class="mp-num__unit">kg × 3</span></span>
+          <div class="mp-bignum__row"><span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 5 kg</span><span class="mp-delta__base">od 6. nov (95 × 5)</span></span></div>
+        </div>
+      </div>
+      <footer class="mp-card__footer">
+        <span class="mp-card__note" data-tone="strength">87&nbsp;% maksimuma</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm">Uporedi</button>
+      </footer>
+    </article>
+    <article class="mp-card" data-size="sm">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fire"/></svg></span>
+        <h3 class="mp-card__title">Kalorije</h3>
+        <span class="mp-card__window">Danas</span>
+      </header>
+      <div class="mp-bignum" data-size="sm">
+        <span class="mp-num">2.316<span class="mp-bignum__goal">/ 2.137</span></span>
+        <span class="mp-bignum__words">179 kcal preko cilja - <strong>dan sa dugim trčanjem</strong></span>
+      </div>
+      <span class="sc-label">data-size="sm" · preko cilja rečima, ne crveno</span>
+    </article>
+  </div>
+</div>
+
+<!-- ============ STATES ============ -->
+<div class="sc-sub">
+  <h3>Stanja</h3>
+  <p>Prazna, učitava se, izabrana. Prazna kartica je isprekidana i poziva na radnju; podatak koji nedostaje je crtica, nikad nula.</p>
+  <div class="sc-grid" data-min="280">
+    <button class="mp-card" data-state="empty" data-variant="interactive">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="neutral" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-plus-circle"/></svg></span>
+        <h3 class="mp-card__title" style="color: var(--text-2)">Dodaj jutarnji unos</h3>
+      </header>
+      <p style="font-size: var(--text-label)">San, puls u miru i kako se osećaš - 20 sekundi.</p>
+    </button>
+    <article class="mp-card" data-state="loading" aria-busy="true">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="weight"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-scales"/></svg></span>
+        <h3 class="mp-card__title">Težina</h3>
+        <span class="mp-card__window">28 dana</span>
+      </header>
+      <div class="mp-bignum" data-size="sm"><span class="mp-num">73,4<span class="mp-num__unit">kg</span></span><span class="mp-bignum__base">učitava se…</span></div>
+    </article>
+    <article class="mp-card" aria-selected="true">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="recovery"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span>
+        <h3 class="mp-card__title">Puls u miru</h3>
+        <span class="mp-card__window">Jutros</span>
+      </header>
+      <div class="mp-bignum" data-size="sm" data-state="empty">
+        <span class="mp-num"><span class="mp-dash">—</span></span>
+        <span class="mp-bignum__base">Sat nije sinhronizovan od 7:42</span>
+      </div>
+      <span class="sc-label">[aria-selected] · nema podatka = crtica</span>
+    </article>
+  </div>
+</div>
+
+<!-- ============ SECTION HEADER ============ -->
+<div class="sc-sub">
+  <h3>Zaglavlje grupe i „i“</h3>
+  <p><span class="sc-kbd">.mp-section</span> stoji iznad svake grupe kartica: eyebrow, naslov, dugme „i“ koje otvara objašnjenje, radnja desno. Malo teksta na ekranu - objašnjenje je u listu.</p>
+  <div class="sc-specimen" data-on="canvas">
+    <div class="mp-section">
+      <div class="mp-section__text">
+        <span class="mp-section__eyebrow" data-tone="fitness">Opterećenje</span>
+        <h2 class="mp-section__title"><span>Kondicija i umor</span><button class="mp-info" aria-label="Šta je kondicija" aria-expanded="false">i</button></h2>
+      </div>
+      <a class="mp-section__action" href="#">Sve <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></a>
+    </div>
+    <div class="mp-section" data-size="sm">
+      <div class="mp-section__text"><span class="mp-section__eyebrow">Poslednji treninzi</span></div>
+      <a class="mp-section__action" href="#">17 ukupno <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></a>
+    </div>
+    <div class="mp-section">
+      <div class="mp-section__text">
+        <h2 class="mp-section__title"><span>Najbolji rezultati</span><button class="mp-info" aria-label="Kako se računaju" aria-expanded="true">i</button></h2>
+      </div>
+      <button class="mp-btn" data-variant="secondary" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-funnel"/></svg>Distanca</button>
+    </div>
+  </div>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:12px">.mp-info-sheet · sadržaj lista sa objašnjenjem</div>
+      <div class="mp-info-sheet">
+        <div class="mp-info-sheet__head">
+          <span class="mp-icon-tile" data-size="md" data-tone="fitness"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-trend-up"/></svg></span>
+          <h3 class="mp-info-sheet__term">Kondicija</h3>
+        </div>
+        <p class="mp-info-sheet__def">Koliko si treninga nakupio u poslednjih 6 nedelja, sa većom težinom na skorijim. Raste sporo, pada sporo.</p>
+        <div class="mp-info-sheet__block">
+          <span class="mp-info-sheet__label">Kako se računa</span>
+          <div class="mp-info-sheet__how">Eksponencijalni prosek dnevnog opterećenja, konstanta <span class="mp-mono">42 dana</span>. Opterećenje jednog treninga je trajanje × intenzitet iz pulsa.</div>
+        </div>
+        <div class="mp-info-sheet__block">
+          <span class="mp-info-sheet__label">Opsezi</span>
+          <div class="mp-info-sheet__bands">
+            <span class="mp-info-sheet__band" data-tone="ok"><span>Stabilan rast</span><span class="mp-num">+2 do +6 nedeljno</span></span>
+            <span class="mp-info-sheet__band" data-tone="watch"><span>Brz rast</span><span class="mp-num">preko +6</span></span>
+            <span class="mp-info-sheet__band" data-tone="info"><span>Pad</span><span class="mp-num">ispod 0</span></span>
+          </div>
+        </div>
+        <div class="mp-info-sheet__block">
+          <span class="mp-info-sheet__label">Ograničenja</span>
+          <ul class="mp-info-sheet__caveats">
+            <li>Treninzi bez pulsa ulaze procenom iz tempa.</li>
+            <li>Snaga ulazi samo kroz puls, ne kroz kilograme.</li>
+          </ul>
+        </div>
+        <span class="mp-info-sheet__source">Dokaz: nivo B · na osnovu 184 treninga sa pulsom</span>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:12px">.mp-divider · sa tekstom, prazan, isprekidan</div>
+      <div class="flex flex-col gap-4">
+        <hr class="mp-divider">
+        <div class="mp-divider">Prošla nedelja</div>
+        <hr class="mp-divider" data-variant="dashed">
+        <div class="mp-divider">Juče</div>
+      </div>
+      <div class="sc-label" style="margin:20px 0 12px">.mp-card[data-variant="inset"] · udubljenje u kartici</div>
+      <article class="mp-card">
+        <header class="mp-card__header">
+          <span class="mp-icon-tile" data-size="sm" data-tone="pace"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-gauge"/></svg></span>
+          <h3 class="mp-card__title">Brzi krugovi</h3>
+          <span class="mp-card__window">6 × 1 km</span>
+        </header>
+        <div class="mp-card" data-variant="inset">
+          <div class="mp-kpi-grid" data-cols="3">
+            <div class="mp-kpi" data-size="sm" data-tone="pace"><span class="mp-kpi__label">Prosek</span><span class="mp-kpi__value mp-num">5:04</span></div>
+            <div class="mp-kpi" data-size="sm" data-tone="pace"><span class="mp-kpi__label">Raspon</span><span class="mp-kpi__value mp-num">15<span class="mp-num__unit">s</span></span></div>
+            <div class="mp-kpi" data-size="sm" data-tone="hr"><span class="mp-kpi__label">Puls</span><span class="mp-kpi__value mp-num">174</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>

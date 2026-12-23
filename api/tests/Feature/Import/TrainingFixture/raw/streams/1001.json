@@ -1,0 +1,121 @@
+{
+ "streams": {
+  "time": {
+   "data": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    300,
+    360,
+    420,
+    480,
+    540
+   ],
+   "series_type": "distance",
+   "original_size": 10,
+   "resolution": "high"
+  },
+  "distance": {
+   "data": [
+    0,
+    170,
+    340,
+    510,
+    680,
+    850,
+    1020,
+    1190,
+    1360,
+    1530
+   ],
+   "series_type": "distance",
+   "original_size": 10,
+   "resolution": "high"
+  },
+  "heartrate": {
+   "data": [
+    120,
+    130,
+    135,
+    138,
+    140,
+    141,
+    143,
+    145,
+    147,
+    150
+   ],
+   "series_type": "distance",
+   "original_size": 10,
+   "resolution": "high"
+  },
+  "altitude": {
+   "data": [
+    70,
+    71,
+    73,
+    75,
+    78,
+    80,
+    83,
+    85,
+    87,
+    88
+   ],
+   "series_type": "distance",
+   "original_size": 10,
+   "resolution": "high"
+  },
+  "latlng": {
+   "data": [
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ]
+   ],
+   "series_type": "distance",
+   "original_size": 10,
+   "resolution": "high"
+  }
+ },
+ "fetched": "2026-03-02T08:06:00+00:00",
+ "empty": false
+}

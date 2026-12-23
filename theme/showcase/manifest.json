@@ -1,0 +1,40 @@
+{
+  "title": "MyPerformance Theme",
+  "groups": [
+    { "id": "start",      "title": "Početak",     "sections": ["hero"] },
+    { "id": "brand",      "title": "Brend",       "sections": ["brand"] },
+    { "id": "foundation", "title": "Osnove",      "sections": ["foundations"] },
+    { "id": "components", "title": "Komponente",  "sections": ["actions", "forms", "chips", "feedback", "overlays", "shell", "cards", "kpi", "lists", "sport", "nutrition", "chat", "auth"] },
+    { "id": "charts",     "title": "Grafikoni",   "sections": ["charts", "microviz"] },
+    { "id": "templates",  "title": "Šabloni",     "sections": ["tpl-danas", "tpl-trening", "tpl-aktivnost", "tpl-statistika", "tpl-snaga", "tpl-ishrana", "tpl-trener", "tpl-plan", "tpl-prijava"] }
+  ],
+  "sections": [
+    { "file": "hero",        "title": "Početak" },
+    { "file": "brand",       "title": "Logo" },
+    { "file": "foundations", "title": "Osnove" },
+    { "file": "actions",     "title": "Dugmad" },
+    { "file": "forms",       "title": "Forme" },
+    { "file": "chips",       "title": "Oznake" },
+    { "file": "feedback",    "title": "Povratna info" },
+    { "file": "overlays",    "title": "Slojevi" },
+    { "file": "shell",       "title": "Okvir" },
+    { "file": "cards",       "title": "Kartice" },
+    { "file": "kpi",         "title": "Brojevi" },
+    { "file": "lists",       "title": "Liste i tabele" },
+    { "file": "sport",       "title": "Trening" },
+    { "file": "nutrition",   "title": "Ishrana" },
+    { "file": "chat",        "title": "Trener" },
+    { "file": "auth",        "title": "Prijava" },
+    { "file": "charts",      "title": "Grafikoni" },
+    { "file": "microviz",    "title": "Mikro-vizuali" },
+    { "file": "tpl-danas",      "title": "Danas" },
+    { "file": "tpl-trening",    "title": "Trening" },
+    { "file": "tpl-aktivnost",  "title": "Aktivnost" },
+    { "file": "tpl-statistika", "title": "Statistika" },
+    { "file": "tpl-snaga",      "title": "Snaga" },
+    { "file": "tpl-ishrana",    "title": "Ishrana" },
+    { "file": "tpl-trener",     "title": "Trener" },
+    { "file": "tpl-plan",       "title": "Plan" },
+    { "file": "tpl-prijava",    "title": "Prijava" }
+  ]
+}

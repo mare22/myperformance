@@ -1,0 +1,232 @@
+<?php
+
+use App\Models\Meal;
+use App\Models\MealItem;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Feature\Nutrition\NutritionFixture as F;
+
+/*
+| Writes to Dnevnik: POST /meals (food, quick, recipe, sentence), PATCH/DELETE /meals/{id},
+| copies, PATCH/DELETE /meal-items/{id}. client_id makes a create idempotent, an edit merges field
+| by field and a stale `updated_at` is a 409, numbers once logged are frozen, and another user's
+| ids are 404s that change nothing.
+*/
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->travelTo(CarbonImmutable::parse(F::NOW_UTC, 'UTC'));
+    $this->user = F::user();
+    F::profile($this->user);
+    F::goal($this->user);
+    $this->oats = F::food($this->user, 'Ovsene pahuljice', 380.0, 13.0, 60.0, 7.0);
+    $this->egg = F::food($this->user, 'Jaje', 143.0, 12.6, 0.7, 9.5);
+    F::portion($this->egg, 'kom', 60.0);
+});
+
+it('adds a food in grams or in a portion and freezes its numbers', function () {
+    $res = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', [
+        'kind' => 'food', 'client_id' => 'cid-oats-0001', 'slot' => 'dorucak', 'food_id' => $this->oats->id, 'amount' => '60,5', 'unit' => 'g',
+    ])->assertCreated()->json();
+
+    expect($res['meal'])->toMatchArray(['kind' => 'food', 'slot' => 'dorucak', 'status' => 'parsed', 'local_date' => F::TODAY, 'client_id' => 'cid-oats-0001'])
+        ->and($res['meal']['items'][0])->toMatchArray(['food_id' => $this->oats->id, 'amount' => 60.5, 'unit' => 'g', 'grams' => 60.5, 'kcal' => 229.9, 'protein_g' => 7.9])
+        ->and($res['day']['energy']['food_kcal'])->toEqual(229.9)
+        ->and(collect($res['day']['slots'])->firstWhere('slot', 'dorucak')['totals']['kcal'])->toEqual(229.9);
+
+    $eggs = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', [
+        'kind' => 'food', 'slot' => 'dorucak', 'food_id' => $this->egg->id, 'amount' => 3, 'unit' => 'kom',
+    ])->assertCreated()->json('meal.items.0');
+    expect($eggs)->toMatchArray(['grams' => 180.0, 'kcal' => 257.4, 'unit' => 'kom', 'amount' => 3.0]);
+
+    // a later edit of the food does not rewrite what was eaten
+    $this->oats->update(['kcal' => 100.0]);
+    expect(MealItem::query()->where('food_id', $this->oats->id)->sole()->kcal)->toEqual(229.9);
+});
+
+it('refuses a unit the pantry has not weighed for that food, with a code', function () {
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', [
+        'kind' => 'food', 'slot' => 'rucak', 'food_id' => $this->oats->id, 'amount' => 2, 'unit' => 'šolja',
+    ])->assertStatus(422)->assertJson(['code' => 'invalid', 'errors' => ['unit' => ['unknown_unit']]]);
+
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $this->oats->id])
+        ->assertStatus(422)->assertJsonPath('errors.amount', ['required']);
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'slot' => 'lunch', 'food_id' => $this->oats->id, 'amount' => 1])
+        ->assertStatus(422)->assertJsonPath('errors.slot', ['in']);
+    expect(Meal::query()->count())->toBe(0);
+});
+
+it('makes a repeated create with the same client_id the same meal (the outbox may retry)', function () {
+    $body = ['kind' => 'quick', 'client_id' => '6f1b2a7e-0000-4000-8000-000000000001', 'slot' => 'uzina', 'kcal' => '420', 'protein_g' => '28,5', 'label' => 'Bar'];
+
+    $first = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', $body)->assertCreated()->json('meal');
+    $again = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', $body)->assertOk()->json();
+
+    expect($again['replayed'])->toBeTrue()
+        ->and($again['meal']['id'])->toBe($first['id'])
+        ->and(Meal::query()->count())->toBe(1)
+        ->and($first['kind'])->toBe('quick')
+        ->and($first['items'][0])->toMatchArray(['kcal' => 420.0, 'protein_g' => 28.5, 'carb_g' => null, 'fat_g' => null, 'kind' => 'quick'])
+        ->and($first['totals']['carb_g'])->toBeNull(); // unknown, not 0
+
+    // another user's same key is their own meal, not this one
+    $other = F::user();
+    freshGuards();
+    $theirs = $this->actingAs($other)->postJson('/api/v1/nutrition/meals', $body)->assertCreated()->json('meal');
+    expect($theirs['id'])->not->toBe($first['id']);
+});
+
+it('logs a recipe serving with its per-serving figures frozen, and says when the recipe moved since', function () {
+    $recipe = F::recipe($this->user, cookedG: 1200.0);
+
+    $meal = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', [
+        'kind' => 'recipe', 'slot' => 'dorucak', 'recipe_id' => $recipe->id, 'servings' => 1.5,
+    ])->assertCreated()->json('meal');
+
+    expect($meal['kind'])->toBe('recipe')
+        ->and($meal['recipe'])->toMatchArray(['id' => $recipe->id, 'servings' => 1.5, 'stale' => false, 'gone' => false])
+        ->and($meal['recipe']['per_serving']['kcal'])->toEqual(635.0) // (1900 + 640) / 4
+        ->and($meal['items'][0])->toMatchArray(['kcal' => 952.5, 'grams' => 450.0, 'unit' => 'porcija', 'servings' => 1.5]);
+
+    $this->actingAs($this->user)->patchJson("/api/v1/nutrition/recipes/{$recipe->id}", ['servings' => 5])->assertOk();
+    $again = $this->actingAs($this->user)->getJson('/api/v1/nutrition/diary')->json('slots.0.meals.0');
+    expect($again['items'][0]['kcal'])->toEqual(952.5)
+        ->and($again['recipe']['stale'])->toBeTrue();
+
+    $pending = F::recipe($this->user, null, ['key' => 'unfinished', 'name' => 'Unfinished', 'status' => 'pending']);
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'recipe', 'recipe_id' => $pending->id])
+        ->assertStatus(422)->assertJsonPath('errors.recipe_id', ['recipe_not_costed']);
+});
+
+it('logs a part of a recipe by weight when its cooked mass is known, and changes it by weight', function () {
+    $recipe = F::recipe($this->user, cookedG: 1200.0); // 4 servings of 300 g, 635 kcal each
+
+    $res = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', [
+        'kind' => 'recipe', 'slot' => 'dorucak', 'recipe_id' => $recipe->id, 'grams' => '100',
+    ])->assertCreated()->json('meal');
+
+    expect($res['sentence'])->toBe('Synthetic porridge, 100 g')
+        ->and($res['items'][0])->toMatchArray(['grams' => 100.0, 'kcal' => 211.7, 'unit' => 'porcija'])
+        ->and($res['items'][0]['servings'])->toEqualWithDelta(1 / 3, 1e-9);
+
+    $item = $res['items'][0]['id'];
+    $patched = $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meal-items/{$item}", ['grams' => 150])->assertOk()->json();
+    expect($patched['item'])->toMatchArray(['grams' => 150.0, 'kcal' => 317.5])
+        ->and($patched['item']['servings'])->toEqualWithDelta(0.5, 1e-9)
+        ->and($patched['meal']['sentence'])->toBe('Synthetic porridge, 150 g');
+
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'recipe', 'recipe_id' => $recipe->id, 'grams' => 100, 'servings' => 1])
+        ->assertStatus(422)->assertJsonValidationErrors(['grams']);
+
+    $massless = F::recipe($this->user, null, ['key' => 'massless', 'name' => 'Massless']);
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'recipe', 'recipe_id' => $massless->id, 'grams' => 100])
+        ->assertStatus(422)->assertJsonPath('errors.grams', ['serving_mass_unknown']);
+    $served = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'recipe', 'recipe_id' => $massless->id])
+        ->assertCreated()->json('meal.items.0.id');
+    $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meal-items/{$served}", ['grams' => 100])
+        ->assertStatus(422)->assertJsonPath('errors.grams', ['serving_mass_unknown']);
+});
+
+it('stores a sentence verbatim and leaves it waiting, never as zero calories', function () {
+    $text = 'dve kriške hleba sa sirom i čaj';
+    $res = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'vecera', 'sentence' => $text])
+        ->assertCreated()->json();
+
+    expect($res['meal'])->toMatchArray(['sentence' => $text, 'status' => 'pending', 'kind' => 'sentence', 'items' => []])
+        ->and($res['meal']['totals']['kcal'])->toBeNull()
+        ->and($res['day']['unparsed'])->toBe(1)
+        ->and($res['day']['energy']['food_kcal'])->toBeNull();
+});
+
+it('moves a meal and changes its slot field by field, refusing to edit a sentence', function () {
+    $meal = F::meal($this->user, F::TODAY, 'rucak', 500.0);
+
+    $res = $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meals/{$meal->id}", ['slot' => 'vecera'])->assertOk()->json();
+    expect($res['meal'])->toMatchArray(['slot' => 'vecera', 'time' => '12:00']);
+
+    $res = $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meals/{$meal->id}", ['slot' => null, 'local_date' => '2026-06-16'])->assertOk()->json();
+    expect($res['meal'])->toMatchArray(['slot' => null, 'local_date' => '2026-06-16'])
+        ->and($res['from_day']['date'])->toBe(F::TODAY)
+        ->and($res['from_day']['logged'])->toBeFalse();
+
+    $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meals/{$meal->id}", ['sentence' => 'something else'])
+        ->assertStatus(422)->assertJsonPath('errors.sentence', ['immutable']);
+});
+
+it('answers 409 to an edit made against an older version of the row', function () {
+    $meal = F::meal($this->user, F::TODAY, 'rucak', 500.0);
+    $seen = $this->actingAs($this->user)->getJson('/api/v1/nutrition/diary')->json('slots.1.meals.0.updated_at');
+
+    $this->travel(5)->seconds();
+    $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meals/{$meal->id}", ['slot' => 'vecera', 'updated_at' => $seen])->assertOk();
+    $this->travel(5)->seconds();
+    $res = $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meals/{$meal->id}", ['slot' => 'uzina', 'updated_at' => $seen])
+        ->assertStatus(409)->json();
+
+    expect($res['code'])->toBe('stale')
+        ->and($res['current']['slot'])->toBe('vecera')
+        ->and($meal->fresh()->slot->value)->toBe('vecera');
+});
+
+it('rescales an item when its amount changes and deletes the meal with its last item', function () {
+    $item = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', [
+        'kind' => 'food', 'slot' => 'dorucak', 'food_id' => $this->egg->id, 'amount' => 2, 'unit' => 'kom',
+    ])->json('meal.items.0');
+
+    $res = $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meal-items/{$item['id']}", ['amount' => 3])->assertOk()->json();
+    expect($res['item'])->toMatchArray(['amount' => 3.0, 'grams' => 180.0, 'kcal' => 257.4])
+        ->and($res['meal']['sentence'])->toBe('Jaje, 3 kom');
+
+    $res = $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meal-items/{$item['id']}", ['amount' => 100, 'unit' => 'g'])->assertOk()->json();
+    expect($res['item'])->toMatchArray(['grams' => 100.0, 'kcal' => 143.0, 'unit' => 'g']);
+
+    $res = $this->actingAs($this->user)->deleteJson("/api/v1/nutrition/meal-items/{$item['id']}")->assertOk()->json();
+    expect($res['deleted_meal'])->toBe($item['meal_id'])
+        ->and(Meal::query()->count())->toBe(0)
+        ->and($res['day']['logged'])->toBeFalse();
+});
+
+it('copies yesterday\'s slot into today, idempotently', function () {
+    F::meal($this->user, '2026-06-16', 'dorucak', 300.0);
+    F::meal($this->user, '2026-06-16', 'dorucak', 200.0);
+    F::pending($this->user, '2026-06-16', 'dorucak', 'kafa sa mlekom');
+    F::meal($this->user, '2026-06-16', 'rucak', 900.0);
+
+    $body = ['client_id' => 'copy-slot-0001', 'from_date' => '2026-06-16', 'from_slot' => 'dorucak'];
+    $res = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', $body)->assertCreated()->json();
+    expect($res['meals'])->toHaveCount(3)
+        ->and($res['meals'][0])->toMatchArray(['local_date' => F::TODAY, 'slot' => 'dorucak'])
+        ->and($res['meals'][0]['items'][0]['kcal'])->toEqual(300.0)
+        ->and(collect($res['meals'])->pluck('status')->all())->toBe(['parsed', 'parsed', 'pending'])
+        ->and(collect($res['day']['slots'])->firstWhere('slot', 'dorucak'))->toMatchArray(['unparsed' => 1, 'floor' => true])
+        ->and(collect($res['day']['slots'])->firstWhere('slot', 'dorucak')['totals']['kcal'])->toEqual(500.0);
+
+    $again = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', $body)->assertOk()->json();
+    expect($again['replayed'])->toBeTrue()
+        ->and(Meal::query()->where('local_date', F::TODAY)->count())->toBe(3);
+
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', ['from_date' => '2026-06-16', 'from_slot' => 'vecera'])
+        ->assertStatus(422)->assertJsonPath('errors.from_slot', ['nothing_to_copy']);
+});
+
+it('gives another user nothing: their meal and item ids are 404s and nothing changes', function () {
+    $other = F::user();
+    $theirs = F::meal($other, F::TODAY, 'rucak', 777.0);
+    $theirItem = $theirs->items()->withoutGlobalScopes()->first();
+    $theirFood = F::food($other, 'Tuđa namirnica', 100.0, 1.0, 1.0, 1.0);
+
+    $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meals/{$theirs->id}", ['slot' => 'vecera'])->assertNotFound();
+    $this->actingAs($this->user)->deleteJson("/api/v1/nutrition/meals/{$theirs->id}")->assertNotFound();
+    $this->actingAs($this->user)->patchJson("/api/v1/nutrition/meal-items/{$theirItem->id}", ['amount' => 5])->assertNotFound();
+    $this->actingAs($this->user)->deleteJson("/api/v1/nutrition/meal-items/{$theirItem->id}")->assertNotFound();
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $theirFood->id, 'amount' => 100])
+        ->assertStatus(422)->assertJsonPath('errors.food_id', ['not_found']);
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', ['from_date' => F::TODAY, 'from_slot' => 'rucak'])
+        ->assertStatus(422);
+
+    $row = Meal::query()->withoutGlobalScopes()->find($theirs->id);
+    expect($row->slot->value)->toBe('rucak')
+        ->and(MealItem::query()->withoutGlobalScopes()->find($theirItem->id)->kcal)->toEqual(777.0)
+        ->and($this->actingAs($this->user)->getJson('/api/v1/nutrition/diary')->json('logged'))->toBeFalse();
+});

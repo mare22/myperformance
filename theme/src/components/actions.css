@@ -1,0 +1,277 @@
+/* ==========================================================================
+   ACTIONS
+   .mp-btn        data-variant="primary|secondary|ghost|danger|soft"
+                  data-size="sm|md|lg"  data-state="loading"  data-block
+                  text: <span class="mp-btn__label"> (never a bare text node, so a
+                  button with text can never match the icon-only rule)
+                  icon-only: aria-label + a single .mp-icon child
+   .mp-btn-group  joined buttons (segmented actions, pagination)
+   .mp-fab        floating action button, 56 px, glow; data-variant="extended"
+   .mp-link       inline text action
+   .mp-actionbar  sticky save bar at the foot of a long form (status line + buttons)
+   Only var(--...) tokens - no colour literals.
+   ========================================================================== */
+@layer components {
+  /* ---- Button ------------------------------------------------------------ */
+  .mp-btn {
+    --_h: var(--control-h);
+    --_px: 18px;
+    --_fs: var(--text-body);
+    --_bg: var(--surface-2);
+    --_bg-hover: var(--surface-3);
+    --_fg: var(--text-1);
+    --_edge: var(--border-2);
+    --_shadow: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--_h);
+    min-width: var(--_h);
+    padding: 0 var(--_px);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: var(--_fs);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    color: var(--_fg);
+    background: var(--_bg);
+    box-shadow: inset 0 0 0 1px var(--_edge), var(--_shadow);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out),
+      box-shadow var(--dur-1) var(--ease-out),
+      transform var(--dur-1) var(--ease-out),
+      filter var(--dur-1) var(--ease-out),
+      opacity var(--dur-1) var(--ease-out);
+  }
+  .mp-btn > .mp-icon { width: 20px; height: 20px; vertical-align: 0; }
+  /* a number inside the label ("Upiši obrok · 612 kcal") stays part of one text run, not a third flex item with gaps around it */
+  .mp-btn > .mp-num,
+  .mp-btn__label > .mp-num { display: contents; }
+  /* .mp-btn__label is the text of a button: one flex item (like the bare text it
+     replaces), so the 8 px gap sits only between an icon and the label. No box rules. */
+  .mp-btn:hover { background: var(--_bg-hover); }
+  .mp-btn:active { transform: translateY(1px) scale(0.985); }
+  .mp-btn:focus-visible {
+    box-shadow: var(--ring-focus), inset 0 0 0 1px var(--_edge), var(--_shadow);
+    border-radius: var(--radius-sm);
+  }
+  .mp-btn:disabled,
+  .mp-btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    color: var(--text-disabled);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border-1);
+    filter: none;
+    transform: none;
+  }
+  .mp-btn[data-state="loading"] {
+    cursor: progress;
+    pointer-events: none;
+  }
+
+  /* Primary: the one glowing action on a screen */
+  .mp-btn[data-variant="primary"] {
+    --_fg: var(--text-on-accent);
+    --_edge: transparent;
+    --_shadow: var(--glow-accent);
+    background: var(--gradient-accent);
+    font-weight: 700;
+  }
+  .mp-btn[data-variant="primary"]:hover { background: var(--gradient-accent); filter: brightness(1.07) saturate(1.05); }
+  .mp-btn[data-variant="primary"]:active { background: var(--accent-pressed); filter: none; --_shadow: none; }
+  .mp-btn[data-variant="primary"]:disabled,
+  .mp-btn[data-variant="primary"][aria-disabled="true"] {
+    background: var(--surface-2);
+    color: var(--text-disabled);
+    box-shadow: inset 0 0 0 1px var(--border-1);
+  }
+
+  /* Secondary: raised surface with a strong edge (default look) */
+  .mp-btn[data-variant="secondary"] { --_bg: var(--surface-2); --_edge: var(--border-2); }
+
+  /* Ghost: no surface until hovered; the card-header and toolbar button */
+  .mp-btn[data-variant="ghost"] {
+    --_bg: transparent;
+    --_bg-hover: var(--surface-2);
+    --_fg: var(--text-2);
+    --_edge: transparent;
+  }
+  .mp-btn[data-variant="ghost"]:hover { --_fg: var(--text-1); }
+  .mp-btn[data-variant="ghost"][data-tone] { --_fg: var(--tone); }
+  .mp-btn[data-variant="ghost"][data-tone]:hover { --_bg-hover: var(--tone-soft); --_fg: var(--tone); }
+
+  /* Danger: destructive only - never a verdict on data */
+  .mp-btn[data-variant="danger"] {
+    --tone: var(--danger);
+    --_bg: var(--tone-soft);
+    --_bg-hover: var(--danger);
+    --_fg: var(--danger);
+    --_edge: color-mix(in oklab, var(--danger) 32%, transparent);
+  }
+  .mp-btn[data-variant="danger"]:hover { --_fg: var(--text-on-color); --_edge: transparent; }
+
+  /* Soft: the accent (or tone) at 14 %; secondary action in a tinted context */
+  .mp-btn[data-variant="soft"] {
+    --_bg: var(--tone-soft);
+    --_bg-hover: var(--tone-soft-2);
+    --_fg: var(--tone);
+    --_edge: color-mix(in oklab, var(--tone) 22%, transparent);
+  }
+
+  /* Sizes - sm is a pointer density; on touch everything stays 44 */
+  .mp-btn[data-size="sm"] { --_px: 14px; --_fs: var(--text-label); border-radius: 10px; }
+  .mp-btn[data-size="sm"] > .mp-icon { width: 18px; height: 18px; }
+  @media (pointer: fine) {
+    .mp-btn[data-size="sm"] { --_h: var(--control-h-sm); }
+  }
+  .mp-btn[data-size="lg"] { --_h: 52px; --_px: 24px; --_fs: var(--text-lead); border-radius: var(--radius-md); }
+  .mp-btn[data-size="lg"] > .mp-icon { width: 22px; height: 22px; }
+
+  /* Icon-only: aria-label + a lone icon child -> square. A button with text
+     never carries aria-label (its text is its name), and its text sits in
+     .mp-btn__label, an element child, so :only-child can never match it even
+     when an aria-label slips through (:only-child ignores bare text nodes). */
+  .mp-btn[aria-label]:has(> .mp-icon:only-child) { padding: 0; width: var(--_h); }
+
+  /* Full width */
+  .mp-btn[data-block] { display: flex; width: 100%; }
+
+  /* Loading: the spinner joins the label; the label says what is happening */
+  .mp-btn > .mp-spinner { width: 18px; height: 18px; }
+  .mp-btn[data-state="loading"] > :not(.mp-spinner) { opacity: 0.8; }
+
+  /* Count / badge inside a button */
+  .mp-btn > .mp-count { margin-inline-start: 2px; }
+
+  /* ---- Button group ------------------------------------------------------ */
+  .mp-btn-group {
+    display: inline-flex;
+    align-items: stretch;
+    isolation: isolate;
+  }
+  .mp-btn-group > .mp-btn { border-radius: 0; }
+  .mp-btn-group > .mp-btn:first-child { border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); }
+  .mp-btn-group > .mp-btn:last-child { border-start-end-radius: var(--radius-sm); border-end-end-radius: var(--radius-sm); }
+  .mp-btn-group > .mp-btn + .mp-btn { margin-inline-start: -1px; }
+  .mp-btn-group > .mp-btn:hover,
+  .mp-btn-group > .mp-btn:focus-visible,
+  .mp-btn-group > .mp-btn[aria-pressed="true"] { z-index: 1; }
+  .mp-btn-group > .mp-btn[aria-pressed="true"] { --_bg: var(--surface-3); --_fg: var(--accent); --_edge: var(--border-2); }
+  .mp-btn-group[data-block] { display: flex; }
+  .mp-btn-group[data-block] > .mp-btn { flex: 1 1 0; }
+
+  /* ---- FAB --------------------------------------------------------------- */
+  .mp-fab {
+    position: fixed;
+    inset-inline-end: var(--page-gutter);
+    bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px);
+    z-index: var(--z-fab);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-full);
+    background: var(--gradient-accent);
+    color: var(--text-on-accent);
+    font-weight: 700;
+    font-size: var(--text-body);
+    box-shadow: var(--glow-accent), var(--shadow-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  }
+  .mp-fab > .mp-icon { width: 26px; height: 26px; vertical-align: 0; }
+  .mp-fab:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .mp-fab:active { transform: scale(0.96); filter: none; }
+  .mp-fab:focus-visible { box-shadow: var(--ring-focus), var(--glow-accent); border-radius: var(--radius-full); }
+  .mp-fab[data-variant="extended"] { width: auto; padding: 0 22px 0 18px; }
+  .mp-fab[data-variant="extended"] > .mp-icon { width: 22px; height: 22px; }
+  .mp-fab[data-tone]:not([data-tone="accent"]) { background: var(--tone); box-shadow: var(--glow-tone), var(--shadow-2); }
+  @media (min-width: 1024px) {
+    .mp-fab { bottom: 24px; inset-inline-end: 24px; }
+  }
+
+  /* ---- Link -------------------------------------------------------------- */
+  .mp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: inherit;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .mp-link > .mp-icon { width: 1.1em; height: 1.1em; vertical-align: 0; transition: transform var(--dur-1) var(--ease-out); }
+  .mp-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  .mp-link:hover > .mp-icon:last-child { transform: translateX(2px); }
+  .mp-link[data-variant="muted"] { color: var(--text-2); font-weight: 500; }
+  .mp-link[data-variant="muted"]:hover { color: var(--text-1); }
+  .mp-link[data-tone] { color: var(--tone); }
+  .mp-link[data-tone]:hover { color: var(--tone); }
+  .mp-link[data-variant="danger"] { color: var(--danger); }
+  .mp-link[data-variant="danger"]:hover { color: var(--danger); }
+  .mp-link:disabled, .mp-link[aria-disabled="true"] { color: var(--text-disabled); pointer-events: none; }
+  /* a standalone link ("Ceo plan >", "Vidi sve") is a 44 px target on touch through an invisible
+     hit area; inside running text (p, li, a bubble) the line height is the target, so no extender */
+  .mp-link { position: relative; }
+  @media (pointer: coarse) {
+    .mp-link::after { content: ""; position: absolute; inset: -10px -6px; }
+    :is(p, li, .mp-bubble__body, .mp-alert__text, .mp-field__hint) .mp-link::after { display: none; }
+  }
+
+  /* ---- Action bar: the sticky foot of a long form ----------------------- */
+  /* A form taller than the phone (the morning check-in) keeps its Save in thumb reach: a glass
+     bar stuck to the bottom of the scrolling column, above the tab bar inside the shell, on the
+     safe area on a chromeless screen. A status line (what was saved, what waits for a signal)
+     sits beside the buttons. */
+  .mp-actionbar {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-inline: calc(-1 * var(--page-gutter));
+    margin-top: auto;
+    padding: 10px var(--page-gutter) calc(10px + var(--safe-b));
+    background: var(--surface-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-top: 1px solid var(--border-1);
+  }
+  .mp-shell__main .mp-actionbar { bottom: calc(var(--tabbar-h) + var(--safe-b)); padding-bottom: 10px; }
+  .mp-actionbar__status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--text-label);
+    color: var(--text-2);
+  }
+  .mp-actionbar__status > .mp-icon { flex: none; width: 18px; height: 18px; color: var(--text-3); }
+  .mp-actionbar__status[data-tone] > .mp-icon { color: var(--tone); }
+  .mp-actionbar > .mp-btn { flex: none; }
+  .mp-actionbar[data-block] > .mp-btn { flex: 1 1 0; }
+  @media (min-width: 1024px) {
+    .mp-actionbar { margin-inline: 0; padding-inline: 0; border-top-color: transparent; }
+    .mp-shell__main .mp-actionbar { bottom: 0; padding-bottom: calc(10px + var(--safe-b)); }
+  }
+}

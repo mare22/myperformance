@@ -1,0 +1,18 @@
+# Behind a reverse proxy that ends TLS on the same machine (an overlay: list it in mp.env as
+# MP_COMPOSE_FILES=compose.proxy.yaml). mp-nginx joins the proxy's own Docker network
+# (MP_PROXY_NETWORK, which must exist already), so the proxy reaches it as <MP_NAME>-nginx:80.
+# Also set in mp.env: MP_URL to the public https address, and MP_TRUSTED_PROXY to the proxy's
+# address on that network, the one peer whose X-Forwarded-For mp-nginx believes.
+# An example site for the proxy: docker/reverse-proxy/site.conf.example.
+services:
+  mp-nginx:
+    networks:
+      proxy:
+        # the name the proxy's site file sends to: this stack's own, so two stacks behind one
+        # proxy do not answer for each other
+        aliases: ["${MP_NAME}-nginx"]
+
+networks:
+  proxy:
+    name: ${MP_PROXY_NETWORK:?set MP_PROXY_NETWORK in mp.env to the reverse proxy's Docker network}
+    external: true

@@ -1,0 +1,56 @@
+MyPerformance
+Copyright (c) 2026 MyPerformance contributors. Licensed under the MIT licence (LICENSE).
+
+The MIT licence covers this project's own code and assets. The third-party data and assets
+below keep their own licences. Packages installed by Composer and npm are not part of this
+repository; each carries its own licence.
+
+
+Bundled in this repository
+--------------------------
+
+Fonts (theme/fonts/), SIL Open Font License 1.1. The licence text with each family's
+copyright line is next to the font files:
+  - Inter: Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter).
+    theme/fonts/OFL-Inter.txt
+  - JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors
+    (https://github.com/JetBrains/JetBrainsMono). theme/fonts/OFL-JetBrainsMono.txt
+  - Space Grotesk: Copyright 2020 The Space Grotesk Project Authors
+    (https://github.com/floriankarsten/space-grotesk). theme/fonts/OFL-SpaceGrotesk.txt
+  The woff2 files are the latin and latin-ext variable subsets published by Fontsource
+  (@fontsource-variable 5.3.0), unchanged. The wordmark in theme/brand/ is outlined from
+  Space Grotesk; the OFL does not extend to artwork made with a font.
+
+Demo routes (api/database/seeders/DemoRoutes.php): two paths around Lake Bled, Slovenia, routed
+along OpenStreetMap data. © OpenStreetMap contributors, Open Database License 1.0
+(https://www.openstreetmap.org/copyright). The trail's altitudes are sampled from the NASA SRTM
+1-arc-second elevation model (public domain).
+
+Serbian food names (api/database/catalogue/usda-sr.json): written for this project, keyed by
+USDA FoodData Central ids. USDA FoodData Central is public domain (CC0 1.0).
+
+Exercise catalogue (api/database/catalogue/exercises.json, loaded by ExerciseCatalogSeeder):
+free-exercise-db by yuhonas (https://github.com/yuhonas/free-exercise-db), released into the
+public domain under the Unlicense. The movement patterns, metrics and Serbian aliases added to
+it, and the rows with source "seed", are this project's own.
+
+
+Obtained at build time or by the operator, not bundled
+------------------------------------------------------
+
+Icons: Phosphor Icons (https://phosphoricons.com), MIT licence, Copyright (c) 2023 Phosphor
+Icons. The npm package @phosphor-icons/core is a build dependency; the app's build and the
+theme showcase paste the icons they use into an SVG sprite.
+
+Map tiles: activity maps draw on a PMTiles archive the operator places on the server, a
+Protomaps basemap build (https://protomaps.com) of OpenStreetMap data (© OpenStreetMap
+contributors, Open Database License 1.0). The map style in web/src/lib/basemap.ts is
+this project's own, written against the Protomaps basemap v4 tile schema; the activity map
+shows the attribution "© OpenStreetMap".
+
+Food catalogue: imported by the operator with the artisan commands mp:catalogue-usda and
+mp:catalogue-off, which download the data at that time:
+  - USDA FoodData Central (https://fdc.nal.usda.gov), public domain (CC0 1.0).
+  - Open Food Facts (https://world.openfoodfacts.org), Open Database License 1.0.
+  Every imported row records its dataset, licence and attribution, and the app links each
+  product to its page at the source.

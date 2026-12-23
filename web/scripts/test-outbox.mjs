@@ -1,0 +1,232 @@
+// Unit tests of the offline outbox core (src/lib/outbox.ts), with node's own test runner:
+//   node --test scripts/test-outbox.mjs        (from web/; Node 22.18+ strips the types itself)
+// A memory store, a fake clock and a scripted `send` stand in for IndexedDB, time and the network.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createOutbox, memoryStore, isRetryable, OutboxRejected, newClientId } from '../src/lib/outbox.ts'
+
+function harness(script = []) {
+  let t = 1_000_000
+  const sent = []
+  const store = memoryStore()
+  const timers = []
+  const queue = [...script]
+  const send = async (entry) => {
+    sent.push({ method: entry.method, url: entry.url, body: entry.body })
+    const next = queue.length ? queue.shift() : { ok: true, status: 200, data: {} }
+    return typeof next === 'function' ? next(entry) : next
+  }
+  const landed = []
+  const refused = []
+  const box = createOutbox({
+    store,
+    send,
+    now: () => t,
+    random: () => 0.5,
+    uuid: () => 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+    onSent: (e) => landed.push(e.url),
+    onFailed: (e, err) => refused.push([e.url, err.status, err.code]),
+    setTimer: (fn, ms) => {
+      timers.push({ fn, ms })
+      return timers.length
+    },
+    clearTimer: () => {},
+  })
+  return { box, store, sent, landed, refused, timers, queue, advance: (ms) => (t += ms) }
+}
+
+const offline = { ok: false, status: null, code: null, retry: true }
+const create = (n) => ({ method: 'POST', url: '/nutrition/meals', scope: 'nutrition', body: { client_id: `cid-${n}`, kind: 'quick', kcal: n } })
+
+test('a write that goes through is sent once and leaves the store', async () => {
+  const h = harness([{ ok: true, status: 201, data: { meal: { id: 7 } } }])
+  const r = await h.box.submit(create(1))
+  assert.equal(r.status, 'sent')
+  assert.deepEqual(r.data, { meal: { id: 7 } })
+  assert.equal(r.entry.clientId, 'cid-1') // the body's client_id is the entry's key
+  assert.equal(h.store.rows.size, 0)
+  assert.equal(h.box.state().pending, 0)
+  assert.deepEqual(h.landed, ['/nutrition/meals'])
+})
+
+test('offline, a write is kept, retried with backoff, and lands on the next round', async () => {
+  const h = harness([offline, offline])
+  const r = await h.box.submit(create(1))
+  assert.equal(r.status, 'queued')
+  assert.equal(h.box.state().pending, 1)
+  assert.equal(h.store.rows.size, 1)
+  const [entry] = h.box.entries()
+  assert.equal(entry.attempts, 1)
+  assert.equal(entry.nextAt - 1_000_000, 2000) // 2 s, jitter centred (random 0.5)
+
+  assert.deepEqual(await h.box.flush(), { sent: 0, failed: 0, deferred: 0 }) // not due yet
+  h.advance(2000)
+  assert.deepEqual(await h.box.flush(), { sent: 0, failed: 0, deferred: 1 })
+  assert.equal(h.box.entries()[0].nextAt - 1_002_000, 4000) // then 4 s
+  assert.deepEqual(h.box.entries()[0].lastError, { status: null, code: null })
+  h.advance(4000)
+  assert.deepEqual(await h.box.flush(), { sent: 1, failed: 0, deferred: 0 })
+  assert.equal(h.box.state().pending, 0)
+  assert.equal(h.sent.length, 3)
+  assert.ok(h.timers.length > 0) // a retry round was scheduled
+})
+
+test('backoff doubles from 2 s and is capped at five minutes', async () => {
+  const h = harness(Array(12).fill(offline))
+  let clock = 1_000_000
+  await h.box.submit(create(1))
+  const delays = [h.box.entries()[0].nextAt - clock]
+  for (let i = 0; i < 9; i++) {
+    clock += 1
+    h.advance(1)
+    await h.box.flush(true)
+    delays.push(h.box.entries()[0].nextAt - clock)
+  }
+  assert.deepEqual(delays, [2000, 4000, 8000, 16000, 32000, 64000, 128000, 256000, 300000, 300000])
+  assert.equal(h.box.entries()[0].attempts, 10)
+})
+
+test('two creates are never merged, and go out in the order they were made', async () => {
+  const h = harness([offline])
+  await h.box.submit(create(1))
+  await h.box.enqueue(create(2))
+  assert.equal(h.box.state().pending, 2)
+  h.advance(10_000)
+  await h.box.flush()
+  assert.deepEqual(h.sent.map((s) => s.body.kcal), [1, 1, 2])
+  assert.equal(h.box.state().pending, 0)
+})
+
+test('PATCHes to one row are merged while they wait, keeping the first edit\'s version', async () => {
+  const h = harness([offline])
+  const url = '/nutrition/meals/12'
+  await h.box.submit({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'rucak', updated_at: 'v1' } })
+  await h.box.enqueue({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'vecera', time: '19:00', updated_at: 'v2' } })
+  await h.box.enqueue({ method: 'PATCH', url: '/nutrition/meals/13', scope: 'nutrition', body: { slot: 'uzina' } })
+  assert.equal(h.box.state().pending, 2)
+  h.advance(10_000)
+  await h.box.flush()
+  assert.deepEqual(h.sent.at(-2), { method: 'PATCH', url, body: { slot: 'vecera', time: '19:00', updated_at: 'v1' } })
+  assert.deepEqual(h.sent.at(-1).url, '/nutrition/meals/13')
+})
+
+test('field-by-field PUTs that name their key (a check-in day) merge like PATCHes; other PUTs never do', async () => {
+  const h = harness([offline])
+  const url = '/wellness/checkin/2026-06-17'
+  const key = `PUT ${url}`
+  await h.box.submit({ method: 'PUT', url, scope: 'checkin', coalesce: key, versionField: 'version', body: { mood: 4, version: 1 } })
+  await h.box.enqueue({ method: 'PUT', url, scope: 'checkin', coalesce: key, versionField: 'version', body: { fatigue: 3, version: 2 } })
+  await h.box.enqueue({ method: 'PUT', url: '/wellness/inbox/activity/9', scope: 'wellness', body: { state: 'saved' } })
+  await h.box.enqueue({ method: 'PUT', url: '/wellness/inbox/activity/9', scope: 'wellness', body: { state: 'skipped' } })
+  assert.equal(h.box.state().pending, 3)
+  h.advance(10_000)
+  await h.box.flush()
+  assert.deepEqual(h.sent.at(-3), { method: 'PUT', url, body: { mood: 4, fatigue: 3, version: 1 } })
+})
+
+test('a DELETE drops the edits waiting for the same row, and a 404 on it counts as done', async () => {
+  const h = harness([offline, { ok: false, status: 404, code: null, retry: false }])
+  const url = '/nutrition/meals/12'
+  const patch = h.box.submit({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'rucak' } })
+  assert.equal((await patch).status, 'queued')
+  const del = await h.box.enqueue({ method: 'DELETE', url, scope: 'nutrition' })
+  assert.equal(h.box.entries().length, 1)
+  assert.equal(h.box.entries()[0].id, del.id)
+  h.advance(10_000)
+  assert.deepEqual(await h.box.flush(), { sent: 1, failed: 0, deferred: 0 })
+  assert.equal(h.store.rows.size, 0)
+})
+
+test('a refused write is kept as failed with its code, and the round goes on', async () => {
+  const h = harness([{ ok: false, status: 422, code: 'invalid', retry: false }, { ok: true, status: 201, data: {} }])
+  await assert.rejects(h.box.submit(create(1)), (e) => e instanceof OutboxRejected && e.error.status === 422)
+  assert.deepEqual(h.box.state(), { pending: 0, failed: 1, sending: false, byScope: { nutrition: { pending: 0, failed: 1 } } })
+  const r = await h.box.submit(create(2))
+  assert.equal(r.status, 'sent')
+  assert.deepEqual(h.refused, [['/nutrition/meals', 422, 'invalid']])
+  const failed = h.box.entries()[0]
+  await h.box.discard(failed.id)
+  assert.equal(h.box.state().failed, 0)
+})
+
+test('a network failure stops the round, so a later write never overtakes an earlier one', async () => {
+  const h = harness([offline])
+  await h.box.enqueue(create(1))
+  await h.box.enqueue(create(2))
+  await h.box.flush()
+  assert.equal(h.sent.length, 1)
+  assert.equal(h.box.state().pending, 2)
+})
+
+test('a landed edit moves the waiting edits made against the same version to the new one', async () => {
+  const url = '/nutrition/meal-items/5'
+  let release
+  const h = harness([
+    () => new Promise((resolve) => (release = () => resolve({ ok: true, status: 200, data: { item: { updated_at: 'v2' } } }))),
+    { ok: true, status: 200, data: { item: { updated_at: 'v3' } } },
+  ])
+  const first = h.box.submit({ method: 'PATCH', url, scope: 'nutrition', body: { amount: 2, updated_at: 'v1' }, versionPath: 'item.updated_at' })
+  await new Promise((r) => setTimeout(r, 0))
+  // made while the first is out, against the same version: a new entry, not a merge into the one in flight
+  await h.box.enqueue({ method: 'PATCH', url, scope: 'nutrition', body: { amount: 3, updated_at: 'v1' }, versionPath: 'item.updated_at' })
+  release()
+  assert.equal((await first).status, 'sent')
+  await h.box.flush()
+  assert.deepEqual(h.sent.map((s) => s.body), [{ amount: 2, updated_at: 'v1' }, { amount: 3, updated_at: 'v2' }])
+})
+
+test('what is kept survives a reload: a new outbox on the same store finds it', async () => {
+  const h = harness([offline])
+  await h.box.submit(create(1))
+  const sent = []
+  const again = createOutbox({ store: h.store, send: async (e) => (sent.push(e.body.client_id), { ok: true, status: 200, data: {} }), setTimer: () => 0, clearTimer: () => {} })
+  await again.load()
+  assert.equal(again.state().pending, 1)
+  await again.flush(true)
+  assert.deepEqual(sent, ['cid-1'])
+  assert.equal(h.store.rows.size, 0)
+})
+
+test('listeners hear the pending count per scope', async () => {
+  const h = harness([offline])
+  const seen = []
+  h.box.subscribe((s) => seen.push(s.pending))
+  await h.box.submit(create(1))
+  await h.box.enqueue({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: 'cid-s1' } })
+  assert.deepEqual(h.box.state().byScope, { nutrition: { pending: 1, failed: 0 }, strength: { pending: 1, failed: 0 } })
+  assert.equal(seen.at(-1), 2)
+})
+
+test('retryable: network, 5xx, 429, 401, 419 and the temporary-password gate; not 422, 409, 404, other 403s', () => {
+  for (const [status, code] of [[null, null], [0, null], [500, null], [503, null], [429, null], [401, null], [419, null], [403, 'password_change_required']]) {
+    assert.equal(isRetryable(status, code), true, `${status} ${code}`)
+  }
+  for (const [status, code] of [[422, 'invalid'], [409, 'stale'], [404, null], [403, 'shared_food_readonly'], [400, null]]) {
+    assert.equal(isRetryable(status, code), false, `${status} ${code}`)
+  }
+  assert.match(newClientId(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+})
+
+test('a write kept for one user is never sent or counted while another is signed in', async () => {
+  let who = 1
+  const sent = []
+  const store = memoryStore()
+  const box = createOutbox({
+    store,
+    send: async (e) => (sent.push(e.owner), who === 1 && sent.length === 1 ? { ok: false, status: null, code: null, retry: true } : { ok: true, status: 200, data: {} }),
+    currentOwner: () => who,
+    setTimer: () => 0,
+    clearTimer: () => {},
+  })
+  assert.equal((await box.submit(create(1))).status, 'queued')
+  assert.equal(box.entries()[0].owner, 1)
+  who = 2
+  box.refresh()
+  assert.equal(box.state().pending, 0)
+  assert.deepEqual(await box.flush(true), { sent: 0, failed: 0, deferred: 0 })
+  who = null
+  assert.deepEqual(await box.flush(true), { sent: 0, failed: 0, deferred: 0 })
+  who = 1
+  assert.deepEqual(await box.flush(true), { sent: 1, failed: 0, deferred: 0 })
+  assert.deepEqual(sent, [1, 1])
+})

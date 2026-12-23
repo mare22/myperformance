@@ -1,0 +1,311 @@
+/* ==========================================================================
+   AUTH
+   Login screen (.mp-auth: aurora background, logo, form), two-step setup (.mp-auth__step, __qr, __key, __codes), 2FA code input (.mp-code, 6 cells, 44 px+, 16 px+ font), password strength (.mp-strength), device list row (.mp-device).
+   Only var(--...) tokens and Tailwind utilities - no colour literals.
+   Everything goes inside @layer components { }.
+
+   Anatomy
+     <main class="mp-auth">
+       <div class="mp-auth__inner">
+         <div class="mp-auth__brand">logo lockup slot</div>
+         <section class="mp-auth__card">
+           <h1 class="mp-auth__title">Prijava</h1>
+           <p class="mp-auth__lead">...</p>
+           ...core .mp-field / .mp-input / .mp-btn...
+         </section>
+         <p class="mp-auth__foot">...</p>
+       </div>
+     </main>
+   ========================================================================== */
+@layer components {
+
+  /* ---- Screen ---------------------------------------------------------- */
+  .mp-auth {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: calc(24px + var(--safe-t)) var(--page-gutter) calc(24px + var(--safe-b));
+    background: var(--surface-0);
+    color: var(--text-1);
+    overflow: hidden;
+  }
+  /* the aurora: three soft lights on wet asphalt, fixed to the screen */
+  .mp-auth::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-aurora);
+    pointer-events: none;
+  }
+  /* a faint track of lanes, like a wet road under the lights */
+  .mp-auth::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(115deg, transparent 0 56px, color-mix(in oklab, var(--border-1) 55%, transparent) 56px 57px);
+    mask-image: linear-gradient(to bottom, transparent 0%, var(--color-black) 40%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--color-black) 40%, transparent 100%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .mp-auth__inner {
+    position: relative;
+    z-index: 1;
+    min-width: 0;   /* a grid item: never wider than the page because of one unbreakable child */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    width: 100%;
+    max-width: 420px;
+    animation: var(--animate-rise);
+  }
+  .mp-auth__brand { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .mp-auth__brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--gradient-accent);
+    color: var(--text-on-accent);
+    box-shadow: var(--glow-accent);
+  }
+  .mp-auth__brand-mark > .mp-icon { width: 34px; height: 34px; vertical-align: 0; }
+  .mp-auth__brand-name { font-family: var(--font-display); font-size: var(--text-title); font-weight: 700; letter-spacing: -0.02em; color: var(--text-1); }
+  .mp-auth__brand-name em { font-style: normal; color: var(--accent); }
+  .mp-auth__tagline { font-size: var(--text-label); color: var(--text-3); }
+  .mp-auth__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 20px;
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--surface-1) 88%, transparent);
+    border: 1px solid var(--border-1);
+    box-shadow: var(--shadow-3);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+  .mp-auth__title {
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    letter-spacing: var(--text-heading--letter-spacing);
+    font-weight: 700;
+  }
+  .mp-auth__lead { margin-top: -8px; font-size: var(--text-label); color: var(--text-2); line-height: 1.5; }
+  .mp-auth__lead b { color: var(--text-1); font-weight: 600; }
+  .mp-auth__form { display: flex; flex-direction: column; gap: 14px; }
+  .mp-auth__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--text-label); color: var(--text-2); }
+  .mp-auth__form > .mp-btn[data-variant="primary"] { width: 100%; margin-top: 4px; }
+  .mp-auth__foot { text-align: center; font-size: var(--text-label); color: var(--text-3); }
+  .mp-auth__foot a { font-weight: 600; }
+  .mp-auth__legal { text-align: center; font-size: var(--text-caption); color: var(--text-disabled); }
+  .mp-auth__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklab, var(--danger) 12%, transparent);
+    border: 1px solid color-mix(in oklab, var(--danger) 35%, transparent);
+    font-size: var(--text-label);
+    color: var(--text-1);
+  }
+  .mp-auth__error > .mp-icon { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--danger); vertical-align: 0; }
+  /* a language switch in the corner of the screen */
+  .mp-auth__lang { position: absolute; top: calc(12px + var(--safe-t)); right: 12px; z-index: 2; display: flex; gap: 2px; }
+  .mp-auth__lang > button {
+    min-width: 44px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  /* on touch the 36 px pill keeps its paint and gets a 44 px hit area */
+  @media (pointer: coarse) {
+    .mp-auth__lang > button { position: relative; }
+    .mp-auth__lang > button::after { content: ""; position: absolute; inset: -4px 0; }
+  }
+  .mp-auth__lang > button:hover { color: var(--text-1); background: var(--surface-2); }
+  .mp-auth__lang > button[aria-pressed="true"] { color: var(--text-1); background: var(--surface-3); }
+  @media (min-width: 1024px) {
+    .mp-auth__card { padding: 32px 28px; }
+    .mp-auth__inner { gap: 28px; }
+  }
+
+  /* ---- Two-step setup: numbered steps, QR code, the key, recovery codes -- */
+  /* <section class="mp-auth__step">
+       <h2 class="mp-auth__step-title"><span class="mp-auth__step-num">1</span>Dodaj nalog u aplikaciju</h2>
+       <p class="mp-auth__lead">...</p>
+       <div class="mp-auth__qr"><svg>…QR from the API…</svg></div>
+       <code class="mp-auth__key">ABCD EFGH …</code>
+     </section>
+     <ul class="mp-auth__codes"><li>a1b2c3d4e5-f6g7h8i9j0</li>…</ul> */
+  .mp-auth__step { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-1); }
+  .mp-auth__step-title { display: flex; align-items: center; gap: 10px; font-size: var(--text-lead); line-height: var(--text-lead--line-height); font-weight: 700; letter-spacing: -0.01em; }
+  .mp-auth__step-num {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: var(--text-label);
+    font-weight: 700;
+  }
+  .mp-auth__step > .mp-auth__lead { margin-top: -4px; }
+  /* a step's own action can be a sentence ("Na ovom telefonu? Otvori u aplikaciji"): it wraps
+     inside the card, centred, instead of widening the card past the page gutter */
+  .mp-auth__step > .mp-btn { white-space: normal; height: auto; min-height: var(--_h); padding-block: 10px; line-height: 1.25; text-align: center; }
+  /* a QR code keeps a light quiet zone whatever the theme: scanners need it */
+  .mp-auth__qr {
+    align-self: center;
+    width: min(100%, 224px);
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--color-ink-0);   /* anything drawn in currentColor is dark on the quiet zone */
+    box-shadow: var(--shadow-2);
+    line-height: 0;
+  }
+  .mp-auth__qr > svg { width: 100%; height: auto; }
+  /* the secret key (or any code to copy by hand): mono, selected as a whole */
+  .mp-auth__key {
+    display: block;
+    min-width: 0;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    color: var(--text-1);
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
+  }
+  /* recovery codes, shown once: a well of mono codes */
+  .mp-auth__codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+    gap: 6px 16px;
+    margin: 0;
+    padding: 14px 16px;
+    list-style: none;
+    border-radius: var(--radius-md);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.6;
+    color: var(--text-1);
+    -webkit-user-select: all;
+    user-select: all;
+  }
+  .mp-auth__codes > li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- 2FA code: six cells --------------------------------------------- */
+  /* <div class="mp-code" role="group" aria-label="Kod iz aplikacije">
+       <input class="mp-code__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code"> x6 (data-split on the 4th)
+     </div> */
+  .mp-code { display: flex; gap: 8px; justify-content: space-between; }
+  .mp-code__cell {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    height: 56px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-2);
+    color: var(--text-1);
+    font-family: var(--font-display);
+    font-size: var(--text-num);
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--accent);
+    transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .mp-code__cell[data-split] { margin-inline-start: 8px; }
+  .mp-code__cell::placeholder { color: var(--text-disabled); }
+  .mp-code__cell:hover { border-color: var(--border-3); }
+  .mp-code__cell:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--glow-accent); border-radius: var(--radius-sm); transform: translateY(-1px); }
+  .mp-code__cell:not(:placeholder-shown) { border-color: var(--border-3); background: var(--surface-2); }
+  .mp-code[aria-invalid="true"] .mp-code__cell, .mp-code__cell[aria-invalid="true"] { border-color: var(--worse); animation: mp-code-shake var(--dur-3) var(--ease-out) both; }
+  .mp-code[data-state="done"] .mp-code__cell { border-color: var(--better); background: color-mix(in oklab, var(--better) 10%, var(--surface-inset)); }
+  .mp-code__cell:disabled { color: var(--text-disabled); background: transparent; }
+  .mp-code__hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-code__hint[data-tone] { color: var(--tone); }
+  .mp-code__timer { font-family: var(--font-display); font-weight: 700; color: var(--text-2); }
+  @keyframes mp-code-shake { 0%, 100% { translate: 0 0; } 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+  @media (max-width: 379px) { .mp-code { gap: 6px; } .mp-code__cell { height: 52px; } }
+
+  /* ---- Password strength meter ---------------------------------------- */
+  /* <div class="mp-strength" data-level="3" aria-live="polite"><span class="mp-strength__bar"><i></i><i></i><i></i><i></i></span><span class="mp-strength__text">Dobra</span></div> */
+  .mp-strength { display: flex; align-items: center; gap: 10px; --_tone: var(--text-disabled); }
+  .mp-strength__bar { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .mp-strength__bar > i { height: 4px; border-radius: var(--radius-full); background: var(--surface-3); transition: background var(--dur-2) var(--ease-out); }
+  .mp-strength__text { min-width: 64px; text-align: right; font-size: var(--text-caption); font-weight: 600; color: var(--_tone); }
+  .mp-strength[data-level="1"] { --_tone: var(--worse); }
+  .mp-strength[data-level="2"] { --_tone: var(--status-watch); }
+  .mp-strength[data-level="3"] { --_tone: var(--status-info); }
+  .mp-strength[data-level="4"] { --_tone: var(--better); }
+  .mp-strength[data-level="1"] > .mp-strength__bar > i:nth-child(-n+1),
+  .mp-strength[data-level="2"] > .mp-strength__bar > i:nth-child(-n+2),
+  .mp-strength[data-level="3"] > .mp-strength__bar > i:nth-child(-n+3),
+  .mp-strength[data-level="4"] > .mp-strength__bar > i:nth-child(-n+4) { background: var(--_tone); box-shadow: 0 0 6px color-mix(in oklab, var(--_tone) 50%, transparent); }
+  .mp-strength__rules { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-strength__rules > li { list-style: none; display: flex; align-items: center; gap: 6px; }
+  .mp-strength__rules > li::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--border-3); }
+  .mp-strength__rules > li[data-state="done"] { color: var(--text-2); }
+  .mp-strength__rules > li[data-state="done"]::before { background: var(--better); }
+
+  /* ---- Device row (sessions screen) ---------------------------------- */
+  /* <div class="mp-device" data-state="current"><span class="mp-icon-tile" data-size="md" data-tone="neutral">icon</span>
+       <span class="mp-device__main"><span class="mp-device__name">iPhone 15 · Safari</span><span class="mp-device__sub">Beograd · pre 2 min</span></span>
+       <span class="mp-device__badge">Ovaj uređaj</span> <button class="mp-btn" data-variant="ghost" data-size="sm">Odjavi</button></div> */
+  .mp-device {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 0;
+  }
+  .mp-device + .mp-device { border-top: 1px solid var(--border-1); }
+  .mp-device__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mp-device__name { font-size: var(--text-body); font-weight: 600; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-device__sub { font-size: var(--text-caption); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-device__badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--radius-full);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mp-device__badge::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .mp-device[data-state="current"] > .mp-icon-tile { --tone: var(--accent); }
+  .mp-device[data-state="stale"] .mp-device__name { color: var(--text-2); }
+  .mp-device > .mp-btn { margin-inline-end: -8px; }
+}

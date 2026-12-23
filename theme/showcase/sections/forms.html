@@ -1,0 +1,558 @@
+<!-- Forms: field, input, select, search, stepper, segmented, toggle, check, slider, pickers, scale. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Forme</span>
+  <h2>Unos u tri dodira, brojevi koji se vide</h2>
+  <p>Svaka kontrola je 44 px, svako tekstualno polje 16 px da telefon ne zumira. Vrednost koju uneseš je veliki tabelarni broj; greška je rečenica ispod polja, ne crveni ekran.</p>
+</div>
+
+<!-- ============ FIELD + INPUT ============ -->
+<div class="sc-sub">
+  <h3>Polje</h3>
+  <p><span class="sc-kbd">.mp-field</span> = <span class="sc-kbd">__label</span> + kontrola + <span class="sc-kbd">__hint</span> ili <span class="sc-kbd">__error</span>. Kontrola je <span class="sc-kbd">.mp-input</span>; greška je <span class="sc-kbd">aria-invalid="true"</span> na njoj.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="f-name">Naziv treninga</label>
+        <input class="mp-input" id="f-name" type="text" value="Lagano trčanje na keju">
+        <span class="mp-field__hint">Vidi se u listi i u nedeljnom pregledu.</span>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="f-ph">Beleška <span class="mp-field__optional">(opciono)</span></label>
+        <input class="mp-input" id="f-ph" type="text" placeholder="Kako si se osećao?">
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="f-err">Težina</label>
+        <div class="mp-input-group">
+          <input class="mp-input mp-num" id="f-err" type="text" inputmode="decimal" value="7,34" aria-invalid="true" aria-describedby="f-err-msg">
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">kg</span></span>
+        </div>
+        <span class="mp-field__error" id="f-err-msg"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning-circle"/></svg>Unesi težinu između 30 i 250 kg.</span>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="f-dis">Izvor</label>
+        <input class="mp-input" id="f-dis" type="text" value="Garmin Forerunner" disabled>
+        <span class="mp-field__hint">Dolazi sa sata, ne menja se ovde.</span>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="f-lg">Veliko polje <span class="mp-field__optional">data-size="lg"</span></label>
+        <input class="mp-input" id="f-lg" type="text" data-size="lg" placeholder="Šta si jeo?">
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="f-ro">Samo za čitanje</label>
+        <input class="mp-input mp-mono" id="f-ro" type="text" value="2 kiflice, jogurt 0,5 l, jabuka" readonly>
+        <span class="mp-field__hint">Tvoje reči, onako kako si ih upisao.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INPUT GROUP ============ -->
+<div class="sc-sub">
+  <h3>Polje sa ikonom ili jedinicom</h3>
+  <p><span class="sc-kbd">.mp-input-group</span> nosi ivicu; unutra su <span class="sc-kbd">__leading</span> / <span class="sc-kbd">__trailing</span> (ikona, jedinica ili ghost dugme) i goli <span class="sc-kbd">.mp-input</span>. Brojevi su <span class="sc-kbd">.mp-num</span> i poravnati desno.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="g-dist">Distanca</label>
+        <div class="mp-input-group" data-tone="volume">
+          <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-path"/></svg></span>
+          <input class="mp-input mp-num" id="g-dist" type="text" inputmode="decimal" value="12,4" data-align="end">
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">km</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="g-pace">Ciljani tempo</label>
+        <div class="mp-input-group" data-tone="pace">
+          <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-gauge"/></svg></span>
+          <input class="mp-input mp-num" id="g-pace" type="text" inputmode="numeric" value="5:12" data-align="end">
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">/km</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="g-kg">Težina na šipci</label>
+        <div class="mp-input-group" data-tone="strength" data-size="lg">
+          <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-barbell"/></svg></span>
+          <input class="mp-input mp-num" id="g-kg" type="text" inputmode="decimal" value="85" data-align="end">
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">kg</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="g-clear">Sa dugmetom za brisanje</label>
+        <div class="mp-input-group">
+          <input class="mp-input" id="g-clear" type="text" value="Intervali 6 × 1 km">
+          <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Obriši tekst"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x-circle"/></svg></button></span>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="g-pw">Lozinka</label>
+        <div class="mp-input-group">
+          <input class="mp-input" id="g-pw" type="password" value="nikola1984">
+          <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm">Prikaži</button></span>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="g-hr">Puls u mirovanju</label>
+        <div class="mp-input-group" data-tone="recovery">
+          <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-heartbeat"/></svg></span>
+          <input class="mp-input mp-num" id="g-hr" type="text" inputmode="numeric" placeholder="—" data-align="end">
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">otk/min</span></span>
+        </div>
+        <span class="mp-field__hint">Prazno znači da nije mereno - ne nula.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TEXTAREA + SELECT ============ -->
+<div class="sc-sub">
+  <h3>Tekst u više redova i izbor</h3>
+  <p>Textarea je isti <span class="sc-kbd">.mp-input</span>; za tvoje reči dodaj <span class="sc-kbd">.mp-mono</span>. Select je <span class="sc-kbd">.mp-select</span> ljuska sa Phosphor strelicom - ne sistemskom.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <label class="mp-field__label" for="t-note">Šta si radio u teretani</label>
+        <textarea class="mp-input mp-mono" id="t-note" rows="4">čučanj 5x5 85
+bugarski 3x10 2x12kg
+mrtvo 3x5 110</textarea>
+        <span class="mp-field__hint">Upiši svojim rečima; trener će razdvojiti serije i kilograme.</span>
+      </div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-4">
+      <div class="mp-field">
+        <label class="mp-field__label" for="s-sport">Sport</label>
+        <div class="mp-select">
+          <select class="mp-input" id="s-sport">
+            <option>Trčanje</option><option>Trail</option><option>Snaga</option><option>Bicikl</option><option>Planinarenje</option>
+          </select>
+          <svg class="mp-icon mp-select__caret" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg>
+        </div>
+      </div>
+      <div class="mp-field">
+        <label class="mp-field__label" for="s-type">Tip treninga</label>
+        <div class="mp-select">
+          <select class="mp-input" id="s-type">
+            <option>Lagano</option><option selected>Intervali</option><option>Dugo</option><option>Trka</option>
+          </select>
+          <svg class="mp-icon mp-select__caret" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg>
+        </div>
+      </div>
+      <div class="mp-field">
+        <label class="mp-field__label" for="s-dis">Oprema</label>
+        <div class="mp-select">
+          <select class="mp-input" id="s-dis" disabled><option>Nije podešeno</option></select>
+          <svg class="mp-icon mp-select__caret" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEARCH ============ -->
+<div class="sc-sub">
+  <h3>Pretraga sa predlozima</h3>
+  <p><span class="sc-kbd">.mp-search</span> je polje + <span class="sc-kbd">.mp-search__menu</span> ispod njega. Red: naziv, porcija, kcal krupno; <span class="sc-kbd">data-recent</span> nosi sat; <span class="sc-kbd">aria-selected</span> je lime traka. Meni je ovde prikazan otvoren.</p>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-specimen" style="min-height:0">
+      <div class="mp-search">
+        <div class="mp-input-group" data-size="lg">
+          <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-magnifying-glass"/></svg></span>
+          <input class="mp-input" type="search" value="jogu" placeholder="Šta si jeo?" role="combobox" aria-expanded="true" aria-controls="search-menu-1" aria-autocomplete="list">
+          <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Obriši"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x-circle"/></svg></button></span>
+        </div>
+        <ul class="mp-search__menu static mt-2" id="search-menu-1" role="listbox" aria-label="Predlozi">
+          <li class="mp-search__group">Nedavno</li>
+          <li class="mp-search__item" role="option" aria-selected="true" data-recent>
+            <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock-counter-clockwise"/></svg>
+            <span class="mp-search__name">Jogurt 2,8&nbsp;% mm</span>
+            <span class="mp-search__meta">čaša · 200 g</span>
+            <span class="mp-search__kcal">124<span class="mp-num__unit">kcal</span></span>
+          </li>
+          <li class="mp-search__item" role="option" aria-selected="false" data-recent>
+            <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock-counter-clockwise"/></svg>
+            <span class="mp-search__name">Grčki jogurt, 10&nbsp;%</span>
+            <span class="mp-search__meta">kutija · 150 g</span>
+            <span class="mp-search__kcal">195<span class="mp-num__unit">kcal</span></span>
+          </li>
+          <li class="mp-search__group">Ostava</li>
+          <li class="mp-search__item" role="option" aria-selected="false">
+            <span class="mp-icon-tile" data-tone="protein" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fork-knife"/></svg></span>
+            <span class="mp-search__name">Jogurt proteinski, vanila</span>
+            <span class="mp-search__meta">kutija · 200 g · <span class="mp-num">20</span> g prot.</span>
+            <span class="mp-search__kcal">142<span class="mp-num__unit">kcal</span></span>
+          </li>
+          <li class="mp-search__item" role="option" aria-selected="false">
+            <span class="mp-icon-tile" data-tone="kcal" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-bowl-food"/></svg></span>
+            <span class="mp-search__name">Ovsena kaša sa jogurtom i bananom</span>
+            <span class="mp-search__meta">recept · 1 porcija</span>
+            <span class="mp-search__kcal">412<span class="mp-num__unit">kcal</span></span>
+          </li>
+          <li class="mp-search__footer"><button class="mp-btn" data-variant="ghost" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Dodaj „jogu“ kao novu namirnicu</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-4">
+      <div class="sc-label">pretraga vežbi · bez rezultata</div>
+      <div class="mp-search">
+        <div class="mp-input-group">
+          <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-magnifying-glass"/></svg></span>
+          <input class="mp-input" type="search" value="bugarski čučanj sa" placeholder="Vežba" role="combobox" aria-expanded="true">
+        </div>
+        <ul class="mp-search__menu static mt-2" role="listbox">
+          <li class="mp-search__empty">Nema vežbe „bugarski čučanj sa“ u tvojoj knjizi ni u katalogu.</li>
+          <li class="mp-search__footer"><button class="mp-btn" data-variant="soft" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Dodaj kao novu vežbu</button></li>
+        </ul>
+      </div>
+      <div class="sc-label">polje pretrage zatvoreno</div>
+      <div class="mp-search">
+        <div class="mp-input-group">
+          <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-magnifying-glass"/></svg></span>
+          <input class="mp-input" type="search" placeholder="Pretraži treninge">
+          <span class="mp-input-group__trailing"><span class="mp-menu__kbd">Ctrl K</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STEPPER ============ -->
+<div class="sc-sub">
+  <h3>Brojač</h3>
+  <p><span class="sc-kbd">.mp-stepper</span>: minus, vrednost, plus - svako 44 px. Vrednost može da bude <span class="sc-kbd">input</span> za direktan unos. Dugo držanje ubrzava; pritisak boji u ton.</p>
+  <div class="sc-specimen">
+    <div class="sc-row">
+      <div class="mp-stepper" data-tone="strength">
+        <button class="mp-stepper__btn" aria-label="Manje"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-minus"/></svg></button>
+        <span class="mp-stepper__value" aria-live="polite">85<span class="mp-num__unit">kg</span></span>
+        <button class="mp-stepper__btn" aria-label="Više"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+      </div>
+      <div class="mp-stepper">
+        <button class="mp-stepper__btn" aria-label="Manje ponavljanja"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-minus"/></svg></button>
+        <input class="mp-stepper__value" type="text" inputmode="numeric" value="12" aria-label="Ponavljanja">
+        <button class="mp-stepper__btn" aria-label="Više ponavljanja"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+      </div>
+      <div class="mp-stepper" data-size="lg" data-tone="kcal">
+        <button class="mp-stepper__btn" aria-label="Manja porcija"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-minus"/></svg></button>
+        <span class="mp-stepper__value">1,5<span class="mp-num__unit">porc.</span></span>
+        <button class="mp-stepper__btn" aria-label="Veća porcija"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+      </div>
+      <div class="mp-stepper">
+        <button class="mp-stepper__btn" aria-label="Manje" disabled><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-minus"/></svg></button>
+        <span class="mp-stepper__value">0<span class="mp-num__unit">serija</span></span>
+        <button class="mp-stepper__btn" aria-label="Više"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+      </div>
+    </div>
+    <div class="mp-stepper" data-block data-tone="volume" style="margin-top:12px;max-width:360px">
+      <button class="mp-stepper__btn" aria-label="Manje"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-minus"/></svg></button>
+      <span class="mp-stepper__value">55<span class="mp-num__unit">km / ned.</span></span>
+      <button class="mp-stepper__btn" aria-label="Više"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEGMENTED ============ -->
+<div class="sc-sub">
+  <h3>Segmentirana kontrola</h3>
+  <p><span class="sc-kbd">.mp-segmented</span> + <span class="sc-kbd">__item[aria-pressed]</span>: pilula koja klizi. <span class="sc-kbd">data-variant="accent"</span> kad je izbor sam po sebi radnja; <span class="sc-kbd">data-shape="square"</span> uz polja.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="mp-segmented" role="group" aria-label="Period" data-block>
+        <button class="mp-segmented__item" aria-pressed="false">Dan</button>
+        <button class="mp-segmented__item" aria-pressed="true">Nedelja</button>
+        <button class="mp-segmented__item" aria-pressed="false">Mesec</button>
+        <button class="mp-segmented__item" aria-pressed="false">Godina</button>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-segmented" role="group" aria-label="Obrok" data-variant="accent" data-block>
+        <button class="mp-segmented__item" aria-pressed="true">Doručak</button>
+        <button class="mp-segmented__item" aria-pressed="false">Ručak</button>
+        <button class="mp-segmented__item" aria-pressed="false">Užina</button>
+        <button class="mp-segmented__item" aria-pressed="false">Večera</button>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-row">
+        <div class="mp-segmented" role="group" aria-label="Jedinica" data-shape="square">
+          <button class="mp-segmented__item" aria-pressed="true">kg</button>
+          <button class="mp-segmented__item" aria-pressed="false">lb</button>
+        </div>
+        <div class="mp-segmented" role="group" aria-label="Prikaz" data-size="sm">
+          <button class="mp-segmented__item" aria-pressed="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-gauge"/></svg>Tempo</button>
+          <button class="mp-segmented__item" aria-pressed="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-heartbeat"/></svg>Puls</button>
+          <button class="mp-segmented__item" aria-pressed="false" disabled>Snaga</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOGGLE + CHECK ============ -->
+<div class="sc-sub">
+  <h3>Prekidač, kvačica i radio</h3>
+  <p><span class="sc-kbd">.mp-toggle</span> i <span class="sc-kbd">.mp-check</span> su <span class="sc-kbd">label</span> sa skrivenim <span class="sc-kbd">input</span>; ceo red od 44 px je pogodak. <span class="sc-kbd">data-layout="row"</span> gura kontrolu desno, kao u podešavanjima. Kvačica je Phosphor <span class="sc-kbd">check</span> unutar kutije.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:6px">prekidači · podešavanja</div>
+      <label class="mp-toggle" data-layout="row"><input type="checkbox" role="switch" checked><span class="mp-toggle__track"></span><span class="mp-toggle__label">Jutarnje obaveštenje<span class="mp-toggle__hint">Svaki dan u 7:00</span></span></label>
+      <label class="mp-toggle" data-layout="row"><input type="checkbox" role="switch"><span class="mp-toggle__track"></span><span class="mp-toggle__label">Automatski uvoz sa sata</span></label>
+      <label class="mp-toggle" data-layout="row" data-tone="coach"><input type="checkbox" role="switch" checked><span class="mp-toggle__track"></span><span class="mp-toggle__label">Trener sme da piše prvi<span class="mp-toggle__hint">Posle treninga i ujutru</span></span></label>
+      <label class="mp-toggle" data-layout="row"><input type="checkbox" role="switch" disabled checked><span class="mp-toggle__track"></span><span class="mp-toggle__label">Sinhronizacija sa Stravom</span></label>
+      <div class="sc-row" style="margin-top:8px">
+        <label class="mp-toggle" data-size="sm"><input type="checkbox" role="switch" checked><span class="mp-toggle__track"></span><span class="mp-toggle__label">Mali</span></label>
+        <label class="mp-toggle" data-size="sm"><input type="checkbox" role="switch"><span class="mp-toggle__track"></span><span class="mp-toggle__label">Mali</span></label>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:6px">kvačice · lista</div>
+      <div class="mp-check-list">
+        <label class="mp-check"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Zagrevanje <span class="mp-check__hint">10 min lagano</span></span></label>
+        <label class="mp-check"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">6 × 1 km na pragu</span></label>
+        <label class="mp-check"><input type="checkbox"><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Hlađenje</span></label>
+        <label class="mp-check"><input type="checkbox" indeterminate id="ind-1"><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Istezanje <span class="mp-check__hint">delimično</span></span></label>
+        <label class="mp-check"><input type="checkbox" disabled><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Sauna <span class="mp-check__hint">nedostupno</span></span></label>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:6px">spisak · data-variant="tasks" (Kupovina)</div>
+      <div class="mp-check-list" data-variant="tasks" data-tone="kcal">
+        <label class="mp-check"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Pileći file <span class="mp-check__hint">600 g · piletina sa pirinčem</span></span></label>
+        <label class="mp-check"><input type="checkbox"><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Jaja <span class="mp-check__hint">495 g · ≈ 9 kom</span></span></label>
+        <label class="mp-check"><input type="checkbox"><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Kafa</span></label>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:6px">radio · jedan izbor</div>
+      <div class="mp-check-list" role="radiogroup" aria-label="Nedelja počinje">
+        <label class="mp-check"><input type="radio" name="wk" checked><span class="mp-check__box"></span><span class="mp-check__label">Ponedeljkom</span></label>
+        <label class="mp-check"><input type="radio" name="wk"><span class="mp-check__box"></span><span class="mp-check__label">Nedeljom</span></label>
+        <label class="mp-check" data-layout="row"><input type="radio" name="wk"><span class="mp-check__box"></span><span class="mp-check__label">Subotom <span class="mp-check__hint">za dugo trčanje vikendom</span></span></label>
+      </div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-2">
+      <div class="sc-label">opcije kao kartice · .mp-option</div>
+      <label class="mp-option" data-tone="volume"><input type="radio" name="goal" checked><span class="mp-icon-tile" data-tone="volume" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span><span class="mp-option__main"><span class="mp-option__title">Polumaraton</span><span class="mp-option__sub">Cilj 1:40:00 · 22. feb</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+      <label class="mp-option" data-tone="volume"><input type="radio" name="goal"><span class="mp-icon-tile" data-tone="climb" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-mountains"/></svg></span><span class="mp-option__main"><span class="mp-option__title">Trail 42 km</span><span class="mp-option__sub">2.400 m uspona · jun</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SLIDER ============ -->
+<div class="sc-sub">
+  <h3>Klizač</h3>
+  <p><span class="sc-kbd">input[type=range].mp-slider</span>; traka se boji do <span class="sc-kbd">--mp-progress</span> (0–1) u tonu, palac je 28 px. <span class="sc-kbd">.mp-slider-field</span> dodaje naslov, vrednost i krajeve.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="mp-slider-field" data-tone="volume">
+        <div class="mp-slider-field__head"><span class="mp-field__label">Nedeljni obim</span><span class="mp-slider-field__value">55<span class="mp-num__unit">km</span></span></div>
+        <input class="mp-slider" type="range" min="20" max="100" value="55" style="--mp-progress: 0.4375" aria-label="Nedeljni obim">
+        <div class="mp-slider-field__ticks"><span>20 km</span><span>100 km</span></div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-slider-field" data-tone="kcal">
+        <div class="mp-slider-field__head"><span class="mp-field__label">Dnevni deficit</span><span class="mp-slider-field__value">−400<span class="mp-num__unit">kcal</span></span></div>
+        <input class="mp-slider" type="range" min="0" max="800" value="400" style="--mp-progress: 0.5" aria-label="Deficit">
+        <div class="mp-slider-field__ticks"><span>0</span><span>−800 kcal</span></div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-slider-field" data-tone="hr">
+        <div class="mp-slider-field__head"><span class="mp-field__label">Maksimalni puls</span><span class="mp-slider-field__value">186<span class="mp-num__unit">otk/min</span></span></div>
+        <input class="mp-slider" type="range" min="150" max="210" value="186" style="--mp-progress: 0.6" aria-label="Maksimalni puls">
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-slider-field">
+        <div class="mp-slider-field__head"><span class="mp-field__label">Onemogućeno</span><span class="mp-slider-field__value">—</span></div>
+        <input class="mp-slider" type="range" min="0" max="100" value="30" style="--mp-progress: 0.3" disabled aria-label="Onemogućeno">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCALE ============ -->
+<div class="sc-sub">
+  <h3>Skala napora i jutarnja skala</h3>
+  <p><span class="sc-kbd">.mp-scale</span> + <span class="sc-kbd">__row</span> od <span class="sc-kbd">__btn[aria-pressed]</span>: RPE&nbsp;0–10 (Borg CR10) ili 1–5 za jutro. Izabrano je lime (ili ton). Ispod: šta broj znači, rečima.</p>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <span class="mp-field__label">Koliko je bilo teško? <span class="mp-field__optional">RPE&nbsp;0–10</span></span>
+        <div class="mp-scale" data-count="11">
+          <div class="mp-scale__row" role="radiogroup" aria-label="RPE">
+            <button class="mp-scale__btn" aria-pressed="false">0</button>
+            <button class="mp-scale__btn" aria-pressed="false">1</button>
+            <button class="mp-scale__btn" aria-pressed="false">2</button>
+            <button class="mp-scale__btn" aria-pressed="false">3</button>
+            <button class="mp-scale__btn" aria-pressed="false">4</button>
+            <button class="mp-scale__btn" aria-pressed="false">5</button>
+            <button class="mp-scale__btn" aria-pressed="false">6</button>
+            <button class="mp-scale__btn" aria-pressed="true">7</button>
+            <button class="mp-scale__btn" aria-pressed="false">8</button>
+            <button class="mp-scale__btn" aria-pressed="false">9</button>
+            <button class="mp-scale__btn" aria-pressed="false">10</button>
+          </div>
+          <div class="mp-scale__legend"><span>Odmor</span><span>Maksimalno</span></div>
+          <div class="mp-scale__reading"><span class="mp-num">7</span> Teško - mogao si još reč-dve, ne rečenicu.</div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-5">
+      <div class="mp-field">
+        <span class="mp-field__label">Kako si spavao?</span>
+        <div class="mp-scale" data-count="5" data-tone="recovery">
+          <div class="mp-scale__row" role="radiogroup" aria-label="San">
+            <button class="mp-scale__btn" aria-pressed="false">1</button>
+            <button class="mp-scale__btn" aria-pressed="false">2</button>
+            <button class="mp-scale__btn" aria-pressed="false">3</button>
+            <button class="mp-scale__btn" aria-pressed="true">4</button>
+            <button class="mp-scale__btn" aria-pressed="false">5</button>
+          </div>
+          <div class="mp-scale__legend"><span>Loše</span><span data-tone="recovery">Odlično</span></div>
+        </div>
+      </div>
+      <div class="mp-field">
+        <span class="mp-field__label">Upala mišića</span>
+        <div class="mp-scale" data-count="5" data-tone="strength">
+          <div class="mp-scale__row" role="radiogroup" aria-label="Upala">
+            <button class="mp-scale__btn" aria-pressed="false">1</button>
+            <button class="mp-scale__btn" aria-pressed="false">2</button>
+            <button class="mp-scale__btn" aria-pressed="false">3</button>
+            <button class="mp-scale__btn" aria-pressed="false">4</button>
+            <button class="mp-scale__btn" aria-pressed="false">5</button>
+          </div>
+          <div class="mp-scale__legend"><span>Jaka</span><span>Nema</span></div>
+          <div class="mp-scale__reading"><span class="mp-dash">—</span> nije uneto</div>
+        </div>
+      </div>
+      <div class="mp-field">
+        <span class="mp-field__label">Umor <span class="mp-field__optional">tačka = juče</span></span>
+        <div class="mp-scale" data-count="5" data-size="lg" data-tone="recovery">
+          <div class="mp-scale__row" role="radiogroup" aria-label="Umor">
+            <button class="mp-scale__btn" aria-pressed="false">1</button>
+            <button class="mp-scale__btn" aria-pressed="false">2</button>
+            <button class="mp-scale__btn" aria-pressed="false" data-previous>3</button>
+            <button class="mp-scale__btn" aria-pressed="true">4</button>
+            <button class="mp-scale__btn" aria-pressed="false">5</button>
+          </div>
+          <div class="mp-scale__legend"><span>Iscrpljen</span><span>Vrlo svež</span></div>
+          <div class="mp-scale__reading"><span class="mp-num">4</span> Svež<span class="mp-scale__prev">juče 3 · OK</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DATE PICKERS ============ -->
+<div class="sc-sub">
+  <h3>Datum i period</h3>
+  <p><span class="sc-kbd">.mp-datepicker</span>: mesec, dani od 40 px, danas je lime obod sa tačkom, izbor je lime; <span class="sc-kbd">data-dot</span> + <span class="sc-kbd">data-tone</span> stavlja tačku sporta. <span class="sc-kbd">.mp-rangepicker</span> dodaje red prečica i traku od početka do kraja.</p>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-specimen flex justify-center">
+      <div class="mp-datepicker" role="dialog" aria-label="Izbor datuma">
+        <div class="mp-datepicker__head">
+          <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Prethodni mesec"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-left"/></svg></button>
+          <span class="mp-datepicker__month">Novembar 2026.</span>
+          <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Sledeći mesec"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-right"/></svg></button>
+        </div>
+        <div class="mp-datepicker__grid" role="grid">
+          <span class="mp-datepicker__dow">Po</span><span class="mp-datepicker__dow">Ut</span><span class="mp-datepicker__dow">Sr</span><span class="mp-datepicker__dow">Če</span><span class="mp-datepicker__dow">Pe</span><span class="mp-datepicker__dow" data-weekend>Su</span><span class="mp-datepicker__dow" data-weekend>Ne</span>
+          <button class="mp-datepicker__day" data-outside>26</button><button class="mp-datepicker__day" data-outside>27</button><button class="mp-datepicker__day" data-outside>28</button><button class="mp-datepicker__day" data-outside>29</button><button class="mp-datepicker__day" data-outside>30</button><button class="mp-datepicker__day" data-outside>31</button><button class="mp-datepicker__day" data-dot data-tone="run">1</button>
+          <button class="mp-datepicker__day">2</button><button class="mp-datepicker__day" data-dot data-tone="run">3</button><button class="mp-datepicker__day" data-dot data-tone="strength">4</button><button class="mp-datepicker__day" data-dot data-tone="run">5</button><button class="mp-datepicker__day">6</button><button class="mp-datepicker__day" data-dot data-tone="run">7</button><button class="mp-datepicker__day" data-dot data-tone="hike">8</button>
+          <button class="mp-datepicker__day">9</button><button class="mp-datepicker__day" data-dot data-tone="run" aria-selected="true">10</button><button class="mp-datepicker__day" data-dot data-tone="strength">11</button><button class="mp-datepicker__day" data-state="today">12</button><button class="mp-datepicker__day">13</button><button class="mp-datepicker__day">14</button><button class="mp-datepicker__day">15</button>
+          <button class="mp-datepicker__day">16</button><button class="mp-datepicker__day">17</button><button class="mp-datepicker__day">18</button><button class="mp-datepicker__day">19</button><button class="mp-datepicker__day">20</button><button class="mp-datepicker__day">21</button><button class="mp-datepicker__day">22</button>
+          <button class="mp-datepicker__day">23</button><button class="mp-datepicker__day">24</button><button class="mp-datepicker__day">25</button><button class="mp-datepicker__day">26</button><button class="mp-datepicker__day">27</button><button class="mp-datepicker__day">28</button><button class="mp-datepicker__day">29</button>
+          <button class="mp-datepicker__day">30</button><button class="mp-datepicker__day" data-outside>1</button><button class="mp-datepicker__day" data-outside>2</button><button class="mp-datepicker__day" data-outside>3</button><button class="mp-datepicker__day" data-outside>4</button><button class="mp-datepicker__day" data-outside>5</button><button class="mp-datepicker__day" data-outside>6</button>
+        </div>
+        <div class="mp-datepicker__foot">
+          <button class="mp-btn" data-variant="ghost" data-size="sm">Danas</button>
+          <button class="mp-btn" data-variant="primary" data-size="sm">Izaberi 10. nov</button>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen flex justify-center">
+      <div class="mp-rangepicker" role="dialog" aria-label="Izbor perioda">
+        <div class="mp-rangepicker__presets" role="group" aria-label="Prečice">
+          <button class="mp-chip" data-size="sm" aria-pressed="false">7 d</button>
+          <button class="mp-chip" data-size="sm" aria-pressed="false">28 d</button>
+          <button class="mp-chip" data-size="sm" aria-pressed="false">90 d</button>
+          <button class="mp-chip" data-size="sm" aria-pressed="false">1 g</button>
+          <button class="mp-chip" data-size="sm" aria-pressed="true">Po izboru</button>
+        </div>
+        <div class="mp-datepicker__head">
+          <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Prethodni mesec"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-left"/></svg></button>
+          <span class="mp-datepicker__month">Novembar 2026.</span>
+          <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Sledeći mesec"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-right"/></svg></button>
+        </div>
+        <div class="mp-datepicker__grid" role="grid">
+          <span class="mp-datepicker__dow">Po</span><span class="mp-datepicker__dow">Ut</span><span class="mp-datepicker__dow">Sr</span><span class="mp-datepicker__dow">Če</span><span class="mp-datepicker__dow">Pe</span><span class="mp-datepicker__dow" data-weekend>Su</span><span class="mp-datepicker__dow" data-weekend>Ne</span>
+          <button class="mp-datepicker__day" data-outside>26</button><button class="mp-datepicker__day" data-outside>27</button><button class="mp-datepicker__day" data-outside>28</button><button class="mp-datepicker__day" data-outside>29</button><button class="mp-datepicker__day" data-outside>30</button><button class="mp-datepicker__day" data-outside>31</button><button class="mp-datepicker__day">1</button>
+          <button class="mp-datepicker__day" data-range="start">2</button><button class="mp-datepicker__day" data-range="in">3</button><button class="mp-datepicker__day" data-range="in">4</button><button class="mp-datepicker__day" data-range="in">5</button><button class="mp-datepicker__day" data-range="in">6</button><button class="mp-datepicker__day" data-range="in">7</button><button class="mp-datepicker__day" data-range="in">8</button>
+          <button class="mp-datepicker__day" data-range="in">9</button><button class="mp-datepicker__day" data-range="in">10</button><button class="mp-datepicker__day" data-range="in">11</button><button class="mp-datepicker__day" data-range="end" data-state="today">12</button><button class="mp-datepicker__day">13</button><button class="mp-datepicker__day">14</button><button class="mp-datepicker__day">15</button>
+          <button class="mp-datepicker__day">16</button><button class="mp-datepicker__day">17</button><button class="mp-datepicker__day">18</button><button class="mp-datepicker__day">19</button><button class="mp-datepicker__day">20</button><button class="mp-datepicker__day">21</button><button class="mp-datepicker__day">22</button>
+          <button class="mp-datepicker__day">23</button><button class="mp-datepicker__day">24</button><button class="mp-datepicker__day">25</button><button class="mp-datepicker__day">26</button><button class="mp-datepicker__day">27</button><button class="mp-datepicker__day">28</button><button class="mp-datepicker__day">29</button>
+          <button class="mp-datepicker__day">30</button><button class="mp-datepicker__day" data-outside>1</button><button class="mp-datepicker__day" data-outside>2</button><button class="mp-datepicker__day" data-outside>3</button><button class="mp-datepicker__day" data-outside>4</button><button class="mp-datepicker__day" data-outside>5</button><button class="mp-datepicker__day" data-outside>6</button>
+        </div>
+        <div class="mp-datepicker__foot">
+          <span class="mp-rangepicker__summary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-blank"/></svg>2. – 12. nov · <span class="mp-num">11</span> dana</span>
+          <button class="mp-btn" data-variant="primary" data-size="sm">Primeni</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ IN CONTEXT ============ -->
+<div class="sc-sub">
+  <h3>U kontekstu</h3>
+  <p>Upis serije u teretani: vežba, brojači za kg i ponavljanja, jedna primarna radnja.</p>
+  <div class="sc-specimen" style="max-width:420px">
+    <div class="flex items-center gap-3" style="margin-bottom:14px">
+      <span class="mp-icon-tile" data-tone="strength" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
+      <div class="flex-1 min-w-0">
+        <div style="font-weight:700">Čučanj sa šipkom</div>
+        <div style="font-size:var(--text-caption);color:var(--text-3)">Prošli put: <span class="mp-num" style="color:var(--text-2)">82,5</span> kg × 5</div>
+      </div>
+      <span class="mp-badge" data-tone="strength">Serija 3 / 5</span>
+    </div>
+    <div class="mp-field-row" style="margin-bottom:14px">
+      <div class="mp-field">
+        <span class="mp-field__label">Kilogrami</span>
+        <div class="mp-stepper" data-block data-tone="strength">
+          <button class="mp-stepper__btn" aria-label="Manje"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-minus"/></svg></button>
+          <input class="mp-stepper__value" type="text" inputmode="decimal" value="85" aria-label="Kilogrami">
+          <button class="mp-stepper__btn" aria-label="Više"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+        </div>
+      </div>
+      <div class="mp-field">
+        <span class="mp-field__label">Ponavljanja</span>
+        <div class="mp-stepper" data-block>
+          <button class="mp-stepper__btn" aria-label="Manje"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-minus"/></svg></button>
+          <input class="mp-stepper__value" type="text" inputmode="numeric" value="5" aria-label="Ponavljanja">
+          <button class="mp-stepper__btn" aria-label="Više"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <button class="mp-btn" data-variant="primary" data-size="lg" data-block><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg>Serija gotova</button>
+  </div>
+</div>

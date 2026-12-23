@@ -1,0 +1,7 @@
+{
+ "about": "Synthetic Serbian names for the synthetic USDA fixtures.",
+ "foods": {
+  "900001": {"name": "Sintetičko zrno, kuvano", "en": "Synthetic grain, cooked", "aliases": ["kuvano zrno", "sintetika"]},
+  "900002": {"name": "Sintetička prsa, sirova", "en": "Synthetic breast, raw", "aliases": ["sinteticka prsa", "probna piletina"]}
+ }
+}

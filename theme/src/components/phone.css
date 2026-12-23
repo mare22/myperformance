@@ -1,0 +1,127 @@
+/* ==========================================================================
+   PHONE FRAME - SHOWCASE ONLY, never shipped to the app.
+   A file of its own so the app entry (src/app.css) can leave it out;
+   theme.css imports it right after shell.css, whose rules it reverts.
+   .mp-phone is the device frame of the showcase; inside it every
+   desktop media rule of the components is reverted, so the frame is a phone
+   at any viewport.
+   ========================================================================== */
+@layer components {
+  /* ---- Phone frame (showcase only; never an app screen) ---------- */
+  .mp-phone {
+    position: relative;
+    width: 408px;                 /* 390 px screen + 9 px bezel each side: the content is as wide as on the device */
+    max-width: 100%;
+    height: 760px;
+    margin-inline: auto;
+    border-radius: 44px;
+    border: 1px solid var(--border-2);
+    background: var(--surface-0);
+    box-shadow: var(--shadow-3), inset 0 0 0 8px var(--surface-inset), inset 0 0 0 9px var(--border-1);
+    overflow: hidden;
+    /* a transform makes this the containing block of fixed children (the tab bar) */
+    transform: translateZ(0);
+    --safe-b: 18px;
+    --safe-t: 0px;
+  }
+  .mp-phone__screen {
+    position: absolute;
+    inset: 9px;
+    border-radius: 36px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    background: var(--surface-0);
+  }
+  .mp-phone__screen::-webkit-scrollbar { display: none; }
+  .mp-phone__screen > .mp-shell { min-height: 100%; }
+  .mp-phone__notch {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    z-index: 50;
+    width: 108px;
+    height: 30px;
+    translate: -50% 0;
+    border-radius: var(--radius-full);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-1);
+    pointer-events: none;
+  }
+  .mp-phone__status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 54px;
+    padding: 0 30px 0 34px;
+    font-family: var(--font-display);
+    font-size: var(--text-label);
+    font-weight: 700;
+    color: var(--text-1);
+  }
+  .mp-phone__status > .mp-icon { color: var(--text-1); }
+  /* inside the frame the phone chrome always shows, whatever the viewport */
+  .mp-phone .mp-tabbar { display: grid; position: fixed; inset-inline: 9px; bottom: 9px; border-radius: 0 0 36px 36px; }
+  .mp-phone .mp-sidebar { display: none; }
+  .mp-phone .mp-shell { grid-template-columns: minmax(0, 1fr); }
+  .mp-phone .mp-shell__main { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); }
+  .mp-phone .mp-shell:has(.mp-fab) .mp-shell__main { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px + 56px + 16px); }
+  .mp-phone .mp-page { padding: 12px var(--page-gutter) 0; gap: var(--card-gap); }
+  .mp-phone .mp-topbar { padding-inline: 8px; }
+  .mp-phone .mp-topbar[data-variant="greeting"] { padding: 8px var(--page-gutter) 8px; }
+  .mp-phone .mp-subbar { margin-inline: calc(-1 * var(--page-gutter)); padding-inline: var(--page-gutter); }
+  .mp-phone .mp-page-header__title { font-size: var(--text-heading); line-height: var(--text-heading--line-height); }
+  /* a frame that grows with its screen (showcase page templates: the whole scroll, no scrolling) */
+  .mp-phone[data-size="tall"] { height: auto; min-height: 760px; }
+  .mp-phone[data-size="tall"] .mp-phone__screen { position: relative; inset: auto; margin: 9px; min-height: 742px; overflow: hidden; }
+  /* Inside the frame every component keeps its phone layout, whatever the viewport:
+     the desktop media rules of the component files are reverted here, one by one. */
+  .mp-phone .mp-card { padding: var(--card-pad); }
+  .mp-phone .mp-card[data-size="sm"] { padding: 14px; }
+  .mp-phone .mp-card[data-size="lg"] { padding: 24px; gap: 18px; }
+  .mp-phone .mp-card__media { margin-inline: calc(-1 * var(--card-pad)); }
+  .mp-phone .mp-card__media:first-child { margin-top: calc(-1 * var(--card-pad)); }
+  .mp-phone .mp-card__media:last-child { margin-bottom: calc(-1 * var(--card-pad)); }
+  .mp-phone .mp-card-grid { gap: var(--card-gap); grid-template-columns: minmax(0, 1fr); }
+  .mp-phone .mp-kpi-grid { gap: 8px; }
+  .mp-phone .mp-kpi-grid:not([data-cols]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-phone .mp-kpi-grid[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-phone .mp-bignum[data-layout="row"] { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .mp-phone .mp-bignum[data-layout="row"] .mp-bignum__row { flex-direction: row; align-items: center; gap: 8px; }
+  .mp-phone .mp-readiness { display: flex; align-items: stretch; column-gap: 0; }
+  .mp-phone .mp-readiness__tile { padding: 12px 8px 10px; }
+  .mp-phone .mp-scale[data-count="11"] > .mp-scale__row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mp-phone .mp-activity[data-layout="wide"] { display: flex; }
+  .mp-phone .mp-activity[data-layout="wide"] .mp-activity__route { height: auto; }
+  .mp-phone .mp-activity[data-layout="wide"] .mp-activity__route > svg { position: static; height: auto; }
+  .mp-phone .mp-daystrip { margin-inline: calc(-1 * var(--page-gutter)); padding-inline: var(--page-gutter); }
+  .mp-phone .mp-daystrip__day { width: 48px; }
+  .mp-phone .mp-calendar__grid { gap: 2px; }
+  .mp-phone .mp-calendar__day { aspect-ratio: 1; min-height: 44px; align-items: center; padding: 0; }
+  .mp-phone .mp-calendar__dots { height: 5px; }
+  .mp-phone .mp-calendar__dots > i { width: 5px; height: 5px; }
+  .mp-phone .mp-suggest { margin-inline: calc(-1 * var(--page-gutter)); padding-inline: var(--page-gutter); flex-wrap: nowrap; }
+  .mp-phone .mp-composer { bottom: calc(var(--tabbar-h) + var(--safe-b)); margin-inline: calc(-1 * var(--page-gutter)); padding-inline: var(--page-gutter); border-top: 1px solid var(--border-1); background: var(--surface-glass); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+  .mp-phone .mp-chat-screen { min-height: 0; }
+  .mp-phone .mp-chat-screen > .mp-chat, .mp-phone .mp-chat-screen > .mp-composer, .mp-phone .mp-chat-screen > .mp-suggest { max-width: none; }
+  .mp-phone .mp-auth__card { padding: 24px 20px; }
+  .mp-phone .mp-auth__inner { gap: 24px; }
+  .mp-phone .mp-fab { position: absolute; bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px); inset-inline-end: var(--page-gutter); }
+  .mp-phone .mp-toast-stack { position: absolute; inset-inline: var(--page-gutter); bottom: calc(var(--tabbar-h) + var(--safe-b) + 12px); width: auto; }
+  .mp-phone .mp-scrim { position: absolute; }
+  .mp-phone .mp-sheet { position: absolute; inset: auto 0 0 0; margin: 0; width: 100%; height: auto; max-height: calc(100% - 48px); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: inset 0 1px 0 var(--border-2), var(--shadow-sheet); padding-bottom: var(--safe-b); }
+  .mp-phone .mp-sheet__handle { display: flex; }
+  .mp-phone .mp-sheet__header { padding-top: 4px; }
+  .mp-phone .mp-sets { --_cols: 32px minmax(0, 1fr) 68px 56px 44px; }
+  .mp-phone .mp-sets__cols, .mp-phone .mp-sets__row { gap: 6px; }
+  .mp-phone .mp-energy__eq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  /* On a phone-sized viewport the bezel goes: the frame bleeds over the page gutter and the
+     screen is exactly as wide as the device, so what the demo shows is what the app will show. */
+  @media (max-width: 599px) {
+    .mp-phone { width: auto; max-width: none; margin-inline: calc(-1 * var(--page-gutter)); border-radius: 0; border: 0; box-shadow: none; }
+    .mp-phone__screen { inset: 0; border-radius: 0; }
+    .mp-phone[data-size="tall"] .mp-phone__screen { margin: 0; }
+    .mp-phone__notch { display: none; }
+    .mp-phone__status { padding: 0 var(--page-gutter); }
+    .mp-phone .mp-tabbar { inset-inline: 0; bottom: 0; border-radius: 0; }
+  }
+}

@@ -1,0 +1,14 @@
+/*
+ * The app's one stylesheet: the theme ("Afterglow", ../../../theme) and nothing else.
+ * theme/src/app.css is the theme's app entry: tokens, base (self-hosted fonts), every mp- component,
+ * without the showcase-only CSS (.mp-phone, .mp-hero, sc-*). Colour, type, radius and shadow come
+ * only from there; the app adds Tailwind layout utilities in markup (flex, grid, gap, p-, hidden).
+ * No CSS of the app's own lives here - a new look is a new variant in the theme first.
+ */
+@import "../../../theme/src/app.css";
+
+/* Tailwind's sources: the app's own markup (the theme entry scans nothing by itself) */
+@source "../";
+@source "../../index.html";
+
+/* Text for screen readers only: Tailwind's `sr-only` utility (layout, not look). */

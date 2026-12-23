@@ -1,0 +1,420 @@
+/* ==========================================================================
+   OVERLAYS
+   .mp-scrim     the backdrop
+   .mp-sheet     bottom sheet (phone) -> centered dialog at lg
+   .mp-modal     centered dialog; data-size="sm|md|lg"
+   .mp-drawer    side panel, 360 px; data-side="end|start"
+   .mp-menu      popover menu: .mp-menu__item, __sep, __group, __kbd, __check
+   .mp-tooltip   small label; data-side="top|bottom|start|end"
+   .mp-viewer    full-screen picture viewer (a meal's photos): bar, stage, prev/next, actions
+   Layer order (the --z-* tokens):
+   menu 80 < scrim 90 < panels 100 < toast 110 < tooltip 120
+   Only var(--...) tokens - no colour literals.
+   ========================================================================== */
+@keyframes mp-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mp-drawer-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mp-pop { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@layer components {
+  /* ---- Scrim ------------------------------------------------------------- */
+  .mp-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-scrim);
+    background: var(--surface-scrim);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: var(--animate-fade);
+  }
+  .mp-scrim[data-variant="light"] { background: color-mix(in oklab, var(--surface-scrim) 50%, transparent); backdrop-filter: blur(2px); }
+
+  /* ---- Shared panel anatomy (sheet, modal, drawer) ---------------------- */
+  .mp-sheet__header, .mp-modal__header, .mp-drawer__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    min-height: 56px;
+    padding: 8px 12px 8px 20px;
+    box-shadow: inset 0 -1px 0 var(--border-1);
+  }
+  .mp-sheet__title, .mp-modal__title, .mp-drawer__title {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    color: var(--text-1);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mp-sheet__subtitle, .mp-modal__subtitle, .mp-drawer__subtitle { font-size: var(--text-label); font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+  .mp-sheet__header > .mp-icon-tile, .mp-modal__header > .mp-icon-tile { flex: none; }
+  .mp-sheet__body, .mp-modal__body, .mp-drawer__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 20px;
+    color: var(--text-1);
+    font-size: var(--text-body);
+  }
+  .mp-sheet__body > p + p, .mp-modal__body > p + p { margin-top: 10px; }
+  .mp-sheet__body p, .mp-modal__body p, .mp-drawer__body p { color: var(--text-2); }
+  .mp-sheet__footer, .mp-modal__footer, .mp-drawer__footer {
+    display: flex;
+    gap: 10px;
+    flex: none;
+    padding: 12px 20px;
+    box-shadow: inset 0 1px 0 var(--border-1);
+    background: var(--surface-1);
+  }
+  .mp-sheet__footer > .mp-btn, .mp-modal__footer > .mp-btn, .mp-drawer__footer > .mp-btn { flex: 1 1 0; }
+  .mp-sheet__footer[data-align="end"] > .mp-btn, .mp-modal__footer[data-align="end"] > .mp-btn, .mp-drawer__footer[data-align="end"] > .mp-btn { flex: none; }
+  .mp-sheet__footer[data-align="end"], .mp-modal__footer[data-align="end"], .mp-drawer__footer[data-align="end"] { justify-content: flex-end; }
+  .mp-sheet__footer[data-stack], .mp-modal__footer[data-stack] { flex-direction: column; }
+
+  /* ---- Bottom sheet ------------------------------------------------------ */
+  .mp-sheet {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-panel);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    max-height: calc(100dvh - 48px - var(--safe-t));
+    padding-bottom: var(--safe-b);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--surface-1);
+    color: var(--text-1);
+    box-shadow: inset 0 1px 0 var(--border-2), var(--shadow-sheet);
+    animation: mp-sheet-up var(--dur-3) var(--ease-out) both;
+    overflow: hidden;
+  }
+  .mp-sheet__handle {
+    display: flex;
+    justify-content: center;
+    flex: none;
+    padding: 10px 0 2px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .mp-sheet__handle::before { content: ""; width: 40px; height: 5px; border-radius: var(--radius-full); background: var(--border-3); }
+  .mp-sheet__header { min-height: 52px; padding-top: 4px; }
+  .mp-sheet__footer { padding-bottom: 14px; }
+  .mp-sheet[data-size="full"] { height: calc(100dvh - 24px - var(--safe-t)); }
+  .mp-sheet[data-variant="info"] .mp-sheet__body { font-size: var(--text-body); line-height: 1.55; }
+  @media (min-width: 1024px) {
+    .mp-sheet {
+      inset: 0;
+      margin: auto;
+      width: min(100% - 48px, 520px);
+      height: fit-content;
+      max-height: min(80vh, 760px);
+      border-radius: var(--radius-lg);
+      box-shadow: inset 0 0 0 1px var(--border-2), var(--shadow-3);
+      padding-bottom: 0;
+      animation: mp-pop var(--dur-3) var(--ease-out) both;
+    }
+    .mp-sheet__handle { display: none; }
+    .mp-sheet__header { padding-top: 8px; }
+  }
+
+  /* ---- Modal ------------------------------------------------------------- */
+  .mp-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    z-index: var(--z-panel);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(100% - 32px, 480px);
+    height: fit-content;
+    max-height: min(85dvh, 760px);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    color: var(--text-1);
+    box-shadow: inset 0 0 0 1px var(--border-2), var(--shadow-3);
+    animation: mp-pop var(--dur-3) var(--ease-out) both;
+    overflow: hidden;
+  }
+  .mp-modal[data-size="sm"] { width: min(100% - 32px, 360px); }
+  .mp-modal[data-size="lg"] { width: min(100% - 32px, 720px); }
+  .mp-modal[data-size="xl"] { width: min(100% - 32px, 960px); max-height: min(90dvh, 900px); }
+  /* Confirm: a centered, icon-led dialog */
+  .mp-modal[data-variant="confirm"] .mp-modal__header { box-shadow: none; padding: 24px 24px 0; justify-content: center; flex-direction: column; gap: 14px; text-align: center; }
+  .mp-modal[data-variant="confirm"] .mp-modal__title { align-items: center; }
+  .mp-modal[data-variant="confirm"] .mp-modal__body { text-align: center; padding-top: 10px; }
+  .mp-modal[data-variant="confirm"] .mp-modal__footer { box-shadow: none; padding-top: 4px; padding-bottom: 20px; }
+
+  /* ---- Drawer ------------------------------------------------------------ */
+  .mp-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    z-index: var(--z-panel);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(100%, 360px);
+    padding-top: var(--safe-t);
+    padding-bottom: var(--safe-b);
+    background: var(--surface-1);
+    color: var(--text-1);
+    box-shadow: inset 1px 0 0 var(--border-2), var(--shadow-3);
+    animation: mp-drawer-in var(--dur-3) var(--ease-out) both;
+  }
+  .mp-drawer[data-side="start"] { inset-inline-end: auto; inset-inline-start: 0; box-shadow: inset -1px 0 0 var(--border-2), var(--shadow-3); animation-name: mp-drawer-in; }
+  .mp-drawer[data-size="lg"] { width: min(100%, 480px); }
+  .mp-drawer__header { min-height: var(--topbar-h); }
+  .mp-drawer__body { padding: 12px; }
+  .mp-drawer__footer { margin-top: auto; }
+  .mp-drawer__section { padding: 8px 8px 4px; font-size: var(--text-eyebrow); line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--text-3); }
+  .mp-drawer__section:not(:first-child) { margin-top: 12px; }
+
+  /* ---- Menu (popover) ---------------------------------------------------- */
+  .mp-menu {
+    position: relative;
+    z-index: var(--z-menu);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 220px;
+    max-width: 320px;
+    padding: 6px;
+    margin: 0;
+    list-style: none;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    color: var(--text-1);
+    box-shadow: inset 0 0 0 1px var(--border-2), var(--shadow-2);
+    animation: mp-pop var(--dur-2) var(--ease-out) both;
+    transform-origin: top;
+  }
+  .mp-menu[data-anchored] { position: absolute; top: calc(100% + 6px); inset-inline-end: 0; }
+  .mp-menu[data-anchored][data-side="start"] { inset-inline-end: auto; inset-inline-start: 0; }
+  .mp-menu[data-anchored][data-side="top"] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom; }
+  .mp-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--control-h);
+    padding: 0 10px;
+    border-radius: 10px;
+    text-align: start;
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text-1);
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  }
+  @media (pointer: fine) { .mp-menu__item { min-height: 38px; } }
+  .mp-menu__item > .mp-icon { width: 20px; height: 20px; flex: none; color: var(--text-2); vertical-align: 0; }
+  .mp-menu__item > .mp-icon-tile { flex: none; }
+  .mp-menu__item:hover, .mp-menu__item[data-state="active"] { background: var(--surface-3); }
+  .mp-menu__item:hover > .mp-icon { color: var(--text-1); }
+  .mp-menu__item:focus-visible { box-shadow: var(--ring-focus); border-radius: 10px; }
+  .mp-menu__item[aria-current="page"], .mp-menu__item[aria-checked="true"] { color: var(--text-1); }
+  .mp-menu__item[aria-checked="true"] > .mp-icon:first-child, .mp-menu__item[aria-current="page"] > .mp-icon:first-child { color: var(--accent); }
+  .mp-menu__item[data-variant="danger"] { color: var(--danger); }
+  .mp-menu__item[data-variant="danger"] > .mp-icon { color: var(--danger); }
+  .mp-menu__item[data-variant="danger"]:hover { background: color-mix(in oklab, var(--danger) 14%, transparent); }
+  .mp-menu__item:disabled { color: var(--text-disabled); cursor: not-allowed; background: none; }
+  .mp-menu__item:disabled > .mp-icon { color: var(--text-disabled); }
+  .mp-menu__item[data-tone] > .mp-icon { color: var(--tone); }
+  .mp-menu__label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: flex; flex-direction: column; gap: 1px; }
+  .mp-menu__sub { font-size: var(--text-caption); color: var(--text-3); font-weight: 400; }
+  .mp-menu__kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline-start: auto;
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--text-3);
+    letter-spacing: 0.02em;
+  }
+  .mp-menu__check { margin-inline-start: auto; width: 18px; height: 18px; flex: none; color: var(--accent); opacity: 0; vertical-align: 0; }
+  .mp-menu__item[aria-checked="true"] > .mp-menu__check { opacity: 1; }
+  .mp-menu__item > .mp-icon.mp-menu__check { color: var(--accent); }
+  .mp-menu__value { margin-inline-start: auto; font-size: var(--text-label); color: var(--text-3); }
+  .mp-menu__sep { height: 1px; margin: 6px 4px; background: var(--border-1); }
+  .mp-menu__group {
+    padding: 8px 10px 4px;
+    font-size: var(--text-eyebrow);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .mp-menu__header { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; box-shadow: inset 0 -1px 0 var(--border-1); margin-bottom: 4px; }
+  .mp-menu__header > .mp-menu__label { font-weight: 600; }
+  .mp-menu[data-variant="wide"] { min-width: 280px; max-width: 360px; }
+  /* Menu as a sheet on phone: wrap the same items in .mp-sheet__body with data-variant="menu" */
+  .mp-sheet[data-variant="menu"] .mp-sheet__body { padding: 6px 10px 10px; }
+  .mp-sheet[data-variant="menu"] .mp-menu__item { min-height: 52px; padding: 0 12px; border-radius: var(--radius-sm); }
+
+  /* ---- Tooltip ----------------------------------------------------------- */
+  .mp-tooltip {
+    position: relative;
+    z-index: var(--z-tooltip);
+    display: inline-block;
+    box-sizing: border-box;
+    max-width: 260px;
+    padding: 7px 10px;
+    border-radius: var(--radius-xs);
+    background: var(--surface-3);
+    color: var(--text-1);
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0;
+    box-shadow: inset 0 0 0 1px var(--border-2), var(--shadow-2);
+    animation: var(--animate-fade);
+    pointer-events: none;
+    white-space: normal;
+  }
+  .mp-tooltip > .mp-num { font-size: var(--text-body); }
+  .mp-tooltip > .mp-tooltip__kbd { margin-inline-start: 8px; font-family: var(--font-mono); font-size: var(--text-caption); color: var(--text-3); }
+  .mp-tooltip::before {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--surface-3);
+    box-shadow: -1px -1px 0 var(--border-2);
+    transform: rotate(45deg);
+    inset-inline-start: 50%;
+    top: -4px;
+    margin-inline-start: -4px;
+  }
+  .mp-tooltip[data-side="top"]::before { top: auto; bottom: -4px; transform: rotate(225deg); }
+  .mp-tooltip[data-side="start"]::before { inset-inline-start: auto; inset-inline-end: -4px; top: 50%; margin: -4px 0 0; transform: rotate(135deg); }
+  .mp-tooltip[data-side="end"]::before { inset-inline-start: -4px; top: 50%; margin: -4px 0 0; transform: rotate(-45deg); }
+  .mp-tooltip[data-variant="inverted"] { background: var(--text-1); color: var(--surface-0); box-shadow: var(--shadow-2); }
+  .mp-tooltip[data-variant="inverted"]::before { background: var(--text-1); box-shadow: none; }
+  .mp-tooltip[data-variant="chart"] { padding: 8px 10px; min-width: 120px; }
+  .mp-tooltip__title { display: block; font-size: var(--text-caption); color: var(--text-3); margin-bottom: 2px; }
+  .mp-tooltip__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .mp-tooltip__row > .mp-num { font-size: var(--text-body); color: var(--tone, var(--text-1)); }
+  /* Anchored: wrap the control and the tooltip in .mp-tooltip-anchor; shows on hover/focus */
+  .mp-tooltip-anchor { position: relative; display: inline-flex; }
+  .mp-tooltip-anchor > .mp-tooltip {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    animation: none;
+    transition: opacity var(--dur-2) var(--ease-out), visibility var(--dur-2);
+  }
+  .mp-tooltip-anchor > .mp-tooltip[data-side="top"] { top: auto; bottom: calc(100% + 8px); }
+  .mp-tooltip-anchor:hover > .mp-tooltip, .mp-tooltip-anchor:focus-within > .mp-tooltip { opacity: 1; visibility: visible; }
+
+  /* ---- Viewer -------------------------------------------------------------
+     Pictures full screen, one at a time (a meal's photos). Never a navigation to the raw file:
+     the installed app has no back button, so the picture opens here and closes here.
+     <div class="mp-viewer" role="dialog" aria-modal="true" aria-label="…">
+       <header class="mp-viewer__bar"><span class="mp-viewer__count mp-num">2 / 3</span><span class="mp-viewer__caption">…</span><button class="mp-btn" data-variant="ghost" aria-label="Zatvori">…</button></header>
+       <div class="mp-viewer__stage"><img class="mp-viewer__img" alt="…"></div>
+       <button class="mp-viewer__nav" data-dir="prev" aria-label="…">…</button><button class="mp-viewer__nav" data-dir="next" aria-label="…">…</button>
+       <footer class="mp-viewer__actions">…buttons…</footer>
+     </div> */
+  .mp-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-panel);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: var(--safe-t) 0 var(--safe-b);
+    background: var(--surface-0);
+    color: var(--text-1);
+    animation: var(--animate-fade);
+    outline: none;
+  }
+  .mp-viewer__bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 6px 8px 6px 16px;
+  }
+  .mp-viewer__count { flex: none; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
+  .mp-viewer__caption { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-label); font-weight: 600; color: var(--text-1); }
+  .mp-viewer__caption[data-kind="food_label"] { color: var(--accent-text); }
+  .mp-viewer__bar > .mp-btn:last-child { margin-inline-start: auto; }
+  .mp-viewer__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 0 8px 16px;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+  }
+  .mp-viewer__img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .mp-viewer__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-top: -24px;
+    border-radius: var(--radius-full);
+    background: var(--surface-glass);
+    border: 1px solid var(--border-2);
+    color: var(--text-1);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background var(--dur-1) var(--ease-out);
+  }
+  .mp-viewer__nav:hover { background: var(--surface-2); }
+  .mp-viewer__nav:focus-visible { box-shadow: var(--ring-focus); }
+  .mp-viewer__nav:disabled { opacity: 0.35; cursor: default; }
+  .mp-viewer__nav > .mp-icon { width: 22px; height: 22px; }
+  .mp-viewer__nav[data-dir="prev"] { inset-inline-start: 10px; }
+  .mp-viewer__nav[data-dir="next"] { inset-inline-end: 10px; }
+  .mp-viewer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px 14px;
+  }
+  @media (min-width: 1024px) {
+    .mp-viewer__stage { padding: 0 80px 24px; }
+    .mp-viewer__nav[data-dir="prev"] { inset-inline-start: 20px; }
+    .mp-viewer__nav[data-dir="next"] { inset-inline-end: 20px; }
+  }
+}

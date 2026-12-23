@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { useQueryClient } from '@tanstack/vue-query'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { aiKeys, fetchProposal, useProposalsQuery, type Proposal, type ProposalKind } from '../../api/ai'
+import { MpSection } from '../../components/ui'
+import CoachProposal from '../coach/CoachProposal.vue'
+
+/**
+ * The coach's plan changes waiting for Prihvati / Odbij, outside the chat: on Danas every kind, in
+ * Plan ishrane the meal plan's (`kind`). Each is the same proposal block the chat draws
+ * (CoachProposal: the diff in words, why, what it gives up, Prihvati / Odbij), so a proposal looks
+ * and acts the same wherever it is decided. One decided here stays in place with what became of it
+ * until the screen is left (the pending list no longer has it). Nothing is drawn while none waits.
+ */
+const props = defineProps<{ kind?: ProposalKind }>()
+const { t } = useI18n()
+const qc = useQueryClient()
+const query = useProposalsQuery({ status: 'pending' })
+const pending = computed(() => (query.data.value?.proposals ?? []).filter((p) => p.status === 'pending' && (!props.kind || p.kind === props.kind)))
+
+/** proposals seen pending on this screen and decided since: shown as they ended */
+const decided = ref(new Map<number, Proposal>())
+let seen = new Set<number>()
+watch(pending, (list) => {
+  const now = new Set(list.map((p) => p.id))
+  for (const id of seen) {
+    if (now.has(id) || decided.value.has(id)) continue
+    void qc.fetchQuery({ queryKey: aiKeys.proposal(id), queryFn: ({ signal }) => fetchProposal(id, signal) }).then(
+      (p) => (decided.value = new Map([...decided.value, [id, p]])),
+      () => undefined,
+    )
+  }
+  seen = new Set([...seen, ...now])
+})
+const shown = computed(() => {
+  const out = [...pending.value]
+  for (const p of decided.value.values()) if (!out.some((x) => x.id === p.id)) out.push(p)
+  return out.sort((a, b) => b.id - a.id)
+})
+</script>
+
+<template>
+  <template v-if="shown.length">
+    <MpSection :eyebrow="t('proposals.eyebrow')" eyebrow-tone="coach" :title="pending.length ? t('proposals.title', { n: pending.length }, pending.length) : t('proposals.decided')" title-tag="h2" />
+    <CoachProposal v-for="p in shown" :key="p.id" :proposal="p" />
+  </template>
+</template>

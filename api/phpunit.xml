@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <!-- the address the tests assert (Referers, links, cookie names, the Sanctum host):
+             never the one in the developer's api/.env, nor the one the stack's containers carry
+             in their environment (compose.yaml sets APP_URL there, and Laravel reads $_SERVER
+             before anything `env` sets: hence the `server` lines) -->
+        <env name="APP_URL" value="https://app.example.test" force="true"/>
+        <server name="APP_URL" value="https://app.example.test"/>
+        <env name="SANCTUM_STATEFUL_DOMAINS" value="app.example.test" force="true"/>
+        <server name="SANCTUM_STATEFUL_DOMAINS" value="app.example.test"/>
+        <env name="MAIL_FROM_ADDRESS" value="noreply@app.example.test" force="true"/>
+        <server name="MAIL_FROM_ADDRESS" value="noreply@app.example.test"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="APP_DEBUG" value="true"/>
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config.testing.php" force="true"/>
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="mp_test" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <!-- the tests share storage/ with the running app: keep their log lines out of its log -->
+        <env name="LOG_CHANNEL" value="null" force="true"/>
+        <!-- the tests run in mp-app, beside the real stores
+             (storage/app/raw, storage/app/uploads), and the first test user is id 1: never
+             let a test that forgets its own folders read or write the real ones -->
+        <env name="MP_RAW_ROOT" value="/tmp/mp-test-raw" force="true"/>
+        <env name="MP_UPLOADS_ROOT" value="/tmp/mp-test-uploads" force="true"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

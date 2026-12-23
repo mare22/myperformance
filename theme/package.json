@@ -1,0 +1,24 @@
+{
+  "name": "myperformance-theme",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MyPerformance premium Tailwind v4 theme: tokens, components, charts, brand, showcase.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "icons": "node scripts/icons.mjs",
+    "preview": "node scripts/preview.mjs",
+    "showcase": "node scripts/showcase.mjs",
+    "contrast": "node scripts/contrast.mjs"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "2.1.1",
+    "@tailwindcss/cli": "4.3.5",
+    "echarts": "6.1.0",
+    "fontkit": "3.0.0",
+    "tailwindcss": "4.3.5"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

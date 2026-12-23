@@ -1,0 +1,434 @@
+/* ==========================================================================
+   MyPerformance theme - TOKENS
+   The only file in the theme that may contain a colour literal.
+   Everything else uses var(--...) or a Tailwind utility generated from here.
+
+   Layout of this file
+     1. @theme        raw scale that Tailwind turns into utilities
+     2. :root         semantic custom properties (dark, the default)
+     3. @theme inline semantic utilities that follow the theme (bg-surface-1 ...)
+     4. tones         data-tone="<family>" sets --tone for any component;
+                      the derived --tone-soft/--gradient-tone/--glow-tone are
+                      declared on every element so they follow that element's tone
+     5. light         the data-mp-theme=light skeleton only, not a finished theme
+   Registered properties (@property) live at the top so every file can animate them.
+   ========================================================================== */
+
+/* Registered custom properties - values that components animate (600 ms first fill).
+   --mp-progress 0-1 (rings, bars, zone segments, sliders), --mp-load 0-1 (calendar tint). */
+@property --mp-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --mp-load { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+@theme {
+  /* ---- Fonts -------------------------------------------------------- */
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---- Type scale (px written as rem, 16 = 1rem) ---------------------
+     Text sizes: eyebrow 11, caption 12, label 13, body 15, lead 17, title 20,
+     heading 24. Numerals (display font): num-sm 20, num 24, num-lg 32,
+     num-xl 44, num-2xl 56, num-3xl 72. */
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 600;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.35;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.45;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 700;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.02em;
+  --text-heading--font-weight: 700;
+  --text-num-sm: 1.25rem;
+  --text-num-sm--line-height: 1.1;
+  --text-num: 1.5rem;
+  --text-num--line-height: 1.1;
+  --text-num--letter-spacing: -0.01em;
+  --text-num-lg: 2rem;
+  --text-num-lg--line-height: 1.05;
+  --text-num-lg--letter-spacing: -0.02em;
+  --text-num-xl: 2.75rem;
+  --text-num-xl--line-height: 1;
+  --text-num-xl--letter-spacing: -0.03em;
+  --text-num-2xl: 3.5rem;
+  --text-num-2xl--line-height: 1;
+  --text-num-2xl--letter-spacing: -0.035em;
+  --text-num-3xl: 4.5rem;
+  --text-num-3xl--line-height: 1;
+  --text-num-3xl--letter-spacing: -0.04em;
+
+  /* ---- Radii ----------------------------------------------------------
+     xs chips/inline, sm inputs+buttons, md tiles+rows, lg cards, xl sheets */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* ---- Breakpoints ---------------------------------------------------- */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;   /* sidebar appears, tab bar disappears */
+  --breakpoint-xl: 1240px;
+  --breakpoint-2xl: 1440px;
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --animate-fill: mp-fill 600ms var(--ease-out) both;
+  --animate-rise: mp-rise 240ms var(--ease-out) both;
+  --animate-fade: mp-fade 180ms var(--ease-out) both;
+  --animate-pulse-soft: mp-pulse-soft 1.6s ease-in-out infinite;
+  --animate-shimmer: mp-shimmer 1.4s linear infinite;
+
+  @keyframes mp-fill   { from { --mp-progress: 0 } }
+  @keyframes mp-rise   { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+  @keyframes mp-fade   { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes mp-pulse-soft { 0%, 100% { opacity: 1 } 50% { opacity: 0.55 } }
+  @keyframes mp-shimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+
+  /* ---- Raw palette (reference scale; prefer the semantic names below) --
+     Named by role, not by hue number, so nobody reaches for "gray-500". */
+  --color-ink-0: #0A0C10;   /* canvas */
+  --color-ink-1: #0F1217;   /* inset / wells */
+  --color-ink-2: #13161C;   /* card */
+  --color-ink-3: #1A1E26;   /* raised: buttons, hover, popover */
+  --color-ink-4: #232834;   /* pressed / selected row */
+  --color-line-1: #252A33;  /* hairline */
+  --color-line-2: #333944;  /* strong border */
+  --color-line-3: #4A5160;  /* disabled ink, dashed placeholders */
+  --color-fog-1: #F3F5F8;   /* text primary */
+  --color-fog-2: #A7AFBC;   /* text secondary */
+  --color-fog-3: #7E8796;   /* text tertiary */
+  --color-lime: #C8F135;
+  --color-lime-bright: #DBFF6B;
+  --color-lime-deep: #9BC21A;
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+  --color-transparent: transparent;
+}
+
+/* ==========================================================================
+   2. SEMANTIC TOKENS - dark (default)
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: each step is one level "closer" to the viewer */
+  --surface-0: var(--color-ink-0);
+  --surface-1: var(--color-ink-2);
+  --surface-2: var(--color-ink-3);
+  --surface-3: var(--color-ink-4);
+  --surface-inset: var(--color-ink-1);
+  --surface-overlay: var(--color-ink-3);
+  --surface-scrim: rgb(5 6 9 / 0.72);
+  --surface-glass: rgb(19 22 28 / 0.78);
+
+  /* Borders */
+  --border-1: var(--color-line-1);
+  --border-2: var(--color-line-2);
+  --border-3: var(--color-line-3);
+  --border-accent: color-mix(in oklab, var(--accent) 45%, transparent);
+
+  /* Text tiers (contrast on surface-1: 15.6 / 7.6 / 4.5 / 2.3) */
+  --text-1: var(--color-fog-1);
+  --text-2: var(--color-fog-2);
+  --text-3: var(--color-fog-3);
+  --text-disabled: var(--color-line-3);
+  --text-on-accent: var(--color-ink-0);
+  --text-on-color: var(--color-ink-0);
+
+  /* Brand accent */
+  --accent: var(--color-lime);
+  --accent-hover: var(--color-lime-bright);
+  --accent-pressed: var(--color-lime-deep);
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --accent-soft-2: color-mix(in oklab, var(--accent) 26%, transparent);
+  --accent-text: var(--color-lime);
+
+  /* Semantic feedback */
+  --better: #34D399;       /* a change in the good direction */
+  --worse: #F87171;        /* a change in the bad direction */
+  --neutral: var(--color-fog-2);
+  --status-ok: #34D399;    /* "U opsegu" */
+  --status-watch: #FBBF24; /* "Blizu granice" */
+  --status-info: #60A5FA;
+  --danger: #F87171;       /* destructive actions only, never a verdict on data */
+  --focus-ring: var(--color-lime);
+
+  /* Metric families - one colour each, the same on every screen.
+     Used for the chart line, the icon tile and the highlight of that metric. */
+  --metric-volume: #C8F135;      /* km, distance, weekly volume     - path */
+  --metric-pace: #22D3EE;        /* pace, speed, GAP                - gauge */
+  --metric-hr: #FB7185;          /* heart rate in training          - heartbeat */
+  --metric-climb: #34D399;       /* elevation gain, descent         - mountains */
+  --metric-time: #CBD5E1;        /* duration, moving time           - timer */
+  --metric-fitness: #FF8A2A;     /* CTL / fitness                   - trend-up */
+  --metric-fatigue: #F472B6;     /* ATL / acute load, daily load    - lightning */
+  --metric-form: #60A5FA;        /* TSB / form / readiness          - battery-charging */
+  --metric-prediction: #818CF8;  /* race prediction, targets        - flag-checkered */
+  --metric-recovery: #2DD4BF;    /* sleep, HRV, resting HR          - moon-stars */
+  --metric-kcal: #FBBF24;        /* energy in / out                 - fire */
+  --metric-weight: #E879F9;      /* body weight                     - scales */
+  --metric-strength: #A78BFA;    /* tonnage, sets, 1RM              - barbell */
+
+  /* Macros - one colour each, everywhere */
+  --macro-protein: #F97316;
+  --macro-carbs: #2DD4BF;
+  --macro-fat: #A78BFA;
+
+  /* Training zones 1-5: the sports convention, red for zone 5 */
+  --zone-1: #94A3B8;
+  --zone-2: #3B82F6;
+  --zone-3: #22C55E;
+  --zone-4: #F59E0B;
+  --zone-5: #EF4444;
+
+  /* Sport categories (calendar dots, week strips, feed cards) */
+  --sport-run: var(--metric-volume);
+  --sport-strength: var(--metric-strength);
+  --sport-ride: #22D3EE;
+  --sport-hike: #34D399;
+  --sport-walk: #94A3B8;
+  --sport-other: #FBBF24;
+
+  /* Best-effort medals (Strava-style), never for anything else */
+  --medal-gold: #F5C542;
+  --medal-silver: #CBD5E1;
+  --medal-bronze: #D98B4A;
+
+  /* AI coach: cool, calm, never sparkles */
+  --coach: #8B9CFF;
+  --coach-soft: color-mix(in oklab, var(--coach) 14%, transparent);
+
+  /* Elevation & glow */
+  --shadow-1: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-3: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -12px rgb(0 0 0 / 0.75);
+  --shadow-sheet: 0 -12px 48px -8px rgb(0 0 0 / 0.7);
+  --glow-accent: 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
+                 0 8px 32px -8px color-mix(in oklab, var(--accent) 55%, transparent);
+  --ring-focus: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--focus-ring);
+
+  /* Gradients */
+  --gradient-hero: linear-gradient(160deg, color-mix(in oklab, var(--accent) 16%, var(--surface-1)) 0%, var(--surface-1) 58%);
+  --gradient-accent: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent) 60%, var(--accent-pressed) 100%);
+  --gradient-aurora:
+      radial-gradient(60% 50% at 15% 0%, color-mix(in oklab, var(--accent) 22%, transparent) 0%, transparent 70%),
+      radial-gradient(50% 45% at 90% 10%, color-mix(in oklab, var(--metric-form) 18%, transparent) 0%, transparent 70%),
+      radial-gradient(40% 40% at 60% 100%, color-mix(in oklab, var(--metric-recovery) 12%, transparent) 0%, transparent 70%);
+  --gradient-shimmer: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.06) 50%, transparent 100%);
+  --gradient-fade-bottom: linear-gradient(to bottom, transparent, var(--surface-0));
+
+  /* Layout */
+  --page-max: 1240px;
+  --page-gutter: 16px;
+  --card-pad: 18px;
+  --card-gap: 12px;
+  --control-h: 44px;       /* every tappable control */
+  --control-h-sm: 36px;    /* desktop pointer only */
+  --tabbar-h: 60px;
+  --topbar-h: 56px;
+  --sidebar-w: 264px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+
+  /* Stacking order - one scale for every fixed/sticky layer */
+  --z-sticky: 30;      /* sub bar, composer */
+  --z-bar: 40;         /* top bar, tab bar */
+  --z-fab: 70;
+  --z-menu: 80;        /* popovers, search menu */
+  --z-scrim: 90;
+  --z-panel: 100;      /* sheet, modal, drawer */
+  --z-toast: 110;
+  --z-tooltip: 120;
+
+  /* Motion */
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --dur-4: 400ms;
+  --dur-fill: 600ms;
+
+  /* The tone mechanism: a component colours itself from --tone (see 4.).
+     The derived values (--tone-soft, --gradient-tone, --glow-tone ...) are
+     NOT declared here: a custom property resolves its var() where it is
+     declared, so on :root they would all freeze to the accent. See §4. */
+  --tone: var(--accent);
+}
+
+/* ==========================================================================
+   3. SEMANTIC UTILITIES - bg-surface-1, text-text-2, border-border-1,
+      text-metric-fitness, bg-zone-5, fill-macro-protein, shadow-2 ...
+   ========================================================================== */
+@theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-scrim: var(--surface-scrim);
+  --color-surface-glass: var(--surface-glass);
+  --color-border-1: var(--border-1);
+  --color-border-2: var(--border-2);
+  --color-border-3: var(--border-3);
+  --color-border-accent: var(--border-accent);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-on-accent: var(--text-on-accent);
+  --color-text-on-color: var(--text-on-color);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-2: var(--accent-soft-2);
+  --color-better: var(--better);
+  --color-worse: var(--worse);
+  --color-neutral: var(--neutral);
+  --color-status-ok: var(--status-ok);
+  --color-status-watch: var(--status-watch);
+  --color-status-info: var(--status-info);
+  --color-danger: var(--danger);
+  --color-metric-volume: var(--metric-volume);
+  --color-metric-pace: var(--metric-pace);
+  --color-metric-hr: var(--metric-hr);
+  --color-metric-climb: var(--metric-climb);
+  --color-metric-time: var(--metric-time);
+  --color-metric-fitness: var(--metric-fitness);
+  --color-metric-fatigue: var(--metric-fatigue);
+  --color-metric-form: var(--metric-form);
+  --color-metric-prediction: var(--metric-prediction);
+  --color-metric-recovery: var(--metric-recovery);
+  --color-metric-kcal: var(--metric-kcal);
+  --color-metric-weight: var(--metric-weight);
+  --color-metric-strength: var(--metric-strength);
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-carbs: var(--macro-carbs);
+  --color-macro-fat: var(--macro-fat);
+  --color-zone-1: var(--zone-1);
+  --color-zone-2: var(--zone-2);
+  --color-zone-3: var(--zone-3);
+  --color-zone-4: var(--zone-4);
+  --color-zone-5: var(--zone-5);
+  --color-sport-run: var(--sport-run);
+  --color-sport-strength: var(--sport-strength);
+  --color-sport-ride: var(--sport-ride);
+  --color-sport-hike: var(--sport-hike);
+  --color-sport-walk: var(--sport-walk);
+  --color-sport-other: var(--sport-other);
+  --color-medal-gold: var(--medal-gold);
+  --color-medal-silver: var(--medal-silver);
+  --color-medal-bronze: var(--medal-bronze);
+  --color-coach: var(--coach);
+  --color-coach-soft: var(--coach-soft);
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-soft-2: var(--tone-soft-2);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+  --shadow-sheet: var(--shadow-sheet);
+  --shadow-glow-accent: var(--glow-accent);
+  --shadow-glow-tone: var(--glow-tone);
+  --shadow-ring-focus: var(--ring-focus);
+}
+
+/* ==========================================================================
+   4. TONES - put data-tone="<family>" on any element; everything inside
+      that reads var(--tone) takes that family's colour.
+   ========================================================================== */
+/* Derived from --tone on EVERY element (and pseudo-element), so each one reads
+   its own inherited tone. Declared on :root they would resolve once, to lime. */
+*, ::before, ::after {
+  --tone-soft: color-mix(in oklab, var(--tone) 14%, transparent);
+  --tone-soft-2: color-mix(in oklab, var(--tone) 26%, transparent);
+  --tone-text: var(--tone);
+  --gradient-tone: linear-gradient(160deg, color-mix(in oklab, var(--tone) 18%, var(--surface-1)) 0%, var(--surface-1) 60%);
+  --glow-tone: 0 0 0 1px color-mix(in oklab, var(--tone) 35%, transparent),
+               0 8px 28px -10px color-mix(in oklab, var(--tone) 60%, transparent);
+}
+[data-tone="accent"]     { --tone: var(--accent); }
+[data-tone="volume"]     { --tone: var(--metric-volume); }
+[data-tone="pace"]       { --tone: var(--metric-pace); }
+[data-tone="hr"]         { --tone: var(--metric-hr); }
+[data-tone="climb"]      { --tone: var(--metric-climb); }
+[data-tone="time"]       { --tone: var(--metric-time); }
+[data-tone="fitness"]    { --tone: var(--metric-fitness); }
+[data-tone="fatigue"]    { --tone: var(--metric-fatigue); }
+[data-tone="form"]       { --tone: var(--metric-form); }
+[data-tone="prediction"] { --tone: var(--metric-prediction); }
+[data-tone="recovery"]   { --tone: var(--metric-recovery); }
+[data-tone="kcal"]       { --tone: var(--metric-kcal); }
+[data-tone="weight"]     { --tone: var(--metric-weight); }
+[data-tone="strength"]   { --tone: var(--metric-strength); }
+[data-tone="protein"]    { --tone: var(--macro-protein); }
+[data-tone="carbs"]      { --tone: var(--macro-carbs); }
+[data-tone="fat"]        { --tone: var(--macro-fat); }
+[data-tone="zone-1"]     { --tone: var(--zone-1); }
+[data-tone="zone-2"]     { --tone: var(--zone-2); }
+[data-tone="zone-3"]     { --tone: var(--zone-3); }
+[data-tone="zone-4"]     { --tone: var(--zone-4); }
+[data-tone="zone-5"]     { --tone: var(--zone-5); }
+[data-tone="run"]        { --tone: var(--sport-run); }
+[data-tone="ride"]       { --tone: var(--sport-ride); }
+[data-tone="hike"]       { --tone: var(--sport-hike); }
+[data-tone="walk"]       { --tone: var(--sport-walk); }
+[data-tone="other"]      { --tone: var(--sport-other); }
+[data-tone="coach"]      { --tone: var(--coach); }
+[data-tone="better"]     { --tone: var(--better); }
+[data-tone="worse"]      { --tone: var(--worse); }
+[data-tone="neutral"]    { --tone: var(--neutral); }
+[data-tone="ok"]         { --tone: var(--status-ok); }
+[data-tone="watch"]      { --tone: var(--status-watch); }
+[data-tone="info"]       { --tone: var(--status-info); }
+[data-tone="danger"]     { --tone: var(--danger); }
+[data-tone="gold"]       { --tone: var(--medal-gold); }
+[data-tone="silver"]     { --tone: var(--medal-silver); }
+[data-tone="bronze"]     { --tone: var(--medal-bronze); }
+
+/* ==========================================================================
+   5. LIGHT - skeleton so the architecture holds; not designed, not shown.
+      Switched with the theme's own attribute, never prefers-color-scheme and
+      never data-theme (a host page may own that one).
+   ========================================================================== */
+:root[data-mp-theme="light"] {
+  color-scheme: light;
+  --surface-0: #F4F6F9;
+  --surface-1: #FFFFFF;
+  --surface-2: #F1F3F7;
+  --surface-3: #E6E9EF;
+  --surface-inset: #EEF1F5;
+  --surface-overlay: #FFFFFF;
+  --surface-scrim: rgb(10 12 16 / 0.5);
+  --surface-glass: rgb(255 255 255 / 0.8);
+  --border-1: #E3E7ED;
+  --border-2: #CBD2DC;
+  --border-3: #9AA4B2;
+  --text-1: #0F1217;
+  --text-2: #4A5160;
+  --text-3: #6B7483;
+  --text-disabled: #A7AFBC;
+  --accent: #7FA800;
+  --accent-hover: #6F9400;
+  --accent-pressed: #5E7E00;
+  --accent-text: #5E7E00;
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.08);
+  --shadow-2: 0 8px 24px -8px rgb(16 24 40 / 0.18);
+  --shadow-3: 0 24px 48px -12px rgb(16 24 40 / 0.24);
+}

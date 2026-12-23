@@ -1,0 +1,71 @@
+import { submitWrite } from '../../lib/useOutbox'
+
+/**
+ * The strength writes' one seam to the shared offline outbox (lib/outbox.ts, lib/useOutbox.ts):
+ * every mutation in ./mutations.ts goes through `enqueue(write)` and nothing else, so the outbox
+ * keeps the write in IndexedDB, sends it now when it can and again on reconnect.
+ *
+ * The contract it keeps for this module:
+ * - a create carries `client_id` (a uuid minted on the device, once: a retry sends the same body),
+ *   and the server answers a repeated create with the row it made the first time (200);
+ * - a path may name a row by its client id before the server id is known
+ *   (`/strength/sessions/<uuid>/exercises`), so writes queued behind a create replay in order;
+ * - an edit sends only the changed fields (null clears) plus the integer `version` it was made
+ *   against (`versionField: 'version'`): waiting edits of one row coalesce keeping the first
+ *   version, and a landed edit moves the waiting ones on to the new version (`versionPath`), so a
+ *   device's own successive edits never 409 against each other; a 409 `stale` from another device
+ *   is kept as failed with `current`, never resent blindly;
+ * - creates never coalesce; a DELETE answered 404 is done.
+ *
+ * `enqueue` resolves with the server's answer when the write went out now, and with null when it
+ * waits in the outbox (offline): the screen keeps its own optimistic copy, and the query keys in
+ * `invalidate` refetch once the write lands. A refusal (422, 409...) rejects (OutboxRejected).
+ */
+export interface OutboxWrite {
+  /** which module queued it */
+  module: 'strength'
+  method: 'POST' | 'PATCH' | 'DELETE'
+  /** path under /api/v1, e.g. "/strength/sets/42" */
+  url: string
+  body?: Record<string, unknown>
+  /** the create's idempotency key (also how later paths name the row) */
+  clientId?: string
+  /** where the answer carries the edited row's new version ("written.version") */
+  versionPath?: string
+  /** query keys to refetch once it lands */
+  invalidate?: unknown[][]
+  /** a short description for the "waiting" list */
+  label?: string
+}
+
+/** Through the app's outbox: the answer when sent now, null when it waits. */
+async function viaOutbox(write: OutboxWrite): Promise<unknown> {
+  const result = await submitWrite({
+    method: write.method,
+    url: write.url,
+    body: write.body ?? null,
+    scope: 'strength',
+    clientId: write.clientId,
+    invalidate: write.invalidate,
+    label: write.label,
+    versionField: 'version',
+    versionPath: write.versionPath,
+  })
+  return result.status === 'sent' ? result.data : null
+}
+
+/** Send one strength write through the outbox: the answer, or null while it waits offline. */
+export function enqueue<T>(write: OutboxWrite): Promise<T | null> {
+  return viaOutbox(write) as Promise<T | null>
+}
+
+/** A client id for a create: a uuid, minted once per write. */
+export function newClientId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  // a non-secure context has no randomUUID: RFC 4122 v4 from getRandomValues
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6]! & 0x0f) | 0x40
+  b[8] = (b[8]! & 0x3f) | 0x80
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}

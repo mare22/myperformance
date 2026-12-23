@@ -1,0 +1,36 @@
+/* ==========================================================================
+   MyPerformance theme - ENTRY for the APP
+   What the Vue app (web/) imports: tokens, base and every component file,
+   in the same order as theme.css, WITHOUT the showcase-only files
+   (components/phone.css: .mp-phone · components/brand-showcase.css:
+   .mp-hero, sc-brand-* · components/showcase.css: sc-*). A new component
+   file goes into BOTH entries, in the same place.
+
+   Tailwind scans nothing by itself here (source(none)): the consumer names
+   its own sources, e.g. in web/src/styles/app.css
+     @import "../../../theme/src/app.css";
+     @source "../";
+   The fonts are url("../fonts/...") in base.css; the bundler resolves them
+   from this folder (theme/fonts), so they ship self-hosted with the app.
+   ========================================================================== */
+
+@import "tailwindcss" source(none);
+@import "./tokens.css";
+
+@import "./base.css";
+
+@import "./components/icon.css";
+@import "./components/actions.css";
+@import "./components/forms.css";
+@import "./components/feedback.css";
+@import "./components/overlays.css";
+@import "./components/chips.css";
+@import "./components/shell.css";
+@import "./components/cards.css";
+@import "./components/kpi.css";
+@import "./components/lists.css";
+@import "./components/sport.css";
+@import "./components/chat.css";
+@import "./components/auth.css";
+@import "./components/charts.css";
+@import "./components/brand.css";

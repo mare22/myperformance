@@ -1,0 +1,130 @@
+/* ==========================================================================
+   BRAND
+   Logo lockups (.mp-logo: mark, wordmark, sizes, mono/colour), app icon
+   preview (.mp-appicon). The showcase hero (.mp-hero) and the sc-brand-*
+   specimens live in brand-showcase.css (showcase only). Brand assets live in brand/ and are inlined
+   through brand/sprite.svg (#mp-mark, #mp-word-my, #mp-word-rest).
+   Only var(--...) tokens and Tailwind utilities - no
+   colour literals. Everything goes inside @layer components { }.
+   Geometry constants come from brand/meta.json (wordmark aspect 8.03,
+   cap height 0.761 of the word box, baseline 0.772 from the top).
+   ========================================================================== */
+@layer components {
+  /* ---- Logo ----------------------------------------------------------
+     <a class="mp-logo" data-variant="horizontal" data-size="md" href="/">
+       <svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg>
+       <svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance">
+         <use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/>
+       </svg>
+     </a>
+     data-variant: horizontal (default) | mark | stacked
+     data-size:    sm 24 | md 32 (default) | lg 48 | xl 96   (mark height)
+     data-mono:    "" | accent | white | ink  (one colour, no gradient)
+     ------------------------------------------------------------------- */
+  .mp-logo {
+    --_h: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--_h) * 0.28);
+    flex: none;
+    max-width: 100%;
+    line-height: 0;
+    color: var(--text-1);
+    text-decoration: none;
+    border-radius: var(--radius-xs);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .mp-logo[data-size="sm"] { --_h: 24px; }
+  .mp-logo[data-size="lg"] { --_h: 48px; }
+  .mp-logo[data-size="xl"] { --_h: 96px; }
+  .mp-logo[data-size="2xl"] { --_h: 160px; }
+
+  .mp-logo__mark {
+    display: block;
+    flex: none;
+    width: var(--_h);
+    height: var(--_h);
+    color: var(--accent);
+    /* the gradient from brand/sprite.svg; falls back to flat accent when the sprite is absent */
+    fill: url(#mp-mark-glow) var(--accent);
+    transition: filter var(--dur-2) var(--ease-out), scale var(--dur-1) var(--ease-out);
+  }
+  .mp-logo__word {
+    display: block;
+    /* the word box is 0.736 of the mark (cap height = 56 % of the mark) and
+       8.028 times wider than tall; it shrinks, ratio kept, when the container
+       is narrower than the lockup - it is never clipped */
+    flex: 0 1 auto;
+    min-width: 0;
+    width: calc(var(--_h) * 5.909);
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 8.0283;
+    /* caps sit on the optical centre of the mark; "y" hangs below */
+    translate: 0 calc(var(--_h) * 0.06);
+  }
+  .mp-logo__my { fill: var(--accent); }
+  .mp-logo__rest { fill: currentColor; }
+
+  .mp-logo[data-variant="mark"] .mp-logo__word { display: none; }
+  .mp-logo[data-variant="stacked"] {
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--_h) * 0.2);
+  }
+  .mp-logo[data-variant="stacked"] .mp-logo__word { translate: none; }
+
+  /* mono: one colour for everything; the colour comes from `color` */
+  .mp-logo[data-mono] .mp-logo__mark,
+  .mp-logo[data-mono] .mp-logo__my,
+  .mp-logo[data-mono] .mp-logo__rest { fill: currentColor; }
+  .mp-logo[data-mono="accent"] { color: var(--accent); }
+  .mp-logo[data-mono="white"] { color: var(--text-1); }
+  .mp-logo[data-mono="ink"] { color: var(--text-on-accent); }
+  .mp-logo[data-mono] .mp-logo__mark { color: inherit; }
+
+  /* interactive lockup (sidebar, top bar): a short glow on hover, no movement */
+  a.mp-logo:hover .mp-logo__mark,
+  button.mp-logo:hover .mp-logo__mark { filter: drop-shadow(0 0 10px color-mix(in oklab, var(--accent) 55%, transparent)); }
+  a.mp-logo:active .mp-logo__mark,
+  button.mp-logo:active .mp-logo__mark { scale: 0.97; }
+  a.mp-logo:hover, button.mp-logo:hover { color: var(--text-1); }
+  .mp-logo:focus-visible { box-shadow: var(--ring-focus); }
+
+  /* the mark glows only where "today" would: a hero or a splash */
+  .mp-logo[data-glow] .mp-logo__mark {
+    filter: drop-shadow(0 0 calc(var(--_h) * 0.18) color-mix(in oklab, var(--accent) 50%, transparent))
+            drop-shadow(0 calc(var(--_h) * 0.1) calc(var(--_h) * 0.5) color-mix(in oklab, var(--accent) 28%, transparent));
+  }
+
+  /* ---- App icon preview ----------------------------------------------
+     <span class="mp-appicon" data-size="md"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span>
+     data-size: sm 64 | md 120 (default) | lg 180 | xs 32 (favicon)
+     data-variant: maskable (circle mask, mark at 50 %) | favicon (flat, no glow)
+     The real files are brand/app-icon-*.png and brand/favicon.svg; this is the
+     same composition in CSS for settings screens and the showcase.
+     ------------------------------------------------------------------- */
+  .mp-appicon {
+    --_s: 120px;
+    --_mark: 60%;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--_s);
+    height: var(--_s);
+    border-radius: calc(var(--_s) * 0.225);
+    background:
+      radial-gradient(50% 50% at 68% 42%, var(--accent-soft-2) 0%, color-mix(in oklab, var(--accent) 8%, transparent) 55%, transparent 100%),
+      var(--surface-0);
+    box-shadow: var(--shadow-2), inset 0 0 0 1px color-mix(in oklab, var(--text-1) 6%, transparent);
+    overflow: hidden;
+  }
+  .mp-appicon > .mp-logo__mark { width: var(--_mark); height: var(--_mark); }
+  .mp-appicon[data-size="xs"] { --_s: 32px; --_mark: 78%; box-shadow: none; background: var(--surface-0); }
+  .mp-appicon[data-size="sm"] { --_s: 64px; }
+  .mp-appicon[data-size="lg"] { --_s: 180px; }
+  .mp-appicon[data-variant="maskable"] { --_mark: 50%; border-radius: var(--radius-full); }
+  .mp-appicon[data-variant="favicon"] { background: var(--surface-0); box-shadow: none; --_mark: 78%; }
+}

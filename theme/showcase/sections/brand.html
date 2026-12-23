@@ -1,0 +1,178 @@
+<!-- Brand: the mark, the lockups, colour versions, app icon, clear space, don'ts, files. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Logo</span>
+  <h2>Jedan potez, dva koraka - drugi viši</h2>
+  <p>Znak je jedna linija koja raste od tanke (ono što je iza tebe) do pune (sada), sa oštrim vrhovima. Čita se kao staza, profil uspona, puls - i kao M iz „My…“, pa ostaje isti ako se ime promeni. Geometrija je generisana kodom (<span class="sc-kbd">brand/generate.mjs</span>), slova su obrisi pravog Space Grotesk 700.</p>
+</div>
+
+<!-- ============ THE MARK ============ -->
+<div class="sc-sub">
+  <h3>Znak</h3>
+  <p>Gradijent ide od dubokog limuna na repu do svetlog na glavi - jedini gradijent u znaku. Bez senki, bez 3D, bez obrisa. Na 16 px je i dalje M.</p>
+  <div class="sc-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr))">
+    <div class="sc-brand-stage">
+      <span class="sc-label">logo.svg · 256 px</span>
+      <span class="mp-logo" data-variant="mark" data-size="2xl" data-glow><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span>
+    </div>
+    <div class="sc-brand-stage" data-on="card">
+      <span class="sc-label">čitljivost · 16 → 96 px</span>
+      <div class="sc-brand-sizes">
+        <span><span class="mp-logo" data-variant="mark" style="--_h: 16px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">16</span></span>
+        <span><span class="mp-logo" data-variant="mark" data-size="sm"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">24</span></span>
+        <span><span class="mp-logo" data-variant="mark" data-size="md"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">32</span></span>
+        <span><span class="mp-logo" data-variant="mark" data-size="lg"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">48</span></span>
+        <span><span class="mp-logo" data-variant="mark" style="--_h: 64px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">64</span></span>
+        <span><span class="mp-logo" data-variant="mark" data-size="xl"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">96</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LOCKUPS ============ -->
+<div class="sc-sub">
+  <h3>Lokapi</h3>
+  <p><span class="sc-kbd">.mp-logo</span> sa <span class="sc-kbd">data-variant="horizontal | stacked | mark"</span> i <span class="sc-kbd">data-size="sm | md | lg | xl"</span>. „My“ je u limunu - ono što je tvoje; ostatak je text-1. Visina verzala reči je 56&nbsp;% visine znaka.</p>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-brand-stage" data-on="canvas">
+      <span class="sc-label">horizontal · lg</span>
+      <a class="mp-logo" data-variant="horizontal" data-size="lg" href="#">
+        <svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg>
+        <svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg>
+      </a>
+    </div>
+    <div class="sc-brand-stage" data-on="canvas">
+      <span class="sc-label">stacked · xl</span>
+      <a class="mp-logo" data-variant="stacked" data-size="xl" href="#">
+        <svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg>
+        <svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg>
+      </a>
+    </div>
+    <div class="sc-brand-stage" data-on="canvas" data-size="sm">
+      <span class="sc-label">horizontal · sm / md</span>
+      <div class="flex flex-col gap-5 items-start">
+        <a class="mp-logo" data-variant="horizontal" data-size="sm" href="#">
+          <svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg>
+          <svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg>
+        </a>
+        <a class="mp-logo" data-variant="horizontal" data-size="md" href="#">
+          <svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg>
+          <svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="sc-brand-stage" data-on="card" data-size="sm">
+      <span class="sc-label">u bočnoj navigaciji · .mp-sidebar__logo</span>
+      <div class="mp-sidebar__logo" style="width: 232px; border: 1px dashed var(--border-2); border-radius: var(--radius-md); padding: 10px 12px">
+        <a class="mp-logo" data-variant="horizontal" data-size="sm" href="#">
+          <svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg>
+          <svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ COLOUR VERSIONS ============ -->
+<div class="sc-sub">
+  <h3>Boje</h3>
+  <p>Tri dozvoljene verzije: u boji na tamnom (gradijent + „My“ u limunu), jednobojno belo, jednobojno limun - i mastilo na limun podlozi. <span class="sc-kbd">data-mono="white | accent | ink"</span>; jednobojne verzije uzimaju <span class="sc-kbd">currentColor</span>.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-brand-stage" data-on="canvas" data-size="sm">
+      <span class="sc-label">u boji · na tamnom</span>
+      <span class="mp-logo" data-variant="horizontal" data-size="md"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+    </div>
+    <div class="sc-brand-stage" data-on="canvas" data-size="sm">
+      <span class="sc-label">mono · white</span>
+      <span class="mp-logo" data-variant="horizontal" data-size="md" data-mono="white"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+    </div>
+    <div class="sc-brand-stage" data-on="canvas" data-size="sm">
+      <span class="sc-label">mono · accent</span>
+      <span class="mp-logo" data-variant="horizontal" data-size="md" data-mono="accent"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+    </div>
+    <div class="sc-brand-stage" data-on="accent" data-size="sm">
+      <span class="sc-label">mono · ink na limunu</span>
+      <span class="mp-logo" data-variant="horizontal" data-size="md" data-mono="ink"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+    </div>
+    <div class="sc-brand-stage" data-on="light" data-size="sm">
+      <span class="sc-label">na svetlom · samo mono ink</span>
+      <span class="mp-logo" data-variant="horizontal" data-size="md" data-mono="ink"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+    </div>
+    <div class="sc-brand-stage" data-size="sm">
+      <span class="sc-label">znak sa sjajem · data-glow · samo hero/splash</span>
+      <span class="mp-logo" data-variant="mark" data-size="xl" data-glow><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ICON ============ -->
+<div class="sc-sub">
+  <h3>Ikonica aplikacije i favicon</h3>
+  <p>Crna podloga (surface-0), znak na 60&nbsp;%, mek limun sjaj iza glave. Maskabilna verzija drži znak na 50&nbsp;% - unutar sigurne zone. Favicon je ravna crna pločica sa znakom na 78&nbsp;%, pa se vidi i na svetloj i na tamnoj kartici pregledača. <span class="sc-kbd">.mp-appicon</span> je ista kompozicija u CSS-u, za podešavanja i dokumentaciju.</p>
+  <div class="sc-row" style="align-items: flex-end; gap: 28px">
+    <span class="flex flex-col items-center gap-2"><span class="mp-appicon" data-size="lg"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">180 · iOS</span></span>
+    <span class="flex flex-col items-center gap-2"><span class="mp-appicon" data-size="md"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">120</span></span>
+    <span class="flex flex-col items-center gap-2"><span class="mp-appicon" data-size="sm"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">64</span></span>
+    <span class="flex flex-col items-center gap-2"><span class="mp-appicon" data-size="lg" data-variant="maskable"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">maskable 512 · krug</span></span>
+    <span class="flex flex-col items-center gap-2"><span class="mp-appicon" data-size="xs" data-variant="favicon"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">favicon 32</span></span>
+  </div>
+  <div class="sc-row" style="gap: 16px; margin-top: 8px">
+    <span class="sc-brand-tab" data-on="light"><span class="mp-appicon" data-size="xs" data-variant="favicon" style="--_s: 16px; border-radius: 4px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span>MyPerformance - Danas</span></span>
+    <span class="sc-brand-tab" data-on="dark"><span class="mp-appicon" data-size="xs" data-variant="favicon" style="--_s: 16px; border-radius: 4px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span>MyPerformance - Danas</span></span>
+  </div>
+</div>
+
+<!-- ============ CLEAR SPACE + MINIMUM ============ -->
+<div class="sc-sub">
+  <h3>Prostor i najmanja veličina</h3>
+  <p>Oko znaka ostaje prazno najmanje <b>x</b> = trećina njegove visine, sa svake strane - ništa ne sme u tu zonu, ni tekst ni ivica kartice. Najmanje: znak 16 px, horizontalni lokap 20 px visine (reč 15 px), složeni lokap 64 px.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-brand-stage" data-on="canvas">
+      <span class="sc-label">prostor · x = h / 3</span>
+      <span class="sc-brand-space" style="--_x: 40px"><span class="mp-logo" data-variant="mark" style="--_h: 120px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span></span>
+    </div>
+    <div class="sc-brand-stage" data-on="canvas">
+      <span class="sc-label">najmanje · 16 / 20 / 64</span>
+      <div class="sc-brand-sizes">
+        <span><span class="mp-logo" data-variant="mark" style="--_h: 16px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span><span class="sc-label">znak 16</span></span>
+        <span><span class="mp-logo" data-variant="horizontal" style="--_h: 20px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span><span class="sc-label">lokap 20</span></span>
+        <span><span class="mp-logo" data-variant="stacked" style="--_h: 40px"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span><span class="sc-label">složeni 64</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DON'TS ============ -->
+<div class="sc-sub">
+  <h3>Ne radi ovo</h3>
+  <p>Ne rasteži, ne okreći, ne menjaj boje izvan tri verzije, ne dodaj obris ni senku (sjaj je samo na ikonici i u heroju), ne stavljaj znak u krug ili okvir, ne crtaj ga rukom. Ime se može promeniti - znak ne.</p>
+  <div class="sc-grid" data-min="150">
+    <div class="sc-brand-stage" data-on="card" data-size="sm"><span class="sc-label">rastegnut</span><span class="sc-brand-dont"><span class="mp-logo" data-variant="mark" data-size="lg" style="transform: scaleX(1.6)"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span></span></div>
+    <div class="sc-brand-stage" data-on="card" data-size="sm"><span class="sc-label">okrenut</span><span class="sc-brand-dont"><span class="mp-logo" data-variant="mark" data-size="lg" style="transform: rotate(-20deg)"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span></span></div>
+    <div class="sc-brand-stage" data-on="card" data-size="sm"><span class="sc-label">druga boja</span><span class="sc-brand-dont"><span class="mp-logo" data-variant="mark" data-size="lg" data-mono style="color: var(--metric-hr)"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span></span></div>
+    <div class="sc-brand-stage" data-on="card" data-size="sm"><span class="sc-label">obris</span><span class="sc-brand-dont"><span class="mp-logo" data-variant="mark" data-size="lg" data-mono="accent" style="opacity: .6; filter: drop-shadow(0 0 1px var(--text-1)) drop-shadow(0 0 1px var(--text-1))"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span></span></div>
+    <div class="sc-brand-stage" data-on="card" data-size="sm"><span class="sc-label">u krugu</span><span class="sc-brand-dont"><span class="mp-avatar" data-size="lg" data-tone="accent" style="width: 56px; height: 56px"><svg class="mp-icon" data-size="lg" aria-hidden="true"><use href="#mp-mark"/></svg></span></span></div>
+  </div>
+</div>
+
+<!-- ============ FILES ============ -->
+<div class="sc-sub">
+  <h3>Fajlovi</h3>
+  <p>Sve u <span class="sc-kbd">theme/brand/</span>; ponovo se generiše sa <span class="sc-kbd">node brand/generate.mjs</span>.</p>
+  <div class="sc-specimen" style="padding: 4px 8px; overflow-x: auto">
+    <table class="sc-brand-files">
+      <thead><tr><th>fajl</th><th>šta je</th><th>gde</th></tr></thead>
+      <tbody>
+        <tr><td>logo.svg</td><td>znak u boji (jedan gradijent)</td><td>splash, marketing, OG slika</td></tr>
+        <tr><td>logo-mono.svg</td><td>znak, currentColor</td><td>štampa, jednobojne površine</td></tr>
+        <tr><td>wordmark.svg</td><td>reč, obrisi Space Grotesk 700, currentColor</td><td>kad reč stoji sama</td></tr>
+        <tr><td>lockup-horizontal.svg / -mono.svg</td><td>znak + reč, vodoravno</td><td>zaglavlja, e-pošta, dokumenti</td></tr>
+        <tr><td>lockup-stacked.svg / -mono.svg</td><td>znak iznad reči</td><td>splash, kartice za deljenje</td></tr>
+        <tr><td>app-icon.svg · -512 · -192 · -180 .png</td><td>ikonica, znak 60&nbsp;%, sjaj</td><td>manifest, apple-touch-icon</td></tr>
+        <tr><td>app-icon-maskable.svg · -512.png</td><td>znak 50&nbsp;%, sigurna zona</td><td>manifest „maskable“</td></tr>
+        <tr><td>favicon.svg · -32.png · -16.png</td><td>crna pločica, znak 78&nbsp;%</td><td>&lt;link rel="icon"&gt;</td></tr>
+        <tr><td>sprite.svg</td><td>#mp-mark · #mp-word-my · #mp-word-rest + gradijent</td><td>jednom u index.html, za .mp-logo</td></tr>
+        <tr><td>generate.mjs · geometry.mjs</td><td>generator: geometrija, obrisi, PNG</td><td>samo za izmenu znaka</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

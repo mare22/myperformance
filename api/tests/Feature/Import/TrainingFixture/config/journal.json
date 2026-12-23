@@ -1,0 +1,84 @@
+{
+ "_readme": "Synthetic.",
+ "entries": [
+  {
+   "date": "2026-03-02",
+   "type": "injury",
+   "area": "calf",
+   "label": "Synthetic calf",
+   "severity": 2,
+   "note": "Synthetic niggle.",
+   "resolved": false,
+   "affects_running": true
+  },
+  {
+   "date": "2026-03-02",
+   "type": "note",
+   "label": "Synthetic label",
+   "note": "Synthetic note."
+  },
+  {
+   "date": "2026-03-05",
+   "type": "weight",
+   "label": "Synthetic weight",
+   "value": 72.4,
+   "note": "Synthetic."
+  }
+ ],
+ "wellness": [
+  {
+   "date": "2026-03-02",
+   "sleep_secs": 27000,
+   "sleep_quality": 4,
+   "fatigue": 3,
+   "soreness": 4,
+   "stress": 4,
+   "mood": 4,
+   "resting_hr": 52,
+   "hrv_rmssd": 61.5,
+   "weight_kg": 72.6,
+   "flags": {
+    "alcohol": false
+   },
+   "soreness_sites": [
+    "calf"
+   ],
+   "note": "Synthetic morning."
+  },
+  {
+   "date": "2026-03-03",
+   "sleep_quality": 2,
+   "fatigue": 2,
+   "soreness": 3,
+   "stress": 3,
+   "mood": 7,
+   "flags": {
+    "alcohol": true,
+    "unknown_flag": true
+   }
+  }
+ ],
+ "session_rpe": [
+  {
+   "activity_id": 1001,
+   "rpe": 3,
+   "scale": "cr10",
+   "date": "2026-03-02",
+   "note": "Synthetic debrief.",
+   "feeling": 4,
+   "vs_plan": "as prescribed"
+  },
+  {
+   "activity_id": 1004,
+   "rpe": 9,
+   "scale": "cr10",
+   "date": "2026-03-08"
+  },
+  {
+   "activity_id": 5555,
+   "rpe": 5,
+   "scale": "cr10",
+   "date": "2026-03-06"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "_readme": "Synthetic profile for tests.",
+ "name": "Synthetic Athlete",
+ "birth_date": "1990-01-01",
+ "birth_year": 1990,
+ "sex": "M",
+ "height_cm": 180,
+ "weight_kg": 72.5,
+ "week_start": "monday",
+ "timezone": "Europe/Belgrade",
+ "display": {
+  "lang": "sr",
+  "units": "metric"
+ },
+ "hr": {
+  "max": 190,
+  "resting": 50,
+  "threshold": 170,
+  "basis": "explicit",
+  "_source": "Synthetic source note.",
+  "zones": [
+   {
+    "name": "Z1",
+    "label": "Recovery",
+    "min": 0,
+    "max": 125
+   },
+   {
+    "name": "Z2",
+    "label": "Aerobic",
+    "min": 125,
+    "max": 150
+   },
+   {
+    "name": "Z3",
+    "label": "Tempo",
+    "min": 150,
+    "max": 165
+   },
+   {
+    "name": "Z4",
+    "label": "Threshold",
+    "min": 165,
+    "max": 180
+   },
+   {
+    "name": "Z5",
+    "label": "VO2max",
+    "min": 180,
+    "max": null
+   }
+  ]
+ },
+ "pace": {
+  "threshold_s_per_km": 280,
+  "basis": "threshold_speed",
+  "use_gap": true,
+  "_source": "Synthetic.",
+  "zones": [
+   {
+    "name": "P1",
+    "label": "Easy",
+    "fast_s_per_km": 358.9,
+    "slow_s_per_km": 99999.0,
+    "pct_threshold_speed": [
+     60,
+     78
+    ]
+   },
+   {
+    "name": "P2",
+    "label": "Steady",
+    "fast_s_per_km": 300.0,
+    "slow_s_per_km": 358.9,
+    "pct_threshold_speed": [
+     78,
+     93
+    ]
+   },
+   {
+    "name": "P3",
+    "label": "Fast",
+    "fast_s_per_km": 0.0,
+    "slow_s_per_km": 300.0,
+    "pct_threshold_speed": [
+     93,
+     125
+    ]
+   }
+  ]
+ },
+ "nutrition": {
+  "base_kcal": null,
+  "activity_factor": 1.4
+ }
+}

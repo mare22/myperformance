@@ -1,0 +1,41 @@
+# personal data - never commit
+/legacy/
+/storage-data/
+
+# secrets
+.env
+.env.*
+!.env.example
+!.env.development.example
+/secrets/
+# this stack's settings (./mp setup writes them)
+/mp.env
+# rules for one machine only, read next to CLAUDE.md
+CLAUDE.local.md
+
+# build / deps
+node_modules/
+/web/dist/
+/api/vendor/
+/api/storage/*.key
+/api/storage/app/*
+!/api/storage/app/.gitignore
+/api/storage/logs/*
+/api/storage/framework/**
+!/api/storage/framework/**/
+!/api/storage/framework/**/.gitignore
+/api/bootstrap/cache/*.php
+.phpunit.result.cache
+/web/test-results/
+/web/screenshots/
+# previews of web/ and their screenshots (./mp web-preview, ./mp shots)
+/.preview/
+.DS_Store
+
+# npm cache (./mp sets npm_config_cache here, never in $HOME)
+/.cache/
+
+# backups, wherever in this folder one lands (and one that was cut off while it was written):
+# each holds the keys and the whole database
+mp-backup-*.tar.gz
+.mp-backup.*

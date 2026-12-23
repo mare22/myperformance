@@ -1,0 +1,141 @@
+<!-- Template · Prijava: login with the stacked lockup on the aurora, the 2FA code screen. Two phone frames + the desktop login. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Šablon · Prijava</span>
+  <h2>Prijava i kod iz aplikacije: jedna kartica na noćnoj podlozi</h2>
+  <p>Aurora na platnu, logo sa sjajem - jedino mesto gde logo sme da svetli - i jedna kartica. Kod iz aplikacije je šest ćelija sa brojem u Space Grotesku; greška je jedina crvena stvar na ovom ekranu, i to na unosu, ne na podatku.</p>
+</div>
+
+<div class="sc-phones">
+  <figure>
+    <div class="mp-phone">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-auth" style="min-height: 100%">
+          <div class="mp-auth__lang"><button type="button" aria-pressed="true">sr</button><button type="button">en</button></div>
+          <div class="mp-auth__inner">
+            <div class="mp-auth__brand">
+              <span class="mp-logo" data-variant="stacked" data-size="lg" data-glow><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+              <span class="mp-auth__tagline">Trening, ishrana i trener na jednom mestu</span>
+            </div>
+            <section class="mp-auth__card">
+              <h1 class="mp-auth__title">Dobro došao nazad</h1>
+              <p class="mp-auth__lead">Prijavi se e-poštom. Kod iz aplikacije tražimo samo na novom uređaju.</p>
+              <form class="mp-auth__form" onsubmit="return false">
+                <div class="mp-field">
+                  <label class="mp-field__label" for="pr-email">E-pošta</label>
+                  <div class="mp-input-group">
+                    <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-envelope-simple"/></svg></span>
+                    <input class="mp-input" id="pr-email" type="email" inputmode="email" autocomplete="username" value="nikola@example.com">
+                  </div>
+                </div>
+                <div class="mp-field">
+                  <label class="mp-field__label" for="pr-pass">Lozinka</label>
+                  <div class="mp-input-group">
+                    <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-lock-simple"/></svg></span>
+                    <input class="mp-input" id="pr-pass" type="password" autocomplete="current-password" value="••••••••••••">
+                    <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm" type="button" aria-label="Prikaži lozinku"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-eye"/></svg></button></span>
+                  </div>
+                </div>
+                <div class="mp-auth__row">
+                  <label class="mp-check"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Zapamti me</span></label>
+                  <a class="mp-link" href="#">Zaboravljena lozinka?</a>
+                </div>
+                <button class="mp-btn" data-variant="primary" data-size="lg" type="submit">Prijavi se</button>
+              </form>
+              <hr class="mp-divider">
+              <p class="mp-auth__foot">Nemaš nalog? <a href="#">Napravi ga</a></p>
+            </section>
+            <p class="mp-auth__legal">Podaci o treningu i zdravlju ostaju tvoji.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Prijava · logo sa sjajem, jedna kartica</figcaption>
+  </figure>
+
+  <figure>
+    <div class="mp-phone">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-auth" style="min-height: 100%">
+          <div class="mp-auth__inner">
+            <div class="mp-auth__brand">
+              <span class="mp-logo" data-variant="mark" data-size="lg"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span>
+            </div>
+            <section class="mp-auth__card">
+              <h1 class="mp-auth__title">Kod iz aplikacije</h1>
+              <p class="mp-auth__lead">Novi uređaj: otvori aplikaciju za autentifikaciju i upiši <b>6 cifara</b>.</p>
+              <div class="mp-code" role="group" aria-label="Šestocifreni kod">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" value="4" aria-label="Cifra 1" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" value="8" aria-label="Cifra 2" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" value="2" aria-label="Cifra 3" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" aria-label="Cifra 4" placeholder=" " data-split>
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" aria-label="Cifra 5" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" aria-label="Cifra 6" placeholder=" ">
+              </div>
+              <div class="mp-code__hint"><span>Kod važi još <span class="mp-code__timer">0:24</span></span><a class="mp-link" href="#">Rezervni kod</a></div>
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="button" disabled>Potvrdi</button>
+              <hr class="mp-divider">
+              <div class="mp-device" data-state="current">
+                <span class="mp-icon-tile" data-size="md" data-tone="neutral"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-device-mobile"/></svg></span>
+                <span class="mp-device__main"><span class="mp-device__name">iPhone · Safari</span><span class="mp-device__sub">Beograd · sada</span></span>
+                <span class="mp-device__badge">Novi uređaj</span>
+              </div>
+              <p class="mp-auth__foot">Nisi ti? <a href="#">Odjavi sve uređaje</a></p>
+            </section>
+            <p class="mp-auth__legal">Kod tražimo samo na uređaju koji ne pamtimo.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Kod iz aplikacije · 6 ćelija, tajmer, novi uređaj</figcaption>
+  </figure>
+</div>
+
+<div class="sc-sub">
+  <h3>Desktop · ista kartica, širi noćni ekran</h3>
+  <p>Nema bočne navigacije pre prijave: aurora preko celog ekrana, kartica od 420 px u sredini, jezik u uglu.</p>
+  <p class="sc-scrollhint"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-arrows-horizontal"/></svg>Desktop ekran je širok 1.200 px - pomeri ga levo-desno.</p>
+  <div class="sc-desktop" data-center>
+    <div class="sc-desktop__screen">
+      <main class="mp-auth" style="min-height: 720px">
+        <div class="mp-auth__lang"><button type="button" aria-pressed="true">sr</button><button type="button">en</button></div>
+        <div class="mp-auth__inner">
+          <div class="mp-auth__brand">
+            <span class="mp-logo" data-variant="stacked" data-size="xl" data-glow><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+            <span class="mp-auth__tagline">Trening, ishrana i trener na jednom mestu</span>
+          </div>
+          <section class="mp-auth__card">
+            <h1 class="mp-auth__title">Dobro došao nazad</h1>
+            <p class="mp-auth__lead">Prijavi se e-poštom. Kod iz aplikacije tražimo samo na novom uređaju.</p>
+            <form class="mp-auth__form" onsubmit="return false">
+              <div class="mp-field">
+                <label class="mp-field__label" for="pr-d-email">E-pošta</label>
+                <div class="mp-input-group">
+                  <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-envelope-simple"/></svg></span>
+                  <input class="mp-input" id="pr-d-email" type="email" inputmode="email" autocomplete="username" value="nikola@example.com">
+                </div>
+              </div>
+              <div class="mp-field">
+                <label class="mp-field__label" for="pr-d-pass">Lozinka</label>
+                <div class="mp-input-group">
+                  <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-lock-simple"/></svg></span>
+                  <input class="mp-input" id="pr-d-pass" type="password" autocomplete="current-password" value="••••••••••••">
+                  <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm" type="button" aria-label="Prikaži lozinku"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-eye"/></svg></button></span>
+                </div>
+              </div>
+              <div class="mp-auth__row">
+                <label class="mp-check"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Zapamti me</span></label>
+                <a class="mp-link" href="#">Zaboravljena lozinka?</a>
+              </div>
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="submit">Prijavi se</button>
+            </form>
+            <hr class="mp-divider">
+            <p class="mp-auth__foot">Nemaš nalog? <a href="#">Napravi ga</a></p>
+          </section>
+          <p class="mp-auth__legal">Podaci o treningu i zdravlju ostaju tvoji. Bez trećih strana.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>

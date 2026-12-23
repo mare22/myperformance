@@ -1,0 +1,7 @@
+"fdc_id","data_type","description","food_category_id","publication_date"
+"900001","sr_legacy_food","Synthetic grain, cooked","20","2019-04-01"
+"900002","sr_legacy_food","Synthetic fowl, breast, meat only, raw","5","2019-04-01"
+"900003","sr_legacy_food","Synthetic drink, unsweetened","14","2019-04-01"
+"900004","sr_legacy_food","Synthetic paste, no energy stated","6","2019-04-01"
+"900005","sr_legacy_food","Synthetic fat, rendered","4","2019-04-01"
+"800001","sample_food","A sample food that is not part of the release","20","2019-04-01"

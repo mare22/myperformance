@@ -1,0 +1,24 @@
+#!/bin/sh
+# Sourced by the nginx image's entrypoint before it fills in the templates (compose.yaml mounts
+# this folder into /docker-entrypoint.d), and by `./mp nginx-reload`. It says who may open a
+# preview: MP_PREVIEW_GEO, the lines of the preview server's geo block in
+# templates/default.conf.template.
+#
+# That is this machine only. Seen from inside the container the host is the default gateway: a
+# connection to a port published on the host's loopback arrives from there, while every other
+# container that can reach this one has an address of its own. MP_PREVIEW_PEERS (mp.env, space
+# separated addresses or CIDRs) replaces the guess where a Docker forwards published ports from
+# somewhere else. Nothing usable leaves the block empty: previews answer 403 to everyone.
+mp_preview_peers="${MP_PREVIEW_PEERS:-}"
+if [ -z "$mp_preview_peers" ]; then
+    mp_preview_peers="$(ip -4 route show default 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "via") { print $(i + 1); exit } }' || true)"
+fi
+MP_PREVIEW_GEO=""
+for mp_peer in $mp_preview_peers; do
+    case "$mp_peer" in
+        *[!0-9./]* | "") echo "preview-peer: ignoring '$mp_peer' (not an IPv4 address or CIDR)" >&2 ;;
+        *) MP_PREVIEW_GEO="$MP_PREVIEW_GEO $mp_peer 1;" ;;
+    esac
+done
+export MP_PREVIEW_GEO
+unset mp_preview_peers mp_peer

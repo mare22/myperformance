@@ -1,0 +1,728 @@
+# What the README promises, checked on a stock runner with nothing installed for it: the web
+# checks, the PHP formatter, the AI worker's unit tests, and the real thing: `./mp setup` on a
+# fresh clone, the whole Pest suite inside the stack it started, a sign-in over plain http, the
+# synthetic season, the AI worker's network, a backup and its restore (the ones that go through,
+# the ones that are refused, the ones that are undone and the ones whose database client is cut
+# off), then `./mp down -v`. No secret is needed and none is used.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request (or to main) replaces the run before it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  web:
+    name: Web (typecheck, lint, unit suites, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the Node that web/package.json declares ("engines"); the stack job below builds the same
+      # tree with the Node image compose.yaml pins
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/package.json
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: node --version && npm --version
+      - run: npm ci --no-audit --no-fund
+      - name: Typecheck (vue-tsc)
+        run: npm run typecheck
+      - name: Lint (no colour literal outside the theme; every string in sr and en)
+        run: npm run lint:colors && npm run lint:i18n
+      - name: Unit suites
+        run: |
+          for suite in scripts/test-*.mjs; do
+            node --test "$suite"
+          done
+      - name: Build
+        run: npx vite build --logLevel warn
+
+  agent:
+    name: AI worker (unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: agent/package.json
+      - run: node --version
+      # no stack and no packages: the worker's own code is the standard library only
+      - run: ./mp ai-test
+
+  pint:
+    name: PHP formatting (Pint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Composer's download cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/composer-cache
+          key: composer-${{ hashFiles('api/composer.lock') }}
+      # Pint at the version composer.lock pins. Only its files are needed, so nothing of the
+      # app is run (--no-scripts) and no PHP extension is asked for.
+      - name: The locked packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/composer-cache"
+          docker run --rm -u "$(id -u):$(id -g)" \
+            -e COMPOSER_HOME=/tmp/composer -e COMPOSER_CACHE_DIR=/composer-cache \
+            -v "$RUNNER_TEMP/composer-cache:/composer-cache" -v "$PWD/api:/app" -w /app \
+            composer:2 install --no-interaction --prefer-dist --no-progress --no-scripts --ignore-platform-reqs
+      # on the PHP the stack runs (docker/php/Dockerfile), reading only
+      - name: pint --test
+        run: docker run --rm -v "$PWD/api:/app:ro" -w /app php:8.4-cli-alpine vendor/bin/pint --test
+
+  stack:
+    name: Stack (./mp setup, Pest, sign-in, demo season, backup and restore, a server's backup on this machine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASE: http://localhost:8095
+      EMAIL: ci@example.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Where ./mp keeps npm's downloads. The images are built cold on purpose: that is what a
+      # new install does.
+      - name: npm's download cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/npm
+          key: stack-npm-${{ hashFiles('web/package-lock.json') }}
+      - name: This runner
+        run: |
+          docker version --format 'docker {{.Server.Version}}'
+          docker compose version
+          id
+          echo "$(nproc) CPUs"
+          free -m
+          df -h /
+
+      # The README's quick start, with nobody to answer: --yes takes every default (the stack
+      # "mp" at http://localhost:8095, this user's uid and gid, the first free subnets), the
+      # account's password is made and left in secrets/first-password.txt, and the language and
+      # the time zone it starts with are given here.
+      - name: ./mp setup
+        id: setup
+        run: time ./mp setup --yes --email "$EMAIL" --locale en --timezone America/New_York
+
+      - name: The account setup made
+        run: |
+          [ "$(./mp psql -Atc 'select locale, timezone from users')" = 'en|America/New_York' ]
+          # the password it made: one line, for this user alone
+          [ "$(wc -l < secrets/first-password.txt)" = 1 ]
+          [ "$(stat -c %a secrets/first-password.txt)" = 600 ]
+
+      - name: Health, the front page, the security headers
+        run: |
+          curl -fsS "$BASE/api/v1/health" | tee /dev/stderr | jq -e '.ok and .db and .redis' > /dev/null
+          curl -fsS -o /dev/null -w 'GET / -> %{http_code}\n' "$BASE/"
+          headers="$(curl -fsS -o /dev/null -D - "$BASE/")"
+          for header in content-security-policy x-content-type-options x-frame-options referrer-policy permissions-policy; do
+            count="$(grep -ci "^$header:" <<< "$headers" || true)"
+            echo "$header: sent $count time(s)"
+            [ "$count" = 1 ]
+          done
+          grep -i '^content-security-policy:' <<< "$headers" | grep -q "default-src 'self'"
+
+      # As the browser does it (.github/ci/sign-in.sh), over plain http on localhost, so the
+      # cookies must not be Secure. Then the setting Podešavanja saves: the account's time zone,
+      # by a name as a browser lists it.
+      - name: Sign in, change the time zone
+        run: |
+          jar="$RUNNER_TEMP/cookies.txt"
+          .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$jar"
+          xsrf="$(awk '$6 == "XSRF-TOKEN" { print $7 }' "$jar")"
+          xsrf="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$xsrf")"
+          patch() {
+            curl -sS -o "$RUNNER_TEMP/patch.json" -w '%{http_code}' -X PATCH -b "$jar" -c "$jar" \
+              -H "Referer: $BASE/" -H "X-XSRF-TOKEN: $xsrf" \
+              -H 'Accept: application/json' -H 'Content-Type: application/json' \
+              --data "{\"timezone\": \"$1\"}" "$BASE/api/v1/user"
+          }
+          [ "$(patch Asia/Calcutta)" = 200 ]
+          jq -e '.data.timezone == "Asia/Calcutta" and .data.two_factor_enabled == false' "$RUNNER_TEMP/patch.json" > /dev/null
+          [ "$(patch Mars/Olympus)" = 422 ]
+          [ "$(./mp psql -Atc 'select timezone from users')" = Asia/Calcutta ]
+          echo "the time zone follows the account's own request, and only a real one"
+
+      - name: ./mp test
+        run: time ./mp test
+
+      # The README's "Try it with demo data": a throwaway account and the synthetic season through
+      # the real import and derive. The account stays until the step after the next, which needs
+      # a load curve for a job to rebuild, and is deleted there.
+      - name: Demo season
+        run: |
+          ./mp artisan mp:e2e-user create e2e-demo@example.com --setup --locale=en --password-file=storage/app/demo-password.txt
+          test -s api/storage/app/demo-password.txt
+          time ./mp artisan mp:demo-seed e2e-demo@example.com
+          [ "$(./mp psql -Atc "select count(*) > 0 from daily_loads where user_id = (select id from users where email = 'e2e-demo@example.com')")" = t ]
+
+      # What the worker can reach, checked from inside it: api.anthropic.com through the egress
+      # proxy (a connection only: no credential exists here and no request is made), and nothing
+      # else: no other host, not the database, Redis or php-fpm, not this machine.
+      - name: The AI worker's network (./mp ai-netcheck)
+        run: ./mp ai-netcheck
+
+      # The README's "Updating": setup again on a running stack. Horizon is told to finish and
+      # is started again by Docker, and a job that was waiting meanwhile is run by the new
+      # workers: the demo season's load curve, which that job rebuilds, is written anew. (Paused
+      # first, so that the job is still waiting when the restart comes. An empty queue afterwards
+      # would not show it: a job that was lost leaves one too.)
+      - name: ./mp setup again restarts the workers and loses no queued job
+        run: |
+          waiting() { .github/ci/queue.sh waiting; }
+          computed() { ./mp psql -Atc "select max(computed_at) from daily_loads where user_id = (select id from users where email = 'e2e-demo@example.com')"; }
+          started="$(docker inspect -f '{{.State.StartedAt}}' mp-queue)"
+          before="$(computed)"
+          [ -n "$before" ]
+          .github/ci/queue.sh pause
+          ./mp artisan mp:derive e2e-demo@example.com --queue
+          sleep 3
+          echo "waiting on the queue: $(waiting)"
+          [ "$(waiting)" -ge 1 ]
+          [ "$(computed)" = "$before" ]
+
+          time ./mp setup --yes | tee "$RUNNER_TEMP/setup-again.log"
+          grep -q 'restarted: they run the code that is here now' "$RUNNER_TEMP/setup-again.log"
+          [ "$(docker inspect -f '{{.State.StartedAt}}' mp-queue)" != "$started" ]
+          for _ in $(seq 1 30); do
+            if [ "$(computed)" != "$before" ]; then break; fi
+            sleep 2
+          done
+          echo "the load curve was computed at $before; the job that waited computed it again at $(computed)"
+          [ "$(computed)" != "$before" ]
+          [ "$(waiting)" = 0 ]
+          [ "$(./mp psql -Atc 'select count(*) from failed_jobs')" = 0 ]
+          ./mp compose exec -T queue php artisan horizon:status
+          # the throwaway account has done its work
+          ./mp artisan mp:e2e-user delete e2e-demo@example.com
+          rm -f api/storage/app/demo-password.txt
+          [ "$(./mp psql -Atc 'select email from users')" = "$EMAIL" ]
+
+          # told to stop, Horizon ends by itself: it is not left to be killed when the minute
+          # compose gives it is over (./mp down, ./mp restore and a restart all stop it this way)
+          from="$(date +%s)"
+          ./mp compose stop queue
+          took="$(($(date +%s) - from))"
+          echo "the workers stopped in $took s"
+          [ "$took" -lt 30 ]
+          [ "$(docker inspect -f '{{.State.ExitCode}}' mp-queue)" = 0 ]
+          ./mp up
+
+      # The README's "Backup and restore", for real. One private archive; then the account, a
+      # stored file and the schema are damaged, and the restore brings all three back: asked
+      # first, what is here kept first, in one transaction, with a table the backup does not
+      # know gone again.
+      - name: ./mp backup, ./mp restore into the same install
+        run: |
+          archive="$RUNNER_TEMP/mp.tar.gz"
+          # a file among the app's, sealed with the app's key: it opens only where both came back
+          mkdir -p api/storage/app/ci
+          .github/ci/crypt.sh encryptString 'sealed by the first install' > api/storage/app/ci/sealed.txt
+          test -s api/storage/app/ci/sealed.txt
+          # the map is not part of a backup
+          echo "not a map" > api/storage/app/basemap/ci.txt
+
+          ./mp backup "$archive"
+          [ "$(stat -c %a "$archive")" = 600 ]
+          tar -tzf "$archive" > "$RUNNER_TEMP/members.txt"
+          for kept in mp-backup/info mp-backup/migrations mp-backup/db.dump mp.env api/.env secrets/postgres-admin.env secrets/ai-agent-hmac.key secrets/vapid-private.pem api/storage/app/ci/sealed.txt api/storage/app/catalogue/usda/last-import.json; do
+            grep -qxF "$kept" "$RUNNER_TEMP/members.txt"
+          done
+          # neither the map nor the files the food catalogue was imported from, which are here
+          ls api/storage/app/catalogue/usda/*.zip > /dev/null
+          if grep -E 'basemap|\.zip$' "$RUNNER_TEMP/members.txt"; then echo "in the backup, and fetched again by a command"; exit 1; fi
+          rm api/storage/app/basemap/ci.txt
+          # the migrations of the dump, by name, are the ones in the code
+          diff <(tar -xzOf "$archive" mp-backup/migrations | sort) <(cd api/database/migrations && ls | sed 's/\.php$//' | sort)
+          # the part file it grew in is gone
+          [ -z "$(ls -A "$RUNNER_TEMP" | grep '^\.mp-backup\.' || true)" ]
+
+          # no name given: a dated file at the top of this folder wherever the command was typed,
+          # as private, and ignored by git; below the top, where the containers read, none is written
+          (cd api && ../mp backup > /dev/null)
+          [ "$(stat -c %a mp-backup-mp-*.tar.gz)" = 600 ]
+          for ignored in mp-backup-mp-*.tar.gz api/mp-backup-mp-20260101-000000.tar.gz .mp-backup.AbCdEf; do
+            git check-ignore -q "$ignored"
+          done
+          [ -z "$(find api web docker -name 'mp-backup-*' -o -name '.mp-backup.*')" ]
+          rm mp-backup-mp-*.tar.gz
+          if ./mp backup api/storage/app/inside.tar.gz 2> "$RUNNER_TEMP/refused.txt"; then echo "a backup was written where the containers read"; exit 1; fi
+          grep -q 'only at its top' "$RUNNER_TEMP/refused.txt"
+          # never over another file, and never as root (what it wrote would be root's)
+          cksum < "$archive" > "$RUNNER_TEMP/archive.sum"
+          if ./mp backup "$archive"; then echo "a backup was written over another file"; exit 1; fi
+          [ "$(cksum < "$archive")" = "$(cat "$RUNNER_TEMP/archive.sum")" ]
+          for command in "backup $RUNNER_TEMP/root.tar.gz" "restore --yes $archive"; do
+            # shellcheck disable=SC2086
+            if sudo ./mp $command 2> "$RUNNER_TEMP/refused.txt"; then echo "./mp $command ran as root"; exit 1; fi
+            grep -q 'not as root' "$RUNNER_TEMP/refused.txt"
+          done
+          [ ! -e "$RUNNER_TEMP/root.tar.gz" ]
+
+          # A job waits when the restore comes, and holds its lock: both belong to the database
+          # that goes. So does everything else in the app's Redis; the sessions' Redis stays.
+          .github/ci/queue.sh pause
+          ./mp artisan mp:derive "$EMAIL" --queue
+          sleep 2
+          [ "$(.github/ci/queue.sh waiting)" -ge 1 ]
+          lock="$(.github/ci/queue.sh locks | grep -m 1 DeriveDailyLoadJob)"
+          [ "$(./mp compose exec -T redis redis-cli exists "$lock")" = 1 ]
+          ./mp compose exec -T redis redis-cli set ci:before-restore 1 > /dev/null
+          ./mp compose exec -T redis redis-cli -n 1 set ci:before-restore 1 > /dev/null
+          ./mp compose exec -T redis-sessions redis-cli set ci:before-restore 1 > /dev/null
+
+          rows='select (select count(*) from users), (select count(*) from foods), (select count(*) from exercises), (select count(*) from migrations)'
+          before="$(./mp psql -Atc "$rows")"
+          ./mp psql -c 'delete from users' -c 'create table ci_newer_version (id int)' -c 'delete from migrations where id = (select max(id) from migrations)'
+          rm api/storage/app/ci/sealed.txt
+          echo "written after the backup" > api/storage/app/ci/later.txt
+
+          # nobody to ask and no --yes: nothing happens
+          if ./mp restore "$archive" < /dev/null; then echo "restored without being told to"; exit 1; fi
+          [ "$(./mp psql -Atc 'select count(*) from users')" = 0 ]
+          [ -z "$(ls mp-backup-mp-* 2> /dev/null)" ]
+
+          time ./mp restore --yes "$archive" | tee "$RUNNER_TEMP/restore.log"
+          after="$(./mp psql -Atc "$rows")"
+          echo "users|foods|exercises|migrations before $before, after $after"
+          [ "$after" = "$before" ]
+          [ "$(./mp psql -Atc 'select email from users')" = "$EMAIL" ]
+          [ "$(./mp psql -Atc "select tableowner from pg_tables where schemaname = 'public' and tablename = 'users'")" = mp_app ]
+          [ -z "$(./mp psql -Atc "select to_regclass('public.ci_newer_version')")" ]
+          ./mp artisan migrate:status | tail -n 3
+          # the backup's files are back, one that is here and not in the backup stays, and
+          # nothing is left of where they were unpacked
+          test -s api/storage/app/ci/sealed.txt
+          test -s api/storage/app/ci/later.txt
+          rm api/storage/app/ci/later.txt
+          [ -z "$(ls -d .cache/restore.[0-9]* 2> /dev/null)" ]
+          # the copy of what was here was taken with the app stopped, before anything was replaced
+          [ "$(grep -n '^==> ' "$RUNNER_TEMP/restore.log" | grep -A 2 'Stopping the app and its workers' | cut -d: -f2- | tr '\n' '|')" = "==> Stopping the app and its workers|==> First, a backup of what is here now|==> The database|" ]
+          # What was here was written to a backup of its own first, and the restore said where:
+          # the damaged database, without its account.
+          copy="$(ls mp-backup-mp-*-before-restore.tar.gz)"
+          [ "$(stat -c %a "$copy")" = 600 ]
+          grep -qF "$PWD/$copy" "$RUNNER_TEMP/restore.log"
+          tar -xzOf "$copy" mp-backup/db.dump | ./mp compose exec -T postgres pg_restore --data-only --table=users -f - > "$RUNNER_TEMP/users-before.sql"
+          if grep -q "$EMAIL" "$RUNNER_TEMP/users-before.sql"; then echo "the copy is not of what was here"; exit 1; fi
+          rm "$copy"
+          # The job that waited went with the old database, and its lock with it (a lock left
+          # behind would turn the same work away for ten minutes). Asked of Redis itself, and of
+          # a key no worker would ever remove: a queue that was merely worked off after the
+          # restore would leave no lock either.
+          [ "$(./mp compose exec -T redis redis-cli exists "$lock")" = 0 ]
+          [ "$(./mp compose exec -T redis redis-cli exists ci:before-restore)" = 0 ]
+          [ "$(./mp compose exec -T redis redis-cli -n 1 exists ci:before-restore)" = 0 ]
+          [ "$(./mp compose exec -T redis-sessions redis-cli exists ci:before-restore)" = 1 ]
+          ./mp compose exec -T redis-sessions redis-cli del ci:before-restore > /dev/null
+          ./mp compose exec -T queue php artisan horizon:status
+          .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$RUNNER_TEMP/cookies.txt"
+
+      # What cannot be brought back whole is turned away before anything is touched: a backup
+      # made by newer code, an archive with a link in it. And a dump that does not load leaves
+      # the database as it was, with the app running.
+      - name: ./mp restore refuses, and changes nothing
+        run: |
+          archive="$RUNNER_TEMP/mp.tar.gz"
+          members="mp-backup/info mp-backup/migrations mp-backup/db.dump mp.env api/.env secrets api/storage/app"
+          ./mp psql -c "update users set name = 'still here'"
+          unchanged() {
+            [ "$(./mp psql -Atc 'select name from users')" = 'still here' ]
+            curl -fsS "$BASE/api/v1/health" | jq -e '.ok and .db and .redis' > /dev/null
+          }
+
+          # a backup whose database has a migration this code does not have
+          ./mp psql -c "insert into migrations (migration, batch) values ('2099_01_01_000000_from_a_newer_version', 99)"
+          ./mp backup "$RUNNER_TEMP/newer.tar.gz"
+          ./mp psql -c "delete from migrations where migration like '2099%'"
+          if ./mp restore --yes "$RUNNER_TEMP/newer.tar.gz" 2> "$RUNNER_TEMP/refused.txt"; then echo "restored a backup of newer code"; exit 1; fi
+          cat "$RUNNER_TEMP/refused.txt"
+          grep -q 'nothing was changed' "$RUNNER_TEMP/refused.txt"
+          grep -q '2099_01_01_000000_from_a_newer_version' "$RUNNER_TEMP/refused.txt"
+          # ... which is a backup of newer code, or code that lost a migration: it says both
+          grep -q 'a newer version of the app' "$RUNNER_TEMP/refused.txt"
+          grep -q 'no longer has a migration it once had' "$RUNNER_TEMP/refused.txt"
+          unchanged
+
+          # an archive that holds more than files and folders
+          (umask 077; mkdir "$RUNNER_TEMP/unpacked")
+          tar -xpzf "$archive" -C "$RUNNER_TEMP/unpacked"
+          ln -s /etc/hostname "$RUNNER_TEMP/unpacked/secrets/link"
+          # shellcheck disable=SC2086
+          tar -czf "$RUNNER_TEMP/linked.tar.gz" -C "$RUNNER_TEMP/unpacked" $members
+          rm "$RUNNER_TEMP/unpacked/secrets/link"
+          if ./mp restore --yes "$RUNNER_TEMP/linked.tar.gz" 2> "$RUNNER_TEMP/refused.txt"; then echo "restored an archive with a link in it"; exit 1; fi
+          cat "$RUNNER_TEMP/refused.txt"
+          grep -q 'neither a file nor a folder' "$RUNNER_TEMP/refused.txt"
+          unchanged
+          [ -z "$(ls mp-backup-mp-* 2> /dev/null)" ]
+
+          # a good archive around a dump that stops half-way: the restore gets as far as the
+          # database, which takes all of a dump or none of it
+          size="$(stat -c %s "$RUNNER_TEMP/unpacked/mp-backup/db.dump")"
+          head -c "$((size / 2))" "$RUNNER_TEMP/unpacked/mp-backup/db.dump" > "$RUNNER_TEMP/half.dump"
+          mv "$RUNNER_TEMP/half.dump" "$RUNNER_TEMP/unpacked/mp-backup/db.dump"
+          # shellcheck disable=SC2086
+          tar -czf "$RUNNER_TEMP/half.tar.gz" -C "$RUNNER_TEMP/unpacked" $members
+          rm -rf "$RUNNER_TEMP/unpacked"
+          if ./mp restore --yes "$RUNNER_TEMP/half.tar.gz" > "$RUNNER_TEMP/restore.log" 2>&1; then echo "restored half a dump"; exit 1; fi
+          tail -n 12 "$RUNNER_TEMP/restore.log"
+          grep -q 'nothing was replaced' "$RUNNER_TEMP/restore.log"
+          grep -q 'the app is running again' "$RUNNER_TEMP/restore.log"
+          unchanged
+          .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$RUNNER_TEMP/cookies.txt"
+          ./mp compose exec -T queue php artisan horizon:status
+          rm mp-backup-mp-*-before-restore.tar.gz
+
+      # The database is asked whether it took the backup in, not the client that sent it. Here
+      # that client is killed while the database has the load in hand, as a lost connection to
+      # Docker would end it. .github/ci/restore-cut.sh holds the moment; while it does, a second
+      # restore, a backup and a setup in the folder are turned away, and a kill of the script is
+      # answered with a line and not obeyed. What the failed client left holding the load's lock
+      # is ended by the restore itself before it asks. Late, when everything
+      # has been sent: the load is committed behind the client's back, the restore says so and
+      # goes on, and as this backup is one the app cannot come up on (a database with nothing
+      # but its list of migrations), the install is put back as it was from the copy made
+      # first, with its own keys all along. Early, with megabytes still to come: the load ends
+      # without a commit, and the restore says that nothing was replaced.
+      - name: ./mp restore when the client that sends the database is cut off
+        run: |
+          archive="$RUNNER_TEMP/mp.tar.gz"
+          members="mp-backup/info mp-backup/migrations mp-backup/db.dump mp.env api/.env secrets api/storage/app"
+          rows='select (select count(*) from users), (select count(*) from foods), (select count(*) from exercises), (select count(*) from migrations)'
+          before="$(./mp psql -Atc "$rows")"
+          as_before() {
+            [ "$(./mp psql -Atc "$rows")" = "$before" ]
+            [ "$(./mp psql -Atc 'select name from users')" = 'still here' ]
+            # no fence of a load is left beside the app's schema, and nothing of the work folder
+            [ -z "$(./mp psql -Atc "select nspname from pg_namespace where starts_with(nspname::text, 'mp_restore_')")" ]
+            [ -z "$(ls -d .cache/restore.[0-9]* 2> /dev/null)" ]
+            curl -fsS "$BASE/api/v1/health" | jq -e '.ok and .db and .redis' > /dev/null
+            .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$RUNNER_TEMP/cookies.txt"
+            ./mp compose exec -T queue php artisan horizon:status
+          }
+          as_before
+
+          # late: a dump small enough to be through before the database has run its first lines
+          (umask 077; mkdir "$RUNNER_TEMP/small")
+          tar -xpzf "$archive" -C "$RUNNER_TEMP/small"
+          ./mp compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --table=public.migrations' > "$RUNNER_TEMP/small/mp-backup/db.dump"
+          # shellcheck disable=SC2086
+          tar -czf "$RUNNER_TEMP/small.tar.gz" -C "$RUNNER_TEMP/small" $members
+          rm -rf "$RUNNER_TEMP/small"
+          status="$(.github/ci/restore-cut.sh "$RUNNER_TEMP/small.tar.gz" "$RUNNER_TEMP/restore.log" late)"
+          sed -n '/==> The backup.s database in place/,$p' "$RUNNER_TEMP/restore.log"
+          [ "$status" != 0 ]
+          # the kill the script was sent meanwhile was answered, not obeyed
+          grep -q '^mp: the database is being replaced, and that is never left half-way: wait' "$RUNNER_TEMP/restore.log"
+          grep -q 'the database has taken it in all the same' "$RUNNER_TEMP/restore.log"
+          grep -q "^the database is the backup's" "$RUNNER_TEMP/restore.log"
+          grep -q '^==> Putting this install back as it was' "$RUNNER_TEMP/restore.log"
+          grep -q 'this install was put back as it was' "$RUNNER_TEMP/restore.log"
+          if grep -q '^==> Keys from the backup' "$RUNNER_TEMP/restore.log"; then echo "the keys were swapped in an install that has the backup's"; exit 1; fi
+          as_before
+          rm mp-backup-mp-*-before-restore.tar.gz
+
+          # early: ten megabytes that cannot be through while the database waits
+          ./mp psql -c "create table ci_bulk as select md5(i::text) || md5((i * 7)::text) || md5((i * 13)::text) as pad from generate_series(1, 100000) as i"
+          ./mp backup "$RUNNER_TEMP/bulk.tar.gz"
+          ./mp psql -c 'drop table ci_bulk'
+          ls -l "$RUNNER_TEMP/bulk.tar.gz"
+          status="$(.github/ci/restore-cut.sh "$RUNNER_TEMP/bulk.tar.gz" "$RUNNER_TEMP/restore.log" early)"
+          sed -n '/==> The backup.s database in place/,$p' "$RUNNER_TEMP/restore.log"
+          [ "$status" != 0 ]
+          grep -q 'nothing was replaced' "$RUNNER_TEMP/restore.log"
+          grep -q 'the app is running again' "$RUNNER_TEMP/restore.log"
+          if grep -q 'taken it in all the same' "$RUNNER_TEMP/restore.log"; then echo "a load that was cut short was committed"; exit 1; fi
+          [ -z "$(./mp psql -Atc "select to_regclass('public.ci_bulk')")" ]
+          as_before
+          rm mp-backup-mp-*-before-restore.tar.gz "$RUNNER_TEMP/bulk.tar.gz" "$RUNNER_TEMP/small.tar.gz"
+
+      # A database next to another APP_KEY cannot read what it holds encrypted: refused, with
+      # nothing changed, unless the backup's keys are asked for too. Then the keys are swapped
+      # only once the backup's database is in, and when the app does not come up on them
+      # (here: a backup whose database does not migrate) the install is put back as it was,
+      # running, with its own keys. This install is first made into another one that works: its
+      # own key, its own database password, a secret of its own.
+      - name: ./mp restore next to another key
+        run: |
+          archive="$RUNNER_TEMP/mp.tar.gz"
+          cksum < api/.env > "$RUNNER_TEMP/first.sum"
+          # the backup the app cannot come up on: its first migration would run again, on tables that exist
+          row="$(./mp psql -Atc "select id, migration, batch from migrations where migration like '%create_users_table'")"
+          IFS='|' read -r id name batch <<< "$row"
+          ./mp psql -c "delete from migrations where id = $id"
+          ./mp backup "$RUNNER_TEMP/unmigratable.tar.gz"
+          ./mp psql -c "insert into migrations (id, migration, batch) values ($id, '$name', $batch)"
+
+          other="base64:$(openssl rand -base64 32)"
+          sed -i "s|^APP_KEY=.*|APP_KEY=$other|; s|^DB_PASSWORD=.*|DB_PASSWORD=$(openssl rand -hex 24)|" api/.env
+          echo "of the other install" > secrets/ci-other-install
+          cksum < api/.env > "$RUNNER_TEMP/other.sum"
+          ./mp down
+          ./mp compose up -d --wait postgres
+          ./mp db-roles
+          ./mp up
+          ./mp psql -c "update users set name = 'the other install'"
+          .github/ci/crypt.sh encryptString 'sealed by the other install' > "$RUNNER_TEMP/other-sealed.txt"
+          as_before() {
+            [ "$(cksum < api/.env)" = "$(cat "$RUNNER_TEMP/other.sum")" ]
+            grep -qxF "APP_KEY=$other" api/.env
+            test -f secrets/ci-other-install
+            [ -z "$(ls -d secrets/replaced-* .cache/restore.[0-9]* 2> /dev/null)" ]
+            [ "$(./mp psql -Atc 'select name from users')" = 'the other install' ]
+            [ "$(.github/ci/crypt.sh decryptString "$(cat "$RUNNER_TEMP/other-sealed.txt")")" = 'sealed by the other install' ]
+            .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$RUNNER_TEMP/cookies.txt"
+            curl -fsS "$BASE/api/v1/health" | jq -e '.ok and .db and .redis' > /dev/null
+          }
+          as_before
+          # what the first install sealed does not open under the other key
+          if .github/ci/crypt.sh decryptString "$(cat api/storage/app/ci/sealed.txt)" > /dev/null 2>&1; then echo "opened with another key"; exit 1; fi
+
+          if ./mp restore --yes "$archive" 2> "$RUNNER_TEMP/refused.txt"; then echo "restored next to another key"; exit 1; fi
+          cat "$RUNNER_TEMP/refused.txt"
+          grep -q 'different encryption keys' "$RUNNER_TEMP/refused.txt"
+          as_before
+
+          # the failure comes after the keys were swapped, and everything is undone
+          if ./mp restore --yes --keys "$RUNNER_TEMP/unmigratable.tar.gz" > "$RUNNER_TEMP/restore.log" 2>&1; then echo "restored a database that does not migrate"; exit 1; fi
+          sed -n '/==> The backup.s database in place/,$p' "$RUNNER_TEMP/restore.log"
+          grep -q '^==> Keys from the backup' "$RUNNER_TEMP/restore.log"
+          grep -q 'this install was put back as it was' "$RUNNER_TEMP/restore.log"
+          as_before
+          ./mp compose exec -T queue php artisan horizon:status
+          copy="$(ls mp-backup-mp-*-before-restore.tar.gz)"
+          [ "$(stat -c %a "$copy")" = 600 ]
+          rm "$copy"
+
+          # what an earlier restore kept is here as well
+          (umask 077; mkdir secrets/replaced-20200101-000000; echo "of an earlier restore" > secrets/replaced-20200101-000000/api.env)
+          time ./mp restore --yes --keys "$archive" | tee "$RUNNER_TEMP/restore.log"
+          [ "$(cksum < api/.env)" = "$(cat "$RUNNER_TEMP/first.sum")" ]
+          [ "$(./mp psql -Atc 'select name from users')" != 'the other install' ]
+          [ "$(.github/ci/crypt.sh decryptString "$(cat api/storage/app/ci/sealed.txt)")" = 'sealed by the first install' ]
+          .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$RUNNER_TEMP/cookies.txt"
+          # The keys that made way are kept where the other keys are, as private, and the
+          # restore said where; nothing of them is left in a cache.
+          # ... and what the earlier one kept lies beside it, not inside it once more
+          test -s secrets/replaced-20200101-000000/api.env
+          [ -z "$(find secrets/replaced-* -mindepth 1 -name 'replaced-*')" ]
+          rm -r secrets/replaced-20200101-000000
+          kept="$(ls -d secrets/replaced-*)"
+          [ "$(stat -c %a "$kept")" = 700 ]
+          [ "$(stat -c %a "$kept/api.env")" = 600 ]
+          [ "$(stat -c %a "$kept/secrets")" = 700 ]
+          [ "$(stat -c %a "$kept/secrets/postgres-admin.env")" = 600 ]
+          [ "$(cksum < "$kept/api.env")" = "$(cat "$RUNNER_TEMP/other.sum")" ]
+          test -f "$kept/secrets/ci-other-install"
+          [ ! -e secrets/ci-other-install ]
+          grep -qF "$kept/" "$RUNNER_TEMP/restore.log"
+          grep -qF "./mp restore --keys" "$RUNNER_TEMP/restore.log"
+          [ -z "$(ls -d .cache/replaced-* .cache/restore.[0-9]* 2> /dev/null)" ]
+          rm mp-backup-mp-*-before-restore.tar.gz
+
+      - name: What it takes (the README's requirements)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}'
+          docker images --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}'
+          docker system df
+          du -sh api/vendor web/node_modules web/dist .cache 2> /dev/null || true
+
+      - name: The stack's state and logs
+        if: ${{ failure() }}
+        run: |
+          ./mp ps || true
+          ./mp logs || true
+          tail -n 200 api/storage/logs/laravel-*.log 2> /dev/null || true
+
+      - name: ./mp down -v
+        id: down
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          ./mp down -v
+          .github/ci/nothing-left.sh mp
+
+      # The README's "new machine": nothing of the stack is left here, and a fresh clone has
+      # none of the first one's settings, keys or files. The backup is given a server's settings
+      # first (a reverse proxy's network this machine does not have): that is said before
+      # anything is written, and with --local the stack is set up around the backup on this
+      # machine alone. The account signs in with the password it had.
+      - name: ./mp restore in a fresh clone
+        if: ${{ success() }}
+        run: |
+          archive="$RUNNER_TEMP/mp.tar.gz"
+          (umask 077; mkdir "$RUNNER_TEMP/served")
+          tar -xpzf "$archive" -C "$RUNNER_TEMP/served"
+          sed -i 's|^MP_URL=.*|MP_URL=https://app.example.com|; s|^MP_PROXY_NETWORK=.*|MP_PROXY_NETWORK=ci-proxy-not-here|; s|^MP_TRUSTED_PROXY=.*|MP_TRUSTED_PROXY=172.30.0.0/16|; s|^MP_COMPOSE_FILES=.*|MP_COMPOSE_FILES=compose.proxy.yaml|' "$RUNNER_TEMP/served/mp.env"
+          grep -qx 'MP_PROXY_NETWORK=ci-proxy-not-here' "$RUNNER_TEMP/served/mp.env"
+          # ... and a machine with more CPUs than this one, which built web/ with its own Node
+          sed -i 's|^MP_AGENT_CPUS=.*|MP_AGENT_CPUS=64|; s|^MP_NODE=.*|MP_NODE=host|' "$RUNNER_TEMP/served/mp.env"
+          grep -qx 'MP_AGENT_CPUS=64' "$RUNNER_TEMP/served/mp.env"
+          grep -qx 'MP_NODE=host' "$RUNNER_TEMP/served/mp.env"
+          tar -czf "$RUNNER_TEMP/served.tar.gz" -C "$RUNNER_TEMP/served" mp-backup/info mp-backup/migrations mp-backup/db.dump mp.env api/.env secrets api/storage/app
+          rm -rf "$RUNNER_TEMP/served"
+
+          git clone -q "$GITHUB_WORKSPACE" "$RUNNER_TEMP/moved"
+          cd "$RUNNER_TEMP/moved"
+          nothing_here() { [ ! -e mp.env ] && [ ! -e api/.env ] && [ ! -e secrets ]; }
+          nothing_here
+          # a folder of the app's files that this machine keeps elsewhere, behind a link made
+          # before the restore
+          mkdir api/storage/ci-elsewhere
+          ln -s ../ci-elsewhere api/storage/app/ci
+          if ./mp restore --yes "$RUNNER_TEMP/served.tar.gz" 2> "$RUNNER_TEMP/refused.txt"; then echo "restored a server's settings where they cannot work"; exit 1; fi
+          cat "$RUNNER_TEMP/refused.txt"
+          grep -q 'nothing was written' "$RUNNER_TEMP/refused.txt"
+          grep -q 'MP_PROXY_NETWORK is ci-proxy-not-here' "$RUNNER_TEMP/refused.txt"
+          grep -q -- '--local' "$RUNNER_TEMP/refused.txt"
+          nothing_here
+
+          time ./mp restore --yes --local "$RUNNER_TEMP/served.tar.gz"
+          for line in MP_NAME=mp "MP_URL=$BASE" MP_BIND=127.0.0.1 MP_PROXY_NETWORK= MP_TRUSTED_PROXY= MP_COMPOSE_FILES= MP_NODE=container; do
+            grep -qxF "$line" mp.env
+          done
+          grep -qxE 'MP_AGENT_CPUS=[12]' mp.env
+          [ "$(./mp psql -Atc 'select email from users')" = "$EMAIL" ]
+          cmp api/.env "$GITHUB_WORKSPACE/api/.env"
+          [ "$(stat -c %a secrets)" = 700 ]
+          [ "$(stat -c %a secrets/ai-agent-hmac.key)" = 644 ]
+          [ "$(.github/ci/crypt.sh decryptString "$(cat api/storage/app/ci/sealed.txt)")" = 'sealed by the first install' ]
+          # the backup's files went where the link leads, not one folder too deep
+          [ -L api/storage/app/ci ]
+          test -s api/storage/ci-elsewhere/sealed.txt
+          [ ! -e api/storage/ci-elsewhere/ci ]
+          .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$RUNNER_TEMP/cookies.txt"
+          curl -fsS "$BASE/api/v1/health" | jq -e '.ok and .db and .redis' > /dev/null
+          ./mp compose exec -T queue php artisan horizon:status
+          # nothing was here to keep before it
+          [ -z "$(ls mp-backup-mp-* 2> /dev/null)" ]
+
+      - name: The moved stack's state and logs
+        if: ${{ failure() && steps.down.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/moved
+        run: |
+          ./mp ps || true
+          ./mp logs || true
+          tail -n 200 api/storage/logs/laravel-*.log 2> /dev/null || true
+
+      - name: ./mp down -v in the fresh clone
+        if: ${{ !cancelled() && steps.down.outcome == 'success' }}
+        run: |
+          cd "$RUNNER_TEMP/moved"
+          if [ -f mp.env ]; then ./mp down -v; fi
+          .github/ci/nothing-left.sh mp
+
+  # The browser check: a phone-sized Chromium signs a throwaway account in, replaces its
+  # temporary password, turns two-step verification on and off and changes the language and
+  # the time zone in Podešavanja, against a stack set up the way the README says. Then that
+  # stack is backed up, removed, and brought back in a fresh clone by ./mp restore alone.
+  e2e:
+    name: Browser check (./mp e2e), then a move to a fresh clone
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: npm's download cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/npm
+          key: stack-npm-${{ hashFiles('web/package-lock.json') }}
+      # The check signs in a throwaway account of its own and deletes it. The first account of
+      # an install is never deleted, so on an install without one ./mp e2e refuses, and leaves
+      # nothing behind; then the install gets its account, as the README makes it. The food
+      # catalogue is not part of what the check looks at.
+      - name: ./mp setup, without an account
+        id: setup
+        run: time ./mp setup --yes --no-foods
+      - name: ./mp e2e refuses to make the first account a throwaway
+        run: |
+          if ./mp e2e 2> "$RUNNER_TEMP/refused.txt"; then echo "it ran"; exit 1; fi
+          cat "$RUNNER_TEMP/refused.txt"
+          grep -q 'no account yet' "$RUNNER_TEMP/refused.txt"
+          [ "$(./mp psql -Atc 'select count(*) from users')" = 0 ]
+      - name: ./mp setup again, with the account
+        run: time ./mp setup --yes --no-foods --email ci@example.com
+      - name: ./mp e2e
+        run: time ./mp e2e
+      - name: Only the account setup made is left
+        run: '[ "$(./mp psql -Atc "select email from users")" = ci@example.com ]'
+      - name: ./mp backup
+        run: ./mp backup "$RUNNER_TEMP/mp.tar.gz"
+      - name: The stack's state and logs
+        if: ${{ failure() }}
+        run: |
+          ./mp ps || true
+          ./mp logs || true
+          tail -n 200 api/storage/logs/laravel-*.log 2> /dev/null || true
+      - name: ./mp down -v
+        id: down
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          ./mp down -v
+          .github/ci/nothing-left.sh mp
+      # The README's move to a new machine, as it is: a fresh clone, the one command, and the
+      # backup's own settings, which fit this machine (the stack job does the same with a
+      # server's settings, which do not).
+      - name: ./mp restore in a fresh clone
+        if: ${{ success() }}
+        run: |
+          git clone -q "$GITHUB_WORKSPACE" "$RUNNER_TEMP/moved"
+          cd "$RUNNER_TEMP/moved"
+          [ ! -e mp.env ] && [ ! -e api/.env ] && [ ! -e secrets ]
+          time ./mp restore --yes "$RUNNER_TEMP/mp.tar.gz"
+          for setting in MP_NAME MP_URL MP_BIND MP_HTTP_PORT MP_PREVIEW_PORT; do
+            [ "$(grep "^$setting=" mp.env)" = "$(grep "^$setting=" "$GITHUB_WORKSPACE/mp.env")" ]
+          done
+          cmp api/.env "$GITHUB_WORKSPACE/api/.env"
+          [ "$(./mp psql -Atc 'select email from users')" = ci@example.com ]
+          .github/ci/sign-in.sh http://localhost:8095 ci@example.com secrets/first-password.txt "$RUNNER_TEMP/cookies.txt"
+          curl -fsS http://localhost:8095/api/v1/health | jq -e '.ok and .db and .redis' > /dev/null
+          ./mp compose exec -T queue php artisan horizon:status
+      - name: The moved stack's state and logs
+        if: ${{ failure() && steps.down.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/moved
+        run: |
+          ./mp ps || true
+          ./mp logs || true
+          tail -n 200 api/storage/logs/laravel-*.log 2> /dev/null || true
+      - name: ./mp down -v in the fresh clone
+        if: ${{ !cancelled() && steps.down.outcome == 'success' }}
+        run: |
+          cd "$RUNNER_TEMP/moved"
+          if [ -f mp.env ]; then ./mp down -v; fi
+          .github/ci/nothing-left.sh mp

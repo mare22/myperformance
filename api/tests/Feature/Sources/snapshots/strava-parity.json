@@ -1,0 +1,1459 @@
+{
+    "activities": [
+        {
+            "strava_id": 101,
+            "source": "strava",
+            "name": "Synthetic Run 101",
+            "description": null,
+            "sport_type": "Run",
+            "workout_type": null,
+            "start_utc": "2026-11-11 06:30:00+00",
+            "start_local": "2026-11-11 07:30:00",
+            "local_date": "2026-11-11",
+            "timezone": "Europe/Belgrade",
+            "utc_offset_s": 3600,
+            "distance_m": 8000.0,
+            "moving_time_s": 2700,
+            "elapsed_time_s": 2800,
+            "elevation_gain_m": 40.0,
+            "elevation_loss_m": null,
+            "elev_high_m": 120.0,
+            "elev_low_m": 80.0,
+            "avg_speed_mps": 2.96,
+            "max_speed_mps": 4.1,
+            "avg_hr": 142.0,
+            "max_hr": 165.0,
+            "has_heartrate": true,
+            "avg_cadence": null,
+            "avg_watts": null,
+            "weighted_avg_watts": null,
+            "device_watts": null,
+            "kilojoules": null,
+            "calories": 520.0,
+            "suffer_score": null,
+            "perceived_exertion": null,
+            "has_gps": false,
+            "trainer": false,
+            "commute": false,
+            "manual": false,
+            "is_private": false,
+            "visibility": null,
+            "device_name": null,
+            "external_id": null,
+            "upload_id": null,
+            "pr_count": null,
+            "achievement_count": null,
+            "summary_polyline": null,
+            "raw_path": "activities/101.json",
+            "raw_sha256": "84fbbe05762d4ffbaf91a8e1fefbac35c23cc36427ebb3e86d7c73e26d8ccf90",
+            "summary_synced_at": "2026-12-21 10:05:00+00",
+            "detail_synced_at": "2026-12-21 10:17:00+00",
+            "streams_synced_at": "2026-12-21 10:17:00+00",
+            "streams_available": true,
+            "derived_at": null,
+            "deleted_at": "2026-12-21 11:02:00+00",
+            "edited_name": null,
+            "edited_distance_m": null,
+            "edited_elevation_gain_m": null,
+            "edited_at": null,
+            "garmin_activity_id": null
+        },
+        {
+            "strava_id": 102,
+            "source": "strava",
+            "name": "Renamed on Strava",
+            "description": null,
+            "sport_type": "TrailRun",
+            "workout_type": null,
+            "start_utc": "2026-12-18 06:30:00+00",
+            "start_local": "2026-12-18 07:30:00",
+            "local_date": "2026-12-18",
+            "timezone": "Europe/Belgrade",
+            "utc_offset_s": 3600,
+            "distance_m": 8000.0,
+            "moving_time_s": 2700,
+            "elapsed_time_s": 2800,
+            "elevation_gain_m": 40.0,
+            "elevation_loss_m": null,
+            "elev_high_m": 120.0,
+            "elev_low_m": 80.0,
+            "avg_speed_mps": 2.96,
+            "max_speed_mps": 4.1,
+            "avg_hr": 142.0,
+            "max_hr": 165.0,
+            "has_heartrate": true,
+            "avg_cadence": null,
+            "avg_watts": null,
+            "weighted_avg_watts": null,
+            "device_watts": null,
+            "kilojoules": null,
+            "calories": 520.0,
+            "suffer_score": null,
+            "perceived_exertion": null,
+            "has_gps": false,
+            "trainer": false,
+            "commute": false,
+            "manual": false,
+            "is_private": false,
+            "visibility": null,
+            "device_name": null,
+            "external_id": "garmin_ping_555",
+            "upload_id": null,
+            "pr_count": null,
+            "achievement_count": null,
+            "summary_polyline": null,
+            "raw_path": "activities/102.json",
+            "raw_sha256": "32869c561526e7f00d6b2c97846ce69f51d3e04deed2b2d297352422a2c725f6",
+            "summary_synced_at": "2026-12-21 13:20:00+00",
+            "detail_synced_at": "2026-12-21 11:02:00+00",
+            "streams_synced_at": "2026-12-21 10:05:00+00",
+            "streams_available": true,
+            "derived_at": null,
+            "deleted_at": null,
+            "edited_name": null,
+            "edited_distance_m": null,
+            "edited_elevation_gain_m": null,
+            "edited_at": null,
+            "garmin_activity_id": null
+        },
+        {
+            "strava_id": 103,
+            "source": "strava",
+            "name": "Synthetic WeightTraining 103",
+            "description": null,
+            "sport_type": "WeightTraining",
+            "workout_type": null,
+            "start_utc": "2026-12-19 06:30:00+00",
+            "start_local": "2026-12-19 07:30:00",
+            "local_date": "2026-12-19",
+            "timezone": "Europe/Belgrade",
+            "utc_offset_s": 3600,
+            "distance_m": null,
+            "moving_time_s": 2700,
+            "elapsed_time_s": 2800,
+            "elevation_gain_m": 40.0,
+            "elevation_loss_m": null,
+            "elev_high_m": 120.0,
+            "elev_low_m": 80.0,
+            "avg_speed_mps": null,
+            "max_speed_mps": null,
+            "avg_hr": 142.0,
+            "max_hr": 165.0,
+            "has_heartrate": true,
+            "avg_cadence": null,
+            "avg_watts": null,
+            "weighted_avg_watts": null,
+            "device_watts": null,
+            "kilojoules": null,
+            "calories": 520.0,
+            "suffer_score": null,
+            "perceived_exertion": null,
+            "has_gps": false,
+            "trainer": false,
+            "commute": false,
+            "manual": false,
+            "is_private": false,
+            "visibility": null,
+            "device_name": null,
+            "external_id": null,
+            "upload_id": null,
+            "pr_count": null,
+            "achievement_count": null,
+            "summary_polyline": null,
+            "raw_path": "activities/103.json",
+            "raw_sha256": "25a6e25c4e52ca916aef230a8c62da9d3fdbd01f697b42c495e71207f4201573",
+            "summary_synced_at": "2026-12-21 11:02:00+00",
+            "detail_synced_at": "2026-12-21 10:05:00+00",
+            "streams_synced_at": "2026-12-21 10:05:00+00",
+            "streams_available": true,
+            "derived_at": null,
+            "deleted_at": "2026-12-21 11:17:00+00",
+            "edited_name": null,
+            "edited_distance_m": null,
+            "edited_elevation_gain_m": null,
+            "edited_at": null,
+            "garmin_activity_id": null
+        },
+        {
+            "strava_id": 104,
+            "source": "strava",
+            "name": "Synthetic Run 104",
+            "description": null,
+            "sport_type": "Run",
+            "workout_type": null,
+            "start_utc": "2026-12-21 06:30:00+00",
+            "start_local": "2026-12-21 07:30:00",
+            "local_date": "2026-12-21",
+            "timezone": "Europe/Belgrade",
+            "utc_offset_s": 3600,
+            "distance_m": 8000.0,
+            "moving_time_s": 2700,
+            "elapsed_time_s": 2800,
+            "elevation_gain_m": 40.0,
+            "elevation_loss_m": null,
+            "elev_high_m": 120.0,
+            "elev_low_m": 80.0,
+            "avg_speed_mps": 2.96,
+            "max_speed_mps": 4.1,
+            "avg_hr": 142.0,
+            "max_hr": 165.0,
+            "has_heartrate": true,
+            "avg_cadence": null,
+            "avg_watts": null,
+            "weighted_avg_watts": null,
+            "device_watts": null,
+            "kilojoules": null,
+            "calories": 520.0,
+            "suffer_score": null,
+            "perceived_exertion": null,
+            "has_gps": false,
+            "trainer": false,
+            "commute": false,
+            "manual": false,
+            "is_private": false,
+            "visibility": null,
+            "device_name": null,
+            "external_id": null,
+            "upload_id": null,
+            "pr_count": null,
+            "achievement_count": null,
+            "summary_polyline": null,
+            "raw_path": "activities/104.json",
+            "raw_sha256": "471a366b011091031e1259af923db5adbe04da8e00fe8837b1c07594777925f8",
+            "summary_synced_at": "2026-12-21 13:20:00+00",
+            "detail_synced_at": "2026-12-21 11:02:00+00",
+            "streams_synced_at": "2026-12-21 11:02:00+00",
+            "streams_available": true,
+            "derived_at": null,
+            "deleted_at": null,
+            "edited_name": null,
+            "edited_distance_m": null,
+            "edited_elevation_gain_m": null,
+            "edited_at": null,
+            "garmin_activity_id": null
+        },
+        {
+            "strava_id": 105,
+            "source": "strava",
+            "name": "Synthetic Ride 105",
+            "description": null,
+            "sport_type": "Ride",
+            "workout_type": null,
+            "start_utc": "2026-12-20 06:30:00+00",
+            "start_local": "2026-12-20 07:30:00",
+            "local_date": "2026-12-20",
+            "timezone": "Europe/Belgrade",
+            "utc_offset_s": 3600,
+            "distance_m": 8000.0,
+            "moving_time_s": 2700,
+            "elapsed_time_s": 2800,
+            "elevation_gain_m": 40.0,
+            "elevation_loss_m": null,
+            "elev_high_m": 120.0,
+            "elev_low_m": 80.0,
+            "avg_speed_mps": 2.96,
+            "max_speed_mps": 4.1,
+            "avg_hr": 142.0,
+            "max_hr": 165.0,
+            "has_heartrate": true,
+            "avg_cadence": null,
+            "avg_watts": null,
+            "weighted_avg_watts": null,
+            "device_watts": null,
+            "kilojoules": null,
+            "calories": 520.0,
+            "suffer_score": null,
+            "perceived_exertion": null,
+            "has_gps": false,
+            "trainer": false,
+            "commute": false,
+            "manual": true,
+            "is_private": false,
+            "visibility": null,
+            "device_name": null,
+            "external_id": null,
+            "upload_id": null,
+            "pr_count": null,
+            "achievement_count": null,
+            "summary_polyline": null,
+            "raw_path": "activities/105.json",
+            "raw_sha256": "549aa91d60eee975f8f9a7a76aafcd1c24e564f14ccf30a90a27bc2779f61114",
+            "summary_synced_at": "2026-12-21 13:20:00+00",
+            "detail_synced_at": "2026-12-21 10:05:00+00",
+            "streams_synced_at": null,
+            "streams_available": null,
+            "derived_at": null,
+            "deleted_at": null,
+            "edited_name": null,
+            "edited_distance_m": null,
+            "edited_elevation_gain_m": null,
+            "edited_at": null,
+            "garmin_activity_id": null
+        },
+        {
+            "strava_id": 106,
+            "source": "strava",
+            "name": "Synthetic Walk 106",
+            "description": null,
+            "sport_type": "Walk",
+            "workout_type": null,
+            "start_utc": "2026-12-21 06:30:00+00",
+            "start_local": "2026-12-21 07:30:00",
+            "local_date": "2026-12-21",
+            "timezone": "Europe/Belgrade",
+            "utc_offset_s": 3600,
+            "distance_m": 8000.0,
+            "moving_time_s": 2700,
+            "elapsed_time_s": 2800,
+            "elevation_gain_m": 40.0,
+            "elevation_loss_m": null,
+            "elev_high_m": 120.0,
+            "elev_low_m": 80.0,
+            "avg_speed_mps": 2.96,
+            "max_speed_mps": 4.1,
+            "avg_hr": 142.0,
+            "max_hr": 165.0,
+            "has_heartrate": true,
+            "avg_cadence": null,
+            "avg_watts": null,
+            "weighted_avg_watts": null,
+            "device_watts": null,
+            "kilojoules": null,
+            "calories": 520.0,
+            "suffer_score": null,
+            "perceived_exertion": null,
+            "has_gps": false,
+            "trainer": false,
+            "commute": false,
+            "manual": false,
+            "is_private": false,
+            "visibility": null,
+            "device_name": null,
+            "external_id": null,
+            "upload_id": null,
+            "pr_count": null,
+            "achievement_count": null,
+            "summary_polyline": null,
+            "raw_path": "activities/106.json",
+            "raw_sha256": "3896906290de858b07c918170f36686918611778a20e733edf74aaf8e33d9f30",
+            "summary_synced_at": "2026-12-21 13:20:00+00",
+            "detail_synced_at": "2026-12-21 12:17:00+00",
+            "streams_synced_at": "2026-12-21 12:17:00+00",
+            "streams_available": true,
+            "derived_at": null,
+            "deleted_at": null,
+            "edited_name": null,
+            "edited_distance_m": null,
+            "edited_elevation_gain_m": null,
+            "edited_at": null,
+            "garmin_activity_id": null
+        }
+    ],
+    "children": {
+        "laps": [
+            {
+                "activity_strava_id": 101,
+                "lap_index": 1,
+                "strava_lap_id": 1011,
+                "name": null,
+                "split": null,
+                "start_local": null,
+                "distance_m": 8000.0,
+                "elapsed_time_s": 2800,
+                "moving_time_s": 2700,
+                "avg_speed_mps": 2.96,
+                "max_speed_mps": null,
+                "avg_hr": 142.0,
+                "max_hr": null,
+                "avg_cadence": null,
+                "avg_watts": null,
+                "elevation_gain_m": null,
+                "start_index": null,
+                "end_index": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 102,
+                "lap_index": 1,
+                "strava_lap_id": 1021,
+                "name": null,
+                "split": null,
+                "start_local": null,
+                "distance_m": 8000.0,
+                "elapsed_time_s": 2800,
+                "moving_time_s": 2700,
+                "avg_speed_mps": 2.96,
+                "max_speed_mps": null,
+                "avg_hr": 142.0,
+                "max_hr": null,
+                "avg_cadence": null,
+                "avg_watts": null,
+                "elevation_gain_m": null,
+                "start_index": null,
+                "end_index": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 103,
+                "lap_index": 1,
+                "strava_lap_id": 1031,
+                "name": null,
+                "split": null,
+                "start_local": null,
+                "distance_m": 8000.0,
+                "elapsed_time_s": 2800,
+                "moving_time_s": 2700,
+                "avg_speed_mps": null,
+                "max_speed_mps": null,
+                "avg_hr": 142.0,
+                "max_hr": null,
+                "avg_cadence": null,
+                "avg_watts": null,
+                "elevation_gain_m": null,
+                "start_index": null,
+                "end_index": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 104,
+                "lap_index": 1,
+                "strava_lap_id": 1041,
+                "name": null,
+                "split": null,
+                "start_local": null,
+                "distance_m": 8000.0,
+                "elapsed_time_s": 2800,
+                "moving_time_s": 2700,
+                "avg_speed_mps": 2.96,
+                "max_speed_mps": null,
+                "avg_hr": 142.0,
+                "max_hr": null,
+                "avg_cadence": null,
+                "avg_watts": null,
+                "elevation_gain_m": null,
+                "start_index": null,
+                "end_index": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 105,
+                "lap_index": 1,
+                "strava_lap_id": 1051,
+                "name": null,
+                "split": null,
+                "start_local": null,
+                "distance_m": 8000.0,
+                "elapsed_time_s": 2800,
+                "moving_time_s": 2700,
+                "avg_speed_mps": 2.96,
+                "max_speed_mps": null,
+                "avg_hr": 142.0,
+                "max_hr": null,
+                "avg_cadence": null,
+                "avg_watts": null,
+                "elevation_gain_m": null,
+                "start_index": null,
+                "end_index": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 106,
+                "lap_index": 1,
+                "strava_lap_id": 1061,
+                "name": null,
+                "split": null,
+                "start_local": null,
+                "distance_m": 8000.0,
+                "elapsed_time_s": 2800,
+                "moving_time_s": 2700,
+                "avg_speed_mps": 2.96,
+                "max_speed_mps": null,
+                "avg_hr": 142.0,
+                "max_hr": null,
+                "avg_cadence": null,
+                "avg_watts": null,
+                "elevation_gain_m": null,
+                "start_index": null,
+                "end_index": null,
+                "pace_zone": null
+            }
+        ],
+        "splits": [
+            {
+                "activity_strava_id": 101,
+                "split_index": 1,
+                "distance_m": 1000.0,
+                "elapsed_time_s": 340,
+                "moving_time_s": 338,
+                "elevation_difference_m": null,
+                "avg_speed_mps": 2.96,
+                "avg_gap_speed_mps": null,
+                "avg_hr": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 102,
+                "split_index": 1,
+                "distance_m": 1000.0,
+                "elapsed_time_s": 340,
+                "moving_time_s": 338,
+                "elevation_difference_m": null,
+                "avg_speed_mps": 2.96,
+                "avg_gap_speed_mps": null,
+                "avg_hr": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 103,
+                "split_index": 1,
+                "distance_m": 1000.0,
+                "elapsed_time_s": 340,
+                "moving_time_s": 338,
+                "elevation_difference_m": null,
+                "avg_speed_mps": 2.96,
+                "avg_gap_speed_mps": null,
+                "avg_hr": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 104,
+                "split_index": 1,
+                "distance_m": 1000.0,
+                "elapsed_time_s": 340,
+                "moving_time_s": 338,
+                "elevation_difference_m": null,
+                "avg_speed_mps": 2.96,
+                "avg_gap_speed_mps": null,
+                "avg_hr": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 105,
+                "split_index": 1,
+                "distance_m": 1000.0,
+                "elapsed_time_s": 340,
+                "moving_time_s": 338,
+                "elevation_difference_m": null,
+                "avg_speed_mps": 2.96,
+                "avg_gap_speed_mps": null,
+                "avg_hr": null,
+                "pace_zone": null
+            },
+            {
+                "activity_strava_id": 106,
+                "split_index": 1,
+                "distance_m": 1000.0,
+                "elapsed_time_s": 340,
+                "moving_time_s": 338,
+                "elevation_difference_m": null,
+                "avg_speed_mps": 2.96,
+                "avg_gap_speed_mps": null,
+                "avg_hr": null,
+                "pace_zone": null
+            }
+        ],
+        "best_efforts": []
+    },
+    "streams": [
+        {
+            "activity_strava_id": 101,
+            "path": "streams/101.json.gz",
+            "keys": "[\"altitude\", \"distance\", \"heartrate\", \"moving\", \"time\", \"velocity_smooth\"]",
+            "sample_count": 60,
+            "is_empty": false,
+            "bytes": 626,
+            "sha256": "9fc102693c22e0792a99e27b686614f0fb47cd49e9b5ac89107c57d18cef50f5",
+            "fetched_at": "2026-12-21 10:17:00+00"
+        },
+        {
+            "activity_strava_id": 102,
+            "path": "streams/102.json.gz",
+            "keys": "[\"altitude\", \"distance\", \"heartrate\", \"moving\", \"time\", \"velocity_smooth\"]",
+            "sample_count": 60,
+            "is_empty": false,
+            "bytes": 626,
+            "sha256": "82b962d37a1d007d934be3d04c7e5d9675776652baffb08bc30986f2a6e86b63",
+            "fetched_at": "2026-12-21 10:05:00+00"
+        },
+        {
+            "activity_strava_id": 103,
+            "path": "streams/103.json.gz",
+            "keys": "[\"altitude\", \"distance\", \"heartrate\", \"moving\", \"time\", \"velocity_smooth\"]",
+            "sample_count": 60,
+            "is_empty": false,
+            "bytes": 626,
+            "sha256": "82b962d37a1d007d934be3d04c7e5d9675776652baffb08bc30986f2a6e86b63",
+            "fetched_at": "2026-12-21 10:05:00+00"
+        },
+        {
+            "activity_strava_id": 104,
+            "path": "streams/104.json.gz",
+            "keys": "[\"altitude\", \"distance\", \"heartrate\", \"moving\", \"time\", \"velocity_smooth\"]",
+            "sample_count": 60,
+            "is_empty": false,
+            "bytes": 626,
+            "sha256": "def09038c71757214e6561f2be758dd360d2d3be9174c31d3688cffc404a8481",
+            "fetched_at": "2026-12-21 11:02:00+00"
+        },
+        {
+            "activity_strava_id": 106,
+            "path": "streams/106.json.gz",
+            "keys": "[\"altitude\", \"distance\", \"heartrate\", \"moving\", \"time\", \"velocity_smooth\"]",
+            "sample_count": 60,
+            "is_empty": false,
+            "bytes": 626,
+            "sha256": "aa289ce00bb60ec58b7323c2196392e56f6e3df220ea317d6aa153e6b8d88279",
+            "fetched_at": "2026-12-21 12:17:00+00"
+        }
+    ],
+    "raw_files": {
+        "activities/101.json": "84fbbe05762d4ffbaf91a8e1fefbac35c23cc36427ebb3e86d7c73e26d8ccf90",
+        "activities/102.json": "32869c561526e7f00d6b2c97846ce69f51d3e04deed2b2d297352422a2c725f6",
+        "activities/103.json": "25a6e25c4e52ca916aef230a8c62da9d3fdbd01f697b42c495e71207f4201573",
+        "activities/104.json": "471a366b011091031e1259af923db5adbe04da8e00fe8837b1c07594777925f8",
+        "activities/105.json": "549aa91d60eee975f8f9a7a76aafcd1c24e564f14ccf30a90a27bc2779f61114",
+        "activities/106.json": "3896906290de858b07c918170f36686918611778a20e733edf74aaf8e33d9f30",
+        "streams/101.json.gz": "9fc102693c22e0792a99e27b686614f0fb47cd49e9b5ac89107c57d18cef50f5",
+        "streams/102.json.gz": "82b962d37a1d007d934be3d04c7e5d9675776652baffb08bc30986f2a6e86b63",
+        "streams/103.json.gz": "82b962d37a1d007d934be3d04c7e5d9675776652baffb08bc30986f2a6e86b63",
+        "streams/104.json.gz": "def09038c71757214e6561f2be758dd360d2d3be9174c31d3688cffc404a8481",
+        "streams/106.json.gz": "aa289ce00bb60ec58b7323c2196392e56f6e3df220ea317d6aa153e6b8d88279"
+    },
+    "sync_runs": [
+        {
+            "source": "strava",
+            "mode": "connect",
+            "status": "ok",
+            "started_at": "2026-12-21 10:05:00+00",
+            "finished_at": "2026-12-21 10:05:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 3,
+                        "limit": 2000,
+                        "read_used": 3,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 3,
+                        "limit": 200,
+                        "read_used": 3,
+                        "read_limit": 100
+                    },
+                    "unmetered": 2,
+                    "blocked_until": null,
+                    "daily_remaining": 997,
+                    "short_remaining": 97
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "activities": {
+                                "created": 4,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 2,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            },
+                            "splits": {
+                                "created": 2,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 2,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "activity_streams": {
+                                "created": 2,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "streams",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 0,
+                "details": 2,
+                "streams": 2,
+                "summaries": 4,
+                "derive_jobs": 5,
+                "rows_changed": 12,
+                "pending_details": 2,
+                "pending_streams": 1
+            },
+            "requests": 5,
+            "note": null
+        },
+        {
+            "source": "strava",
+            "mode": "backfill",
+            "status": "ok",
+            "started_at": "2026-12-21 10:17:00+00",
+            "finished_at": "2026-12-21 10:17:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 6,
+                        "limit": 2000,
+                        "read_used": 6,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 6,
+                        "limit": 200,
+                        "read_used": 6,
+                        "read_limit": 100
+                    },
+                    "unmetered": 1,
+                    "blocked_until": null,
+                    "daily_remaining": 994,
+                    "short_remaining": 94
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 2
+                            },
+                            "splits": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 2
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 3,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 2,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            },
+                            "splits": {
+                                "created": 2,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 2,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "activity_streams": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "streams",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 0,
+                "details": 2,
+                "streams": 1,
+                "summaries": 3,
+                "derive_jobs": 5,
+                "rows_changed": 10,
+                "pending_details": 0,
+                "pending_streams": 0
+            },
+            "requests": 4,
+            "note": null
+        },
+        {
+            "source": "strava",
+            "mode": "manual",
+            "status": "ok",
+            "started_at": "2026-12-21 10:32:00+00",
+            "finished_at": "2026-12-21 10:32:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 7,
+                        "limit": 2000,
+                        "read_used": 7,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 7,
+                        "limit": 200,
+                        "read_used": 7,
+                        "read_limit": 100
+                    },
+                    "unmetered": 0,
+                    "blocked_until": null,
+                    "daily_remaining": 993,
+                    "short_remaining": 93
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "splits": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 3,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 0,
+                "details": 0,
+                "streams": 0,
+                "summaries": 3,
+                "derive_jobs": 5,
+                "rows_changed": 3,
+                "pending_details": 0,
+                "pending_streams": 0
+            },
+            "requests": 1,
+            "note": null
+        },
+        {
+            "source": "strava",
+            "mode": "webhook",
+            "status": "ok",
+            "started_at": "2026-12-21 11:02:00+00",
+            "finished_at": "2026-12-21 11:02:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 10,
+                        "limit": 2000,
+                        "read_used": 10,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 10,
+                        "limit": 200,
+                        "read_used": 10,
+                        "read_limit": 100
+                    },
+                    "unmetered": 1,
+                    "blocked_until": null,
+                    "daily_remaining": 990,
+                    "short_remaining": 90
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "splits": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "activities": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 3,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 1
+                            },
+                            "splits": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 1
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 2,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "activity_streams": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "streams",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 0,
+                "details": 2,
+                "streams": 1,
+                "summaries": 4,
+                "derive_jobs": 6,
+                "rows_changed": 9,
+                "pending_details": 0,
+                "pending_streams": 0
+            },
+            "requests": 4,
+            "note": null
+        },
+        {
+            "source": "strava",
+            "mode": "manual",
+            "status": "ok",
+            "started_at": "2026-12-21 11:17:00+00",
+            "finished_at": "2026-12-21 11:17:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 12,
+                        "limit": 2000,
+                        "read_used": 12,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 12,
+                        "limit": 200,
+                        "read_used": 12,
+                        "read_limit": 100
+                    },
+                    "unmetered": 0,
+                    "blocked_until": null,
+                    "daily_remaining": 988,
+                    "short_remaining": 88
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "splits": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 3,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 1,
+                "details": 0,
+                "streams": 0,
+                "summaries": 3,
+                "derive_jobs": 4,
+                "rows_changed": 4,
+                "pending_details": 0,
+                "pending_streams": 0
+            },
+            "requests": 1,
+            "note": null
+        },
+        {
+            "source": "strava",
+            "mode": "manual",
+            "status": "partial",
+            "started_at": "2026-12-21 12:02:00+00",
+            "finished_at": "2026-12-21 12:02:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 1,
+                        "limit": 2000,
+                        "read_used": 1,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 100,
+                        "limit": 200,
+                        "read_used": 100,
+                        "read_limit": 100
+                    },
+                    "unmetered": 0,
+                    "blocked_until": null,
+                    "daily_remaining": 999,
+                    "short_remaining": 0
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "splits": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "activities": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 3,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 0,
+                "details": 0,
+                "streams": 0,
+                "summaries": 4,
+                "derive_jobs": 5,
+                "rows_changed": 4,
+                "pending_details": 1,
+                "pending_streams": 1
+            },
+            "requests": 1,
+            "note": "rate_limited (short) until 2026-12-21T12:15:01+00:00"
+        },
+        {
+            "source": "strava",
+            "mode": "manual",
+            "status": "ok",
+            "started_at": "2026-12-21 12:17:00+00",
+            "finished_at": "2026-12-21 12:17:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 2,
+                        "limit": 2000,
+                        "read_used": 2,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 2,
+                        "limit": 200,
+                        "read_used": 2,
+                        "read_limit": 100
+                    },
+                    "unmetered": 1,
+                    "blocked_until": null,
+                    "daily_remaining": 998,
+                    "short_remaining": 98
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "splits": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 3
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 4,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            },
+                            "splits": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 1,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    },
+                    {
+                        "error": null,
+                        "counts": {
+                            "activity_streams": {
+                                "created": 1,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "streams",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 0,
+                "details": 1,
+                "streams": 1,
+                "summaries": 4,
+                "derive_jobs": 5,
+                "rows_changed": 8,
+                "pending_details": 0,
+                "pending_streams": 0
+            },
+            "requests": 4,
+            "note": null
+        },
+        {
+            "source": "strava",
+            "mode": "scheduled",
+            "status": "ok",
+            "started_at": "2026-12-21 13:20:00+00",
+            "finished_at": "2026-12-21 13:20:00+00",
+            "counts": {
+                "budget": {
+                    "daily": {
+                        "used": 3,
+                        "limit": 2000,
+                        "read_used": 3,
+                        "read_limit": 1000
+                    },
+                    "known": true,
+                    "short": {
+                        "used": 3,
+                        "limit": 200,
+                        "read_used": 3,
+                        "read_limit": 100
+                    },
+                    "unmetered": 0,
+                    "blocked_until": null,
+                    "daily_remaining": 997,
+                    "short_remaining": 97
+                },
+                "import": [
+                    {
+                        "error": null,
+                        "counts": {
+                            "laps": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 4
+                            },
+                            "splits": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 0,
+                                "unchanged": 4
+                            },
+                            "activities": {
+                                "created": 0,
+                                "deleted": 0,
+                                "skipped": 0,
+                                "updated": 4,
+                                "unchanged": 0
+                            }
+                        },
+                        "importer": "activities",
+                        "warnings": []
+                    }
+                ],
+                "deleted": 0,
+                "details": 0,
+                "streams": 0,
+                "summaries": 4,
+                "derive_jobs": 5,
+                "rows_changed": 4,
+                "pending_details": 0,
+                "pending_streams": 0
+            },
+            "requests": 1,
+            "note": null
+        }
+    ],
+    "webhook_events": [
+        {
+            "object_type": "activity",
+            "object_id": 104,
+            "aspect_type": "create",
+            "event_time": 1798000001,
+            "outcome": "sync_queued",
+            "processed": true
+        },
+        {
+            "object_type": "activity",
+            "object_id": 102,
+            "aspect_type": "update",
+            "event_time": 1798000002,
+            "outcome": "sync_debounced",
+            "processed": true
+        },
+        {
+            "object_type": "activity",
+            "object_id": 101,
+            "aspect_type": "delete",
+            "event_time": 1798000003,
+            "outcome": "deleted",
+            "processed": true
+        },
+        {
+            "object_type": "athlete",
+            "object_id": 7001,
+            "aspect_type": "update",
+            "event_time": 1798000010,
+            "outcome": "deauthorized",
+            "processed": true
+        }
+    ],
+    "account": {
+        "provider": "strava",
+        "external_account_id": "7001",
+        "scopes": "[\"read\", \"activity:read_all\"]",
+        "connected_at": "2026-12-21 10:05:00+00",
+        "disconnected_at": "2026-12-21 13:40:00+00",
+        "last_synced_at": "2026-12-21 13:20:00+00",
+        "last_error": "deauthorized",
+        "last_error_at": "2026-12-21 13:40:00+00",
+        "has_credential": false,
+        "has_access_token": false
+    },
+    "strava_calls": [
+        "POST /token",
+        "GET /athlete/activities",
+        "GET /activities/105",
+        "GET /activities/103",
+        "GET /activities/103/streams",
+        "GET /activities/102/streams",
+        "GET /athlete/activities",
+        "GET /activities/102",
+        "GET /activities/101",
+        "GET /activities/101/streams",
+        "GET /athlete/activities",
+        "GET /athlete/activities",
+        "GET /activities/104",
+        "GET /activities/102",
+        "GET /activities/104/streams",
+        "GET /activities/101",
+        "GET /athlete/activities",
+        "GET /athlete/activities",
+        "GET /athlete/activities",
+        "POST /token",
+        "GET /athlete/activities",
+        "GET /activities/106",
+        "GET /activities/106/streams",
+        "GET /athlete/activities",
+        "POST /token"
+    ],
+    "strava_token_calls": 3,
+    "strava_deauthorized": 0,
+    "budget": {
+        "short_limit": 200,
+        "short_used": 3,
+        "daily_limit": 2000,
+        "daily_used": 3,
+        "read_short_limit": 100,
+        "read_short_used": 3,
+        "read_daily_limit": 1000,
+        "read_daily_used": 3,
+        "known": true,
+        "unmetered": 0,
+        "window": "2026-12-21 13:15",
+        "day": "2026-12-21",
+        "blocked_until": null,
+        "blocked_window": null
+    },
+    "queued": [
+        [
+            "sync:connect"
+        ],
+        [
+            "sync:backfill",
+            "derive-batch:4"
+        ],
+        [
+            "derive-batch:4"
+        ],
+        [
+            "sync:manual"
+        ],
+        [
+            "webhook-event",
+            "webhook-event",
+            "derive-batch:4"
+        ],
+        [
+            "sync:webhook"
+        ],
+        [
+            "webhook-event",
+            "derive-batch:5"
+        ],
+        [
+            "sync:manual"
+        ],
+        [
+            "sync:manual",
+            "derive-batch:3"
+        ],
+        [
+            "sync:manual",
+            "derive-batch:4"
+        ],
+        [
+            "sync:scheduled",
+            "derive-batch:4"
+        ],
+        [
+            "webhook-event",
+            "derive-batch:4"
+        ]
+    ]
+}

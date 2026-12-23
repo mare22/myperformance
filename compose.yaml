@@ -1,0 +1,578 @@
+# MyPerformance stack. Run it through ./mp, which passes this stack's settings (mp.env: its name,
+# address, ports, the PHP containers' user, the AI worker's subnets) and api/.env to compose;
+# `./mp compose ...` is docker compose with exactly those. Secrets come from api/.env, except the
+# Postgres superuser's: secrets/postgres-admin.env, read by the postgres container only.
+#
+# Names: every container, network and image carries the stack's name (MP_NAME, "mp" unless you
+# chose another: mp-app, mp-nginx, ...), so two stacks on one machine never share one. Inside a
+# stack the services reach each other by fixed names whatever the stack is called: the aliases
+# mp-app, mp-agent, mp-egress, mp-agent-mock and mp-agent-smoke on the stack's own networks, the
+# service name mp-nginx, and postgres, redis and redis-sessions on the data network.
+#
+# Networks: "mp-data" (internal: no way out of the box) holds postgres and both Redis; "mp" is
+# where mp-nginx reaches php-fpm and where the PHP containers reach the internet. Only mp-nginx
+# publishes ports (the site and the previews, on loopback unless MP_BIND says otherwise). The AI
+# worker has three internal networks of its own and no other way out: mp-agent (to mp-nginx: /mcp
+# and the events callback), mp-agent-ctl (Laravel starts and cancels runs) and mp-agent-egress
+# (to mp-egress, the allowlisting proxy; mp-egress alone is on mp-egress, the one network with a
+# route to the internet). Behind a reverse proxy, compose.proxy.yaml adds its network to mp-nginx.
+name: ${MP_NAME}
+
+# Every container: no privilege gain through setuid binaries, a cap on processes, and no Linux
+# capabilities beyond what its entrypoint needs. The PHP ones run as MP_UID:MP_GID (the user
+# that owns this checkout, so the bind-mounted api/ stays theirs) and need none at all.
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+
+# One image for the three PHP containers and composer; `app` builds it (a second build of the
+# same tag at the same time would collide with the first).
+x-php: &php
+  <<: *hardening
+  image: ${MP_NAME}-php:latest
+  restart: unless-stopped
+  networks: [mp, mp-data]
+  cap_drop: [ALL]
+  # What the stack knows and api/.env cannot: the address people open the app at, and the AI
+  # worker's subnet (who may post a run's events). These win over the same names in api/.env.
+  environment:
+    APP_URL: ${MP_URL}
+    MP_AI_CALLBACK_PEERS: ${MP_AGENT_SUBNET}
+
+x-php-depends: &php-depends
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  redis-sessions:
+    condition: service_healthy
+
+# What the stack's nginx is made of and configured from. Its pre-flight (nginx-check, run by
+# ./mp before it starts or reloads the real one) is the same thing on no network.
+x-nginx: &nginx
+  <<: *hardening
+  image: nginx:1.28-alpine
+  # the master binds :80 as root, makes its temp dirs, then runs workers as nginx
+  cap_drop: [ALL]
+  cap_add: [CHOWN, NET_BIND_SERVICE, SETGID, SETUID]
+  pids_limit: 32
+  mem_limit: 64m
+  environment:
+    # only these are substituted in the templates; nginx's own $variables are left alone
+    NGINX_ENVSUBST_FILTER: "^MP_"
+    # the address people open the app at, in the pieces nginx needs (./mp derives them from MP_URL)
+    MP_PUBLIC_ORIGIN: ${MP_PUBLIC_ORIGIN}
+    MP_PUBLIC_NAME: ${MP_PUBLIC_NAME}
+    MP_PUBLIC_HOST: ${MP_PUBLIC_HOST}
+    MP_PUBLIC_PORT: ${MP_PUBLIC_PORT}
+    MP_PUBLIC_HTTPS: ${MP_PUBLIC_HTTPS}
+    # the session cookie's name for that scheme (api/config/session.php)
+    MP_SESSION_COOKIE: ${MP_SESSION_COOKIE}
+    # whose X-Forwarded-For is believed: the reverse proxy in front, or nobody (loopback)
+    MP_TRUSTED_PROXY: ${MP_TRUSTED_PROXY}
+    # who may ask for /mcp and /internal/ai/: the AI worker's network
+    MP_AGENT_SUBNET: ${MP_AGENT_SUBNET}
+    # who may open a preview; empty: this machine, found at start (docker/nginx/entrypoint)
+    MP_PREVIEW_PEERS: ${MP_PREVIEW_PEERS}
+  volumes:
+    - ./docker/nginx/templates:/etc/nginx/templates:ro
+    - ./docker/nginx/snippets:/etc/nginx/snippets:ro
+    # sourced by the image's entrypoint before it fills in the templates (hence the 18)
+    - ./docker/nginx/entrypoint:/docker-entrypoint.d/18-mp:ro
+    - ./web/dist:/var/www/web/dist:ro
+    # the basemap archive, served after Laravel's auth check (X-Accel-Redirect; config/maps.php)
+    - ./api/storage/app/basemap:/var/www/basemap:ro
+    # private builds of web/ (./mp web-preview <name>), served on the preview port only
+    - ./.preview/builds:/var/www/preview:ro
+  # The image's own default server is not there to answer in this one's place: all nginx has is
+  # what its entrypoint renders from the templates, so without them it serves nothing.
+  tmpfs:
+    - /etc/nginx/conf.d
+
+services:
+  app:
+    <<: *php
+    build:
+      context: ./docker/php
+      args:
+        UID: "${MP_UID}"
+        GID: "${MP_GID}"
+    container_name: ${MP_NAME}-app
+    # mp-app: the name mp-nginx sends PHP requests to
+    networks:
+      mp:
+        aliases: [mp-app]
+      mp-data:
+    volumes:
+      - ./api:/var/www/api
+    # No HMAC key here: a run's events are checked with that run's own key, derived from APP_KEY
+    # (RunCallbackKey); only the queue signs requests to the worker. Not on mp-agent-ctl: php-fpm
+    # listens on :9000 here, and the worker must never reach it.
+    # Strava's application credentials and the VAPID key
+    secrets: [mp_strava, mp_vapid]
+    depends_on: *php-depends
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/fpm-ping SCRIPT_FILENAME=/fpm-ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  queue:
+    <<: *php
+    container_name: ${MP_NAME}-queue
+    command: ["php", "artisan", "horizon"]
+    volumes:
+      - ./api:/var/www/api
+    # mp-agent-ctl: Horizon's jobs start and cancel AI runs at mp-agent:8790. Nothing listens in
+    # this container, so the worker can reach nothing here in return.
+    networks: [mp, mp-data, mp-agent-ctl]
+    # signs POST /runs and DELETE /runs/{id}: the production worker's key, and the smoke worker's
+    # own for a throwaway account's runs (AgentClient::keyFileFor)
+    secrets: [mp_agent_hmac, mp_agent_smoke_hmac, mp_strava, mp_vapid]
+    depends_on: *php-depends
+    # The image's stop signal is php-fpm's (SIGQUIT), which Horizon does not hear: it would sit
+    # out the whole grace period and be killed. On SIGTERM it finishes the jobs in hand and exits.
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "php", "artisan", "horizon:status"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  scheduler:
+    <<: *php
+    container_name: ${MP_NAME}-scheduler
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./api:/var/www/api
+    # mp:strava-sync and mp:push-morning check that they are configured before queueing anything
+    secrets: [mp_strava, mp_vapid]
+    depends_on: *php-depends
+    mem_limit: 256m
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'schedule:work' >/dev/null"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  postgres:
+    <<: *hardening
+    image: postgres:16-alpine
+    container_name: ${MP_NAME}-postgres
+    restart: unless-stopped
+    # the entrypoint starts as root, fixes ownership of the data directory, then drops to postgres
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH, FOWNER, SETGID, SETUID]
+    pids_limit: 200
+    # The superuser (POSTGRES_USER, POSTGRES_PASSWORD): this container and its init script only,
+    # never api/.env (the app reads that file). ./mp creates it in secrets/ (mode 600).
+    env_file:
+      - path: ./secrets/postgres-admin.env
+        required: true
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-mp}
+      # The app's own role, not a superuser (docker/postgres/init/01-app-role.sh; on an existing
+      # cluster `./mp db-roles` applies it).
+      MP_APP_DB_USER: ${DB_USERNAME:?DB_USERNAME is not set - run ./mp setup, which writes api/.env}
+      MP_APP_DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set - run ./mp setup, which writes api/.env}
+      MP_TEST_DB: mp_test
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [mp-data]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  # Queue, cache and the rate limiters. Never evicts: a queued job or a limiter count must not
+  # vanish. Sessions live on redis-sessions, so anonymous traffic cannot fill this one.
+  redis:
+    <<: *hardening
+    image: redis:7-alpine
+    container_name: ${MP_NAME}-redis
+    restart: unless-stopped
+    # Never root, and not the image's redis user either (uid 999, which a host account may well
+    # have): uid 65532 is nobody's. A new volume is handed to it by redis-init below (./mp up runs
+    # that first). The entrypoint sees a non-root user and just execs.
+    user: "65532:65532"
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 96mb --maxmemory-policy noeviction"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is not set - run ./mp setup, which writes api/.env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      # nocopy: Docker would give an empty volume back to the image's own user at every start
+      - type: volume
+        source: redisdata
+        target: /data
+        volume:
+          nocopy: true
+    networks: [mp-data]
+    cap_drop: [ALL]
+    pids_limit: 64
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # Sessions only (SESSION_CONNECTION=sessions). allkeys-lru: when full, the least recently used
+  # sessions go (remember-me signs those users in again) instead of every write failing.
+  # Anonymous sessions live 15 min (App\Session\TieredCacheSessionHandler).
+  redis-sessions:
+    <<: *hardening
+    image: redis:7-alpine
+    container_name: ${MP_NAME}-redis-sessions
+    restart: unless-stopped
+    user: "65532:65532"
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 64mb --maxmemory-policy allkeys-lru"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is not set - run ./mp setup, which writes api/.env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - type: volume
+        source: redissessions
+        target: /data
+        volume:
+          nocopy: true
+    networks: [mp-data]
+    cap_drop: [ALL]
+    pids_limit: 64
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # Named mp-nginx (not "nginx"): a service name is a DNS alias on every network the service
+  # joins, and behind a shared reverse proxy (compose.proxy.yaml) that network is other apps' too.
+  # Its configuration is docker/nginx/templates, filled in at start from the MP_* values below
+  # (the image's own envsubst step); `./mp nginx-reload` applies an edit without a restart.
+  mp-nginx:
+    <<: *nginx
+    container_name: ${MP_NAME}-nginx
+    restart: unless-stopped
+    ports:
+      - "${MP_BIND}:${MP_HTTP_PORT}:80"
+      # previews of web/ against the real API, this machine only (./mp web-preview)
+      - "127.0.0.1:${MP_PREVIEW_PORT}:8096"
+    # mp-agent: the AI worker's way to /mcp and /internal/ai/ (gated on its subnet in the template)
+    networks: [mp, mp-agent]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/nginx-health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # The AI worker (agent/). Each run is one confined Claude Code process that is handed the run's
+  # own credential on a pipe, never in an environment, an argument or a file. No code or data
+  # mounted, read-only root, the runs on tmpfs (memory, gone with the run), no capabilities, a uid
+  # no host account has. It reaches
+  # mp-nginx (mp-agent network: /mcp and the callback only), mp-egress (the internet:
+  # api.anthropic.com:443 and nothing else) and is reached by the queue (mp-agent-ctl).
+  # Concurrency: 4 runs, 2 per user (~180 MB each; mem_limit leaves room for long chats).
+  agent:
+    <<: *hardening
+    image: ${MP_NAME}-agent:latest
+    build:
+      context: ./agent
+      target: runtime
+    container_name: ${MP_NAME}-agent
+    restart: unless-stopped
+    user: "65531:65531"
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /runs:size=256m,mode=0700,uid=65531,gid=65531,noexec,nosuid,nodev
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+    environment:
+      MP_AGENT_MODE: production
+      MP_AGENT_EGRESS_PROXY: http://mp-egress:3128
+      MP_AGENT_NO_PROXY: mp-nginx
+      MP_AGENT_CALLBACK_URL: http://mp-nginx
+      MP_AGENT_MCP_URLS: http://mp-nginx/mcp
+      MP_AGENT_CONTROL_PEERS: ${MP_AGENT_CTL_SUBNET}
+      MP_AGENT_MAX_RUNS: "4"
+      MP_AGENT_MAX_RUNS_PER_USER: "2"
+    secrets: [mp_agent_hmac]
+    # mp-agent: the name the queue calls it by
+    networks:
+      mp-agent:
+        aliases: [mp-agent]
+      mp-agent-egress:
+        aliases: [mp-agent]
+      mp-agent-ctl:
+        aliases: [mp-agent]
+    depends_on:
+      egress:
+        condition: service_healthy
+    pids_limit: 256
+    mem_limit: 1280m
+    cpus: ${MP_AGENT_CPUS}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8790/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # The AI worker's only way out: CONNECT tunnels to api.anthropic.com:443 and nothing else, every
+  # other request refused and logged (agent/egress/proxy.mjs).
+  egress:
+    <<: *hardening
+    image: ${MP_NAME}-egress:latest
+    build:
+      context: ./agent
+      target: egress
+    container_name: ${MP_NAME}-egress
+    restart: unless-stopped
+    user: "65530:65530"
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      EGRESS_ALLOW: api.anthropic.com:443
+      EGRESS_PEERS: ${MP_AGENT_EGRESS_SUBNET}
+      EGRESS_PORT: "3128"
+    # mp-egress: the name the worker's proxy setting uses
+    networks:
+      mp-agent-egress:
+        aliases: [mp-egress]
+      mp-egress:
+        aliases: [mp-egress]
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(3128,'127.0.0.1').on('connect',function(){this.end();process.exit(0)}).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # --- Smoke tests of the AI worker (./mp ai-smoke). Profile "smoke": never started by ./mp up.
+  # Neither has any route out: the agent under test talks to a scripted mock of the Messages API,
+  # so no run can reach Anthropic.
+  # mp-agent-mock: the mock API, a mock MCP server, the callback sink and the discovery proxy.
+  agent-mock:
+    <<: *hardening
+    profiles: [smoke]
+    image: ${MP_NAME}-agent-test:latest
+    build:
+      context: ./agent
+      target: test
+    container_name: ${MP_NAME}-agent-mock
+    user: "65531:65531"
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    volumes:
+      # the throwaway CA and certificate of the discovery run (./mp ai-smoke discover)
+      - ./.cache/ai-smoke/tls:/smoke-tls:ro
+    # the smoke stack's own key, never the production worker's (mounted where the code reads it)
+    secrets:
+      - source: mp_agent_smoke_hmac
+        target: mp_agent_hmac
+    networks:
+      mp-agent:
+        aliases: [mp-agent-mock]
+    pids_limit: 64
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4010/__mock/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # mp-agent-smoke: the production image in test mode (MP_AGENT_MODE=test), started by
+  # ./mp ai-smoke with `run --use-aliases --name <stack>-agent-smoke` and the endpoints of the
+  # mode under test.
+  agent-smoke:
+    <<: *hardening
+    profiles: [smoke]
+    image: ${MP_NAME}-agent:latest
+    user: "65531:65531"
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    tmpfs:
+      - /runs:size=256m,mode=0700,uid=65531,gid=65531,noexec,nosuid,nodev
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+    environment:
+      MP_AGENT_MODE: test
+      MP_AGENT_ANTHROPIC_BASE_URL: http://mp-agent-mock:4010
+      MP_AGENT_CALLBACK_URL: http://mp-agent-mock:4012
+      MP_AGENT_MCP_URLS: http://mp-nginx/mcp,http://mp-agent-mock:4011/mcp
+      MP_AGENT_NO_PROXY: mp-nginx,mp-agent-mock
+      MP_AGENT_CONTROL_PEERS: ${MP_AGENT_SUBNET},${MP_AGENT_CTL_SUBNET}
+      MP_AGENT_MAX_RUNS: "4"
+      MP_AGENT_MAX_RUNS_PER_USER: "2"
+    volumes:
+      - ./.cache/ai-smoke/tls:/smoke-tls:ro
+    secrets:
+      - source: mp_agent_smoke_hmac
+        target: mp_agent_hmac
+    # mp-agent-smoke: what the queue and the mock call it
+    networks:
+      mp-agent:
+        aliases: [mp-agent-smoke]
+      mp-agent-ctl:
+        aliases: [mp-agent-smoke]
+    pids_limit: 256
+    mem_limit: 1280m
+
+  # --- One-off tools (profile "tools": never started by ./mp up) ----------------------------
+  # ./mp composer ...: on "mp" only, it downloads packages and needs no database.
+  composer:
+    <<: *php
+    profiles: [tools]
+    restart: "no"
+    entrypoint: ["composer"]
+    volumes:
+      - ./api:/var/www/api
+      - composer-cache:/tmp/composer
+    networks: [mp]
+
+  # nginx's configuration as the real one would get it, rendered and tested without starting
+  # anything (`./mp up` and `./mp nginx-reload` run it first). No network: the upstreams are
+  # looked up per request, not when the configuration is read.
+  nginx-check:
+    <<: *nginx
+    profiles: [tools]
+    restart: "no"
+    network_mode: none
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        . /docker-entrypoint.d/18-mp/preview-peer.envsh
+        /docker-entrypoint.d/20-envsubst-on-templates.sh > /dev/null
+        if [ ! -s /etc/nginx/conf.d/default.conf ]; then
+          echo "docker/nginx/templates was not rendered: can the container read docker/nginx? (chmod -R a+rX docker/nginx)" >&2
+          exit 1
+        fi
+        exec nginx -t
+
+  # Node for the web build (./mp web-build, web-check, web-preview), so the host needs none. The
+  # whole checkout is mounted: web/ reads ../theme. Runs as the checkout's owner; npm's cache
+  # stays in .cache/npm.
+  node:
+    <<: *hardening
+    profiles: [tools]
+    image: node:22-bookworm-slim
+    user: "${MP_UID}:${MP_GID}"
+    working_dir: /repo/web
+    environment:
+      HOME: /tmp
+      npm_config_cache: /repo/.cache/npm
+      npm_config_update_notifier: "false"
+    # Only what the web build reads and writes (and agent/ for its unit tests): npm's install
+    # scripts run here, and they see neither secrets/ nor api/.env. Docker's default bridge: a
+    # way out to the npm registry, and none to the stack's containers (php-fpm would answer
+    # anyone on its network).
+    volumes:
+      - ./web:/repo/web
+      - ./theme:/repo/theme:ro
+      - ./agent:/repo/agent:ro
+      - ./.preview/builds:/repo/.preview/builds
+      - ./.cache/npm:/repo/.cache/npm
+    network_mode: bridge
+    cap_drop: [ALL]
+    mem_limit: 3g
+
+  # A new volume is root's, and the two Redis services run as 65532, which could not write it.
+  # This hands both volumes over (./mp up runs it when a volume is new; it changes nothing on
+  # volumes that are already right).
+  redis-init:
+    <<: *hardening
+    profiles: [tools]
+    image: redis:7-alpine
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH]
+    entrypoint: ["sh", "-c", "for d in /volumes/*; do [ \"$$(stat -c %u:%g \"$$d\")\" = 65532:65532 ] || chown -R 65532:65532 \"$$d\"; done"]
+    volumes:
+      - redisdata:/volumes/redis
+      - redissessions:/volumes/redis-sessions
+
+networks:
+  mp:
+    name: ${MP_NAME}
+  # postgres, redis, redis-sessions: reachable from the PHP containers only, and no route out.
+  mp-data:
+    name: ${MP_NAME}-data
+    internal: true
+  # The AI worker's networks. Internal (no route out) and with no address of the host's on the
+  # bridge (inhibit_ipv4), so nothing on them reaches the host's own services (sshd, ...) either.
+  # Subnets are pinned (three /24s in a row from MP_SUBNET in mp.env): mp-nginx gates /mcp and
+  # /internal/ai/ on mp-agent's, the worker on mp-agent-ctl's, mp-egress on mp-agent-egress's. If
+  # one is taken on this machine, `up` fails rather than guesses: choose another MP_SUBNET.
+  mp-agent:
+    name: ${MP_NAME}-agent
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+    ipam:
+      config:
+        - subnet: ${MP_AGENT_SUBNET}
+  mp-agent-egress:
+    name: ${MP_NAME}-agent-egress
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+    ipam:
+      config:
+        - subnet: ${MP_AGENT_EGRESS_SUBNET}
+  mp-agent-ctl:
+    name: ${MP_NAME}-agent-ctl
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+    ipam:
+      config:
+        - subnet: ${MP_AGENT_CTL_SUBNET}
+  # mp-egress alone: the one network of the AI side with a route to the internet
+  mp-egress:
+    name: ${MP_NAME}-egress
+
+# The HMAC key Laravel signs its requests to the worker with: one key per line, the first signs,
+# any verifies. ./mp creates it (secrets/ai-agent-hmac.key, mode 644 inside the 700 secrets/
+# folder: only the bind mount can read it). Mounted read-only at /run/secrets/mp_agent_hmac in
+# the queue and the worker. The events the worker posts back are signed with each run's own
+# key, never this one. The smoke stack (mp-agent-mock, mp-agent-smoke) has a key of its own,
+# mp_agent_smoke_hmac, which the queue also holds for a throwaway's runs.
+secrets:
+  mp_agent_hmac:
+    file: ./secrets/ai-agent-hmac.key
+  mp_agent_smoke_hmac:
+    file: ./secrets/ai-agent-smoke-hmac.key
+  # The Strava API application (KEY=VALUE lines; empty = not configured) and the Web Push VAPID
+  # private key (PEM). ./mp creates both (mode 600; the PHP containers run as their owner) and
+  # never prints them; mounted read-only at /run/secrets/mp_strava and mp_vapid in the three PHP
+  # containers.
+  mp_strava:
+    file: ./secrets/strava.env
+  mp_vapid:
+    file: ./secrets/vapid-private.pem
+
+volumes:
+  pgdata:
+  redisdata:
+  redissessions:
+  composer-cache:

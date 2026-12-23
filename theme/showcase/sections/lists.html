@@ -1,0 +1,219 @@
+<!-- Lists: list row, list group, data table. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Liste i tabele</span>
+  <h2>Jedan red za sve što se niže</h2>
+  <p>Treninzi, namirnice, vežbe, uređaji - isti red: pločica, naslov i podnaslov, vrednost desno, strelica. Tabela je za brojeve u kolonama; ispod 768 px se sklapa u kartice.</p>
+</div>
+
+<!-- ============ ROWS ============ -->
+<div class="sc-sub">
+  <h3>Red u listi</h3>
+  <p><span class="sc-kbd">.mp-row</span> · 56-64 px · kao <span class="sc-kbd">&lt;a&gt;</span> ili <span class="sc-kbd">&lt;button&gt;</span> je pritisljiv · <span class="sc-kbd">data-size="sm | md | lg"</span> · <span class="sc-kbd">data-state="done | missed | today | loading"</span> · <span class="sc-kbd">[aria-selected]</span>.</p>
+  <div class="sc-grid" data-min="360">
+    <div class="mp-list">
+      <div class="mp-list__head"><span class="mp-section__eyebrow">Poslednji treninzi</span><span class="mp-list__count">17</span></div>
+      <a class="mp-row" href="#">
+        <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">Intervali · 6 × 1 km</span><span class="mp-row__sub">Sre 11. nov · 12,0 km · 5:04 /km</span></span>
+        <span class="mp-row__trailing mp-num">1:09:17<span class="mp-row__trailing-sub">puls 161</span></span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+      <a class="mp-row" href="#">
+        <span class="mp-icon-tile" data-tone="strength" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">Noge i trbuh</span><span class="mp-row__sub">Uto 10. nov · 5 vežbi · 18 serija</span></span>
+        <span class="mp-row__trailing mp-num">52<span class="mp-num__unit">min</span></span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+      <a class="mp-row" href="#">
+        <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">Lagano · Ada</span><span class="mp-row__sub">Pon 9. nov · 6,2 km · 5:48 /km</span></span>
+        <span class="mp-row__trailing mp-num">36:02<span class="mp-row__trailing-sub">puls 139</span></span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+      <a class="mp-row" href="#">
+        <span class="mp-icon-tile" data-tone="hike" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-mountains"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">Planinarenje · Osojnica</span><span class="mp-row__sub">Sub 7. nov · 14,8 km · 620 m uspona</span></span>
+        <span class="mp-row__trailing mp-num">3:41:10<span class="mp-row__trailing-sub"><span class="mp-dash">—</span> bez pulsa</span></span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+      <div class="mp-list__foot"><button class="mp-btn" data-variant="ghost" data-size="sm">Prikaži sve</button></div>
+    </div>
+    <div class="flex flex-col gap-3">
+      <div class="mp-list">
+        <div class="mp-list__head"><span class="mp-section__eyebrow">Stanja</span></div>
+        <a class="mp-row" href="#" aria-selected="true">
+          <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+          <span class="mp-row__main"><span class="mp-row__title">Izabran red</span><span class="mp-row__sub">[aria-selected="true"]</span></span>
+          <span class="mp-row__trailing mp-num">8,0<span class="mp-num__unit">km</span></span>
+          <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+        </a>
+        <button class="mp-row" data-state="done">
+          <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-check-circle"/></svg></span>
+          <span class="mp-row__main"><span class="mp-row__title">Urađeno · 8 km lagano</span><span class="mp-row__sub">Čet 12. nov · 8,1 km</span></span>
+          <span class="mp-row__check" aria-pressed="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-check-circle"/></svg></span>
+        </button>
+        <div class="mp-row" data-state="missed">
+          <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+          <span class="mp-row__main"><span class="mp-row__title">Propušteno · 16 km dugo</span><span class="mp-row__sub">Pet 6. nov · sat nije zabeležio</span></span>
+          <span class="mp-row__trailing mp-num"><span class="mp-dash">—</span></span>
+        </div>
+        <div class="mp-row" data-state="loading" aria-busy="true">
+          <span class="mp-icon-tile" data-tone="neutral" data-size="md" data-variant="ghost"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Učitava se</span><span class="mp-row__sub">učitava</span></span>
+          <span class="mp-row__trailing mp-num">00:00</span>
+        </div>
+        <a class="mp-row" href="#" aria-disabled="true">
+          <span class="mp-icon-tile" data-tone="other" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-bicycle"/></svg></span>
+          <span class="mp-row__main"><span class="mp-row__title">Onemogućen red</span><span class="mp-row__sub">[aria-disabled]</span></span>
+          <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+        </a>
+      </div>
+      <div class="mp-list" data-variant="separated">
+        <a class="mp-row" href="#" data-size="sm">
+          <span class="mp-row__dot" data-tone="protein"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Pileći file</span><span class="mp-row__sub">200 g · nedavno</span></span>
+          <span class="mp-row__trailing mp-num">330<span class="mp-num__unit">kcal</span></span>
+        </a>
+        <a class="mp-row" href="#" data-size="sm">
+          <span class="mp-row__dot" data-tone="carbs"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Pirinač, kuvan</span><span class="mp-row__sub">200 g</span></span>
+          <span class="mp-row__trailing mp-num">260<span class="mp-num__unit">kcal</span></span>
+        </a>
+      </div>
+      <p class="sc-note">data-variant="separated" · data-size="sm" · tačka u boji umesto pločice</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TABLE ============ -->
+<div class="sc-sub">
+  <h3>Tabela</h3>
+  <p><span class="sc-kbd">.mp-table</span> · lepljivo zaglavlje · numeričke kolone <span class="sc-kbd">[data-num]</span> desno, tabelarno · sortiranje <span class="sc-kbd">th[aria-sort]</span> · kolona „prethodno“ u trećem sloju · <span class="sc-kbd">[data-collapse]</span> sklapa u kartice ispod 768 px sa <span class="sc-kbd">td[data-label]</span>.</p>
+  <div class="mp-table" data-collapse>
+    <table>
+      <caption>Krugovi · 6 × 1 km</caption>
+      <thead>
+        <tr>
+          <th><button class="mp-table__sort">Krug<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></button></th>
+          <th data-num><button class="mp-table__sort">Distanca<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></button></th>
+          <th data-num aria-sort="descending"><button class="mp-table__sort">Tempo<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></button></th>
+          <th data-num><button class="mp-table__sort">Puls<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></button></th>
+          <th data-num><button class="mp-table__sort">Uspon<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></button></th>
+          <th data-num>Prethodno</th>
+          <th>Zona</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-role="title">1 · zagrevanje</td>
+          <td data-num data-label="Distanca">2,01<span class="mp-num__unit">km</span></td>
+          <td data-num data-label="Tempo">6:12<span class="mp-num__unit">/km</span></td>
+          <td data-num data-label="Puls" data-tone="zone-2">136</td>
+          <td data-num data-label="Uspon">8<span class="mp-num__unit">m</span></td>
+          <td data-num data-label="Prethodno" data-variant="previous">6:20</td>
+          <td data-label="Zona"><span class="mp-badge" data-tone="zone-2">Z2</span></td>
+        </tr>
+        <tr aria-selected="true">
+          <td data-role="title">2 · brzi</td>
+          <td data-num data-label="Distanca">1,00<span class="mp-num__unit">km</span></td>
+          <td data-num data-label="Tempo">4:59<span class="mp-num__unit">/km</span></td>
+          <td data-num data-label="Puls" data-tone="zone-4">169</td>
+          <td data-num data-label="Uspon">2<span class="mp-num__unit">m</span></td>
+          <td data-num data-label="Prethodno" data-variant="previous">5:06</td>
+          <td data-label="Zona"><span class="mp-badge" data-tone="zone-4">Z4</span></td>
+        </tr>
+        <tr>
+          <td data-role="title">3 · odmor</td>
+          <td data-num data-label="Distanca">0,40<span class="mp-num__unit">km</span></td>
+          <td data-num data-label="Tempo">7:05<span class="mp-num__unit">/km</span></td>
+          <td data-num data-label="Puls" data-tone="zone-3">151</td>
+          <td data-num data-label="Uspon">0<span class="mp-num__unit">m</span></td>
+          <td data-num data-label="Prethodno" data-variant="previous">7:10</td>
+          <td data-label="Zona"><span class="mp-badge" data-tone="zone-3">Z3</span></td>
+        </tr>
+        <tr>
+          <td data-role="title">4 · brzi</td>
+          <td data-num data-label="Distanca">1,00<span class="mp-num__unit">km</span></td>
+          <td data-num data-label="Tempo">5:00<span class="mp-num__unit">/km</span></td>
+          <td data-num data-label="Puls" data-tone="zone-4">174</td>
+          <td data-num data-label="Uspon">3<span class="mp-num__unit">m</span></td>
+          <td data-num data-label="Prethodno" data-variant="previous">5:08</td>
+          <td data-label="Zona"><span class="mp-badge" data-tone="zone-4">Z4</span></td>
+        </tr>
+        <tr data-state="dim">
+          <td data-role="title">5 · brzi · bez pulsa</td>
+          <td data-num data-label="Distanca">1,00<span class="mp-num__unit">km</span></td>
+          <td data-num data-label="Tempo">5:02<span class="mp-num__unit">/km</span></td>
+          <td data-num data-label="Puls"><span class="mp-dash">—</span></td>
+          <td data-num data-label="Uspon">1<span class="mp-num__unit">m</span></td>
+          <td data-num data-label="Prethodno" data-variant="previous">5:11</td>
+          <td data-label="Zona"><span class="mp-dash">—</span></td>
+        </tr>
+        <tr>
+          <td data-role="title">6 · brzi</td>
+          <td data-num data-label="Distanca">1,00<span class="mp-num__unit">km</span></td>
+          <td data-num data-label="Tempo">4:58<span class="mp-num__unit">/km</span><span class="mp-table__bar" data-tone="pace" style="--mp-progress: .92"></span></td>
+          <td data-num data-label="Puls" data-tone="zone-5">181</td>
+          <td data-num data-label="Uspon">2<span class="mp-num__unit">m</span></td>
+          <td data-num data-label="Prethodno" data-variant="previous">5:04</td>
+          <td data-label="Zona"><span class="mp-badge" data-tone="zone-5">Z5</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Prosek brzih</td>
+          <td data-num>1,00<span class="mp-num__unit">km</span></td>
+          <td data-num>5:00<span class="mp-num__unit">/km</span></td>
+          <td data-num>175</td>
+          <td data-num>2<span class="mp-num__unit">m</span></td>
+          <td data-num data-variant="previous">5:07</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="sc-grid" data-min="360" style="margin-top:12px">
+    <article class="mp-card">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
+        <h3 class="mp-card__title">Maksimumi</h3>
+        <span class="mp-card__window">Na dan 12. nov</span>
+      </header>
+      <div class="mp-table">
+        <table>
+          <thead><tr><th>Vežba</th><th data-num>Max</th><th data-num>Datum</th><th data-num>80&nbsp;%</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#">Čučanj</a></td><td data-num>115<span class="mp-num__unit">kg</span></td><td data-num data-variant="muted">3. okt</td><td data-num data-variant="previous">92</td></tr>
+            <tr><td><a href="#">Mrtvo dizanje</a></td><td data-num>140<span class="mp-num__unit">kg</span></td><td data-num data-variant="muted">17. okt</td><td data-num data-variant="previous">112</td></tr>
+            <tr><td><a href="#">Potisak s klupe</a></td><td data-num>82,5<span class="mp-num__unit">kg</span></td><td data-num data-variant="muted">29. okt</td><td data-num data-variant="previous">66</td></tr>
+            <tr><td><a href="#">Zgib</a></td><td data-num><span class="mp-dash">—</span></td><td data-num data-variant="muted"><span class="mp-dash">—</span></td><td data-num data-variant="previous"><span class="mp-dash">—</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sc-note">Tabela u kartici: bez drugog okvira; 4 kolone ostaju tabela i na telefonu.</p>
+    </article>
+    <div class="mp-list" data-variant="plain">
+      <div class="mp-list__date">Danas</div>
+      <a class="mp-row" href="#" data-state="today">
+        <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">8 km lagano</span><span class="mp-row__sub">po planu · puls do 155</span></span>
+        <span class="mp-row__trailing mp-num">~50<span class="mp-num__unit">min</span></span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+      <div class="mp-list__date">Juče</div>
+      <a class="mp-row" href="#">
+        <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">Intervali · 6 × 1 km</span><span class="mp-row__sub">12,0 km · 5:04 /km</span></span>
+        <span class="mp-row__trailing mp-num">1:09:17</span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+      <a class="mp-row" href="#" data-size="lg">
+        <span class="mp-icon-tile" data-tone="recovery" data-size="lg"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-moon-stars"/></svg></span>
+        <span class="mp-row__main"><span class="mp-row__title">Jutarnji unos</span><span class="mp-row__sub"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-check"/></svg>san 7:51 · HRV 56 · puls 52</span></span>
+        <span class="mp-row__trailing mp-num">7:42</span>
+        <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+      </a>
+      <p class="sc-note" style="padding-top:8px">data-variant="plain" · datumski razdelnik · data-size="lg"</p>
+    </div>
+  </div>
+</div>
