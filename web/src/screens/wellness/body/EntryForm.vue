@@ -8,6 +8,7 @@ import {
   usePatchJournalEntryMutation,
   type JournalBody,
   type JournalEntry,
+  type NewJournalEntry,
   type JournalPatch,
   type JournalSide,
   type JournalSymptom,
@@ -15,8 +16,10 @@ import {
   type JournalType,
 } from '../../../api/wellness'
 import { MpAlert, MpButton, MpCardNote, MpChipRow, MpField, MpInput, MpSegmented } from '../../../components/ui'
-import { emptyLog, logFields, logSaysSomething, type LogDraft } from '../../../lib/body'
+import { emptyLog, logFields, logSaysSomething, rebaseDraft, type LogDraft } from '../../../lib/body'
 import { dateWeekday } from '../../../lib/format'
+import { newClientId } from '../../../lib/outbox'
+import { toast } from '../../../lib/toast'
 import DayControl from './DayControl.vue'
 import { useLeave } from './leave'
 import LogFields from './LogFields.vue'
@@ -27,11 +30,13 @@ import { useBodyWords } from './words'
  * The form of a record itself: a new injury (where, which side, a name, since when, and the first
  * day's row), a new illness (what it is, since when, the first day's row), a note (its day, a
  * title, the text), or the edit of any of the three (its own fields only: the rows of a thread
- * are edited where they stand). A new record goes out with a client_id and, when the first day
+ * are edited where they stand). A new record goes out with a client_id made once for this form
+ * (a second tap or a retry is the same write, never a second record) and, when the first day
  * says anything, with `first`: the record and its first row are one write. An edit sends only
  * what changed with the version it was made against; when another device changed the record
- * meanwhile (409) the form keeps what was typed, takes the new version and says so. A note is a
- * bare page of text: its Save is the screen's, in the top bar (`save` is exposed for it).
+ * meanwhile (409) the form keeps what was changed here, takes the rest and the version from the
+ * record as it now is and says so. A note is a bare page of text: its Save is the screen's, in
+ * the top bar (`save` is exposed for it).
  */
 const props = defineProps<{
   type: JournalType
@@ -62,6 +67,7 @@ function fromEntry(e: JournalEntry | null): Draft {
 const base = ref<Draft>(fromEntry(props.entry))
 const draft = ref<Draft>(fromEntry(props.entry))
 const version = ref(props.entry?.version ?? null)
+const clientId = newClientId()
 const first = ref<LogDraft>(emptyLog(props.today))
 const errors = ref<Record<string, string>>({})
 const problem = ref<'stale' | 'failed' | 'gone' | 'empty' | null>(null)
@@ -124,7 +130,7 @@ async function save(): Promise<void> {
       leave.done(r.status === 'queued' ? { title: t('wellness.status.queued'), tone: 'info' } : { title: t('wellness.body.toast.updated'), tone: 'ok' })
       return
     }
-    const body: JournalBody = { type: props.type, ...fields(draft.value) }
+    const body: NewJournalEntry = { type: props.type, ...fields(draft.value), client_id: clientId }
     if (tracked.value && logSaysSomething(first.value, props.type)) body.first = logFields(first.value, props.type)
     const r = await add.mutateAsync(body)
     if (r.status === 'queued') leave.done({ title: t('wellness.status.queued'), tone: 'info' })
@@ -133,9 +139,11 @@ async function save(): Promise<void> {
     const refusal = readRefusal<JournalEntry>(error)
     if (refusal.kind === 'refused') errors.value = refusal.errors
     else if (refusal.kind === 'stale') {
-      // the form keeps what was typed and goes on from the record as it is now
+      // what was changed here stays; the rest, and the version, are the record's as it is now
       if (refusal.current) {
-        base.value = fromEntry(refusal.current)
+        const now = fromEntry(refusal.current)
+        draft.value = rebaseDraft(base.value, draft.value, now)
+        base.value = now
         version.value = refusal.current.version
       }
       problem.value = 'stale'
@@ -149,11 +157,18 @@ async function destroy(): Promise<void> {
   if (!entry || saving.value) return
   try {
     const r = await remove.mutateAsync({ id: entry.id })
-    const restore: JournalBody = { type: entry.type, date: entry.date, label: entry.label, note: entry.note }
+    // one key for the note put back, so a second tap on the toast writes nothing more
+    const restore: NewJournalEntry = { type: entry.type, date: entry.date, label: entry.label, note: entry.note, client_id: newClientId() }
+    const undo = (): void => {
+      addJournalEntry(restore).catch((error: unknown) => {
+        readRefusal(error)
+        toast({ title: t('wellness.body.toast.failed'), tone: 'watch' })
+      })
+    }
     leave.done(
       r.status === 'queued'
         ? { title: t('wellness.status.queued'), tone: 'info' }
-        : { title: t('wellness.body.toast.deleted'), tone: 'info', action: { label: t('wellness.inbox.undo'), run: () => void addJournalEntry(restore).catch(() => undefined) } },
+        : { title: t('wellness.body.toast.deleted'), tone: 'info', action: { label: t('wellness.inbox.undo'), run: undo } },
     )
   } catch (error) {
     problem.value = readRefusal(error).kind === 'gone' ? 'gone' : 'failed'

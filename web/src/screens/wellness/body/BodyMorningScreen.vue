@@ -8,6 +8,7 @@ import { PageTopbar } from '../../../layouts/templates'
 import { askable, shiftDay } from '../../../lib/body'
 import { num } from '../../../lib/format'
 import { openInbox } from '../../../lib/inbox'
+import { newClientId } from '../../../lib/outbox'
 import { toast } from '../../../lib/toast'
 import DayControl from './DayControl.vue'
 import { cameFromApp } from './leave'
@@ -20,10 +21,12 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * The step after the morning check-in (/telo/jutro), shown only while something is open: one card
  * for each open injury and illness that has nothing written for the chosen day (yesterday, unless
  * another is picked), with the 0-10 scale and one line of text. Only what was touched is written,
- * each as a row of its record; the rest stays empty, which is not a zero. One tap skips it. Done
- * or skipped, it is not shown again that day on this device (morning.ts), and it ends where the
- * check-in was saved from: the screen under the inbox sheet (which opens again when cards were
- * left in it), otherwise the screen before the check-in.
+ * each as a row of its record; the rest stays empty, which is not a zero. A card's row has one
+ * client_id for as long as the page is open, so a second tap or a save tried again writes no
+ * second row. One tap skips it. Done or skipped, it is not shown again that day on this device
+ * (morning.ts), and it ends where the check-in was saved from: the screen under the inbox sheet
+ * (which opens again when cards were left in it), otherwise the screen before the check-in. The
+ * page is left once: a second tap, or the answer of a save after "Preskoči", only shows its toast.
  */
 const { t } = useI18n()
 const router = useRouter()
@@ -68,6 +71,16 @@ function draft(id: number): Draft {
 const touched = (id: number) => drafts[id] !== undefined && (drafts[id].rating !== null || drafts[id].note.trim() !== '')
 const problems = reactive<Record<number, string>>({})
 const saving = ref(false)
+/** rows written since the page opened, over every Save: the toast at the end counts them all */
+let sent = 0
+let queued = 0
+/** the key of each card's row */
+const keys = new Map<number, string>()
+function keyOf(id: number): string {
+  let key = keys.get(id)
+  if (!key) keys.set(id, (key = newClientId()))
+  return key
+}
 
 const question = computed(() => {
   const b = body.value
@@ -75,10 +88,14 @@ const question = computed(() => {
   return day.value === b.today ? t('wellness.body.step.today') : day.value === shiftDay(b.today, -1) ? t('wellness.body.step.yesterday') : t('wellness.body.step.other')
 })
 
+/** the page was left already: whatever asks again only shows its toast */
+let left = false
 /** Marks the step as dealt with for today and goes back to where the check-in was saved from. */
 function finish(state: 'done' | 'skipped', message?: { title: string; tone: 'ok' | 'info' }): void {
-  if (body.value) writeMorningMark({ date: body.value.today, state })
   if (message) toast(message)
+  if (left) return
+  left = true
+  if (body.value) writeMorningMark({ date: body.value.today, state })
   if ((history.state as { inbox?: unknown } | null)?.inbox) openInbox()
   if (cameFromApp()) router.back()
   else void router.replace({ name: 'today' })
@@ -87,17 +104,15 @@ function finish(state: 'done' | 'skipped', message?: { title: string; tone: 'ok'
 async function save(): Promise<void> {
   const date = day.value
   if (!date || saving.value) return
+  // a card refused last time may have been emptied since: only what is sent now can be refused
+  for (const id of Object.keys(problems)) delete problems[Number(id)]
   const todo = cards.value.filter((card) => touched(card.entry.id))
-  if (!todo.length) return finish('done')
   saving.value = true
-  let sent = 0
-  let queued = 0
   for (const card of todo) {
     const id = card.entry.id
-    delete problems[id]
     try {
       const d = draft(id)
-      const r = await addFollowup({ entryId: id, body: { date, rating: d.rating, note: d.note.trim() || null } })
+      const r = await addFollowup({ entryId: id, body: { client_id: keyOf(id), date, rating: d.rating, note: d.note.trim() || null } })
       if (r.status === 'queued') queued++
       else sent++
       written.add(id)
@@ -109,7 +124,7 @@ async function save(): Promise<void> {
   saving.value = false
   // a card that was refused stays, with the reason; the rest is already written
   if (Object.keys(problems).length) return
-  finish('done', queued ? { title: t('wellness.status.queued'), tone: 'info' } : { title: t('wellness.body.toast.morning', { n: num(sent) }, sent), tone: 'ok' })
+  finish('done', queued ? { title: t('wellness.status.queued'), tone: 'info' } : sent ? { title: t('wellness.body.toast.morning', { n: num(sent) }, sent), tone: 'ok' } : undefined)
 }
 </script>
 

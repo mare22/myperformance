@@ -15,7 +15,9 @@ import {
   type JournalFollowupPatch,
 } from '../../../api/wellness'
 import { MpAlert, MpButton, MpCardNote, MpField, MpInput, MpList, MpRow } from '../../../components/ui'
-import { askable, clampDay, emptyLog, logFields, logFromRow, logPatch, logSaysSomething, rowDays, type LogDraft } from '../../../lib/body'
+import { askable, clampDay, emptyLog, logFields, logFromRow, logPatch, logSaysSomething, rebaseDraft, rowDays, type LogDraft } from '../../../lib/body'
+import { newClientId } from '../../../lib/outbox'
+import { toast } from '../../../lib/toast'
 import CloseSheet from './CloseSheet.vue'
 import DayControl from './DayControl.vue'
 import { formLink, formSteps, useLeave } from './leave'
@@ -27,11 +29,12 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * One row of a record's thread, as a form: a new day's row (its day, the 0-10 rating, the taps,
  * the text), the edit of one, or "Vratilo se" (a row of kind `reopened`, which opens a closed
  * record again and carries that day's rating like any row). A closing is edited here too: its day
- * and what helped. A new row goes out with a client_id; an edit sends only what changed with the
+ * and what helped. A new row goes out with a client_id made once for this form, so a second tap
+ * or a retry is the same write and never a second row; an edit sends only what changed with the
  * row's version, and when another device changed the row meanwhile (409) the form keeps what was
- * typed, takes the row as it now is and says so. The day control offers only the days the
- * thread's order allows (lib/body.ts `rowDays`). A row is deleted from here; deleting a closing
- * opens the record again, deleting a reopening closes it again.
+ * changed here, takes the rest from the row as it now is and says so. The day control offers only
+ * the days the thread's order allows (lib/body.ts `rowDays`). A row is deleted from here; deleting
+ * a closing opens the record again, deleting a reopening closes it again.
  *
  * Under a new row: "Prošlo je" (the closing sheet; what was typed is saved first) and, when another
  * open record has nothing for the same day, "Sledeće": save this one and go on to that one.
@@ -55,6 +58,7 @@ const kind: FollowupKind = props.row?.kind ?? (props.reopen ? 'reopened' : 'log'
 const closing = kind === 'closed'
 /** the days this row may carry */
 const days = computed(() => rowDays(entry.value, props.detail.thread, kind, props.row, today.value))
+const clientId = newClientId()
 const base = ref<LogDraft>(props.row ? logFromRow(props.row) : emptyLog(clampDay(props.day ?? props.detail.today, days.value.min, days.value.max)))
 const draft = ref<LogDraft>({ ...base.value, symptoms: [...base.value.symptoms] })
 const version = ref(props.row?.version ?? null)
@@ -69,7 +73,7 @@ const saving = computed(() => add.isPending.value || edit.isPending.value || rem
 const valid = computed(() => kind !== 'log' || logSaysSomething(draft.value, entry.value.type))
 
 /** What a row of this kind sends: a closing has no rating and no taps, only its day and a note. */
-function body(d: LogDraft): FollowupInput {
+function body(d: LogDraft): Omit<FollowupInput, 'client_id'> {
   if (closing) return { kind, date: d.date, note: d.note.trim() || null }
   return { ...(kind === 'log' ? {} : { kind }), date: d.date, ...logFields(d, entry.value.type) }
 }
@@ -92,16 +96,18 @@ async function write(): Promise<'sent' | 'queued' | 'same' | null> {
       const r = await edit.mutateAsync({ entryId: entry.value.id, id: props.row.id, patch: { ...changed, version: version.value ?? undefined } })
       return r.status
     }
-    const r = await add.mutateAsync({ entryId: entry.value.id, body: body(draft.value) })
+    const r = await add.mutateAsync({ entryId: entry.value.id, body: { ...body(draft.value), client_id: clientId } })
     if (!props.row) savedOn.value = draft.value.date
     return r.status
   } catch (error) {
     const refusal = readRefusal<JournalFollowup>(error)
     if (refusal.kind === 'refused') errors.value = refusal.errors
     else if (refusal.kind === 'stale') {
-      // the form keeps what was typed and goes on from the row as it is now
+      // what was changed here stays; the rest, and the version, are the row's as it is now
       if (refusal.current) {
-        base.value = logFromRow(refusal.current)
+        const now = logFromRow(refusal.current)
+        draft.value = rebaseDraft(base.value, draft.value, now)
+        base.value = now
         version.value = refusal.current.version
       }
       problem.value = 'stale'
@@ -134,12 +140,19 @@ async function destroy(): Promise<void> {
   problem.value = null
   try {
     const r = await remove.mutateAsync({ entryId: entry.value.id, id: row.id })
-    const again: FollowupInput = body(logFromRow(row))
+    // one key for the row put back, so a second tap on the toast writes nothing more
+    const again: FollowupInput = { ...body(logFromRow(row)), client_id: newClientId() }
     const entryId = entry.value.id
+    const undo = (): void => {
+      addFollowup({ entryId, body: again }).catch((error: unknown) => {
+        readRefusal(error)
+        toast({ title: t('wellness.body.toast.failed'), tone: 'watch' })
+      })
+    }
     leave.done(
       r.status === 'queued'
         ? { title: t('wellness.status.queued'), tone: 'info' }
-        : { title: t('wellness.body.toast.deleted'), tone: 'info', action: { label: t('wellness.inbox.undo'), run: () => void addFollowup({ entryId, body: again }).catch(() => undefined) } },
+        : { title: t('wellness.body.toast.deleted'), tone: 'info', action: { label: t('wellness.inbox.undo'), run: undo } },
     )
   } catch (error) {
     const refusal = readRefusal(error)

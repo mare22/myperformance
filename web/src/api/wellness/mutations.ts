@@ -2,13 +2,15 @@
  * Wellness writes, every one through the offline outbox (lib/useOutbox.ts,
  * scope 'checkin' for the morning form, 'wellness' for the rest), like food and gym:
  * - the check-in is addressed by its date and a rating by its activity, so a repeated PUT is the
- *   same write (no client_id); a journal entry is created with a client_id (minted here);
+ *   same write (no client_id); a journal entry is created with a client_id that its form made
+ *   once, so a second tap or a retry is the same write and never a second entry;
  * - an edit sends only the fields that changed (null clears) plus the integer `version` it was made
  *   against (`versionField: 'version'`); waiting PUTs of one day coalesce, keeping the first
  *   version, and a landed write moves the waiting ones on (`versionPath`);
- * - a row under an injury or an illness (a follow-up) is created with a client_id under its
- *   entry's URL and edited with its own `version`; closing and reopening are rows too, so one
- *   write moves the entry with them and the answer carries both;
+ * - a row under an injury or an illness (a follow-up) is created with a client_id of the same
+ *   kind (one per form, per card, per opening of a sheet) under its entry's URL and edited with
+ *   its own `version`; closing and reopening are rows too, so one write moves the entry with
+ *   them and the answer carries both;
  * - Za upis: Save writes the data (check-in or rating) AND then the mark - two writes, both in the
  *   outbox; Skip writes the mark; Vrati (undo) deletes it; Close writes nothing.
  * A write resolves as { status: 'sent', data } or { status: 'queued' } (offline); a refusal (422
@@ -16,7 +18,7 @@
  */
 
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { newClientId, type OutboxRequest } from '../../lib/outbox'
+import type { OutboxRequest } from '../../lib/outbox'
 import { submitWrite } from '../../lib/useOutbox'
 import { wellnessKeys } from './queries'
 import type {
@@ -90,14 +92,16 @@ export function usePutRpeMutation() {
   })
 }
 
+/** A new entry as its form sends it: the key is the caller's, made once for what the athlete is doing (lib/outbox.ts `newClientId`). */
+export type NewJournalEntry = JournalBody & { client_id: string }
+
 /**
  * POST /wellness/journal (idempotent by client_id). An injury or an illness may carry `first`:
  * the first row of its thread, written with it in the same request. A plain function, so an undo
  * that outlives its screen (a toast's "Vrati") can write too.
  */
-export function addJournalEntry(body: JournalBody): Promise<WriteOutcome<JournalWriteResult>> {
-  const withId = { ...body, client_id: body.client_id || newClientId() }
-  return write<JournalWriteResult>({ method: 'POST', url: '/wellness/journal', body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
+export function addJournalEntry(body: NewJournalEntry): Promise<WriteOutcome<JournalWriteResult>> {
+  return write<JournalWriteResult>({ method: 'POST', url: '/wellness/journal', body: { ...body }, clientId: body.client_id, invalidate: JOURNAL_LANDS })
 }
 
 export function useAddJournalEntryMutation() {
@@ -120,12 +124,12 @@ export function useDeleteJournalEntryMutation() {
 
 const followupsUrl = (entryId: number) => `/wellness/journal/${entryId}/followups`
 
-export type FollowupInput = Omit<JournalFollowupBody, 'client_id'> & { client_id?: string }
+/** A new row as its form sends it; like an entry's, its key is the caller's, made once. */
+export type FollowupInput = JournalFollowupBody
 
 /** POST /wellness/journal/{entry}/followups (idempotent by client_id): a day's row, or with `kind` the closing or the reopening of the entry. */
 export function addFollowup({ entryId, body }: { entryId: number; body: FollowupInput }): Promise<WriteOutcome<FollowupWriteResult>> {
-  const withId = { ...body, client_id: body.client_id || newClientId() }
-  return write<FollowupWriteResult>({ method: 'POST', url: followupsUrl(entryId), body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
+  return write<FollowupWriteResult>({ method: 'POST', url: followupsUrl(entryId), body: { ...body }, clientId: body.client_id, invalidate: JOURNAL_LANDS })
 }
 
 export function useAddFollowupMutation() {

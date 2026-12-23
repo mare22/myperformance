@@ -5,6 +5,7 @@ import { useAddFollowupMutation, type JournalEntry, type JournalFollowup } from 
 import { MpAlert, MpButton, MpCardNote, MpField, MpInput, MpSheet } from '../../../components/ui'
 import { closingMin } from '../../../lib/body'
 import { num } from '../../../lib/format'
+import { newClientId } from '../../../lib/outbox'
 import { toast } from '../../../lib/toast'
 import DayControl from './DayControl.vue'
 import { readRefusal } from './refusal'
@@ -14,8 +15,10 @@ import { useBodyWords } from './words'
  * "Prošlo je": closing an injury or an illness. Asks since when it is fine (today preselected,
  * never before the newest row the screen knows of: the API refuses a closing that stands before
  * what is written) and, optionally, what helped; writes a `closed` row under the record
- * (POST …/followups), which closes it. Nothing is deleted: the thread stays and "Vratilo se"
- * continues it. The toast that confirms it is queued here; `closed` tells the screen it happened.
+ * (POST …/followups), which closes it. Each opening of the sheet is one closing: its client_id is
+ * made as it opens, so a second tap or a retry writes no second row. Nothing is deleted: the
+ * thread stays and "Vratilo se" continues it. The toast that confirms it is queued here; `closed`
+ * tells the screen it happened.
  */
 const props = defineProps<{
   entry: JournalEntry | null
@@ -33,8 +36,10 @@ const date = ref(props.today)
 const note = ref('')
 const errors = ref<Record<string, string>>({})
 const failed = ref(false)
+const clientId = ref(newClientId())
 watch(open, (isOpen) => {
   if (!isOpen) return
+  clientId.value = newClientId()
   date.value = props.today
   note.value = ''
   errors.value = {}
@@ -55,7 +60,7 @@ async function confirm(): Promise<void> {
   errors.value = {}
   failed.value = false
   try {
-    const r = await add.mutateAsync({ entryId: entry.id, body: { kind: 'closed', date: date.value, note: note.value.trim() || null } })
+    const r = await add.mutateAsync({ entryId: entry.id, body: { client_id: clientId.value, kind: 'closed', date: date.value, note: note.value.trim() || null } })
     toast(r.status === 'queued' ? { title: t('wellness.status.queued'), tone: 'info' } : { title: t('wellness.body.toast.closed', { title: words.title(entry) }), tone: 'ok' })
     open.value = false
     emit('closed')
@@ -70,7 +75,7 @@ async function confirm(): Promise<void> {
 <template>
   <MpSheet v-model:open="open" :title="t('wellness.body.close.title')" :subtitle="subtitle" icon="regular-check" tone="neutral">
     <div v-if="entry" class="flex flex-col gap-4">
-      <DayControl v-model="date" :today="today" :min="min" :label="t('wellness.body.close.when')" :error="words.refusal(errors.date)" inline />
+      <DayControl :key="clientId" v-model="date" :today="today" :min="min" :label="t('wellness.body.close.when')" :error="words.refusal(errors.date)" inline />
       <MpField :label="t('wellness.body.close.note')" :error="words.refusal(errors.note)">
         <MpInput v-model="note" multiline :rows="2" />
       </MpField>

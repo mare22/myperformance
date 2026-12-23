@@ -3,11 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { toApiError } from '../../../api/errors'
-import { addJournalEntry, useDeleteJournalEntryMutation, useJournalEntryQuery, type JournalBody, type JournalFollowup } from '../../../api/wellness'
+import { addJournalEntry, useDeleteJournalEntryMutation, useJournalEntryQuery, type JournalFollowup, type NewJournalEntry } from '../../../api/wellness'
 import { MpButton, MpCard, MpCardNote, MpDaybars, MpEmpty, MpList, MpMenuItem, MpModal, MpPageHeader, MpSection, MpSheet, MpSkeleton, MpThread, MpThreadRow, MpTopbarButton } from '../../../components/ui'
 import { PageDetail } from '../../../layouts/templates'
 import { seriesBars, threadItems, type ThreadItem } from '../../../lib/body'
 import { dateLong, dateWeekday, dayOfMonth, num } from '../../../lib/format'
+import { newClientId } from '../../../lib/outbox'
 import { toast } from '../../../lib/toast'
 import CloseSheet from './CloseSheet.vue'
 import { cameFromApp, formLink } from './leave'
@@ -126,13 +127,22 @@ async function destroy(): Promise<void> {
   try {
     const r = await remove.mutateAsync({ id: e.id })
     confirmOpen.value = false
-    // only a record without rows can be put back whole
-    const restore: JournalBody | null =
-      e.followups > 0 ? null : { type: e.type, date: e.date, area: e.area, side: e.side, label: e.label, severity: e.severity, note: e.note, resolved: e.resolved, resolved_on: e.resolved_on, affects_running: e.affects_running }
+    // only a record without rows can be put back whole; one key for it, so a second tap on the toast writes nothing more
+    const restore: NewJournalEntry | null =
+      e.followups > 0
+        ? null
+        : { client_id: newClientId(), type: e.type, date: e.date, area: e.area, side: e.side, label: e.label, severity: e.severity, note: e.note, resolved: e.resolved, resolved_on: e.resolved_on, affects_running: e.affects_running }
+    const undo = (): void => {
+      if (!restore) return
+      addJournalEntry(restore).catch((error: unknown) => {
+        readRefusal(error)
+        toast({ title: t('wellness.body.toast.failed'), tone: 'watch' })
+      })
+    }
     toast(
       r.status === 'queued'
         ? { title: t('wellness.status.queued'), tone: 'info' }
-        : { title: t('wellness.body.toast.deleted'), tone: 'info', action: restore ? { label: t('wellness.inbox.undo'), run: () => void addJournalEntry(restore).catch(() => undefined) } : undefined },
+        : { title: t('wellness.body.toast.deleted'), tone: 'info', action: restore ? { label: t('wellness.inbox.undo'), run: undo } : undefined },
     )
     if (cameFromApp()) router.back()
     else void router.replace({ name: 'body' })
