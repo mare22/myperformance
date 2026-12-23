@@ -4680,27 +4680,12 @@
     "error": "The data cannot be loaded right now.",
     "body": {
       "title": "Body",
-      "journal": "Body journal",
       "noEntries": "Nothing logged in this period.",
-      "dayTitle": "Day",
       "eyebrow": "Body journal",
-      "window": "since {from}",
-      "all": "All",
-      "thisMorning": "This morning",
-      "checkinOpen": "Not logged yet - 20 seconds",
-      "checkinNone": "Not logged that morning",
       "sleep": "sleep {time}",
       "hr": "HR {hr}",
-      "composite": "of {max}",
       "open": "Still ongoing",
-      "noEntriesDay": "Nothing logged that day.",
-      "noEntriesType": "No entries of this kind: {type}.",
-      "noEntriesText": "An injury, an illness, a note or a weight - all in one place, by day.",
       "older": "Older",
-      "weightWindow": "last 180 days",
-      "weightLast": "Latest",
-      "weightSub": "{date} · {n} weigh-in | {date} · {n} weigh-ins",
-      "weightBase": "since {date}",
       "diary": "Diary",
       "add": "Entry",
       "addLong": "New entry",
@@ -4746,7 +4731,8 @@
         "records": "Injuries and illnesses",
         "notes": "Notes",
         "mornings": "Mornings",
-        "empty": "Nothing of that kind in this period."
+        "empty": "Nothing of that kind in this period.",
+        "button": "The diary shows: {what}"
       },
       "intro": {
         "title": "Nothing is ongoing",
@@ -4870,7 +4856,6 @@
         "reopen": "It came back",
         "reopenNote": "The same thread goes on, the old entries stay.",
         "thread": "Thread",
-        "noLogs": "No entries yet.",
         "gap": "no entry",
         "began": "Began {date}",
         "closedOn": "It is over",
@@ -4884,7 +4869,8 @@
         "deleteText": "Its whole thread goes with it: {n} entry. This cannot be undone. | Its whole thread goes with it: {n} entries. This cannot be undone.",
         "cancel": "Cancel",
         "notFound": "This entry no longer exists.",
-        "toBody": "Back to Body"
+        "toBody": "Back to Body",
+        "severity": "severity {n} of 5"
       },
       "close": {
         "title": "It is over",
@@ -4915,8 +4901,7 @@
         "reopened": "It came back: {title}",
         "morning": "{n} entry logged | {n} entries logged",
         "failed": "Not saved. Try again.",
-        "stale": "This was changed on another device meanwhile. Your changes are here - save again.",
-        "refused": "Not saved: check the marked fields."
+        "stale": "This was changed on another device meanwhile. Your changes are here - save again."
       }
     },
     "checkin": {
@@ -5126,50 +5111,6 @@
         "session": "your rating",
         "device": "from the watch"
       }
-    },
-    "journal": {
-      "severityShort": "severity {n} of 5",
-      "resolvedOn": "over {date}",
-      "resolved": "over",
-      "ongoing": "{n} day so far | {n} days so far",
-      "pickDay": "Pick a day",
-      "today": "Today",
-      "stale": "The entry was changed on another device meanwhile - open it again.",
-      "updated": "Entry updated",
-      "added": "Logged",
-      "failed": "Not saved. Try again.",
-      "deleted": "Entry deleted",
-      "severity": {
-        "1": "mild",
-        "2": "noticeable",
-        "3": "moderate",
-        "4": "strong",
-        "5": "very strong"
-      },
-      "editTitle": "Edit entry",
-      "addTitle": "New entry",
-      "type": "Kind of entry",
-      "day": "Day",
-      "label": "What it is",
-      "labelPlaceholder": {
-        "injury": "e.g. Achilles tendon",
-        "illness": "e.g. a cold"
-      },
-      "area": "Where",
-      "areaPlaceholder": "e.g. left calf",
-      "severityLabel": "Severity",
-      "severityHint": "1 mild · 5 very strong",
-      "affectsRunning": "Affects running",
-      "resolvedToggle": "It is over",
-      "resolvedDay": "Change the day it ended",
-      "weight": "Weight",
-      "noteTitle": "Title",
-      "note": "Note",
-      "delete": "Delete",
-      "cancel": "Cancel",
-      "add": "Add entry",
-      "addShort": "Entry",
-      "sites": "Body site"
     },
     "sites": {
       "calf": "calf",

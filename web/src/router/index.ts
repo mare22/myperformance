@@ -181,11 +181,17 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'wellness.body.title', tab: 'home', section: 'body' },
   },
   {
-    path: '/telo/:date(\\d{4}-\\d{2}-\\d{2})',
-    name: 'body-day',
-    component: () => import('../screens/wellness/BodyScreen.vue'),
+    path: '/telo/:id(\\d+)',
+    name: 'body-entry',
+    component: () => import('../screens/wellness/body/BodyEntryScreen.vue'),
     props: true,
     meta: { titleKey: 'wellness.body.title', tab: 'home', section: 'body' },
+  },
+  {
+    path: '/telo/proslo',
+    name: 'body-closed',
+    component: () => import('../screens/wellness/body/BodyClosedScreen.vue'),
+    meta: { titleKey: 'wellness.body.closed.title', tab: 'home', section: 'body' },
   },
   {
     // chromeless, like every form of Telo: "Upis" asks what the entry is about

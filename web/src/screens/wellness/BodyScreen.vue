@@ -2,244 +2,205 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { useCheckinQuery, useJournalQuery, type JournalEntry, type JournalType } from '../../api/wellness'
-import { MpButton, MpCard, MpChip, MpEmpty, MpFab, MpKpi, MpList, MpRow, MpSkeleton, MpSkeletonRow, MpSpark, MpSubbar } from '../../components/ui'
+import { useBodyQuery, useCheckinQuery, usePatchJournalEntryMutation, type BodyDay, type BodyDayItem, type BodyOpenCard, type CheckinRecord, type JournalEntry, type WellnessFlag } from '../../api/wellness'
+import { MpButton, MpCardNote, MpEmpty, MpFab, MpList, MpMenuItem, MpRow, MpSection, MpSheet, MpSkeleton, MpSkeletonRow, type IconName, type Tone } from '../../components/ui'
 import { PageFeed } from '../../layouts/templates'
-import { date as shortDate, dateFull, dateLong, dateWeekday, hoursMinutes, isoDay, kg, monthYear, num, toDate } from '../../lib/format'
-import CheckinSummary from './checkin/CheckinSummary.vue'
-import JournalSheet from './journal/JournalSheet.vue'
-import { isNiggle, journalIcon, journalTone, JOURNAL_TYPES, useJournalWords } from './journal/journal'
+import { DIARY_FILTERS, filterDays, nothingYet, shiftDay, type DiaryFilter } from '../../lib/body'
+import { dateWeekday, hoursMinutes, kg, num } from '../../lib/format'
+import { toast } from '../../lib/toast'
+import type { RouteLocationRaw } from 'vue-router'
+import BodyOpen from './body/BodyOpen.vue'
+import CloseSheet from './body/CloseSheet.vue'
+import { formLink } from './body/leave'
+import { readRefusal } from './body/refusal'
+import { bodyIcon, bodyTone, useBodyWords } from './body/words'
 
 /**
- * Telo (/telo): the body's journal - injuries, illnesses, notes and
- * weights, by month, filtered by type (`?type=`), each added, edited and deleted in one sheet.
- * Today first: this morning's check-in in one row (a doorway to /checkin), then what is still open
- * (an injury or illness not marked over, however old: a niggle never falls off the screen), then
- * the entries of the last 180 days, newest first ("Starije" reaches further back). From 1024 px
- * the morning, what is open and the weight's line sit in the side column. `/telo/:date` is one day:
- * that morning against its 30 days and that day's entries. Three stores, never merged: the
- * check-in, the session ratings (on each activity) and this journal.
+ * Telo (/telo, GET /wellness/body): what is still going on, then the diary.
+ *
+ * "Još traje": every open injury and illness as a card with its last rating and two weeks of
+ * day bars; a card asks "is it over?" when the API says so (body/OpenCard.vue). Nothing closes by
+ * itself: "Prošlo je" opens the closing sheet, "Pratim još" / "Pitaj me za N dana" put the
+ * question off by the API's `snooze_days`. While nothing is open and nothing was ever written the
+ * page introduces itself instead.
+ *
+ * "Dnevnik": the last 14 days, newest first, one block a day: that morning's check-in in one row
+ * (sleep, pulse, weight; a doorway to the check-in, the only place weight is typed) and what was
+ * written for that day: a row of a record with its rating, a closing or a reopening, a note. One
+ * button filters it (`?prikaz=`); "Starije" reaches 28 days further back. The closed records are
+ * one row at the end; "Upis" is the floating button (the chooser). From 1024 px what is open sits
+ * in the side column.
  */
-const props = defineProps<{ date?: string }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const words = useJournalWords()
-
-const typeFilter = computed<JournalType | null>(() => {
-  const v = route.query.type
-  return typeof v === 'string' && (JOURNAL_TYPES as string[]).includes(v) ? (v as JournalType) : null
-})
-function setType(type: JournalType | null): void {
-  void router.replace({ query: { ...route.query, type: type ?? undefined } })
-}
+const words = useBodyWords()
 
 const from = ref<string | null>(null)
-const journal = useJournalQuery(() => (props.date ? { from: props.date, to: props.date } : { type: typeFilter.value, from: from.value }))
-const openQuery = useJournalQuery(() => (props.date ? { open: true, to: props.date } : { open: true }))
-const weights = useJournalQuery(() => (props.date ? { type: 'weight', to: props.date } : { type: 'weight' }))
-const checkin = useCheckinQuery(() => props.date ?? null)
+const query = useBodyQuery(() => ({ from: from.value }))
+const body = computed(() => query.data.value ?? null)
+/** the morning sum's upper bound is the check-in registry's, not this page's */
+const checkin = useCheckinQuery(null)
+const compositeMax = computed(() => checkin.data.value?.registry.composite.max ?? null)
 
-const data = computed(() => journal.data.value ?? null)
-const today = computed(() => data.value?.today ?? checkin.data.value?.today ?? isoDay(new Date()))
-const sites = computed(() => checkin.data.value?.registry.soreness_sites ?? [])
-
-/** Unresolved injuries and illnesses, the oldest first (in the window and from before it). */
-const niggles = computed<JournalEntry[]>(() => {
-  const o = openQuery.data.value
-  if (!o) return []
-  const seen = new Set<number>()
-  return [...o.entries, ...o.open_before]
-    .filter((e) => isNiggle(e) && !e.resolved && !seen.has(e.id) && !!seen.add(e.id))
-    .sort((a, b) => a.date.localeCompare(b.date))
+const filter = computed<DiaryFilter>(() => {
+  const v = route.query.prikaz
+  return typeof v === 'string' && (DIARY_FILTERS as string[]).includes(v) ? (v as DiaryFilter) : 'all'
 })
-
-function capital(text: string): string {
-  return text ? text.charAt(0).toLocaleUpperCase() + text.slice(1) : text
+const filterOpen = ref(false)
+function setFilter(next: DiaryFilter): void {
+  filterOpen.value = false
+  void router.replace({ query: { ...route.query, prikaz: next === 'all' ? undefined : next } })
 }
-/** The entries by month, newest first; each row leads with its day. */
-const months = computed(() => {
-  const out: { key: string; label: string; entries: JournalEntry[] }[] = []
-  for (const e of data.value?.entries ?? []) {
-    const key = e.date.slice(0, 7)
-    const last = out[out.length - 1]
-    if (last && last.key === key) last.entries.push(e)
-    else out.push({ key, label: capital(monthYear(`${key}-01`)), entries: [e] })
-  }
-  return out
-})
-function dayLabel(d: string): string {
-  if (d === today.value) return t('wellness.journal.today')
-  return toDate(d)?.getFullYear() === toDate(today.value)?.getFullYear() ? dateWeekday(d) : dateLong(d)
-}
+const days = computed(() => (body.value ? filterDays(body.value.days, filter.value) : []))
+const intro = computed(() => !!body.value && nothingYet(body.value))
 
 function older(): void {
-  const d = toDate(data.value?.from ?? null)
-  if (!d) return
-  d.setDate(d.getDate() - 180)
-  from.value = isoDay(d)
+  if (body.value) from.value = shiftDay(body.value.from, -28)
 }
 
-const sheetOpen = ref(false)
-const editing = ref<JournalEntry | null>(null)
-function add(): void {
-  editing.value = null
-  sheetOpen.value = true
+// ---- "is it over?": the closing sheet, and putting the question off
+const closing = ref<JournalEntry | null>(null)
+const closeOpen = ref(false)
+function close(card: BodyOpenCard): void {
+  closing.value = card.entry
+  closeOpen.value = true
 }
-function edit(e: JournalEntry): void {
-  editing.value = e
-  sheetOpen.value = true
-}
-
-const morning = computed(() => checkin.data.value ?? null)
-const morningSub = computed(() => {
-  const m = morning.value
-  if (!m) return undefined
-  const r = m.record
-  if (!r) return m.is_today ? t('wellness.body.checkinOpen') : t('wellness.body.checkinNone')
-  const parts = [t('wellness.checkin.answered', { answered: r.answered, of: r.of })]
-  if (r.sleep_s !== null) parts.push(t('wellness.body.sleep', { time: hoursMinutes(r.sleep_s) }))
-  if (r.resting_hr !== null) parts.push(t('wellness.body.hr', { hr: num(r.resting_hr) }))
-  return parts.join(' · ')
-})
-const composite = computed(() => morning.value?.record?.composite ?? null)
-
-/** The weights of the window, oldest first: the latest as the number, the change since the first described, never judged. */
-const weight = computed(() => {
-  const rows = (weights.data.value?.entries ?? []).filter((e) => e.type === 'weight' && e.value !== null).slice().reverse()
-  if (!rows.length) return null
-  const first = rows[0]!
-  const last = rows[rows.length - 1]!
-  return {
-    value: kg(last.value),
-    values: rows.map((e) => e.value),
-    sub: t('wellness.body.weightSub', { date: shortDate(last.date), n: rows.length }, rows.length),
-    delta: rows.length > 1 ? { change: last.value! - first.value!, better: 'none' as const, format: (a: number) => `${kg(a)} kg`, base: t('wellness.body.weightBase', { date: shortDate(first.date) }) } : undefined,
+const patch = usePatchJournalEntryMutation()
+/** records whose question was put off here: hidden at once, before the answer that says so arrives */
+const quiet = ref(new Set<number>())
+async function snooze(card: BodyOpenCard): Promise<void> {
+  const b = body.value
+  if (!b) return
+  const until = shiftDay(b.today, b.ask.snooze_days)
+  quiet.value = new Set([...quiet.value, card.entry.id])
+  try {
+    // no version: only the day of the next question moves, whatever else changed meanwhile
+    const r = await patch.mutateAsync({ id: card.entry.id, patch: { ask_after: until } })
+    toast(r.status === 'queued' ? { title: t('wellness.status.queued'), tone: 'info' } : { title: t('wellness.body.ask.snoozed', { date: dateWeekday(until) }), tone: 'ok' })
+  } catch (error) {
+    readRefusal(error)
+    quiet.value = new Set([...quiet.value].filter((id) => id !== card.entry.id))
+    toast({ title: t('wellness.body.toast.failed'), tone: 'watch' })
   }
-})
-const windowText = computed(() => (data.value && !props.date ? t('wellness.body.window', { from: dateLong(data.value.from) }) : undefined))
+}
+
+// ---- the diary's rows
+function morningSub(record: CheckinRecord): string | undefined {
+  const parts: string[] = []
+  if (record.sleep_s !== null) parts.push(t('wellness.body.sleep', { time: hoursMinutes(record.sleep_s) }))
+  if (record.resting_hr !== null) parts.push(t('wellness.body.hr', { hr: num(record.resting_hr) }))
+  if (record.weight_kg !== null) parts.push(t('wellness.body.morning.weight', { kg: kg(record.weight_kg) }))
+  for (const [flag, on] of Object.entries(record.flags ?? {})) if (on) parts.push(t(`wellness.checkin.flags.${flag as WellnessFlag}`))
+  return parts.length ? parts.join(' · ') : undefined
+}
+function morningTo(day: BodyDay): RouteLocationRaw {
+  return { name: 'checkin', query: day.date === body.value?.today ? {} : { date: day.date } }
+}
+
+interface DiaryRow {
+  key: string
+  title: string
+  sub?: string
+  icon: IconName
+  tone: Tone
+  /** the day's rating; undefined when the row has none (a note, a closing): no number is drawn */
+  rating?: string
+  to: RouteLocationRaw
+}
+function row(item: BodyDayItem): DiaryRow {
+  if (item.kind === 'followup') {
+    const f = item.followup
+    return {
+      key: `f${f.id}`,
+      title: words.title(item.entry),
+      sub: [words.rowWord(f), f.note ?? words.rowMeta(f)].filter(Boolean).join(' · ') || undefined,
+      icon: bodyIcon(item.entry.type),
+      tone: bodyTone(item.entry.type),
+      rating: f.rating !== null ? num(f.rating) : undefined,
+      to: { name: 'body-entry', params: { id: item.entry.id } },
+    }
+  }
+  const e = item.entry
+  if (e.type === 'note') {
+    return { key: `e${e.id}`, title: e.label?.trim() || words.type('note'), sub: e.note ?? undefined, icon: bodyIcon('note'), tone: bodyTone('note'), to: formLink({ name: 'body-entry-edit', params: { id: e.id } }) }
+  }
+  // a record from before rows existed stands on its own day with the words it was opened with
+  return {
+    key: `e${e.id}`,
+    title: words.title(e),
+    sub: [t('wellness.body.words.opened'), e.note].filter(Boolean).join(' · '),
+    icon: bodyIcon(e.type),
+    tone: bodyTone(e.type),
+    to: { name: 'body-entry', params: { id: e.id } },
+  }
+}
+const ratingUnit = computed(() => (body.value ? t('wellness.body.record.of', { max: num(body.value.scale.max) }) : undefined))
 </script>
 
 <template>
-  <PageFeed
-    :title="date ? t('wellness.body.dayTitle') : t('wellness.body.title')"
-    :sub="date ? dateFull(date) : undefined"
-    :back="date ? { name: 'body' } : undefined"
-    :eyebrow="t('wellness.body.eyebrow')"
-    eyebrow-tone="recovery"
-    :heading="date ? capital(dateFull(date)) : t('wellness.body.title')"
-    :window="windowText"
-  >
+  <PageFeed :title="t('wellness.body.title')" :eyebrow="t('wellness.body.eyebrow')" eyebrow-tone="recovery" :heading="t('wellness.body.title')">
     <template #header-actions>
-      <MpButton variant="primary" icon="bold-plus" @click="add">{{ t('wellness.journal.add') }}</MpButton>
+      <MpButton variant="primary" icon="bold-plus" :to="{ name: 'body-new' }">{{ t('wellness.body.addLong') }}</MpButton>
     </template>
 
-    <template v-if="!date" #filters>
-      <MpSubbar>
-        <MpChip :pressed="typeFilter === null" @click="setType(null)">{{ t('wellness.body.all') }}</MpChip>
-        <MpChip v-for="k in JOURNAL_TYPES" :key="k" :pressed="typeFilter === k" @click="setType(typeFilter === k ? null : k)">
-          {{ t(`wellness.type.${k}`) }}
-        </MpChip>
-      </MpSubbar>
-    </template>
-
-    <!-- phone: today first (this morning, what is still open); from 1024 px they sit in the side column -->
-    <div class="flex flex-col gap-3 lg:hidden">
-      <template v-if="date">
-        <CheckinSummary v-if="morning?.record" :payload="morning" />
-        <MpList v-else-if="morning">
-          <MpRow :title="t('wellness.checkin.title')" :sub="morningSub" icon="duotone-sun-horizon" tone="recovery" :to="{ name: 'checkin', query: { date } }" />
-        </MpList>
+    <template v-if="!body">
+      <template v-if="query.isPending.value">
+        <MpSkeleton shape="card" />
+        <MpList><MpSkeletonRow v-for="n in 4" :key="n" /></MpList>
       </template>
-      <MpList v-else-if="morning">
+      <MpEmpty v-else variant="card" tone="recovery" icon="duotone-wifi-slash" :title="t('wellness.error')">
+        <template #actions><MpButton variant="secondary" icon="regular-arrow-clockwise" @click="query.refetch()">{{ t('common.retry') }}</MpButton></template>
+      </MpEmpty>
+    </template>
+    <template v-else>
+      <!-- phone: what is open comes first; from 1024 px it is the side column -->
+      <div class="flex flex-col gap-3 lg:hidden">
+        <BodyOpen :body="body" :quiet="quiet" @close="close" @snooze="snooze" />
+      </div>
+
+      <MpSection size="sm" :eyebrow="t('wellness.body.diary')">
+        <template #action>
+          <MpButton variant="secondary" size="sm" icon-end="regular-caret-down" :aria-label="t('wellness.body.filter.button', { what: t(`wellness.body.filter.${filter}`) })" @click="filterOpen = true">{{ t(`wellness.body.filter.${filter}`) }}</MpButton>
+        </template>
+      </MpSection>
+      <MpList v-for="day in days" :key="day.date" :title="words.heading(day.date, body.today)">
         <MpRow
-          :title="t('wellness.body.thisMorning')"
-          :sub="morningSub"
+          v-if="day.checkin"
+          :title="t('wellness.body.morning.title')"
+          :sub="morningSub(day.checkin)"
+          wrap
           icon="duotone-sun-horizon"
           tone="recovery"
-          :trailing="composite !== null ? num(composite) : undefined"
-          :trailing-sub="composite !== null ? t('wellness.body.composite', { max: morning.registry.composite.max }) : undefined"
-          :to="{ name: 'checkin' }"
+          :trailing="day.checkin.composite !== null ? num(day.checkin.composite) : undefined"
+          :trailing-unit="compositeMax !== null ? t('wellness.body.record.of', { max: num(compositeMax) }) : undefined"
+          :to="morningTo(day)"
         />
+        <template v-for="item in day.items" :key="row(item).key">
+          <MpRow :title="row(item).title" :sub="row(item).sub" wrap :icon="row(item).icon" :tone="row(item).tone" :trailing="row(item).rating" :trailing-unit="ratingUnit" :to="row(item).to" />
+        </template>
       </MpList>
-      <MpList v-if="niggles.length" :title="t('wellness.body.open')" :count="niggles.length">
-        <MpRow v-for="e in niggles" :key="e.id" as="button" :title="words.title(e)" :sub="words.sub(e, today)" :icon="journalIcon(e.type)" :tone="journalTone(e.type)" @click="edit(e)" />
+      <MpList v-if="!days.length" empty>{{ filter === 'all' ? t('wellness.body.noEntries') : t('wellness.body.filter.empty') }}</MpList>
+      <MpCardNote v-if="intro">{{ t('wellness.body.diaryHint') }}</MpCardNote>
+      <MpButton v-if="body.older" class="self-center" variant="ghost" icon="regular-clock-counter-clockwise" :loading="query.isFetching.value && from !== null" @click="older">{{ t('wellness.body.older') }}</MpButton>
+      <MpList v-if="body.closed.count" class="lg:hidden">
+        <MpRow :title="t('wellness.body.closed.title')" :sub="t('wellness.body.closed.count', { n: num(body.closed.count) }, body.closed.count)" icon="regular-check" tone="neutral" :to="{ name: 'body-closed' }" />
       </MpList>
-    </div>
-
-    <template v-if="journal.isPending.value">
-      <MpSkeleton shape="card" />
-      <MpSkeletonRow />
-      <MpSkeletonRow />
-    </template>
-    <MpEmpty v-else-if="!data" variant="card" tone="recovery" icon="duotone-wifi-slash" :title="t('wellness.error')">
-      <template #actions><MpButton variant="secondary" icon="regular-arrow-clockwise" @click="journal.refetch()">{{ t('common.retry') }}</MpButton></template>
-    </MpEmpty>
-    <MpEmpty
-      v-else-if="!months.length"
-      variant="card"
-      tone="recovery"
-      icon="duotone-notebook"
-      :title="date ? t('wellness.body.noEntriesDay') : typeFilter ? t('wellness.body.noEntriesType', { type: t(`wellness.type.${typeFilter}`) }) : t('wellness.body.noEntries')"
-      :text="date ? undefined : t('wellness.body.noEntriesText')"
-    >
-      <template #actions><MpButton variant="secondary" icon="regular-plus" @click="add">{{ t('wellness.journal.add') }}</MpButton></template>
-    </MpEmpty>
-    <template v-else>
-      <MpList v-for="m in months" :key="m.key" :title="date ? undefined : m.label" :count="date ? undefined : m.entries.length">
-        <MpRow
-          v-for="e in m.entries"
-          :key="e.id"
-          as="button"
-          :title="words.title(e)"
-          :sub="words.sub(e, today, date ? undefined : dayLabel(e.date))"
-          :icon="journalIcon(e.type)"
-          :tone="journalTone(e.type)"
-          :trailing="words.value(e)"
-          :trailing-unit="e.type === 'weight' ? 'kg' : undefined"
-          @click="edit(e)"
-        />
-      </MpList>
-      <MpButton v-if="!date" variant="ghost" icon="regular-clock-counter-clockwise" class="self-center" :loading="journal.isFetching.value" @click="older">{{ t('wellness.body.older') }}</MpButton>
     </template>
 
-    <template #aside>
-      <div class="hidden lg:flex flex-col gap-4">
-        <CheckinSummary v-if="date && morning?.record" :payload="morning" />
-        <MpCard v-else-if="morning" :title="date ? t('wellness.checkin.title') : t('wellness.body.thisMorning')" icon="duotone-sun-horizon" tone="recovery" :to="{ name: 'checkin', query: date ? { date } : {} }">
-          <MpKpi
-            v-if="composite !== null"
-            size="sm"
-            variant="plain"
-            :label="t('wellness.checkin.summary.composite')"
-            :value="num(composite)"
-            :unit="`/ ${morning.registry.composite.max}`"
-            tone="recovery"
-            :sub="morningSub"
-          />
-          <MpKpi
-            v-else
-            size="sm"
-            variant="plain"
-            :label="t('wellness.checkin.summary.answered')"
-            :value="morning.record ? num(morning.record.answered) : null"
-            :unit="morning.record ? t('wellness.checkin.summary.of', { of: morning.record.of }) : undefined"
-            tone="recovery"
-            :sub="morningSub"
-          />
-        </MpCard>
-        <MpList v-if="niggles.length" :title="t('wellness.body.open')" :count="niggles.length">
-          <MpRow v-for="e in niggles" :key="e.id" as="button" :title="words.title(e)" :sub="words.sub(e, today)" :icon="journalIcon(e.type)" :tone="journalTone(e.type)" @click="edit(e)" />
+    <template v-if="body" #aside>
+      <div class="hidden lg:flex flex-col gap-3">
+        <BodyOpen :body="body" :quiet="quiet" @close="close" @snooze="snooze" />
+        <MpList v-if="body.closed.count">
+          <MpRow :title="t('wellness.body.closed.title')" :sub="t('wellness.body.closed.count', { n: num(body.closed.count) }, body.closed.count)" icon="regular-check" tone="neutral" :to="{ name: 'body-closed' }" />
         </MpList>
       </div>
-      <MpCard v-if="weight" :title="t('wellness.type.weight')" icon="duotone-scales" tone="weight" :window="t('wellness.body.weightWindow')">
-        <MpKpi size="sm" variant="plain" :label="t('wellness.body.weightLast')" :value="weight.value" unit="kg" tone="weight" :delta="weight.delta" :sub="weight.sub">
-          <template #spark><MpSpark :values="weight.values" :label="t('wellness.type.weight')" tone="weight" /></template>
-        </MpKpi>
-      </MpCard>
     </template>
-
-    <MpFab class="lg:hidden" icon="bold-plus" :text="t('wellness.journal.addShort')" @click="add" />
-    <JournalSheet v-model:open="sheetOpen" :entry="editing" :type="typeFilter" :today="today" :sites="sites" />
   </PageFeed>
+
+  <MpFab v-if="body && !intro" class="lg:hidden" icon="bold-plus" :text="t('wellness.body.add')" :to="{ name: 'body-new' }" />
+  <MpSheet v-model:open="filterOpen" :title="t('wellness.body.filter.title')" variant="menu">
+    <MpMenuItem v-for="k in DIARY_FILTERS" :key="k" :label="t(`wellness.body.filter.${k}`)" :checked="filter === k" @click="setFilter(k)" />
+  </MpSheet>
+  <CloseSheet v-if="body" v-model:open="closeOpen" :entry="closing" :today="body.today" />
 </template>

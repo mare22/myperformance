@@ -4680,27 +4680,12 @@
     "error": "Podaci trenutno ne mogu da se učitaju.",
     "body": {
       "title": "Telo",
-      "journal": "Dnevnik tela",
       "noEntries": "Nema upisa u ovom periodu.",
-      "dayTitle": "Dan",
       "eyebrow": "Dnevnik tela",
-      "window": "od {from}",
-      "all": "Sve",
-      "thisMorning": "Jutros",
-      "checkinOpen": "Još nije upisano - 20 sekundi",
-      "checkinNone": "Tog jutra nije upisano",
       "sleep": "san {time}",
       "hr": "puls {hr}",
-      "composite": "od {max}",
       "open": "Još traje",
-      "noEntriesDay": "Tog dana nema upisa.",
-      "noEntriesType": "Nema upisa ove vrste: {type}.",
-      "noEntriesText": "Povreda, bolest, beleška ili težina - sve na jednom mestu, po danima.",
       "older": "Starije",
-      "weightWindow": "poslednjih 180 dana",
-      "weightLast": "Poslednje merenje",
-      "weightSub": "{date} · {n} merenje | {date} · {n} merenja | {date} · {n} merenja",
-      "weightBase": "od {date}",
       "diary": "Dnevnik",
       "add": "Upis",
       "addLong": "Novi upis",
@@ -4746,7 +4731,8 @@
         "records": "Povrede i bolesti",
         "notes": "Beleške",
         "mornings": "Jutra",
-        "empty": "U ovom periodu nema ničeg takvog."
+        "empty": "U ovom periodu nema ničeg takvog.",
+        "button": "Dnevnik prikazuje: {what}"
       },
       "intro": {
         "title": "Ništa ne traje",
@@ -4870,7 +4856,6 @@
         "reopen": "Vratilo se",
         "reopenNote": "Nastavlja isti tok, stari zapisi ostaju.",
         "thread": "Tok",
-        "noLogs": "Još nema zapisa.",
         "gap": "bez zapisa",
         "began": "Počelo {date}",
         "closedOn": "Prošlo je",
@@ -4884,7 +4869,8 @@
         "deleteText": "Briše se i ceo tok: {n} zapis. Ovo ne može da se vrati. | Briše se i ceo tok: {n} zapisa. Ovo ne može da se vrati. | Briše se i ceo tok: {n} zapisa. Ovo ne može da se vrati.",
         "cancel": "Otkaži",
         "notFound": "Ovog upisa više nema.",
-        "toBody": "Nazad na Telo"
+        "toBody": "Nazad na Telo",
+        "severity": "jačina {n} od 5"
       },
       "close": {
         "title": "Prošlo je",
@@ -4915,8 +4901,7 @@
         "reopened": "Vratilo se: {title}",
         "morning": "Upisan {n} zapis | Upisana {n} zapisa | Upisano {n} zapisa",
         "failed": "Nije sačuvano. Pokušaj ponovo.",
-        "stale": "Ovo je u međuvremenu menjano na drugom uređaju. Tvoje izmene su tu - sačuvaj ponovo.",
-        "refused": "Nije sačuvano: proveri označena polja."
+        "stale": "Ovo je u međuvremenu menjano na drugom uređaju. Tvoje izmene su tu - sačuvaj ponovo."
       }
     },
     "checkin": {
@@ -5126,50 +5111,6 @@
         "session": "tvoja ocena",
         "device": "sa sata"
       }
-    },
-    "journal": {
-      "severityShort": "jačina {n} od 5",
-      "resolvedOn": "prošlo {date}",
-      "resolved": "prošlo",
-      "ongoing": "traje {n} dan | traje {n} dana | traje {n} dana",
-      "pickDay": "Izaberi dan",
-      "today": "Danas",
-      "stale": "Upis je u međuvremenu menjan na drugom uređaju - otvori ga ponovo.",
-      "updated": "Upis je izmenjen",
-      "added": "Upisano",
-      "failed": "Nije sačuvano. Pokušaj ponovo.",
-      "deleted": "Upis je obrisan",
-      "severity": {
-        "1": "blago",
-        "2": "primetno",
-        "3": "umereno",
-        "4": "jako",
-        "5": "vrlo jako"
-      },
-      "editTitle": "Izmeni upis",
-      "addTitle": "Novi upis",
-      "type": "Vrsta upisa",
-      "day": "Dan",
-      "label": "Šta je",
-      "labelPlaceholder": {
-        "injury": "npr. Ahilova tetiva",
-        "illness": "npr. prehlada"
-      },
-      "area": "Gde",
-      "areaPlaceholder": "npr. levi list",
-      "severityLabel": "Jačina",
-      "severityHint": "1 blago · 5 vrlo jako",
-      "affectsRunning": "Utiče na trčanje",
-      "resolvedToggle": "Prošlo je",
-      "resolvedDay": "Promeni dan kad je prošlo",
-      "weight": "Težina",
-      "noteTitle": "Naslov",
-      "note": "Beleška",
-      "delete": "Obriši",
-      "cancel": "Otkaži",
-      "add": "Dodaj upis",
-      "addShort": "Upis",
-      "sites": "Mesto na telu"
     },
     "sites": {
       "calf": "list",
