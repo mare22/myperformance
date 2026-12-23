@@ -14,6 +14,7 @@ use App\Models\DailyLoad;
 use App\Models\Enums\SyncStatus;
 use App\Models\HrZone;
 use App\Models\JournalEntry;
+use App\Models\JournalFollowup;
 use App\Models\Lap;
 use App\Models\PaceZone;
 use App\Models\Race;
@@ -428,6 +429,25 @@ it('leaves journal entries made in the app alone', function () {
 
     expect($counts['journal_entries']['deleted'])->toBe(3)
         ->and(JournalEntry::forUser($this->user)->pluck('id')->all())->toBe([$own->id]);
+});
+
+it('keeps an imported entry that left the file when rows were written under it in the app, and says so', function () {
+    trainingImport($this->user);
+    $entries = JournalEntry::forUser($this->user)->orderBy('import_key')->get();
+    expect($entries)->toHaveCount(3);
+    $continued = $entries[0];
+    JournalFollowup::factory()->for($continued)->create(['local_date' => $continued->local_date, 'rating' => 2]);
+
+    trainingFixtureEdit($this->snapshot.'/config/journal.json', fn (array $j) => ['entries' => []] + $j);
+    $import = app(ImportRunner::class);
+    $result = $import->run($this->user, new ImportContext($this->snapshot, config('import.raw_root')), $import->resolve(['wellness']));
+    $report = $result['reports'][0]->toArray();
+
+    expect($report['error'])->toBeNull()
+        ->and($report['counts']['journal_entries']['deleted'])->toBe(2)
+        ->and($report['warnings']['journal_entries: no longer in journal.json, kept because rows were written under it in the app'] ?? null)->toBe(1)
+        ->and(JournalEntry::forUser($this->user)->pluck('id')->all())->toBe([$continued->id])
+        ->and(JournalFollowup::forUser($this->user)->count())->toBe(1);
 });
 
 it('runs only the importers named, and dates the zones once activities arrive', function () {
