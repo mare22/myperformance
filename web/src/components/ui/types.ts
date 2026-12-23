@@ -125,6 +125,17 @@ export interface TableSort {
   dir: 'ascending' | 'descending'
 }
 
+/** One day of `MpDaybars`. */
+export interface DayBar {
+  key: string
+  /** a whole number on the scale; null = nothing recorded that day, which is not a 0 */
+  value: number | null
+  /** under the slot, already formatted ("4."); leave it out to label only some days */
+  label?: string
+  /** a day still to be written (drawn only while it has no value) */
+  pending?: boolean
+}
+
 /** One day of `MpWeekstrip`. */
 export interface WeekDay {
   key: string

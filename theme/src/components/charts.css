@@ -17,6 +17,7 @@
      .mp-spark                 inline SVG sparkline with gradient, current dot, optional band
      .mp-bars                  horizontal bar rows with label + value (--mp-progress per row)
      .mp-splitbars             vertical bars coloured by zone, value printed above each
+     .mp-daybars               one vertical bar a day, with a mark for a missing, a zero and a pending day
      .mp-heat                  calendar heat cells, one hue from --tone (--mp-progress per cell)
      .mp-gauge                 240° arc, --mp-progress, optional target band
      .mp-band                  a value marker on a track with its normal range behind it
@@ -354,6 +355,61 @@
   .mp-splitbars[data-size="sm"] .mp-splitbars__bar { gap: 0; }
   /* more than 14 bars: no room for values - they live in the aria-label / tooltip; keys every other bar */
   .mp-splitbars[data-dense] .mp-splitbars__value { display: none; }
+
+  /* ---- Day bars (CSS) --------------------------------------------------------
+     <div class="mp-daybars" data-tone="watch" data-size="sm" role="img" aria-label="Koleno, poslednjih 9 dana: ...">
+       <span class="mp-daybars__day" style="--mp-progress: .6" aria-hidden="true">
+         <span class="mp-daybars__track"><span class="mp-daybars__value">6</span><span class="mp-daybars__bar"></span></span>
+         <span class="mp-daybars__key">4.</span>
+       </span>
+     </div>
+     --mp-progress is the height 0-1 on a fixed scale, so two cards compare. A day is never drawn as
+     something it is not - data-state on a day:
+       empty    nothing recorded: a dot, no bar and no number
+       zero     a recorded 0: a thin line in the tone
+       pending  still to be written: a dashed slot
+     data-size="sm" (40 px, narrow slots, for a card) or "lg" (120 px, slots share the width).
+     data-numbers keeps room for a __value above the tallest bar; data-muted is a closed record. */
+  .mp-daybars { --_h: 40px; --_num: 0px; --_gap: 5px; --_slot: 19px; display: flex; min-width: 0; }
+  .mp-daybars[data-size="lg"] { --_h: 120px; width: 100%; container: mp-daybars / inline-size; }
+  .mp-daybars[data-numbers] { --_num: 18px; }
+  .mp-daybars[data-dense] { --_gap: 3px; }
+  .mp-daybars__day { display: flex; flex: 0 1 var(--_slot); flex-direction: column; gap: 6px; min-width: 0; }
+  .mp-daybars[data-size="lg"] > .mp-daybars__day { flex: 1 1 0; }
+  /* the slots touch and the space between bars is inside them: the baseline runs unbroken */
+  .mp-daybars__track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    box-sizing: content-box;
+    height: calc(var(--_h) + var(--_num));
+    padding-inline: calc(var(--_gap) / 2);
+    border-bottom: 1px solid var(--border-2);
+  }
+  .mp-daybars__bar {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(max(0, min(1, var(--mp-progress, 0))) * var(--_h));
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--tone);
+    transition: height var(--dur-fill) var(--ease-out);
+    animation: var(--animate-fill);
+  }
+  .mp-daybars__value { margin-bottom: 5px; font-family: var(--font-display); font-size: var(--text-caption); font-weight: 700; line-height: 1; color: var(--text-1); white-space: nowrap; }
+  .mp-daybars__key { display: flex; justify-content: center; height: 14px; font-size: var(--text-eyebrow); font-weight: 500; line-height: 14px; color: var(--text-2); white-space: nowrap; }
+  .mp-daybars__day[data-state="zero"] .mp-daybars__bar { height: 2px; border-radius: 0; }
+  .mp-daybars__day[data-state="empty"] .mp-daybars__bar { width: 4px; height: 4px; margin-bottom: 3px; border-radius: var(--radius-full); background: var(--border-3); }
+  .mp-daybars__day[data-state="pending"] .mp-daybars__bar { height: calc(0.45 * var(--_h)); border: 1px dashed var(--text-3); border-bottom: 0; background: transparent; }
+  .mp-daybars[data-muted] .mp-daybars__day:not([data-state="empty"]) .mp-daybars__bar { opacity: 0.55; }
+  /* over two weeks of days in a phone's width leave no room for "10" above a bar: the numbers go,
+     the bars and the spoken summary stay */
+  @container mp-daybars (max-width: 480px) {
+    .mp-daybars[data-dense] .mp-daybars__value { display: none; }
+  }
 
   /* ---- Heat cells (CSS) ------------------------------------------------------
      <div class="mp-heat" data-tone="fatigue" role="img" aria-label="Opterećenje po danima">

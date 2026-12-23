@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { bool } from './types'
+import { bool, flag } from './types'
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { isMissing } from '../../lib/format'
@@ -11,7 +11,8 @@ import { useAction } from './useAction'
 
 /**
  * theme: `.mp-row` (lists.css) - THE list row: a leading icon tile (`icon` + `tone`)
- * or a dot (`dot`: a food row), the title (wraps to two lines) and sub (one line), a trailing
+ * or a dot (`dot`: a food row), the title (wraps to two lines) and sub (one line, or two with
+ * `wrap`: somebody's own sentence), a trailing
  * number (`trailing`, already formatted; null = dash) with an optional caption, and the chevron when
  * the row is a link. `check` (true/false) shows the round check of a done item instead. A row with
  * `to`/`href` is an `<a>`, `as="button"` a button, otherwise a static `<div>`.
@@ -20,6 +21,8 @@ const props = withDefaults(
   defineProps<{
     title: string
     sub?: string
+    /** the sub may take two lines before it is cut */
+    wrap?: boolean
     icon?: IconName
     tone?: Tone
     dot?: Tone
@@ -50,6 +53,7 @@ const trailingMissing = computed(() => props.trailing !== undefined && isMissing
     :type="action.tag.value === 'button' ? 'button' : undefined"
     :data-size="size"
     :data-state="state"
+    :data-wrap="flag(wrap)"
     :aria-selected="selected ? 'true' : undefined"
     :aria-disabled="disabled ? 'true' : undefined"
     :aria-busy="state === 'loading' ? 'true' : undefined"
