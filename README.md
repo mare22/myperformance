@@ -30,7 +30,7 @@ opens every day:
 | --- | --- |
 | **Today** | Readiness from a one-minute morning check-in (sleep, HRV, resting heart rate, how you feel) against your own average, freshness from your training load, today's planned session, the week so far and what is still waiting to be written down. |
 | **Training** | Every activity with its route on a map, splits, heart-rate and pace zones, effort and notes. Gym sessions set by set, typed in or parsed from one sentence. |
-| **Statistics** | Running volume, training load (fitness, fatigue and form), time in zones, aerobic efficiency, strength and nutrition, over the weeks or months you pick. |
+| **Statistics** | Running volume, training load (fitness, fatigue and form), time in zones, aerobic efficiency and nutrition, over the weeks or months you pick. |
 | **Records** | Best efforts from 400 m up, critical speed and a time prediction for your next race. |
 | **Plan** | A training plan you write as a text file: weeks with a purpose and a load target, planned against done as plain counts, and a season view with your races. |
 | **Nutrition** | A food diary with your own foods and recipes, a weekly meal plan with its shopping list, and a catalogue of about 8,000 foods to search (more with Open Food Facts and its barcodes). |
