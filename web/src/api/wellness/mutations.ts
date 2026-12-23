@@ -92,15 +92,16 @@ export function usePutRpeMutation() {
 
 /**
  * POST /wellness/journal (idempotent by client_id). An injury or an illness may carry `first`:
- * the first row of its thread, written with it in the same request.
+ * the first row of its thread, written with it in the same request. A plain function, so an undo
+ * that outlives its screen (a toast's "Vrati") can write too.
  */
+export function addJournalEntry(body: JournalBody): Promise<WriteOutcome<JournalWriteResult>> {
+  const withId = { ...body, client_id: body.client_id || newClientId() }
+  return write<JournalWriteResult>({ method: 'POST', url: '/wellness/journal', body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
+}
+
 export function useAddJournalEntryMutation() {
-  return useMutation({
-    mutationFn: (body: JournalBody) => {
-      const withId = { ...body, client_id: body.client_id || newClientId() }
-      return write<JournalWriteResult>({ method: 'POST', url: '/wellness/journal', body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
-    },
-  })
+  return useMutation({ mutationFn: addJournalEntry })
 }
 
 /** PATCH /wellness/journal/{id}: only the changed fields (`side` and `ask_after` among them), plus the version when the edit must not overwrite a newer one. */
@@ -119,14 +120,16 @@ export function useDeleteJournalEntryMutation() {
 
 const followupsUrl = (entryId: number) => `/wellness/journal/${entryId}/followups`
 
+export type FollowupInput = Omit<JournalFollowupBody, 'client_id'> & { client_id?: string }
+
 /** POST /wellness/journal/{entry}/followups (idempotent by client_id): a day's row, or with `kind` the closing or the reopening of the entry. */
+export function addFollowup({ entryId, body }: { entryId: number; body: FollowupInput }): Promise<WriteOutcome<FollowupWriteResult>> {
+  const withId = { ...body, client_id: body.client_id || newClientId() }
+  return write<FollowupWriteResult>({ method: 'POST', url: followupsUrl(entryId), body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
+}
+
 export function useAddFollowupMutation() {
-  return useMutation({
-    mutationFn: ({ entryId, body }: { entryId: number; body: Omit<JournalFollowupBody, 'client_id'> & { client_id?: string } }) => {
-      const withId = { ...body, client_id: body.client_id || newClientId() }
-      return write<FollowupWriteResult>({ method: 'POST', url: followupsUrl(entryId), body: { ...withId }, clientId: withId.client_id, invalidate: JOURNAL_LANDS })
-    },
-  })
+  return useMutation({ mutationFn: addFollowup })
 }
 
 /** PATCH /wellness/journal/{entry}/followups/{id}: only the changed fields, plus the row's version. */

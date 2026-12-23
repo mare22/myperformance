@@ -173,7 +173,7 @@ const routes: RouteRecordRaw[] = [
     props: true,
     meta: { titleKey: 'nav.plan', tab: 'plan' },
   },
-  // ---- Wellness: Telo (check-ins, RPE, the journal), the morning check-in ----
+  // ---- Wellness: Telo (what is open, the diary, a record's page), its full-page forms, the morning check-in ----
   {
     path: '/telo',
     name: 'body',
@@ -186,6 +186,36 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../screens/wellness/BodyScreen.vue'),
     props: true,
     meta: { titleKey: 'wellness.body.title', tab: 'home', section: 'body' },
+  },
+  {
+    // chromeless, like every form of Telo: "Upis" asks what the entry is about
+    path: '/telo/novo',
+    name: 'body-new',
+    component: () => import('../screens/wellness/body/BodyChooserScreen.vue'),
+    meta: { titleKey: 'wellness.body.chooser.title', layout: 'bare' },
+  },
+  {
+    path: '/telo/novo/:kind(povreda|bolest|beleska)',
+    name: 'body-new-entry',
+    component: () => import('../screens/wellness/body/BodyEntryFormScreen.vue'),
+    props: true,
+    meta: { titleKey: 'wellness.body.chooser.title', layout: 'bare' },
+  },
+  {
+    // a new row in a record; ?log=<row> edits one, ?reopen=1 is "Vratilo se"
+    path: '/telo/:id(\\d+)/zapis',
+    name: 'body-log',
+    component: () => import('../screens/wellness/body/BodyLogScreen.vue'),
+    props: true,
+    meta: { titleKey: 'wellness.body.title', layout: 'bare' },
+  },
+  {
+    // the record's own fields; for a note, the note
+    path: '/telo/:id(\\d+)/izmena',
+    name: 'body-entry-edit',
+    component: () => import('../screens/wellness/body/BodyEntryFormScreen.vue'),
+    props: true,
+    meta: { titleKey: 'wellness.body.title', layout: 'bare' },
   },
   {
     // chromeless: the morning notification lands here (?date= another day)

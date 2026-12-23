@@ -66,12 +66,13 @@ export function useJournalQuery(params: MaybeRefOrGetter<JournalQueryParams> = {
 }
 
 /** Telo: the open injuries and illnesses with their day bars, and the diary of a window, day by day (`from` reaches further back). */
-export function useBodyQuery(params: MaybeRefOrGetter<{ from?: string | null; to?: string | null }> = {}) {
+export function useBodyQuery(params: MaybeRefOrGetter<{ from?: string | null; to?: string | null }> = {}, options: { enabled?: MaybeRefOrGetter<boolean> } = {}) {
   const key = computed(() => wellnessKeys.body(toQuery(toValue(params))))
   return useQuery({
     queryKey: key,
     queryFn: ({ queryKey, signal }) => get<BodyPayload>('/wellness/body', queryKey[2], signal),
     placeholderData: keepPreviousData,
+    enabled: () => toValue(options.enabled ?? true),
   })
 }
 
