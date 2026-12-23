@@ -231,7 +231,7 @@ final class Followups
         if ($kind === JournalFollowupKind::Reopened) {
             // a record closed without a row (an edit of the entry itself) gets the closing it
             // never had, so the thread shows that it was over before it came back
-            $closedOn = $parent->resolved_on?->format('Y-m-d');
+            $closedOn = self::closedOn($ctx, $parent);
             if ($closedOn !== null && self::events($parent)->first()?->kind !== JournalFollowupKind::Closed) {
                 self::add($parent, JournalFollowupKind::Closed, $closedOn, [], null);
             }
@@ -276,8 +276,9 @@ final class Followups
 
     /**
      * Where a row may stand in time: never ahead of today or before the entry; a log on a closed
-     * record only up to the day it was resolved; a closing or a reopening never out of order
-     * with the record's other events ($row is the one being moved, null for a new one).
+     * record only up to the day it was resolved; a reopening not before that day; a closing not
+     * before what is already written; a closing or a reopening never out of order with the
+     * record's other events ($row is the one being moved, null for a new one).
      */
     private static function dated(Context $ctx, JournalEntry $parent, JournalFollowupKind $kind, string $date, ?JournalFollowup $row): void
     {
@@ -287,7 +288,7 @@ final class Followups
         if ($date < self::day($parent)) {
             Input::fail('date', 'before_start');
         }
-        $closedOn = $parent->resolved ? $parent->resolved_on?->format('Y-m-d') : null;
+        $closedOn = self::closedOn($ctx, $parent);
         if ($kind === JournalFollowupKind::Log) {
             if ($closedOn !== null && $date > $closedOn) {
                 Input::fail('date', 'after_closed');
@@ -301,11 +302,34 @@ final class Followups
         // newest first: the event before this one in time is the next in the list
         $events = self::events($parent)->values();
         $at = $row === null ? -1 : $events->search(fn (JournalFollowup $e) => $e->is($row));
+        if ($kind === JournalFollowupKind::Closed) {
+            // The closing the record's state stands on (a new one, or the newest event of a
+            // closed record) comes after everything written; an older one stays after what
+            // stands on or before it now.
+            $standing = $row === null || ($at === 0 && $parent->resolved);
+            $written = $parent->followups()->whereIn('kind', [JournalFollowupKind::Log->value, JournalFollowupKind::Reopened->value])
+                ->when(! $standing, fn ($q) => $q->where('local_date', '<=', self::day($row)))
+                ->max('local_date');
+            if ($written !== null && $date < substr((string) $written, 0, 10)) {
+                Input::fail('date', 'before_logs');
+            }
+        }
         $before = $events->get($at + 1);
         $after = $at > 0 ? $events->get($at - 1) : null;
         if (($before !== null && $date < self::day($before)) || ($after !== null && $date > self::day($after))) {
             Input::fail('date', 'out_of_order');
         }
+    }
+
+    /**
+     * The day a closed record was over, null for an open one or one closed without a date. A
+     * date ahead of today (an entry can hold one) counts as today: nothing is over in the future.
+     */
+    private static function closedOn(Context $ctx, JournalEntry $parent): ?string
+    {
+        $on = $parent->resolved ? $parent->resolved_on?->format('Y-m-d') : null;
+
+        return $on === null ? null : max(self::day($parent), min($on, $ctx->today));
     }
 
     /**

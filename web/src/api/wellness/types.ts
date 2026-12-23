@@ -222,8 +222,10 @@ export interface JournalEntry {
   /** the newest row that has a rating */
   last: { date: IsoDate; rating: number } | null
   /**
-   * injury / illness: days from its date to resolved_on (closed) or today (open), both counted;
-   * null for the other types and for one closed without a date
+   * injury / illness: which day of the stretch it is in (or how many that stretch lasted), both
+   * ends counted: from the day it last came back, else from its date, to today (open) or to
+   * resolved_on (closed; never past today). null for the other types and for one closed without
+   * a date
    */
   day: number | null
 }
@@ -273,7 +275,10 @@ export interface BodyOpenCard {
   series: DayRating[]
   /** null also while ask_after is in the future */
   ask: JournalAsk | null
-  /** days since its newest row of any kind (or since its date) */
+  /**
+   * days since its newest row of any kind (or since its date), and never counted from before the
+   * day that row (or the entry) was written: 0 for anything written today, however it is dated
+   */
   quiet_days: number
 }
 
@@ -327,9 +332,12 @@ export interface JournalEntryDetail {
   entry: JournalEntry
   /** newest first (date, then id) */
   thread: JournalFollowup[]
-  /** ends at resolved_on or today, at most 28 days, never before the entry's date */
+  /** ends at resolved_on or today (never after today), at most 28 days, never before the entry's date */
   series: DayRating[]
-  /** over the whole life of the entry */
+  /**
+   * over the whole life of the entry. empty_days: days nothing was written for, without today
+   * while it is open and without the days it stood closed between a closing and the next reopening
+   */
   stats: { logs: number; rated_days: number; empty_days: number; peak: number | null }
   ask: JournalAsk | null
   scale: { min: number; max: number }

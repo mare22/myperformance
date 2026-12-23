@@ -8,6 +8,7 @@ use App\Domain\Training\Payloads\Dates;
 use App\Models\Enums\JournalFollowupKind;
 use App\Models\JournalEntry;
 use App\Models\JournalFollowup;
+use Carbon\CarbonImmutable;
 
 /**
  * What the rows under one journal entry add up to, day by day: how many there are, the worst
@@ -17,6 +18,10 @@ use App\Models\JournalFollowup;
  *
  * Missing is not zero: a day without a rated row has no rating here (null in a series), and only
  * days that have one take part in "the two newest rated days".
+ *
+ * A record that was closed and came back has stretches: `day` counts the one it is in, and the
+ * time it stood closed is not a row of days nobody wrote about. Nothing here runs past today,
+ * whatever date an entry holds.
  */
 final class Thread
 {
@@ -30,7 +35,7 @@ final class Thread
     public const SNOOZE_DAYS = 7;
 
     /**
-     * @param  list<array{date: string, rows: int, logs: int, worst: ?int, last: ?int, first_id: int, first_kind: string, reopened: bool}>  $days  oldest first, only days that have a row
+     * @param  list<array{date: string, rows: int, logs: int, worst: ?int, last: ?int, first_id: int, first_kind: string, reopened: bool, last_event: ?string, written: ?string}>  $days  oldest first, only days that have a row
      */
     private function __construct(private readonly array $days) {}
 
@@ -58,6 +63,9 @@ final class Thread
             // the newest rated row of the day, and the kind of its first row
             ->selectRaw('(array_agg(rating order by id desc) filter (where rating is not null))[1] as last')
             ->selectRaw('(array_agg(kind order by id))[1] as first_kind')
+            // the day's last closing or reopening, and when its newest row was written
+            ->selectRaw("(array_agg(kind order by id desc) filter (where kind <> 'log'))[1] as last_event")
+            ->selectRaw('(array_agg(created_at order by id desc))[1] as written')
             ->toBase()->get();
         foreach ($rows as $row) {
             $days[(int) $row->journal_entry_id][] = [
@@ -69,6 +77,8 @@ final class Thread
                 'first_id' => (int) $row->first_id,
                 'first_kind' => (string) $row->first_kind,
                 'reopened' => (bool) $row->reopened,
+                'last_event' => $row->last_event === null ? null : (string) $row->last_event,
+                'written' => $row->written === null ? null : (string) $row->written,
             ];
         }
 
@@ -102,6 +112,18 @@ final class Thread
     public function oldest(): ?string
     {
         return $this->days[0]['date'] ?? null;
+    }
+
+    /** The day it last came back: the date of the newest reopening, or null when it never did. */
+    public function reopenedOn(): ?string
+    {
+        for ($i = count($this->days) - 1; $i >= 0; $i--) {
+            if ($this->days[$i]['reopened']) {
+                return $this->days[$i]['date'];
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -156,10 +178,24 @@ final class Thread
         return $out;
     }
 
-    /** Days since the newest row of any kind, or since the entry's own date when it has none. */
-    public function quietDays(string $entryDate, string $today): int
+    /**
+     * Days of silence: since the newest row of any kind, or since the entry's own date when it
+     * has none - but never from before the day that row (or the entry) was written. A day the
+     * athlete has only just written about is not a week of saying nothing, however far back it
+     * is dated. $timezone is the user's: the day of writing is their local day.
+     */
+    public function quietDays(JournalEntry $entry, string $today, string $timezone): int
     {
-        return max(0, Dates::diff(max($this->newest() ?? $entryDate, $entryDate), $today));
+        $about = $entry->local_date->format('Y-m-d');
+        $written = $entry->created_at;
+        $newest = $this->days === [] ? null : $this->days[count($this->days) - 1];
+        if ($newest !== null) {
+            $about = max($about, $newest['date']);
+            $written = $newest['written'] === null ? null : CarbonImmutable::parse($newest['written'], (string) config('app.timezone'));
+        }
+        $on = $written?->copy()->setTimezone($timezone)->format('Y-m-d');
+
+        return max(0, Dates::diff($on === null ? $about : max($about, $on), $today));
     }
 
     /**
@@ -167,7 +203,7 @@ final class Thread
      * counted from the last reopening on) are all 0, else `silent` after SILENT_DAYS without a
      * row. Never for a closed record, and not before `ask_after`.
      */
-    public function ask(JournalEntry $entry, string $today): ?string
+    public function ask(JournalEntry $entry, string $today, string $timezone): ?string
     {
         if (! $entry->isTracked() || $entry->resolved) {
             return null;
@@ -176,12 +212,7 @@ final class Thread
         if ($after !== null && $after > $today) {
             return null;
         }
-        $since = null;
-        foreach ($this->days as $day) {
-            if ($day['reopened']) {
-                $since = $day['date'];
-            }
-        }
+        $since = $this->reopenedOn();
         $newest = [];
         foreach (array_reverse($this->rated(), true) as $date => $worst) {
             if (($since !== null && $date < $since) || count($newest) === self::PAINFREE_DAYS) {
@@ -193,12 +224,12 @@ final class Thread
             return 'painfree';
         }
 
-        return $this->quietDays($entry->local_date->format('Y-m-d'), $today) >= self::SILENT_DAYS ? 'silent' : null;
+        return $this->quietDays($entry, $today, $timezone) >= self::SILENT_DAYS ? 'silent' : null;
     }
 
     /**
      * The record's last day: today while it is open, the day it was resolved, and for one closed
-     * without a date its newest row (or its own date).
+     * without a date its newest row (or its own date). Never after today.
      */
     public function lastDay(JournalEntry $entry, string $today): string
     {
@@ -207,13 +238,32 @@ final class Thread
             return max($start, $today);
         }
 
-        return max($start, $entry->resolved_on?->format('Y-m-d') ?? $this->newest() ?? $start);
+        return max($start, min($today, $entry->resolved_on?->format('Y-m-d') ?? $this->newest() ?? $start));
+    }
+
+    /**
+     * Which day of the record it is, or how many it lasted, both ends counted: of the stretch it
+     * is in, so from the day it last came back when it ever did, else from its own date; to
+     * today while it is open and to the day it was resolved when closed. Null for a note, a
+     * weight and a record closed without a date.
+     */
+    public function day(JournalEntry $entry, string $today): ?int
+    {
+        if (! $entry->isTracked() || ($entry->resolved && $entry->resolved_on === null)) {
+            return null;
+        }
+        $start = $entry->local_date->format('Y-m-d');
+        $end = $this->lastDay($entry, $today);
+        $back = $this->reopenedOn();
+
+        return max(1, Dates::span($back !== null && $back >= $start && $back <= $end ? $back : $start, $end));
     }
 
     /**
      * Counts over the record's whole life: rows written about a day, days that have a rating,
-     * days nothing was written for (today is not one of them while the record is open: it is
-     * still to be written) and the highest rating.
+     * days nothing was written for and the highest rating. Today is not an empty day while the
+     * record is open (it is still to be written), and neither are the days it stood closed:
+     * those strictly between a closing and the reopening after it.
      *
      * @return array{logs: int, rated_days: int, empty_days: int, peak: ?int}
      */
@@ -227,14 +277,45 @@ final class Thread
         if (! $entry->resolved) {
             $end = Dates::shift($end, -1);
         }
-        $written = count(array_filter($this->days, fn (array $d) => $d['date'] >= $start && $d['date'] <= $end));
+        $closed = $this->closedSpans();
+        $inside = fn (string $date): bool => array_filter($closed, fn (array $span) => $date >= $span[0] && $date <= $span[1]) !== [];
+        $apart = 0;
+        foreach ($closed as [$from, $to]) {
+            $apart += Dates::span(max($from, $start), min($to, $end));
+        }
+        $written = count(array_filter($this->days, fn (array $d) => $d['date'] >= $start && $d['date'] <= $end && ! $inside($d['date'])));
 
         return [
             'logs' => $this->logs(),
             'rated_days' => count($this->rated()),
-            'empty_days' => max(0, Dates::span($start, $end) - $written),
+            'empty_days' => max(0, Dates::span($start, $end) - $apart - $written),
             'peak' => $this->peak(),
         ];
+    }
+
+    /**
+     * The days the record stood closed before it came back: from the day after a closing to the
+     * day before the next reopening. A closing and a reopening on one day leave nothing between.
+     *
+     * @return list<array{0: string, 1: string}> first and last day of each, oldest first
+     */
+    private function closedSpans(): array
+    {
+        $spans = [];
+        $closedOn = null;
+        foreach ($this->days as $day) {
+            if ($day['reopened']) {
+                if ($closedOn !== null && Dates::diff($closedOn, $day['date']) > 1) {
+                    $spans[] = [Dates::shift($closedOn, 1), Dates::shift($day['date'], -1)];
+                }
+                $closedOn = null;
+            }
+            if ($day['last_event'] === JournalFollowupKind::Closed->value) {
+                $closedOn = $day['date'];
+            }
+        }
+
+        return $spans;
     }
 
     /** @return array<string, int> date => the worst rating of that day, oldest first, rated days only */

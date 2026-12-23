@@ -141,16 +141,17 @@ it('reopens the same record, with what it felt like when it came back', function
 
     expect($back['followup'])->toMatchArray(['kind' => 'reopened', 'date' => '2026-06-16', 'rating' => 5, 'training' => 'shortened'])
         ->and($back['entry'])->toMatchArray(['resolved' => false, 'resolved_on' => null, 'ask_after' => null, 'followups' => 2,
-            'last' => ['date' => '2026-06-16', 'rating' => 5], 'day' => 8])
+            'last' => ['date' => '2026-06-16', 'rating' => 5], 'day' => 2]) // the second day since it came back
         ->and(JournalFollowup::query()->orderBy('id')->pluck('kind')->map->value->all())->toBe(['closed', 'reopened']);
 
     // closing again cannot be dated before it came back
-    followup($this->url, ['kind' => 'closed', 'date' => '2026-06-15'])->assertStatus(422)->assertJsonPath('errors.date.0', 'out_of_order');
-    followup($this->url, ['kind' => 'closed', 'date' => '2026-06-17'])->assertCreated()->assertJsonPath('entry.resolved_on', '2026-06-17');
+    followup($this->url, ['kind' => 'closed', 'date' => '2026-06-15'])->assertStatus(422)->assertJsonPath('errors.date.0', 'before_logs');
+    followup($this->url, ['kind' => 'closed', 'date' => '2026-06-17'])->assertCreated()->assertJsonPath('entry.resolved_on', '2026-06-17')
+        ->assertJsonPath('entry.day', 2);
 });
 
 it('gives a record that was closed without a row its closing before it reopens', function () {
-    // closed by an edit of the entry, the way it was done before rows existed
+    // closed by an edit of the entry itself, which writes no row
     $old = JournalEntry::factory()->for($this->user)->injury()->create(['local_date' => '2026-05-01', 'resolved' => true, 'resolved_on' => '2026-05-20']);
     $undated = JournalEntry::factory()->for($this->user)->injury()->create(['local_date' => '2026-05-01', 'resolved' => true]);
 
@@ -205,18 +206,48 @@ it('moves the entry\'s closing date with its closing row, and keeps the events i
 
     $moved = $this->patchJson($one, ['date' => '2026-06-16', 'version' => 1])->assertOk()->json();
     expect($moved['followup'])->toMatchArray(['date' => '2026-06-16', 'note' => 'Over.', 'version' => 2])
-        ->and($moved['entry'])->toMatchArray(['resolved' => true, 'resolved_on' => '2026-06-16', 'version' => 5, 'day' => 7]);
+        ->and($moved['entry'])->toMatchArray(['resolved' => true, 'resolved_on' => '2026-06-16', 'version' => 5, 'day' => 3]);
 
     // a closing still says nothing but words, and stays after the reopening before it
     $this->patchJson($one, ['rating' => 0])->assertStatus(422)->assertJsonPath('errors.rating.0', 'prohibited');
-    $this->patchJson($one, ['date' => '2026-06-13'])->assertStatus(422)->assertJsonPath('errors.date.0', 'out_of_order');
+    $this->patchJson($one, ['date' => '2026-06-13'])->assertStatus(422)->assertJsonPath('errors.date.0', 'before_logs');
     $this->patchJson("{$this->url}/{$reopened['id']}", ['date' => '2026-06-17'])->assertStatus(422)->assertJsonPath('errors.date.0', 'out_of_order');
     $this->patchJson("{$this->url}/{$reopened['id']}", ['date' => '2026-06-11'])->assertStatus(422)->assertJsonPath('errors.date.0', 'out_of_order');
 
-    // an older closing is history: moving it leaves the entry alone
+    // an older closing is history: moving it leaves the entry alone, and it stays before the reopening after it
     $first = JournalFollowup::query()->where('kind', 'closed')->orderBy('id')->first();
+    $this->patchJson("{$this->url}/{$first->id}", ['date' => '2026-06-15'])->assertStatus(422)->assertJsonPath('errors.date.0', 'out_of_order');
     $this->patchJson("{$this->url}/{$first->id}", ['date' => '2026-06-13'])->assertOk()->assertJsonPath('entry.resolved_on', '2026-06-16')
         ->assertJsonPath('entry.version', 5);
+});
+
+it('refuses a closing dated before what is already written', function () {
+    followup($this->url, ['date' => '2026-06-12', 'rating' => 3])->assertCreated();
+    followup($this->url, ['date' => '2026-06-15', 'rating' => 1])->assertCreated();
+
+    // a new closing: not before the newest log, the same day is fine
+    followup($this->url, ['kind' => 'closed', 'date' => '2026-06-14'])->assertStatus(422)->assertJsonPath('errors.date.0', 'before_logs');
+    expect($this->injury->refresh()->resolved)->toBeFalse();
+    $closed = followup($this->url, ['kind' => 'closed', 'date' => '2026-06-15'])->assertCreated()->assertJsonPath('entry.resolved_on', '2026-06-15')->json('followup');
+    $one = "{$this->url}/{$closed['id']}";
+
+    // moving it: the same rule, and the entry's date stays where the refused move left it
+    $this->patchJson($one, ['date' => '2026-06-14'])->assertStatus(422)->assertJsonPath('errors.date.0', 'before_logs');
+    expect($this->injury->refresh()->resolved_on->format('Y-m-d'))->toBe('2026-06-15');
+    $this->patchJson($one, ['date' => '2026-06-16', 'note' => 'Over.'])->assertOk()->assertJsonPath('entry.resolved_on', '2026-06-16');
+    $this->patchJson($one, ['date' => '2026-06-15'])->assertOk()->assertJsonPath('entry.resolved_on', '2026-06-15');
+    // an edit that leaves the date alone is not judged by it
+    $this->patchJson($one, ['note' => 'Over, really.'])->assertOk()->assertJsonPath('followup.date', '2026-06-15');
+
+    // it came back with a row; the next closing cannot stand before that
+    followup($this->url, ['kind' => 'reopened', 'date' => '2026-06-16', 'rating' => 4])->assertCreated();
+    followup($this->url, ['date' => '2026-06-17', 'rating' => 2])->assertCreated();
+    followup($this->url, ['kind' => 'closed', 'date' => '2026-06-16'])->assertStatus(422)->assertJsonPath('errors.date.0', 'before_logs');
+
+    // the older closing is held by what stood on or before it, not by what was written after it came back
+    $this->patchJson($one, ['date' => '2026-06-13'])->assertStatus(422)->assertJsonPath('errors.date.0', 'before_logs');
+    $this->patchJson($one, ['date' => '2026-06-16'])->assertOk()->assertJsonPath('followup.date', '2026-06-16')->assertJsonPath('entry.resolved', false);
+    followup($this->url, ['kind' => 'closed', 'date' => F::TODAY])->assertCreated()->assertJsonPath('entry.resolved_on', F::TODAY);
 });
 
 it('deletes a log always, and a closing or a reopening only while it is the newest of them', function () {
@@ -315,7 +346,7 @@ it('edits an entry\'s side and when to ask again, and keeps an entry with rows a
     $this->patchJson($one, ['date' => '2026-06-13'])->assertStatus(422)->assertJsonPath('errors.date.0', 'after_followups');
     $this->patchJson($one, ['date' => '2026-06-12'])->assertOk()->assertJsonPath('entry.date', '2026-06-12');
 
-    // resolved / resolved_on through the entry behave as they always did and write no row
+    // resolved / resolved_on through the entry close and open it without writing a row
     $closed = $this->patchJson($one, ['resolved_on' => '2026-06-15'])->assertOk()->json('entry');
     expect($closed)->toMatchArray(['resolved' => true, 'resolved_on' => '2026-06-15', 'followups' => 1]);
     $this->patchJson($one, ['resolved' => false])->assertOk()->assertJsonPath('entry.resolved_on', null)->assertJsonPath('entry.followups', 1);
@@ -325,14 +356,59 @@ it('edits an entry\'s side and when to ask again, and keeps an entry with rows a
     expect(JournalFollowup::query()->count())->toBe(0);
 });
 
+it('takes a resolution date through the entry only up to today and not before the day it came back', function () {
+    $one = "/api/v1/wellness/journal/{$this->injury->id}";
+    $this->patchJson($one, ['resolved_on' => '2026-06-18'])->assertStatus(422)->assertJsonPath('errors.resolved_on.0', 'future_date');
+    $this->patchJson($one, ['resolved_on' => '2026-06-09'])->assertStatus(422)->assertJsonPath('errors.resolved_on.0', 'before_start');
+    $this->postJson('/api/v1/wellness/journal', ['type' => 'illness', 'date' => '2026-06-10', 'resolved_on' => '2026-07-01'])
+        ->assertStatus(422)->assertJsonPath('errors.resolved_on.0', 'future_date');
+    $this->patchJson($one, ['resolved_on' => F::TODAY])->assertOk()->assertJsonPath('entry.resolved_on', F::TODAY)->assertJsonPath('entry.day', 8);
+
+    // closed on the 12th, back on the 14th: the entry cannot say it was over before that
+    $this->patchJson($one, ['resolved_on' => '2026-06-12'])->assertOk();
+    followup($this->url, ['kind' => 'reopened', 'date' => '2026-06-14'])->assertCreated();
+    $this->patchJson($one, ['resolved_on' => '2026-06-13'])->assertStatus(422)->assertJsonPath('errors.resolved_on.0', 'before_reopened');
+    expect($this->injury->refresh()->resolved)->toBeFalse();
+    $this->patchJson($one, ['resolved_on' => '2026-06-14'])->assertOk()->assertJsonPath('entry.resolved', true)->assertJsonPath('entry.day', 1);
+});
+
+it('reads a resolution date that lies ahead of today as today, and lets the record be reopened and edited', function () {
+    // an entry that holds such a date already (nothing writes one any more)
+    $this->injury->forceFill(['resolved' => true, 'resolved_on' => '2026-06-30'])->save();
+    followup($this->url, ['date' => '2026-06-12', 'rating' => 3])->assertCreated();
+    $one = "/api/v1/wellness/journal/{$this->injury->id}";
+
+    $page = $this->getJson($one)->assertOk()->json();
+    expect($page['entry'])->toMatchArray(['resolved' => true, 'resolved_on' => '2026-06-30', 'day' => 8]) // 10 to 17 June, not to the 30th
+        ->and(array_column($page['series'], 'date'))->toBe(['2026-06-10', '2026-06-11', '2026-06-12', '2026-06-13', '2026-06-14', '2026-06-15', '2026-06-16', F::TODAY])
+        ->and($page['stats']['empty_days'])->toBe(7)
+        ->and($this->getJson('/api/v1/wellness/journal/closed')->json('entries.0.day'))->toBe(8);
+
+    // the stored date is not judged again when other fields are edited, or when it is sent back unchanged
+    $this->patchJson($one, ['label' => 'Calf, again'])->assertOk()->assertJsonPath('entry.label', 'Calf, again');
+    $this->patchJson($one, ['resolved_on' => '2026-06-30', 'side' => 'left'])->assertOk()->assertJsonPath('entry.side', 'left');
+    $this->patchJson($one, ['resolved_on' => '2026-06-29'])->assertStatus(422)->assertJsonPath('errors.resolved_on.0', 'future_date');
+
+    // it came back today: accepted, and the closing it never had is dated today, not in the future
+    followup($this->url, ['kind' => 'reopened', 'date' => '2026-06-16'])->assertStatus(422)->assertJsonPath('errors.date.0', 'before_closed');
+    followup($this->url, ['kind' => 'reopened', 'date' => F::TODAY, 'rating' => 5])->assertCreated()
+        ->assertJsonPath('entry.resolved', false)->assertJsonPath('entry.resolved_on', null)->assertJsonPath('entry.day', 1);
+    expect(JournalFollowup::query()->orderBy('id')->get()->map(fn ($r) => [$r->kind->value, $r->local_date->format('Y-m-d')])->all())
+        ->toBe([['log', '2026-06-12'], ['closed', F::TODAY], ['reopened', F::TODAY]]);
+});
+
 it('answers 404 to another user on every route of an entry and its rows, and changes nothing', function () {
     $other = F::user();
     $theirs = JournalEntry::factory()->for($other)->injury()->create(['local_date' => '2026-06-10', 'label' => 'Theirs']);
     $theirRow = JournalFollowup::factory()->for($theirs)->create(['local_date' => '2026-06-11', 'rating' => 7, 'note' => 'Theirs.']);
+    $theirClosed = JournalEntry::factory()->for($other)->injury()->create(['local_date' => '2026-06-05', 'resolved' => true, 'resolved_on' => '2026-06-12', 'label' => 'Theirs, over']);
+    JournalFollowup::factory()->for($theirClosed)->closed()->create(['local_date' => '2026-06-12']);
     $mine = followup($this->url, ['date' => '2026-06-11', 'rating' => 2])->assertCreated()->json('followup');
     $their = "/api/v1/wellness/journal/{$theirs->id}";
 
     $this->getJson($their)->assertNotFound();
+    $this->getJson("/api/v1/wellness/journal/{$theirClosed->id}")->assertNotFound();
+    $this->postJson("/api/v1/wellness/journal/{$theirClosed->id}/followups", ['kind' => 'reopened', 'date' => '2026-06-13'])->assertNotFound();
     $this->postJson("{$their}/followups", ['date' => '2026-06-12', 'rating' => 1])->assertNotFound();
     $this->postJson("{$their}/followups", ['kind' => 'closed', 'date' => '2026-06-12'])->assertNotFound();
     $this->patchJson("{$their}/followups/{$theirRow->id}", ['rating' => 1])->assertNotFound();
@@ -345,14 +421,16 @@ it('answers 404 to another user on every route of an entry and its rows, and cha
     $this->patchJson("/api/v1/wellness/journal/{$second->id}/followups/{$mine['id']}", ['rating' => 9])->assertNotFound();
     $this->deleteJson("/api/v1/wellness/journal/{$second->id}/followups/{$mine['id']}")->assertNotFound();
 
-    // the lists show nothing of theirs
+    // the lists show nothing of theirs: not their open record, not their closed one, not a row of either
     $body = $this->getJson('/api/v1/wellness/body?from=2026-06-01')->assertOk()->json();
     expect(collect($body['open'])->pluck('entry.id')->all())->toEqualCanonicalizing([$this->injury->id, $second->id])
         ->and(collect($body['days'])->flatMap(fn ($d) => $d['items'])->pluck('followup.id')->filter()->values()->all())->toBe([$mine['id']])
+        ->and($body['closed'])->toBe(['count' => 0])
         ->and($this->getJson('/api/v1/wellness/journal/closed')->json('entries'))->toBe([]);
 
     expect(DB::table('journal_followups')->where('id', $theirRow->id)->first())->toMatchObject(['rating' => 7, 'note' => 'Theirs.', 'version' => 1])
-        ->and(DB::table('journal_followups')->where('user_id', $other->id)->count())->toBe(1)
+        ->and(DB::table('journal_followups')->where('user_id', $other->id)->count())->toBe(2)
+        ->and(DB::table('journal_entries')->where('id', $theirClosed->id)->value('resolved'))->toBeTrue()
         ->and(DB::table('journal_entries')->where('id', $theirs->id)->value('resolved'))->toBeFalse()
         ->and(DB::table('journal_followups')->where('id', $mine['id'])->value('rating'))->toBe(2);
 });

@@ -225,12 +225,7 @@ final class Journal
             'ask_after' => $e->ask_after?->format('Y-m-d'),
             'followups' => $thread->rows(),
             'last' => $thread->last(),
-            // which day of the record it is (or how many it lasted): both ends counted
-            'day' => match (true) {
-                ! $e->isTracked() => null,
-                ! $e->resolved => Dates::span($date, $today),
-                default => $resolvedOn === null ? null : Dates::span($date, $resolvedOn),
-            },
+            'day' => $thread->day($e, $today),
         ];
     }
 
@@ -252,7 +247,9 @@ final class Journal
     /**
      * The checks that need the row: no date ahead of today, a weight needs its value, a
      * resolution date not before the entry, no question postponed into the past; and, for an
-     * entry that has rows, a type that stays and a date not after the first of them.
+     * entry that has rows, a type that stays and a date not after the first of them. A new
+     * resolution date is never ahead of today or before the day the record last came back; one
+     * the entry holds already is not judged again, so the entry can still be edited.
      *
      * @param  array<string, mixed>  $data
      */
@@ -270,6 +267,15 @@ final class Journal
         $resolvedOn = array_key_exists('resolved_on', $data) ? $data['resolved_on'] : $row?->resolved_on?->format('Y-m-d');
         if ($resolvedOn !== null && $resolvedOn < $date) {
             Input::fail('resolved_on', 'before_start');
+        }
+        if ($resolvedOn !== null && array_key_exists('resolved_on', $data) && $resolvedOn !== $row?->resolved_on?->format('Y-m-d')) {
+            if ($resolvedOn > $ctx->today) {
+                Input::fail('resolved_on', 'future_date');
+            }
+            $back = $thread?->reopenedOn();
+            if ($back !== null && $resolvedOn < $back) {
+                Input::fail('resolved_on', 'before_reopened');
+            }
         }
         if (($data['ask_after'] ?? null) !== null && $data['ask_after'] < $ctx->today) {
             Input::fail('ask_after', 'past_date');

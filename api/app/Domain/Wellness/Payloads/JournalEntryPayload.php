@@ -41,7 +41,7 @@ final class JournalEntryPayload
             'thread' => $rows->map(fn (JournalFollowup $f) => Followups::view($f, $opening))->values()->all(),
             'series' => $entry->isTracked() ? $thread->series(max($start, Dates::shift($end, -(self::SERIES_DAYS - 1))), $end) : [],
             'stats' => $thread->stats($entry, $ctx->today),
-            'ask' => $thread->ask($entry, $ctx->today),
+            'ask' => $thread->ask($entry, $ctx->today, $ctx->timezone),
         ] + self::choices();
     }
 

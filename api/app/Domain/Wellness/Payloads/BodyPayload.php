@@ -80,8 +80,8 @@ final class BodyPayload
             $cards[] = [
                 'entry' => Journal::view($e, $today, $thread),
                 'series' => $thread->series(max($start, Dates::shift($today, -(self::SERIES_DAYS - 1))), $today),
-                'ask' => $thread->ask($e, $today),
-                'quiet_days' => $thread->quietDays($start, $today),
+                'ask' => $thread->ask($e, $today, $ctx->timezone),
+                'quiet_days' => $thread->quietDays($e, $today, $ctx->timezone),
                 'active' => max($thread->newest() ?? $start, $start),
             ];
         }

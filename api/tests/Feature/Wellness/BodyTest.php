@@ -11,7 +11,8 @@ use Tests\Feature\Training\TrainingFixture as F;
 /*
 | The Body page (what is open, then the diary by day), an entry's own page and the list of the
 | closed ones. A day without a rated row is null and a recorded 0 is 0; several rows on a day
-| give that day's worst rating; the app asks whether it is over, and never decides it.
+| give that day's worst rating; the app asks whether it is over, and never decides it. A record
+| that came back counts its days from that day, and the time it stood closed is not silence.
 | Today is Wednesday 2026-06-17.
 */
 
@@ -23,17 +24,23 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
-/** An injury of the test's user that began on $date. */
-function bodyInjury(string $date, array $attributes = []): JournalEntry
+/** Written at noon of $date: the day an entry or a row is about is, unless a test says otherwise, the day it was written. */
+function bodyWritten(string $date): array
 {
-    return JournalEntry::factory()->for(test()->user)->injury()->create(['local_date' => $date] + $attributes);
+    return ['created_at' => "{$date} 12:00:00", 'updated_at' => "{$date} 12:00:00"];
 }
 
-/** Rows under $entry: [date, rating|null, attributes]... in the order given. */
+/** An injury of the test's user that began on $date and was written down that day. */
+function bodyInjury(string $date, array $attributes = []): JournalEntry
+{
+    return JournalEntry::factory()->for(test()->user)->injury()->create($attributes + ['local_date' => $date] + bodyWritten($date));
+}
+
+/** Rows under $entry, each written on its own day: [date, rating|null, attributes]... in the order given. */
 function bodyRows(JournalEntry $entry, array ...$rows): void
 {
     foreach ($rows as $row) {
-        JournalFollowup::factory()->for($entry)->create(['local_date' => $row[0], 'rating' => $row[1], 'note' => null] + ($row[2] ?? []));
+        JournalFollowup::factory()->for($entry)->create(($row[2] ?? []) + ['local_date' => $row[0], 'rating' => $row[1], 'note' => null] + bodyWritten($row[0]));
     }
 }
 
@@ -139,6 +146,79 @@ it('asks whether it is over after two rated days at 0 or a week of silence, and 
     expect($ask($painfree))->toBeNull();
     $this->postJson("/api/v1/wellness/journal/{$painfree->id}/followups", ['date' => '2026-06-18', 'rating' => 0])->assertCreated();
     expect($ask($painfree))->toBeNull(); // one rated day since
+});
+
+it('does not count silence from a day the athlete has only just written about', function () {
+    $card = fn (JournalEntry $e) => array_intersect_key(collect($this->getJson('/api/v1/wellness/body')->json('open'))->firstWhere('entry.id', $e->id), ['ask' => 1, 'quiet_days' => 1]);
+
+    // written down today, began twelve days ago
+    $late = JournalEntry::factory()->for($this->user)->injury()->create(['local_date' => '2026-06-05']);
+    // over since 1 June; today the athlete says it came back ten days ago
+    $back = bodyInjury('2026-05-01', ['resolved' => true, 'resolved_on' => '2026-06-01']);
+    $this->postJson("/api/v1/wellness/journal/{$back->id}/followups", ['kind' => 'reopened', 'date' => '2026-06-07'])->assertCreated();
+    // an old record, and a row written today about a day long gone
+    $told = bodyInjury('2026-05-01');
+    $this->postJson("/api/v1/wellness/journal/{$told->id}/followups", ['date' => '2026-05-03', 'rating' => 4])->assertCreated();
+    // written late in the evening by the clock of the server, which is already the next day where the athlete lives
+    $night = bodyInjury('2026-06-01');
+    JournalFollowup::factory()->for($night)->create(['local_date' => '2026-06-05', 'created_at' => '2026-06-09 22:30:00']);
+    // written on the day it is about: silence counts from that day
+    $plain = bodyInjury('2026-06-01');
+    bodyRows($plain, ['2026-06-09', 3]);
+
+    expect($card($late))->toBe(['ask' => null, 'quiet_days' => 0])
+        ->and($card($back))->toBe(['ask' => null, 'quiet_days' => 0])
+        ->and($card($told))->toBe(['ask' => null, 'quiet_days' => 0])
+        ->and($card($night))->toBe(['ask' => 'silent', 'quiet_days' => 7])
+        ->and($card($plain))->toBe(['ask' => 'silent', 'quiet_days' => 8])
+        ->and($this->getJson("/api/v1/wellness/journal/{$late->id}")->json('ask'))->toBeNull();
+
+    // a week later nothing more was written: now it is a week of silence
+    $this->travelTo(CarbonImmutable::parse('2026-06-24 08:00:00', 'UTC'));
+    expect($card($late))->toBe(['ask' => 'silent', 'quiet_days' => 7])
+        ->and($card($back))->toBe(['ask' => 'silent', 'quiet_days' => 7])
+        ->and($card($told))->toBe(['ask' => 'silent', 'quiet_days' => 7])
+        ->and($this->getJson("/api/v1/wellness/journal/{$late->id}")->json('ask'))->toBe('silent');
+});
+
+it('counts the stretch a record is in, and never the time it stood closed as days nobody wrote about', function () {
+    $page = fn (JournalEntry $e) => $this->getJson("/api/v1/wellness/journal/{$e->id}")->assertOk()->json();
+    $event = fn (JournalEntry $e, string $kind, string $date) => JournalFollowup::factory()->for($e)->{$kind}()->create(['local_date' => $date, 'rating' => null] + bodyWritten($date));
+
+    // two days in March, over on the third; it came back yesterday
+    $knee = bodyInjury('2026-03-01');
+    bodyRows($knee, ['2026-03-01', 5], ['2026-03-02', 3]);
+    $event($knee, 'closed', '2026-03-03');
+    $event($knee, 'reopened', '2026-06-16');
+
+    $open = $page($knee);
+    expect($open['stats'])->toBe(['logs' => 2, 'rated_days' => 2, 'empty_days' => 0, 'peak' => 5])
+        ->and($open['entry'])->toMatchArray(['day' => 2, 'followups' => 4, 'resolved' => false])
+        ->and(collect($this->getJson('/api/v1/wellness/body')->json('open'))->firstWhere('entry.id', $knee->id)['entry']['day'])->toBe(2)
+        ->and(collect($this->getJson('/api/v1/wellness/journal?from=2026-06-10')->json('open_before'))->firstWhere('id', $knee->id)['day'])->toBe(2);
+
+    // over again today: the second stretch lasted two days, and the months between are still not empty days
+    $this->postJson("/api/v1/wellness/journal/{$knee->id}/followups", ['kind' => 'closed', 'date' => F::TODAY])->assertCreated()->assertJsonPath('entry.day', 2);
+    expect($page($knee)['stats']['empty_days'])->toBe(0)
+        ->and(collect($this->getJson('/api/v1/wellness/journal/closed')->json('entries'))->firstWhere('id', $knee->id)['day'])->toBe(2);
+
+    // each stretch keeps its own empty days: 2 June in the first, and 11, 13, 14, 15 and 16 June in the second;
+    // a row written later about one of the closed days (5 June) changes nothing
+    $calf = bodyInjury('2026-06-01');
+    bodyRows($calf, ['2026-06-01', 4]);
+    $event($calf, 'closed', '2026-06-03');
+    $event($calf, 'reopened', '2026-06-10');
+    bodyRows($calf, ['2026-06-12', 2]);
+    expect($page($calf)['stats']['empty_days'])->toBe(6)->and($page($calf)['entry']['day'])->toBe(8);
+    bodyRows($calf, ['2026-06-05', 1]);
+    expect($page($calf)['stats'])->toBe(['logs' => 3, 'rated_days' => 3, 'empty_days' => 6, 'peak' => 4]);
+
+    // closed and back on the same day: nothing lies between, every day without a row counts
+    $shin = bodyInjury('2026-06-01');
+    bodyRows($shin, ['2026-06-01', 4]);
+    $event($shin, 'closed', '2026-06-05');
+    $event($shin, 'reopened', '2026-06-05');
+    expect($page($shin)['stats']['empty_days'])->toBe(14)->and($page($shin)['entry']['day'])->toBe(13);
 });
 
 it('lists the diary by day: the check-in, rows on their dates, a note by itself, an injury only when no row opens it, never a weight', function () {
