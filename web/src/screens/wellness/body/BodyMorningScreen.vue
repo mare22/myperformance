@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { addFollowup, useBodyQuery } from '../../../api/wellness'
 import { MpAlert, MpButton, MpCard, MpCardNote, MpEmpty, MpInput, MpPage, MpSection, MpSkeleton } from '../../../components/ui'
 import { PageTopbar } from '../../../layouts/templates'
-import { askable, shiftDay } from '../../../lib/body'
+import { askable, shiftDay, stretchStart } from '../../../lib/body'
 import { num } from '../../../lib/format'
 import { openInbox } from '../../../lib/inbox'
 import { newClientId } from '../../../lib/outbox'
@@ -50,13 +50,17 @@ const chosen = computed<string>({
 const written = reactive(new Set<number>())
 const cards = computed(() => (body.value && day.value ? askable(body.value, day.value).filter((card) => !written.has(card.entry.id)) : []))
 /**
- * The oldest day that can be picked: the day the oldest open record began, but never before the
- * days this page holds the rows of (further back it could not tell what is already written).
+ * The oldest day that can be picked: the day the oldest open record began, or came back, but
+ * never before the days this page holds the rows of (further back it could not tell what is
+ * already written).
  */
 const earliest = computed(() => {
   const b = body.value
   if (!b) return null
-  const first = b.open.reduce<string | null>((min, card) => (min === null || card.entry.date < min ? card.entry.date : min), null)
+  const first = b.open.reduce<string | null>((min, card) => {
+    const began = stretchStart(card.entry, b.today)
+    return min === null || began < min ? began : min
+  }, null)
   return first !== null && first < b.from ? b.from : first
 })
 
@@ -88,8 +92,11 @@ const question = computed(() => {
   return day.value === b.today ? t('wellness.body.step.today') : day.value === shiftDay(b.today, -1) ? t('wellness.body.step.yesterday') : t('wellness.body.step.other')
 })
 
-/** the page was left already: whatever asks again only shows its toast */
+/** the page was left already (also by the phone's or the browser's Back): whatever asks again only shows its toast */
 let left = false
+onBeforeUnmount(() => {
+  left = true
+})
 /** Marks the step as dealt with for today and goes back to where the check-in was saved from. */
 function finish(state: 'done' | 'skipped', message?: { title: string; tone: 'ok' | 'info' }): void {
   if (message) toast(message)

@@ -270,7 +270,8 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
       thread: [...rows].reverse().map(rowView),
       series: series(e, 28),
       stats: {
-        logs: rows.filter((r) => r.kind === 'log').length,
+        // as the API: every log, and a reopening that also says how the day was
+        logs: rows.filter((r) => r.kind === 'log' || (r.kind === 'reopened' && (r.rating !== null || r.training !== null || !!r.note || (r.symptoms ?? []).length > 0))).length,
         rated_days: rated.length,
         // days of the record that have no row at all; while it is open, today is still to be
         // written, and the days it stood closed are not days nobody wrote about

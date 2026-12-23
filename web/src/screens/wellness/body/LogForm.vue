@@ -197,8 +197,10 @@ async function goNext(): Promise<void> {
   const card = next.value
   if (!card || saving.value) return
   if (logSaysSomething(draft.value, entry.value.type)) {
+    // the athlete may go back while the row is on its way: the answer must not replace that screen
+    const here = router.currentRoute.value.fullPath
     const status = await write()
-    if (!status) return
+    if (!status || router.currentRoute.value.fullPath !== here) return
   }
   void router.replace(formLink({ name: 'body-log', params: { id: card.entry.id }, query: { date: draft.value.date } }, formSteps()))
 }

@@ -99,7 +99,8 @@ const summary = computed(() => {
   // "9 zapisa za 14 dana" only where both numbers are about the same days
   if (d.entry.resolved && d.entry.day !== null && !cameBack.value) parts.push(t('wellness.body.entry.logsIn', { logs, n: num(d.entry.day) }, d.entry.day))
   else parts.push(logs)
-  if (d.stats.empty_days > 0) parts.push(t('wellness.body.entry.emptyDays', { n: num(d.stats.empty_days) }, d.stats.empty_days))
+  // the days nobody wrote about are counted over the record's whole life too
+  if (d.stats.empty_days > 0 && !cameBack.value) parts.push(t('wellness.body.entry.emptyDays', { n: num(d.stats.empty_days) }, d.stats.empty_days))
   if (d.entry.resolved && d.stats.peak !== null) parts.push(t('wellness.body.entry.peak', { n: num(d.stats.peak) }))
   return parts.join(' · ')
 })
@@ -143,6 +144,8 @@ function askDelete(): void {
 async function destroy(): Promise<void> {
   const e = entry.value
   if (!e || remove.isPending.value) return
+  // the athlete may leave while the delete is on its way: the answer must not step back from the next screen
+  const here = router.currentRoute.value.fullPath
   try {
     const r = await remove.mutateAsync({ id: e.id })
     confirmOpen.value = false
@@ -163,6 +166,7 @@ async function destroy(): Promise<void> {
         ? { title: t('wellness.status.queued'), tone: 'info' }
         : { title: t('wellness.body.toast.deleted'), tone: 'info', action: restore ? { label: t('wellness.inbox.undo'), run: undo } : undefined },
     )
+    if (router.currentRoute.value.fullPath !== here) return
     if (cameFromApp()) router.back()
     else void router.replace({ name: 'body' })
   } catch (error) {

@@ -1,4 +1,4 @@
-import { inject, provide, toValue, type InjectionKey, type MaybeRefOrGetter } from 'vue'
+import { inject, onBeforeUnmount, provide, toValue, type InjectionKey, type MaybeRefOrGetter } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { toast, type Toast } from '../../../lib/toast'
 
@@ -13,7 +13,9 @@ import { toast, type Toast } from '../../../lib/toast'
  * A form is left once. Whatever asks again (a second tap, the back arrow while a save is still on
  * its way, the answer of that save after the arrow) only shows its toast: a second step back
  * would leave the screen the form was opened from. The page of a form and the form inside it
- * share one `useLeave`, so the page's arrow and the form's save count as the same leaving.
+ * share one `useLeave`, so the page's arrow and the form's save count as the same leaving. A page
+ * that goes away by another way (the phone's back gesture, the browser's Back) has been left too:
+ * a save that answers afterwards must not step back from the screen the athlete is on by then.
  */
 const STEPS = 'bodySteps'
 
@@ -64,6 +66,10 @@ export function useLeave(fallback: MaybeRefOrGetter<RouteLocationRaw>): Leave {
     if (cameFromApp()) router.go(-formSteps())
     else void router.replace(toValue(fallback))
   }
+
+  onBeforeUnmount(() => {
+    left = true
+  })
 
   const leave: Leave = { back, done }
   provide(LEAVE, leave)
