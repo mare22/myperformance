@@ -46,8 +46,16 @@ const chosen = computed<string>({
 /** records written from here stay off the list even before the answer that says so arrives */
 const written = reactive(new Set<number>())
 const cards = computed(() => (body.value && day.value ? askable(body.value, day.value).filter((card) => !written.has(card.entry.id)) : []))
-/** the oldest day any open record can be asked about */
-const earliest = computed(() => body.value?.open.reduce<string | null>((min, card) => (min === null || card.entry.date < min ? card.entry.date : min), null) ?? null)
+/**
+ * The oldest day that can be picked: the day the oldest open record began, but never before the
+ * days this page holds the rows of (further back it could not tell what is already written).
+ */
+const earliest = computed(() => {
+  const b = body.value
+  if (!b) return null
+  const first = b.open.reduce<string | null>((min, card) => (min === null || card.entry.date < min ? card.entry.date : min), null)
+  return first !== null && first < b.from ? b.from : first
+})
 
 interface Draft {
   rating: number | null
