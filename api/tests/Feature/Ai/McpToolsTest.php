@@ -296,6 +296,10 @@ it('answers wellness_journal with the rows under an injury or an illness, and sa
     JournalFollowup::factory()->for($knee)->closed()->create(['local_date' => '2026-06-08', 'note' => 'Synthetic: gone.']);
     // closed and silent since before the window: not listed
     $gone = JournalEntry::factory()->for($u)->injury()->create(['local_date' => '2026-05-01', 'resolved' => true, 'resolved_on' => '2026-05-09']);
+    // open, written about twice in April and never since: listed, with nothing in the window
+    $quiet = JournalEntry::factory()->for($u)->injury()->create(['local_date' => '2026-04-10', 'label' => 'Synthetic hip']);
+    JournalFollowup::factory()->for($quiet)->create(['local_date' => '2026-04-12', 'rating' => 6]);
+    JournalFollowup::factory()->for($quiet)->create(['local_date' => '2026-04-20', 'rating' => null, 'note' => 'Synthetic: no number.']);
 
     $out = McpFixture::read($this->token, 'wellness_journal');
     $journal = collect($out['journal'])->keyBy('id');
@@ -303,13 +307,15 @@ it('answers wellness_journal with the rows under an injury or an illness, and sa
     expect($out['window'])->toMatchArray(['start' => '2026-06-04', 'end' => '2026-06-17'])
         ->and($journal->has($gone->id))->toBeFalse()
         ->and($journal[$calf->id])->toMatchArray(['type' => 'injury', 'side' => 'left', 'severity' => 2, 'resolved' => false, 'before_window' => true,
-            'followups_omitted' => 0])
+            'followups_omitted' => 0,
+            // the whole thread, also its row from before the window
+            'followups_total' => 3, 'last' => ['date' => '2026-06-16', 'rating' => 0], 'last_row' => '2026-06-16'])
         // the rows of the window, oldest first: a recorded 0 is a 0, an unrated row is null
         ->and($journal[$calf->id]['followups'])->toBe([
             ['date' => '2026-06-10', 'kind' => 'log', 'rating' => 4, 'training' => 'felt_it', 'symptoms' => [], 'note' => 'Synthetic: tight after the run.'],
             ['date' => '2026-06-16', 'kind' => 'log', 'rating' => 0, 'training' => null, 'symptoms' => [], 'note' => null],
         ])
-        ->and($journal[$cold->id])->toMatchArray(['type' => 'illness', 'before_window' => true])
+        ->and($journal[$cold->id])->toMatchArray(['type' => 'illness', 'before_window' => true, 'followups_total' => 1, 'last' => null, 'last_row' => '2026-06-05'])
         ->and($journal[$cold->id]['followups'])->toBe([
             ['date' => '2026-06-05', 'kind' => 'log', 'rating' => null, 'training' => null, 'symptoms' => ['throat', 'cough'], 'note' => null],
         ])
@@ -317,12 +323,24 @@ it('answers wellness_journal with the rows under an injury or an illness, and sa
         ->and($journal[$knee->id]['followups'])->toBe([
             ['date' => '2026-06-08', 'kind' => 'closed', 'rating' => null, 'training' => null, 'symptoms' => [], 'note' => 'Synthetic: gone.'],
         ])
+        // gone quiet: nothing in the window, and the answer still says when it was last written about and how it was then
+        ->and($journal[$quiet->id])->toMatchArray(['resolved' => false, 'before_window' => true, 'followups' => [], 'followups_omitted' => 0,
+            'followups_total' => 2, 'last' => ['date' => '2026-04-12', 'rating' => 6], 'last_row' => '2026-04-20'])
         ->and($journal->firstWhere('type', 'note'))->toMatchArray(['before_window' => false, 'followups' => [], 'followups_omitted' => 0])
-        ->and($out['counts'])->toMatchArray(['journal_entries' => 4, 'journal_followups' => 4])
+        // a note has no thread to add up
+        ->and(array_intersect_key($journal->firstWhere('type', 'note'), ['followups_total' => 1, 'last' => 1, 'last_row' => 1]))->toBe([])
+        ->and($out['counts'])->toMatchArray(['journal_entries' => 5, 'journal_followups' => 4])
         ->and($out['scales']['journal_rating'])->toContain('0-10')->toContain('0 = no pain or feeling fine')->toContain('10 = the worst')
         ->and($out['scales']['journal_severity'])->toContain('1-5')->toContain('5 = the worst')
         ->and($out['caveats']['unlogged_is_not_zero'])->toContain('a day without a row')->toContain('not zero')
-        ->and($out['caveats']['open_records_included'])->toContain('injuries and illnesses');
+        ->and($out['caveats']['open_records_included'])->toContain('injuries and illnesses')
+        ->and($out['caveats']['followups_are_the_window'])->toContain('about the window only')->toContain('followups_total, last and last_row')
+        ->and($out['caveats']['quiet_is_not_fine'])->toContain('went quiet');
+
+    // an open record nothing was ever written under: no row, no rating, and it says so
+    $bare = JournalEntry::factory()->for($u)->illness()->create(['local_date' => '2026-06-15', 'resolved' => false]);
+    $again = collect(McpFixture::read($this->token, 'wellness_journal', ['type' => 'journal'])['journal'])->firstWhere('id', $bare->id);
+    expect($again)->toMatchArray(['followups' => [], 'followups_total' => 0, 'last' => null, 'last_row' => null]);
 
     // one store only: the others are not read
     $only = McpFixture::read($this->token, 'wellness_journal', ['type' => 'checkins']);
@@ -330,7 +348,8 @@ it('answers wellness_journal with the rows under an injury or an illness, and sa
 
     // the tool's own words and the server's say which way each scale runs
     $description = collect(McpFixture::call($this->token, 'tools/list')->json('result.tools'))->firstWhere('name', 'wellness_journal')['description'];
-    expect($description)->toContain('0 = no pain or feeling fine and 10 = the worst')->toContain('5 is the WORST')->toContain('never 0');
+    expect($description)->toContain('0 = no pain or feeling fine and 10 = the worst')->toContain('5 is the WORST')->toContain('never 0')
+        ->toContain('`followups` and `followups_omitted` are about the window only')->toContain('`last_row`');
 });
 
 it('cuts a long thread to what a tool may send: the newest rows, short notes, and says how many it left out', function () {
@@ -346,6 +365,8 @@ it('cuts a long thread to what a tool may send: the newest rows, short notes, an
 
     expect($entry['followups'])->toHaveCount(30)
         ->and($entry['followups_omitted'])->toBe(15)
+        ->and($entry['followups_total'])->toBe(45)
+        ->and($entry['last_row'])->toBe('2026-06-15')
         ->and($entry['followups'][0]['date'])->toBe('2026-05-17')   // the newest 30 of 45, oldest of them first
         ->and($entry['followups'][29])->toMatchArray(['date' => '2026-06-15', 'note' => 'Short.', 'rating' => 1])
         ->and(mb_strlen($entry['followups'][0]['note']))->toBe(501)
