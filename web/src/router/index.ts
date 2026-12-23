@@ -42,6 +42,8 @@ const routes: RouteRecordRaw[] = [
     props: true,
     meta: { titleKey: 'screens.stats.title', tab: 'training', section: 'stats' },
   },
+  // an address under Statistika that names no tab it has opens the first one
+  { path: '/statistika/:other(.*)', redirect: { name: 'stats', params: { tab: 'trcanje' } } },
   // ---- Strength: lives under Trening, no tab bar item of its own ----
   {
     path: '/snaga/novi',
