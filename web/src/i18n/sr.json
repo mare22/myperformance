@@ -1880,7 +1880,10 @@
       "repeatSub": "{date} · {n} radna serija | {date} · {n} radne serije | {date} · {n} radnih serija",
       "repeatEmpty": "Kad upišeš prvi trening, ovde ga ponavljaš jednim dodirom.",
       "candidates": "Tog dana već postoji upisan trening bez sata. Poveži ga sa ovim: | Tog dana već postoje {n} upisana treninga bez sata. Poveži jedan sa ovim: | Tog dana već postoji {n} upisanih treninga bez sata. Poveži jedan sa ovim:",
-      "cardTitle": "Upiši trening"
+      "cardTitle": "Upiši trening",
+      "recentTitle": "Poslednji treninzi",
+      "recentWatch": "sa sata",
+      "recentStandalone": "bez sata"
     },
     "session": {
       "title": "Trening snage",

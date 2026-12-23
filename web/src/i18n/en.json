@@ -1880,7 +1880,10 @@
       "repeatSub": "{date} · {n} working set | {date} · {n} working sets",
       "repeatEmpty": "Once you log a session, you repeat it here in one tap.",
       "candidates": "A session without a watch is logged that day. Tie it to this one: | {n} sessions without a watch are logged that day. Tie one to this one:",
-      "cardTitle": "Log the session"
+      "cardTitle": "Log the session",
+      "recentTitle": "Latest sessions",
+      "recentWatch": "with the watch",
+      "recentStandalone": "no watch"
     },
     "session": {
       "title": "Strength session",
