@@ -59,7 +59,9 @@ final class Thread
             ->groupBy('journal_entry_id', 'local_date')
             ->orderBy('journal_entry_id')->orderBy('local_date')
             ->selectRaw('journal_entry_id, local_date, count(*) as n, max(rating) as worst, min(id) as first_id')
-            ->selectRaw("count(*) filter (where kind = 'log') as logs, bool_or(kind = 'reopened') as reopened")
+            // a reopening that says something (a rating, the training, symptoms, a note) is a row about its day too
+            ->selectRaw("count(*) filter (where kind = 'log' or (kind = 'reopened' and (rating is not null or training is not null or coalesce(note, '') <> '' or jsonb_array_length(coalesce(symptoms, '[]'::jsonb)) > 0))) as logs")
+            ->selectRaw("bool_or(kind = 'reopened') as reopened")
             // the newest rated row of the day, and the kind of its first row
             ->selectRaw('(array_agg(rating order by id desc) filter (where rating is not null))[1] as last')
             ->selectRaw('(array_agg(kind order by id))[1] as first_kind')
@@ -96,7 +98,10 @@ final class Thread
         return array_sum(array_column($this->days, 'rows'));
     }
 
-    /** Rows the athlete wrote about a day (not the closing and reopening events). */
+    /**
+     * Rows the athlete wrote about a day: every `log`, and a reopening that also says how the day
+     * was. Not a closing, and not a reopening that only reopens.
+     */
     public function logs(): int
     {
         return array_sum(array_column($this->days, 'logs'));

@@ -1,7 +1,8 @@
 /* ==========================================================================
    FORMS
    .mp-field        label + control + hint/error; the control carries [aria-invalid]
-   .mp-input        the control itself (input / textarea / select): 44 px, 16 px font
+   .mp-input        the control itself (input / textarea / select): 44 px, 16 px font;
+                    data-variant="plain" = no box (a page that is itself the writing surface)
    .mp-input-group  input with leading/trailing icon or affix slots
    .mp-select       select shell with a Phosphor caret
    .mp-search       search input + .mp-search__menu autosuggest ([aria-selected])
@@ -84,6 +85,21 @@
   .mp-input[data-align="end"] { text-align: end; }
   textarea.mp-input { height: auto; min-height: 104px; padding: 12px 14px; resize: vertical; line-height: 1.45; }
   textarea.mp-input.mp-mono { font-family: var(--font-mono); font-size: max(16px, 0.9em); }
+  /* Plain: the page is the writing surface (a note's title and its text), so the control has no
+     box, no edge and no ring; the caret is the focus mark. A one-line plain control at "lg" is the
+     title; a plain textarea is the text and grows with it where the browser can size it by content. */
+  .mp-input[data-variant="plain"],
+  .mp-input[data-variant="plain"]:hover,
+  .mp-input[data-variant="plain"]:focus,
+  .mp-input[data-variant="plain"]:focus-visible { padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  input.mp-input[data-variant="plain"][data-size="lg"] {
+    --_h: var(--control-h);
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    font-weight: var(--text-heading--font-weight);
+    letter-spacing: var(--text-heading--letter-spacing);
+  }
+  textarea.mp-input[data-variant="plain"] { min-height: 240px; resize: none; field-sizing: content; font-size: max(16px, var(--text-lead)); font-weight: 400; line-height: 1.6; }
   input[type="search"].mp-input::-webkit-search-cancel-button { -webkit-appearance: none; }
   input[type="number"].mp-input::-webkit-inner-spin-button,
   input[type="number"].mp-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

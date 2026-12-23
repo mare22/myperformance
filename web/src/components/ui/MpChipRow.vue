@@ -4,13 +4,15 @@ import { flag, type Tone } from './types'
 
 /**
  * theme: `.mp-chip-row` (chips.css) - a row of chips that scrolls sideways (`wrap` wraps). With
- * `options` it is a choice: v-model is one value, or an array with `multiple`. Or put MpChips in
- * the slot.
+ * `options` it is a choice: v-model is one value, or an array with `multiple`. A single choice stays
+ * chosen unless `clearable`: then a tap on it un-chooses it (the model becomes null). Or put MpChips
+ * in the slot.
  */
 const props = defineProps<{
   label: string
   options?: Array<{ value: T; label: string; tone?: Tone; dot?: boolean; disabled?: boolean }>
   multiple?: boolean
+  clearable?: boolean
   wrap?: boolean
   size?: 'sm'
   variant?: 'outline'
@@ -25,7 +27,7 @@ function toggle(value: T): void {
     const list = Array.isArray(model.value) ? model.value : []
     model.value = list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
   } else {
-    model.value = value
+    model.value = props.clearable && model.value === value ? null : value
   }
 }
 </script>

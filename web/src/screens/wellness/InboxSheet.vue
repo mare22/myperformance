@@ -9,6 +9,7 @@ import { OutboxRejected } from '../../lib/outbox'
 import { outbox, useOutbox } from '../../lib/useOutbox'
 import { sportIcon, sportTone } from '../../lib/sport'
 import { useTrainingWords } from '../training/shared'
+import { useMorningStep } from './body/morning'
 import type { SaveOutcome } from './checkin/useCheckinForm'
 import InboxActivityCard from './inbox/InboxActivityCard.vue'
 import InboxCheckinCard from './inbox/InboxCheckinCard.vue'
@@ -29,6 +30,8 @@ import { useInboxAuto } from './inbox/useInboxAuto'
  * - Save writes the data (the rating, the morning) and then the `saved` mark: two outbox writes,
  *   kept and sent later when offline. Preskoči writes the `skipped` mark and is undoable (Vrati
  *   deletes it, the card comes back with what was entered). Close writes nothing.
+ * - A saved morning is followed, while an injury or an illness is open and once a day, by the step
+ *   that asks about them (/telo/jutro).
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -42,6 +45,7 @@ const open = computed({
 const query = useInboxQuery({ enabled: () => inboxSheet.open })
 useInboxAuto()
 const mark = useInboxMarkMutation()
+const step = useMorningStep()
 const putRpe = usePutRpeMutation()
 const payload = computed(() => query.data.value ?? null)
 
@@ -140,10 +144,22 @@ async function saveActivity(item: InboxItem, rating: { rpe: number | null; note:
 }
 
 async function saveCheckin(item: InboxItem, outcome: SaveOutcome, answered: number): Promise<void> {
+  // the sheet as it was opened and the page under it: what the save was tapped in
+  const cards = shown.value
+  const here = route.fullPath
   done[item.key] = { kind: 'saving' }
   const m = await writeMark(item.key, 'saved')
   done[item.key] = { kind: outcome === 'queued' || m === 'queued' ? 'queued' : 'saved', what: t('wellness.inbox.savedCheckin', { n: answered }) }
   busy[item.key] = false
+  // while an injury or an illness is open, a morning check-in that was written is followed by one
+  // more page (a save that changed nothing is not); the sheet steps aside for it and comes back
+  // when cards were left in it. Only while this sheet is still the one on screen: an athlete who
+  // closed it or went elsewhere meanwhile stays where they are.
+  if (outcome === 'nothing' || item.kind !== 'checkin' || item.date !== payload.value?.date) return
+  if (!(await step.due()) || !inboxSheet.open || shown.value !== cards || route.fullPath !== here) return
+  const left = shown.value.some((i) => i.key !== item.key && !done[i.key])
+  closeInbox()
+  void router.push({ name: 'body-morning', state: { inbox: left } })
 }
 
 async function skip(item: InboxItem): Promise<void> {

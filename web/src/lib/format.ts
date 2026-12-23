@@ -233,6 +233,13 @@ export const weekday = (value: DateInput) => fmtDate(value, { weekday: 'short' }
 export const weekdayNarrow = (value: DateInput) => fmtDate(value, { weekday: 'narrow' })
 /** čet 12. nov · Thu 12 Nov */
 export const dateWeekday = (value: DateInput) => fmtDate(value, { weekday: 'short', day: 'numeric', month: 'short' })
+/** četvrtak 12. nov · Thursday 12 Nov (the day a form is about, spelled out) */
+export const dateWeekdayLong = (value: DateInput) => fmtDate(value, { weekday: 'long', day: 'numeric', month: 'short' })
+/** 12. · 12 (a day under a bar of a daily chart) */
+export function dayOfMonth(value: DateInput): string {
+  const d = toDate(value)
+  return d ? `${d.getDate()}${currentLocale() === 'sr' ? '.' : ''}` : DASH
+}
 /** četvrtak, 12. novembar · Thursday 12 November (greeting eyebrow) */
 export const dateFull = (value: DateInput) => fmtDate(value, { weekday: 'long', day: 'numeric', month: 'long' })
 /** novembar 2026. · November 2026 */

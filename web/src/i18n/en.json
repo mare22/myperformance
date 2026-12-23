@@ -297,9 +297,9 @@
       "weight": "Weight",
       "weightHint": "The calorie estimate, the macros per kilogram and the ratio of a max to body weight use this weight; the coach reads it too.",
       "logged": "Last logged weight: {kg} kg, {date}.",
-      "loggedNote": "Weights from the morning check-in and from Body are a series of their own and do not change the profile weight by themselves.",
+      "loggedNote": "Weights from the morning check-in are a series of their own and do not change the profile weight by themselves.",
       "copyLogged": "Copy {kg} kg to the profile",
-      "loggedLink": "Logged weights"
+      "loggedLink": "Morning check-in"
     },
     "heart": {
       "title": "Heart rate",
@@ -1161,7 +1161,8 @@
           "stress": "Calm",
           "motivation": "Motivation"
         },
-        "likert": "{v} / 5"
+        "likert": "{v} / 5",
+        "ratingOf": "/10"
       },
       "nav": {
         "label": "Neighbouring sessions",
@@ -3273,7 +3274,7 @@
         },
         "weight": {
           "term": "Weight and the 7-day mean",
-          "def": "The dots are weigh-ins (the journal's scale wins over the morning check-in of the same day); the line is the mean of the weigh-ins over the last 7 days.",
+          "def": "The dots are weigh-ins from the morning check-in (older weigh-ins from the body journal still count and win on the same day); the line is the mean of the weigh-ins over the last 7 days.",
           "how": "Where 7 days hold no weigh-in, the line has a gap - nothing is made up."
         }
       }
@@ -4680,27 +4681,229 @@
     "error": "The data cannot be loaded right now.",
     "body": {
       "title": "Body",
-      "journal": "Body journal",
       "noEntries": "Nothing logged in this period.",
-      "dayTitle": "Day",
       "eyebrow": "Body journal",
-      "window": "since {from}",
-      "all": "All",
-      "thisMorning": "This morning",
-      "checkinOpen": "Not logged yet - 20 seconds",
-      "checkinNone": "Not logged that morning",
       "sleep": "sleep {time}",
       "hr": "HR {hr}",
-      "composite": "of {max}",
       "open": "Still ongoing",
-      "noEntriesDay": "Nothing logged that day.",
-      "noEntriesType": "No entries of this kind: {type}.",
-      "noEntriesText": "An injury, an illness, a note or a weight - all in one place, by day.",
       "older": "Older",
-      "weightWindow": "last 180 days",
-      "weightLast": "Latest",
-      "weightSub": "{date} · {n} weigh-in | {date} · {n} weigh-ins",
-      "weightBase": "since {date}"
+      "diary": "Diary",
+      "add": "Entry",
+      "addLong": "New entry",
+      "diaryHint": "Morning check-ins, entries and notes land here, day by day.",
+      "day": {
+        "label": "Day",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "other": "Another day",
+        "lastToday": "today",
+        "lastYesterday": "yesterday"
+      },
+      "record": {
+        "day": "day {n}",
+        "sides": {
+          "left": "left",
+          "right": "right",
+          "both": "both sides"
+        },
+        "lasted": "lasted {n} day | lasted {n} days",
+        "since": "since {date}",
+        "noRating": "not rated",
+        "last": "last time: {n}",
+        "of": "/{max}",
+        "bars": "{title}, worst rating by day: {values}",
+        "barsNone": "not rated",
+        "barsPending": "today not logged yet",
+        "notLogged": "{day} not logged yet",
+        "logged": "{day} is logged"
+      },
+      "words": {
+        "opened": "began",
+        "closed": "it is over",
+        "reopened": "it came back"
+      },
+      "morning": {
+        "title": "Morning",
+        "weight": "{kg} kg"
+      },
+      "filter": {
+        "title": "What the diary shows",
+        "all": "All",
+        "records": "Injuries and illnesses",
+        "notes": "Notes",
+        "mornings": "Mornings",
+        "empty": "Nothing of that kind in this period.",
+        "button": "The diary shows: {what}"
+      },
+      "intro": {
+        "title": "Nothing is ongoing",
+        "text": "When something starts to hurt or you fall ill, open it here and add a number and a sentence each day. The coach reads it before suggesting anything.",
+        "injury": "Something hurts",
+        "illness": "I am ill",
+        "note": "Just a note"
+      },
+      "closed": {
+        "title": "Past",
+        "count": "{n} injury or illness that is over | {n} injuries and illnesses that are over",
+        "empty": "Nothing is over yet.",
+        "emptyText": "An injury or an illness you mark as over stays here, with its whole thread.",
+        "noDate": "date unknown"
+      },
+      "ask": {
+        "silent": "{n} day without an entry. How is it now? | {n} days without an entry. How is it now?",
+        "painfree": "Your last rating is 0. Is it over? | Your last {n} ratings are 0. Is it over?",
+        "log": "Log",
+        "over": "It is over",
+        "keep": "Still watching",
+        "later": "Ask me in {n} day | Ask me in {n} days",
+        "snoozed": "Fine. I will ask again on {date}.",
+        "note": "Nothing closes by itself. A day without an entry is a gap, not a zero, and the coach sees it that way too."
+      },
+      "chooser": {
+        "title": "New entry",
+        "question": "What are you writing about?",
+        "fresh": "New",
+        "injurySub": "Something hurts",
+        "illnessSub": "A cold, stomach, a fever",
+        "noteSub": "Not tied to anything",
+        "note": "The morning check-in stays where it was: on Today and in the morning notification."
+      },
+      "form": {
+        "newInjury": "New injury",
+        "newIllness": "New illness",
+        "editInjury": "Edit injury",
+        "editIllness": "Edit illness",
+        "note": "Note",
+        "where": "Where does it hurt?",
+        "side": "Side",
+        "sideOptions": {
+          "left": "Left",
+          "right": "Right",
+          "both": "Both"
+        },
+        "name": "Name (optional)",
+        "namePlaceholder": "e.g. Knee, outer side",
+        "what": "What is it?",
+        "whatPlaceholder": "e.g. A cold",
+        "since": "Since when?",
+        "sinceLimit": "{date} at the latest: the first entry is on that day.",
+        "start": "Start tracking",
+        "startNote": "From tomorrow Body asks how it was, until you say it is over.",
+        "noteTitle": "Title",
+        "noteTitlePlaceholder": "Title (optional)",
+        "noteText": "Note",
+        "noteTextPlaceholder": "What you want to remember about this day",
+        "delete": "Delete note",
+        "noteEmpty": "Write at least a title or a sentence."
+      },
+      "log": {
+        "injuryScale": "How much did it hurt at its worst?",
+        "illnessScale": "How bad do you feel?",
+        "injuryZero": "No pain",
+        "illnessZero": "I feel fine",
+        "injuryLow": "0 no pain",
+        "injuryHigh": "10 worst pain possible",
+        "illnessLow": "0 feeling fine",
+        "illnessHigh": "10 never felt worse",
+        "training": "Training that day",
+        "trainings": {
+          "as_planned": "no trouble",
+          "felt_it": "felt it",
+          "shortened": "cut it short",
+          "could_not": "could not",
+          "none": "none planned"
+        },
+        "trainingMeta": {
+          "as_planned": "trained without trouble",
+          "felt_it": "felt it in training",
+          "shortened": "cut training short",
+          "could_not": "could not train",
+          "none": "no training"
+        },
+        "symptoms": "What did you feel?",
+        "symptomWords": {
+          "fever": "fever",
+          "throat": "throat",
+          "nose": "nose",
+          "cough": "cough",
+          "stomach": "stomach",
+          "fatigue": "fatigue"
+        },
+        "happened": "What happened?",
+        "text": "How was it?",
+        "next": "Next: {title}",
+        "reopen": "It came back",
+        "reopenSince": "Since when?",
+        "reopenNote": "The same thread goes on, the old entries stay.",
+        "helped": "What helped? (optional)",
+        "closedSince": "Since when is it fine?",
+        "delete": "Delete entry",
+        "undoClose": "It is still ongoing after all",
+        "undoReopen": "It did not come back after all",
+        "empty": "Give at least a rating, a tap or a sentence."
+      },
+      "entry": {
+        "ongoing": "Still ongoing · {day}",
+        "over": "Over",
+        "overLasted": "Over · {lasted}",
+        "chartInjury": "Worst pain by day",
+        "chartIllness": "Worst of each day",
+        "logs": "{n} entry | {n} entries",
+        "logsIn": "{logs} in {n} day | {logs} in {n} days",
+        "emptyDays": "{n} day without an entry | {n} days without an entry",
+        "peak": "worst {n}",
+        "log": "Log",
+        "close": "It is over",
+        "reopen": "It came back",
+        "reopenNote": "The same thread goes on, the old entries stay.",
+        "thread": "Thread",
+        "gap": "no entry",
+        "began": "Began {date}",
+        "closedOn": "It is over",
+        "reopenedOn": "It came back",
+        "showAll": "Show the whole thread ({n} more)",
+        "coachNote": "The coach reads this thread before suggesting your training.",
+        "menu": "More options",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleteTitle": "Delete “{title}”?",
+        "deleteText": "Its whole thread goes with it: {n} entry. This cannot be undone. | Its whole thread goes with it: {n} entries. This cannot be undone.",
+        "cancel": "Cancel",
+        "notFound": "This entry no longer exists.",
+        "toBody": "Back to Body",
+        "severity": "severity {n} of 5"
+      },
+      "close": {
+        "title": "It is over",
+        "when": "Since when is it fine?",
+        "note": "What helped? (optional)",
+        "cancel": "Cancel",
+        "confirm": "Close",
+        "foot": "Nothing is deleted. If it comes back, you continue the same thread."
+      },
+      "step": {
+        "saved": "Morning saved",
+        "skip": "Skip",
+        "yesterday": "How was yesterday?",
+        "today": "How is it today?",
+        "other": "How was that day?",
+        "sub": "the worst moment of that day",
+        "sentence": "Add a sentence (optional)…",
+        "sentenceLabel": "{title}: a sentence",
+        "note": "This step appears only while something is ongoing. What you do not touch stays empty.",
+        "nothing": "Everything is logged for this day."
+      },
+      "toast": {
+        "added": "Logged",
+        "started": "Tracking: {title}",
+        "updated": "Updated",
+        "deleted": "Deleted",
+        "closed": "It is over: {title}",
+        "reopened": "It came back: {title}",
+        "morning": "{n} entry logged | {n} entries logged",
+        "failed": "Not saved. Try again.",
+        "stale": "This was changed on another device meanwhile. Your changes are here - save again."
+      }
     },
     "checkin": {
       "title": "Morning check-in",
@@ -4876,7 +5079,24 @@
       "boolean": "Unknown value.",
       "max": "Too long.",
       "date_format": "Unknown date.",
-      "invalid": "Check this value."
+      "invalid": "Check this value.",
+      "after_closed": "Not after the day it was over. If it came back, log “It came back”.",
+      "before_closed": "Not before the day it was over.",
+      "out_of_order": "Closings and reopenings must stay in the same order.",
+      "after_followups": "Not after the day of the first entry.",
+      "has_followups": "The kind cannot change while there are entries.",
+      "empty": "Give at least a rating, a tap or a sentence.",
+      "not_newest_event": "Only the latest closing or reopening can be deleted.",
+      "already_closed": "This is already closed.",
+      "not_closed": "This is still ongoing.",
+      "past_date": "That day has already passed.",
+      "before_logs": "Not before the day of the latest entry.",
+      "before_reopened": "Not before the day it came back.",
+      "no_thread": "Day entries exist only under an injury or an illness.",
+      "illness_only": "Symptoms are logged only under an illness.",
+      "immutable": "This cannot be changed.",
+      "prohibited": "This is not logged here.",
+      "taken": "Already saved elsewhere. Open the form again."
     },
     "units": {
       "bpm": "bpm",
@@ -4899,50 +5119,6 @@
         "session": "your rating",
         "device": "from the watch"
       }
-    },
-    "journal": {
-      "severityShort": "severity {n} of 5",
-      "resolvedOn": "over {date}",
-      "resolved": "over",
-      "ongoing": "{n} day so far | {n} days so far",
-      "pickDay": "Pick a day",
-      "today": "Today",
-      "stale": "The entry was changed on another device meanwhile - open it again.",
-      "updated": "Entry updated",
-      "added": "Logged",
-      "failed": "Not saved. Try again.",
-      "deleted": "Entry deleted",
-      "severity": {
-        "1": "mild",
-        "2": "noticeable",
-        "3": "moderate",
-        "4": "strong",
-        "5": "very strong"
-      },
-      "editTitle": "Edit entry",
-      "addTitle": "New entry",
-      "type": "Kind of entry",
-      "day": "Day",
-      "label": "What it is",
-      "labelPlaceholder": {
-        "injury": "e.g. Achilles tendon",
-        "illness": "e.g. a cold"
-      },
-      "area": "Where",
-      "areaPlaceholder": "e.g. left calf",
-      "severityLabel": "Severity",
-      "severityHint": "1 mild · 5 very strong",
-      "affectsRunning": "Affects running",
-      "resolvedToggle": "It is over",
-      "resolvedDay": "Change the day it ended",
-      "weight": "Weight",
-      "noteTitle": "Title",
-      "note": "Note",
-      "delete": "Delete",
-      "cancel": "Cancel",
-      "add": "Add entry",
-      "addShort": "Entry",
-      "sites": "Body site"
     },
     "sites": {
       "calf": "calf",

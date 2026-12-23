@@ -159,6 +159,8 @@
   /* a tone-coloured note (what the number means, in words) */
   .mp-card__note { font-size: var(--text-label); color: var(--text-2); }
   .mp-card__note[data-tone] { color: var(--tone); }
+  /* lead: the sentence is a question the card asks, with its buttons under it; it may wrap */
+  .mp-card__note[data-variant="lead"] { font-size: var(--text-body); font-weight: 600; line-height: 1.35; color: var(--text-1); }
   /* media edge to edge inside the card (a map, a route, a chart) */
   .mp-card__media {
     margin-inline: calc(-1 * var(--card-pad));

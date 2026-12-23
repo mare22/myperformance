@@ -10,6 +10,7 @@
 //   node scripts/preview.mjs shoot --dir DIR --routes /,/login [--widths 390,1440] [--user user|setup|password|none]
 //        [--mocks scripts/preview-mocks/<file>.mjs] [--locale sr|en] [--out DIR] [--full] [--clip 0-1600]
 //        [--wait <css selector>] [--name <prefix>] [--session key=value,...] [--slice 1600] [--json]
+//        [--tall] [--act <module.mjs>]
 //   node scripts/preview.mjs serve --dir DIR [--port 8790] [--user ...] [--mocks ...]   # look by hand
 //
 // The API is never the real one: GET /api/v1/user answers a synthetic user (--user; `none` = 401,
@@ -21,6 +22,17 @@
 // requests that failed, requests to any other host, unmocked API calls, and (phone widths, touch
 // on) a control whose hit area is under 44 x 44 px - the same probe as ./mp shots (targets.mjs),
 // so the signed-out screens (sign-in, 2FA, password setup) are probed too. Any of them -> exit 1.
+//
+// `--tall`: the whole page as a phone really draws it. Playwright's full-page capture drops the
+// touch emulation while it grabs the page (a phone PNG then shows the fine-pointer sizes), so this
+// grows the viewport to the page's height instead and shoots that; what is fixed to the screen
+// (the tab bar, a floating button) is then at the foot of the picture.
+// `--act <module.mjs>`: after each route has loaded and been shot, the module's default export
+// runs as `await act(page, { route, width, shot, offline, expect })` to tap, type or open a sheet;
+// `await shot('name')` saves <route-slug>-<name>-<width>.png (the whole page; `shot('name', false)`
+// the screen as it stands, for a sheet or a dialog), `await offline(true|false)` takes the page
+// off the network (its failed requests are then not flagged) and `expect(409)` says an API answer
+// with that status is the state the act is after, not a fault. The same checks apply to what it does.
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -130,6 +142,10 @@ async function shoot() {
   const sessionPairs = (opt('--session', '') || '').split(',').filter(Boolean).map((kv) => kv.split('='));
   mkdirSync(outDir, { recursive: true });
 
+  const tall = has('--tall');
+  const actPath = opt('--act');
+  const act = actPath ? (await import(pathToFileURL(resolve(WEB, actPath)).href)).default : null;
+
   const log = [];
   const mocks = await loadMocks(opt('--mocks'));
   const { server, origin } = await startServer({ dir, user, locale, mocks, log });
@@ -159,6 +175,25 @@ async function shoot() {
         }, [locale, sessionPairs]);
         const page = await ctx.newPage();
         const problems = [];
+        const screen = { width: w, height: phone ? 844 : 900 };
+        // an act may take the page offline: the requests it then makes fail by design
+        let isOffline = false;
+        const offline = async (on) => { isOffline = !!on; await ctx.setOffline(!!on); };
+        /** The whole page: full-page capture, or with --tall a viewport as high as the page. */
+        const capture = async (path, whole) => {
+          if (!whole || !tall) {
+            if (tall) await page.setViewportSize(screen);
+            await page.screenshot({ path, fullPage: whole });
+            return;
+          }
+          await page.setViewportSize(screen);
+          const h = await page.evaluate(() => document.documentElement.scrollHeight);
+          await page.setViewportSize({ width: w, height: Math.min(Math.max(h, screen.height), 12_000) });
+          await page.waitForTimeout(150);
+          await page.screenshot({ path });
+          await page.setViewportSize(screen);
+        };
+        const expected = new Set();
         page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
         // the browser logs every 4xx as "Failed to load resource"; API answers are judged below instead
         page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) problems.push(`console: ${m.text()}`); });
@@ -167,9 +202,13 @@ async function shoot() {
           if (!u.pathname.startsWith('/api/') || r.status() < 400) return;
           if (r.status() === 401 && u.pathname === '/api/v1/user' && user === 'none') return; // signed out: expected
           if (r.status() === 404) return; // not mocked: reported from the server log
+          if (expected.has(r.status())) return; // the act said this refusal is the state it is after
           problems.push(`API ${r.status()}: ${r.request().method()} ${u.pathname}`);
         });
-        page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`));
+        page.on('requestfailed', (r) => {
+          const why = r.failure()?.errorText ?? '';
+          if (!(isOffline && why === 'net::ERR_INTERNET_DISCONNECTED') && !(act && why === 'net::ERR_ABORTED')) problems.push(`request failed: ${r.url()} ${why}`);
+        });
         page.on('request', (r) => { if (!r.url().startsWith(origin) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) problems.push(`external request: ${r.url()}`); });
         const before = log.length;
         await page.goto(origin + route, { waitUntil: 'networkidle' });
@@ -205,8 +244,22 @@ async function shoot() {
           for (let y = 0, i = 1; y < info.h; y += slice, i++) {
             await page.screenshot({ path: file.replace(/\.png$/, `-${i}.png`), fullPage: true, clip: { x: 0, y, width: w, height: Math.min(slice, info.h - y) } })
           }
+        } else if (tall && !clip) {
+          await capture(file, true);
         } else {
           await page.screenshot({ path: file, fullPage: full || !!clip, clip: shotClip });
+        }
+        if (act) {
+          const shot = (label, whole = true) => capture(file.replace(/-(\d+)\.png$/, `-${label}-$1.png`), whole);
+          const expect = (status) => expected.add(status);
+          await act(page, { route, width: w, shot, offline, expect }).catch((e) => problems.push(`act: ${e.message.split('\n')[0]}`));
+          const after = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth }));
+          if (after.scrollW > after.clientW) problems.push(`OVERFLOW after act: page is ${after.scrollW}px wide at ${w}px`);
+          if (phone) {
+            const small = await page.evaluate(smallTargets);
+            if (small.length) problems.push(`TARGETS under 44 px on touch after act: ${small.join(', ')}`);
+          }
+          for (const line of log.slice(before)) if (!problems.includes(line)) problems.push(line);
         }
         const status = problems.length ? 'PROBLEMS' : 'ok';
         console.log(`${status.padEnd(8)} ${route} @ ${w}px -> ${file}${info.url !== route ? `  (landed on ${info.url})` : ''}`);

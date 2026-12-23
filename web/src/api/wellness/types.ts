@@ -335,7 +335,8 @@ export interface JournalEntryDetail {
   /** ends at resolved_on or today (never after today), at most 28 days, never before the entry's date */
   series: DayRating[]
   /**
-   * over the whole life of the entry. empty_days: days nothing was written for, without today
+   * over the whole life of the entry. logs: rows written about a day (a reopening that carries a
+   * rating, the training, symptoms or a note is one; a closing never). empty_days: days nothing was written for, without today
    * while it is open and without the days it stood closed between a closing and the next reopening
    */
   stats: { logs: number; rated_days: number; empty_days: number; peak: number | null }

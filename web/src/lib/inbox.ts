@@ -176,9 +176,13 @@ export function sheetOrder(
   return { items: ordered.slice(0, cap), overflow: Math.max(0, ordered.length - cap) }
 }
 
-/** Routes the sheet never opens over by itself: the check-in form is already on screen there. */
+/**
+ * Routes the sheet never opens over by itself: a form is already on screen there (the morning
+ * check-in, Telo's chooser and its full-page forms, the step after the check-in).
+ */
 export function quietRoute(path: string): boolean {
-  return path === '/checkin' || path.startsWith('/checkin?')
+  const at = path.split(/[?#]/)[0] ?? ''
+  return at === '/checkin' || at === '/telo/jutro' || at === '/telo/novo' || at.startsWith('/telo/novo/') || /^\/telo\/\d+\/(zapis|izmena)$/.test(at)
 }
 
 /** Is the caret in something being typed into? Then nothing opens over it. */

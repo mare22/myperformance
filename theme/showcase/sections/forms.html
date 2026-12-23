@@ -56,6 +56,24 @@
   </div>
 </div>
 
+<!-- ============ PLAIN INPUT ============ -->
+<div class="sc-sub">
+  <h3>Polje bez okvira</h3>
+  <p><span class="sc-kbd">data-variant="plain"</span> na <span class="sc-kbd">.mp-input</span>: stranica je sama površina za pisanje (beleška). Nema okvira ni prstena, kursor pokazuje fokus. Jednoredno polje sa <span class="sc-kbd">data-size="lg"</span> je naslov; <span class="sc-kbd">textarea</span> je tekst i raste sa njim. Bez vidljive oznake, zato oba nose <span class="sc-kbd">aria-label</span>.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <input class="mp-input" type="text" data-variant="plain" data-size="lg" aria-label="Naslov" value="Masaža">
+      <textarea class="mp-input" data-variant="plain" rows="5" aria-label="Beleška">Masaža posle posla, sat vremena. Noge lagane, prvi put posle dve nedelje.
+
+Sutra probam šest kilometara, lagano, po ravnom.</textarea>
+    </div>
+    <div class="sc-specimen">
+      <input class="mp-input" type="text" data-variant="plain" data-size="lg" aria-label="Naslov" placeholder="Naslov (ne mora)">
+      <textarea class="mp-input" data-variant="plain" rows="5" aria-label="Beleška" placeholder="Šta želiš da zapamtiš o ovom danu"></textarea>
+    </div>
+  </div>
+</div>
+
 <!-- ============ INPUT GROUP ============ -->
 <div class="sc-sub">
   <h3>Polje sa ikonom ili jedinicom</h3>

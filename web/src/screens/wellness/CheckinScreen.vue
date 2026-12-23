@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { MpActionbar, MpAlert, MpButton, MpEmpty, MpPage, MpSkeleton, type IconName } from '../../components/ui'
 import { PageTopbar } from '../../layouts/templates'
 import { dateFull, time } from '../../lib/format'
+import { useMorningStep } from './body/morning'
 import { takeCheckin } from './carry'
 import CheckinFields from './checkin/CheckinFields.vue'
 import CheckinSummary from './checkin/CheckinSummary.vue'
@@ -16,7 +17,9 @@ import { useCheckinForm } from './checkin/useCheckinForm'
  * ALWAYS good), resting HR / HRV / weight optional, flags and a note one tap away; yesterday's
  * answers faint beside today's. Save is the sticky bar at the bottom (field by field through the
  * outbox: offline it is kept and sent later). A saved morning folds into what it says against the
- * 30 days before it (CheckinSummary); "Izmeni" opens the form again.
+ * 30 days before it (CheckinSummary); "Izmeni" opens the form again. While an injury or an illness
+ * is open, saving this morning's check-in goes on to the step that asks about them (/telo/jutro),
+ * once a day.
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -43,8 +46,16 @@ function go(date: string | null): void {
   void router.replace({ query: date && date !== payload.value?.today ? { date } : {} })
 }
 
+const step = useMorningStep()
 async function save(): Promise<void> {
+  const here = route.fullPath
   const r = await form.submit()
+  // while an injury or an illness is open, this morning's check-in is followed by one more page;
+  // only from the page the save was tapped on: an athlete who has gone elsewhere meanwhile stays there
+  if ((r === 'sent' || r === 'queued') && payload.value?.is_today && (await step.due())) {
+    if (router.currentRoute.value.fullPath === here) void router.replace({ name: 'body-morning' })
+    return
+  }
   if (r === 'sent') {
     editing.value = false
     window.scrollTo({ top: 0, behavior: 'smooth' })

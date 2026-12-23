@@ -297,9 +297,9 @@
       "weight": "Težina",
       "weightHint": "Sa ovom težinom se računaju procena kalorija, makroi po kilogramu i odnos maksimuma prema težini; čita je i trener.",
       "logged": "Poslednja upisana težina: {kg} kg, {date}.",
-      "loggedNote": "Težine iz jutarnjeg upisa i iz Tela su zaseban niz i same ne menjaju težinu u profilu.",
+      "loggedNote": "Težine iz jutarnjeg unosa su zaseban niz i same ne menjaju težinu u profilu.",
       "copyLogged": "Prepiši {kg} kg u profil",
-      "loggedLink": "Upisi težine"
+      "loggedLink": "Jutarnji unos"
     },
     "heart": {
       "title": "Puls",
@@ -1161,7 +1161,8 @@
           "stress": "Smirenost",
           "motivation": "Motivacija"
         },
-        "likert": "{v} / 5"
+        "likert": "{v} / 5",
+        "ratingOf": "/10"
       },
       "nav": {
         "label": "Susedni treninzi",
@@ -3273,7 +3274,7 @@
         },
         "weight": {
           "term": "Težina i prosek 7 dana",
-          "def": "Tačke su merenja (vaga u dnevniku ima prednost pred jutarnjim upisom istog dana); linija je prosek merenja u poslednjih 7 dana.",
+          "def": "Tačke su merenja iz jutarnjeg unosa (starija merenja iz dnevnika tela se i dalje računaju i imaju prednost istog dana); linija je prosek merenja u poslednjih 7 dana.",
           "how": "Gde u 7 dana nema nijednog merenja, linija ima prazninu - ništa se ne izmišlja."
         }
       }
@@ -4680,27 +4681,229 @@
     "error": "Podaci trenutno ne mogu da se učitaju.",
     "body": {
       "title": "Telo",
-      "journal": "Dnevnik tela",
       "noEntries": "Nema upisa u ovom periodu.",
-      "dayTitle": "Dan",
       "eyebrow": "Dnevnik tela",
-      "window": "od {from}",
-      "all": "Sve",
-      "thisMorning": "Jutros",
-      "checkinOpen": "Još nije upisano - 20 sekundi",
-      "checkinNone": "Tog jutra nije upisano",
       "sleep": "san {time}",
       "hr": "puls {hr}",
-      "composite": "od {max}",
       "open": "Još traje",
-      "noEntriesDay": "Tog dana nema upisa.",
-      "noEntriesType": "Nema upisa ove vrste: {type}.",
-      "noEntriesText": "Povreda, bolest, beleška ili težina - sve na jednom mestu, po danima.",
       "older": "Starije",
-      "weightWindow": "poslednjih 180 dana",
-      "weightLast": "Poslednje merenje",
-      "weightSub": "{date} · {n} merenje | {date} · {n} merenja | {date} · {n} merenja",
-      "weightBase": "od {date}"
+      "diary": "Dnevnik",
+      "add": "Upis",
+      "addLong": "Novi upis",
+      "diaryHint": "Ovde stižu jutarnji unosi, zapisi i beleške, dan po dan.",
+      "day": {
+        "label": "Dan",
+        "today": "Danas",
+        "yesterday": "Juče",
+        "other": "Drugi dan",
+        "lastToday": "danas",
+        "lastYesterday": "juče"
+      },
+      "record": {
+        "day": "{n}. dan",
+        "sides": {
+          "left": "levo",
+          "right": "desno",
+          "both": "obe strane"
+        },
+        "lasted": "trajalo {n} dan | trajalo {n} dana | trajalo {n} dana",
+        "since": "od {date}",
+        "noRating": "bez ocene",
+        "last": "prošli put: {n}",
+        "of": "/{max}",
+        "bars": "{title}, najjača ocena po danima: {values}",
+        "barsNone": "bez ocene",
+        "barsPending": "danas još nije upisano",
+        "notLogged": "{day} još nije upisano",
+        "logged": "{day} je upisano"
+      },
+      "words": {
+        "opened": "počelo",
+        "closed": "prošlo je",
+        "reopened": "vratilo se"
+      },
+      "morning": {
+        "title": "Jutro",
+        "weight": "{kg} kg"
+      },
+      "filter": {
+        "title": "Šta dnevnik prikazuje",
+        "all": "Sve",
+        "records": "Povrede i bolesti",
+        "notes": "Beleške",
+        "mornings": "Jutra",
+        "empty": "U ovom periodu nema ničeg takvog.",
+        "button": "Dnevnik prikazuje: {what}"
+      },
+      "intro": {
+        "title": "Ništa ne traje",
+        "text": "Kad te nešto zaboli ili se razboliš, otvori to ovde i svaki dan dodaj broj i rečenicu. Trener to čita pre nego što ti nešto predloži.",
+        "injury": "Nešto me boli",
+        "illness": "Bolestan sam",
+        "note": "Samo beleška"
+      },
+      "closed": {
+        "title": "Prošlo",
+        "count": "{n} završena povreda ili bolest | {n} završene povrede i bolesti | {n} završenih povreda i bolesti",
+        "empty": "Ništa još nije prošlo.",
+        "emptyText": "Povreda ili bolest za koju kažeš da je prošla ostaje ovde, sa celim tokom.",
+        "noDate": "ne zna se kada"
+      },
+      "ask": {
+        "silent": "{n} dan nema zapisa. Kako je sada? | {n} dana nema zapisa. Kako je sada? | {n} dana nema zapisa. Kako je sada?",
+        "painfree": "Poslednja ocena je 0. Prošlo je? | Poslednje {n} ocene su 0. Prošlo je? | Poslednjih {n} ocena je 0. Prošlo je?",
+        "log": "Upiši",
+        "over": "Prošlo je",
+        "keep": "Pratim još",
+        "later": "Pitaj me za {n} dan | Pitaj me za {n} dana | Pitaj me za {n} dana",
+        "snoozed": "Važi. Pitam te ponovo {date}.",
+        "note": "Ništa se ne zatvara samo. Dan bez zapisa je praznina, ne nula, i tako ga vidi i trener."
+      },
+      "chooser": {
+        "title": "Novi upis",
+        "question": "O čemu pišeš?",
+        "fresh": "Novo",
+        "injurySub": "Nešto me boli",
+        "illnessSub": "Prehlada, stomak, temperatura",
+        "noteSub": "Nije vezana ni za šta",
+        "note": "Jutarnji unos ostaje gde je bio: na ekranu Danas i u jutarnjoj poruci."
+      },
+      "form": {
+        "newInjury": "Nova povreda",
+        "newIllness": "Nova bolest",
+        "editInjury": "Izmena povrede",
+        "editIllness": "Izmena bolesti",
+        "note": "Beleška",
+        "where": "Gde boli?",
+        "side": "Strana",
+        "sideOptions": {
+          "left": "Levo",
+          "right": "Desno",
+          "both": "Obe"
+        },
+        "name": "Naziv (ne mora)",
+        "namePlaceholder": "npr. Koleno, spolja",
+        "what": "Šta je?",
+        "whatPlaceholder": "npr. Prehlada",
+        "since": "Od kada?",
+        "sinceLimit": "Najkasnije {date}: tog dana je prvi zapis.",
+        "start": "Počni da pratiš",
+        "startNote": "Od sutra te Telo pita kako je bilo, dok ne kažeš da je prošlo.",
+        "noteTitle": "Naslov",
+        "noteTitlePlaceholder": "Naslov (ne mora)",
+        "noteText": "Beleška",
+        "noteTextPlaceholder": "Šta želiš da zapamtiš o ovom danu",
+        "delete": "Obriši belešku",
+        "noteEmpty": "Napiši bar naslov ili rečenicu."
+      },
+      "log": {
+        "injuryScale": "Koliko je najjače bolelo?",
+        "illnessScale": "Koliko ti je loše?",
+        "injuryZero": "Ne boli",
+        "illnessZero": "Dobro sam",
+        "injuryLow": "0 ne boli",
+        "injuryHigh": "10 najjači mogući bol",
+        "illnessLow": "0 dobro sam",
+        "illnessHigh": "10 nikad gore",
+        "training": "Trening tog dana",
+        "trainings": {
+          "as_planned": "bez tegoba",
+          "felt_it": "osećao sam ga",
+          "shortened": "skratio sam",
+          "could_not": "nisam mogao",
+          "none": "nije ga bilo"
+        },
+        "trainingMeta": {
+          "as_planned": "trening bez tegoba",
+          "felt_it": "osećao sam ga na treningu",
+          "shortened": "skratio sam trening",
+          "could_not": "nisam mogao da treniram",
+          "none": "nije bilo treninga"
+        },
+        "symptoms": "Šta si osećao?",
+        "symptomWords": {
+          "fever": "temperatura",
+          "throat": "grlo",
+          "nose": "nos",
+          "cough": "kašalj",
+          "stomach": "stomak",
+          "fatigue": "umor"
+        },
+        "happened": "Šta se desilo?",
+        "text": "Kako je bilo?",
+        "next": "Sledeće: {title}",
+        "reopen": "Vratilo se",
+        "reopenSince": "Od kada?",
+        "reopenNote": "Nastavlja isti tok, stari zapisi ostaju.",
+        "helped": "Šta je pomoglo? (ne mora)",
+        "closedSince": "Od kada je dobro?",
+        "delete": "Obriši zapis",
+        "undoClose": "Ipak još traje",
+        "undoReopen": "Ipak se nije vratilo",
+        "empty": "Upiši bar ocenu, dodir ili rečenicu."
+      },
+      "entry": {
+        "ongoing": "Još traje · {day}",
+        "over": "Prošlo",
+        "overLasted": "Prošlo · {lasted}",
+        "chartInjury": "Najjači bol po danima",
+        "chartIllness": "Najgore po danima",
+        "logs": "{n} zapis | {n} zapisa | {n} zapisa",
+        "logsIn": "{logs} za {n} dan | {logs} za {n} dana | {logs} za {n} dana",
+        "emptyDays": "{n} dan bez zapisa | {n} dana bez zapisa | {n} dana bez zapisa",
+        "peak": "najjače {n}",
+        "log": "Upiši",
+        "close": "Prošlo je",
+        "reopen": "Vratilo se",
+        "reopenNote": "Nastavlja isti tok, stari zapisi ostaju.",
+        "thread": "Tok",
+        "gap": "bez zapisa",
+        "began": "Počelo {date}",
+        "closedOn": "Prošlo je",
+        "reopenedOn": "Vratilo se",
+        "showAll": "Prikaži ceo tok (još {n})",
+        "coachNote": "Trener čita ovaj tok pre nego što ti predloži trening.",
+        "menu": "Još opcija",
+        "edit": "Izmeni",
+        "delete": "Obriši",
+        "deleteTitle": "Obrisati „{title}”?",
+        "deleteText": "Briše se i ceo tok: {n} zapis. Ovo ne može da se vrati. | Briše se i ceo tok: {n} zapisa. Ovo ne može da se vrati. | Briše se i ceo tok: {n} zapisa. Ovo ne može da se vrati.",
+        "cancel": "Otkaži",
+        "notFound": "Ovog upisa više nema.",
+        "toBody": "Nazad na Telo",
+        "severity": "jačina {n} od 5"
+      },
+      "close": {
+        "title": "Prošlo je",
+        "when": "Od kada je dobro?",
+        "note": "Šta je pomoglo? (ne mora)",
+        "cancel": "Otkaži",
+        "confirm": "Zatvori",
+        "foot": "Ništa se ne briše. Ako se vrati, nastavljaš isti tok."
+      },
+      "step": {
+        "saved": "Jutro je sačuvano",
+        "skip": "Preskoči",
+        "yesterday": "Kako je bilo juče?",
+        "today": "Kako je danas?",
+        "other": "Kako je bilo tog dana?",
+        "sub": "najjači trenutak tog dana",
+        "sentence": "Dodaj rečenicu (ne mora)…",
+        "sentenceLabel": "{title}: rečenica",
+        "note": "Ovaj korak se pojavljuje samo dok nešto traje. Ono što ne dirneš ostaje prazno.",
+        "nothing": "Za ovaj dan je sve upisano."
+      },
+      "toast": {
+        "added": "Upisano",
+        "started": "Pratiš: {title}",
+        "updated": "Izmenjeno",
+        "deleted": "Obrisano",
+        "closed": "Prošlo je: {title}",
+        "reopened": "Vratilo se: {title}",
+        "morning": "Upisan {n} zapis | Upisana {n} zapisa | Upisano {n} zapisa",
+        "failed": "Nije sačuvano. Pokušaj ponovo.",
+        "stale": "Ovo je u međuvremenu menjano na drugom uređaju. Tvoje izmene su tu - sačuvaj ponovo."
+      }
     },
     "checkin": {
       "title": "Jutarnji unos",
@@ -4876,7 +5079,24 @@
       "boolean": "Nepoznata vrednost.",
       "max": "Predugačko.",
       "date_format": "Nepoznat datum.",
-      "invalid": "Proveri ovu vrednost."
+      "invalid": "Proveri ovu vrednost.",
+      "after_closed": "Posle dana kad je prošlo ne može. Ako se vratilo, upiši „Vratilo se”.",
+      "before_closed": "Ne može pre dana kad je prošlo.",
+      "out_of_order": "Zatvaranja i vraćanja moraju ostati istim redom.",
+      "after_followups": "Ne može posle dana prvog zapisa.",
+      "has_followups": "Vrsta ne može da se menja dok postoje zapisi.",
+      "empty": "Upiši bar ocenu, dodir ili rečenicu.",
+      "not_newest_event": "Može da se obriše samo poslednje zatvaranje ili vraćanje.",
+      "already_closed": "Ovo je već zatvoreno.",
+      "not_closed": "Ovo još traje.",
+      "past_date": "Taj dan je već prošao.",
+      "before_logs": "Ne može pre dana poslednjeg zapisa.",
+      "before_reopened": "Ne može pre dana kad se vratilo.",
+      "no_thread": "Zapisi po danima postoje samo uz povredu ili bolest.",
+      "illness_only": "Simptomi se upisuju samo uz bolest.",
+      "immutable": "Ovo ne može da se menja.",
+      "prohibited": "Ovo se ovde ne upisuje.",
+      "taken": "Već je sačuvano na drugom mestu. Otvori formu ponovo."
     },
     "units": {
       "bpm": "bpm",
@@ -4899,50 +5119,6 @@
         "session": "tvoja ocena",
         "device": "sa sata"
       }
-    },
-    "journal": {
-      "severityShort": "jačina {n} od 5",
-      "resolvedOn": "prošlo {date}",
-      "resolved": "prošlo",
-      "ongoing": "traje {n} dan | traje {n} dana | traje {n} dana",
-      "pickDay": "Izaberi dan",
-      "today": "Danas",
-      "stale": "Upis je u međuvremenu menjan na drugom uređaju - otvori ga ponovo.",
-      "updated": "Upis je izmenjen",
-      "added": "Upisano",
-      "failed": "Nije sačuvano. Pokušaj ponovo.",
-      "deleted": "Upis je obrisan",
-      "severity": {
-        "1": "blago",
-        "2": "primetno",
-        "3": "umereno",
-        "4": "jako",
-        "5": "vrlo jako"
-      },
-      "editTitle": "Izmeni upis",
-      "addTitle": "Novi upis",
-      "type": "Vrsta upisa",
-      "day": "Dan",
-      "label": "Šta je",
-      "labelPlaceholder": {
-        "injury": "npr. Ahilova tetiva",
-        "illness": "npr. prehlada"
-      },
-      "area": "Gde",
-      "areaPlaceholder": "npr. levi list",
-      "severityLabel": "Jačina",
-      "severityHint": "1 blago · 5 vrlo jako",
-      "affectsRunning": "Utiče na trčanje",
-      "resolvedToggle": "Prošlo je",
-      "resolvedDay": "Promeni dan kad je prošlo",
-      "weight": "Težina",
-      "noteTitle": "Naslov",
-      "note": "Beleška",
-      "delete": "Obriši",
-      "cancel": "Otkaži",
-      "add": "Dodaj upis",
-      "addShort": "Upis",
-      "sites": "Mesto na telu"
     },
     "sites": {
       "calf": "list",
