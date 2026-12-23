@@ -313,6 +313,13 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../screens/auth/PasswordSetupScreen.vue'),
     meta: { titleKey: 'auth.newPassword.title', access: 'password', layout: 'bare' },
   },
+  // ---- The first-run setup (no app frame): the welcome, six steps, the end ----
+  {
+    path: '/onboarding/:step(profile|zones|goal|source|coach|about|done)?',
+    name: 'onboarding',
+    component: () => import('../screens/onboarding/OnboardingScreen.vue'),
+    meta: { titleKey: 'onboarding.title', layout: 'bare' },
+  },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

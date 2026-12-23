@@ -26,6 +26,11 @@ export function dismissToast(id: number): void {
   if (i >= 0) toasts.splice(i, 1)
 }
 
+/** Drops every toast: a screen without a toast stack must not leave its confirmations for the next one. */
+export function clearToasts(): void {
+  toasts.splice(0)
+}
+
 export function toast(input: Omit<Toast, 'id' | 'duration'> & { duration?: number }): () => void {
   const id = next++
   const duration = input.duration ?? (input.action ? 8000 : 5000)

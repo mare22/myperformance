@@ -5495,5 +5495,107 @@
       "disconnected": "The connection ended during the sync.",
       "account_disabled": "The account is disabled."
     }
+  },
+  "onboarding": {
+    "title": "First run",
+    "count": "Step {n} of {total}",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip",
+    "skipAll": "Skip all",
+    "info": "Explanation",
+    "welcome": {
+      "title": "Let's set the app up for you",
+      "start": "Start"
+    },
+    "steps": {
+      "profile": {
+        "name": "About you",
+        "title": "About you",
+        "info": "We use this to work out your daily calories and heart-rate zones."
+      },
+      "zones": {
+        "name": "Heart-rate zones",
+        "title": "Heart-rate zones"
+      },
+      "goal": {
+        "name": "Nutrition goal",
+        "title": "Nutrition goal"
+      },
+      "source": {
+        "name": "Workouts",
+        "title": "Where do your workouts come from?"
+      },
+      "coach": {
+        "name": "AI coach",
+        "title": "AI coach",
+        "info": "The coach reads your data and proposes changes to the plan, which you accept or reject. What it reads is sent to Claude (Anthropic)."
+      },
+      "about": {
+        "name": "About me",
+        "title": "What should the coach know?"
+      }
+    },
+    "profile": {
+      "name": "Name",
+      "age": "{n} yrs"
+    },
+    "source": {
+      "choose": "Workout source",
+      "openGarmin": "Open Garmin Connect",
+      "key": "Personal API key",
+      "keyPlaceholder": "Paste the key",
+      "keyInfo": "Create a personal API key in Garmin Connect and paste it here. It is stored encrypted. Only workouts come in.",
+      "keyRefused": "Garmin did not accept the key.",
+      "validDays": "Valid for, days",
+      "connectGarmin": "Connect Garmin",
+      "garminConnected": "Garmin is connected",
+      "change": "Change",
+      "stravaCommand": "On the server, first run",
+      "stravaNotReady": "Strava is not set up yet.",
+      "recheck": "Check again",
+      "connectStrava": "Connect your Strava account",
+      "stravaConnected": "Strava is connected"
+    },
+    "coach": {
+      "choose": "Whose account runs the coach",
+      "subscription": "Claude subscription",
+      "apiKey": "API key",
+      "command": "In a terminal, run",
+      "token": "Token",
+      "tokenInfo": "You need Claude Code (claude.com/claude-code). The command prints a token: paste it here. The coach uses your subscription's limit.",
+      "tokenRefused": "Claude did not accept the token.",
+      "keyInfo": "Create it at console.anthropic.com, under API Keys. You pay for what you use.",
+      "keyRefused": "Claude did not accept the key.",
+      "connect": "Connect",
+      "connected": "The coach is connected",
+      "change": "Change"
+    },
+    "about": {
+      "goals": {
+        "label": "Goals",
+        "placeholder": "e.g. a half marathon under 1:35"
+      },
+      "limits": {
+        "label": "Injuries and limits",
+        "placeholder": "e.g. right knee after long descents"
+      },
+      "other": {
+        "label": "Anything else",
+        "placeholder": "e.g. I train in the morning, four times a week"
+      },
+      "tooLong": "The text is too long. Shorten it.",
+      "stale": "The text was changed on another device in the meantime. Try again."
+    },
+    "done": {
+      "title": "You are ready to start",
+      "open": "Open the app",
+      "saved": "Saved",
+      "skipped": "Skipped",
+      "sourceConnected": "Connected",
+      "coachConnected": "Connected",
+      "importing": "Importing",
+      "arrived": "{done} of {total} in"
+    }
   }
 }
