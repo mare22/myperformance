@@ -30,8 +30,9 @@ use Illuminate\Database\Query\JoinClause;
  * computed metric with its basis, splits, laps, best efforts with their rank among all of this
  * user's efforts, zone time with the bounds valid on that date, whether chart streams exist
  * (the series are GET .../streams, StreamChart), the map track,
- * the session RPE, that day's journal and check-in and load, the spike rule for this session,
- * and the neighbours' ids.
+ * the session RPE, that day's journal (the entries dated that day, and the rows written that
+ * day under an injury or an illness, which may have begun earlier) and check-in and load, the
+ * spike rule for this session, and the neighbours' ids.
  *
  * Route-bound: the Activity arrives through the user scope, so another user's id is a 404 before
  * this runs. The only payload with absolute coordinates (route.track, streams.series.latlng).
