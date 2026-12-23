@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Runs;
 use App\Domain\Ai\Access;
 use App\Domain\Ai\Chat;
 use App\Domain\Ai\Obradi;
+use App\Domain\Ai\Questions;
 use App\Domain\Ai\RunTokens;
 use App\Models\AiJob;
 use App\Models\ChatMessage;
@@ -159,7 +160,9 @@ final class RunFinisher
             return null;
         }
         $events = RunEvents::all((int) $job->getKey());
-        $message->content = Chat::blocks($events, $job->status === AiJobStatus::Succeeded ? $resultText : null);
+        // a form the run asked with was written on the message while the run was going
+        $message->content = [...Chat::blocks($events, $job->status === AiJobStatus::Succeeded ? $resultText : null),
+            ...Questions::blocks((array) $message->content)];
         $message->status = match ($job->status) {
             AiJobStatus::Succeeded => ChatMessageStatus::Complete,
             AiJobStatus::Cancelled => ChatMessageStatus::Cancelled,

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai\Runs;
 
+use App\Domain\Ai\PlanDraft;
 use App\Domain\Ai\Prompts;
+use App\Domain\Ai\Questions;
 use App\Models\AiJob;
 use App\Models\AiRunToken;
 use App\Models\ChatMessage;
 use App\Models\Enums\ChatMessageStatus;
 use App\Models\Enums\ChatRole;
+use App\Models\PlanProposal;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -63,6 +66,7 @@ final class RunPrompts
         foreach ($shown as $m) {
             $out .= self::turn($m, $limit)."\n\n";
         }
+        $out .= self::proposals($threadId);
         if ($newest !== null) {
             $out .= self::turn($newest, $limit, 'newest_message');
         }
@@ -87,7 +91,7 @@ final class RunPrompts
         return 'This is a connection test from the app\'s settings screen. Do not call any tool. Reply with the single word OK.';
     }
 
-    /** The plain text of a stored message (its text blocks). */
+    /** The plain text of a stored message (its text blocks, and the questions of a form it asked with). */
     public static function text(ChatMessage $m): string
     {
         $parts = [];
@@ -96,8 +100,29 @@ final class RunPrompts
                 $parts[] = $block['text'];
             }
         }
+        foreach (Questions::blocks((array) $m->content) as $form) {
+            $parts[] = Questions::asText($form);
+        }
 
         return trim(implode("\n\n", $parts));
+    }
+
+    /**
+     * What became of the changes and plan drafts this conversation proposed, newest last: the text
+     * of a turn says one was made, never whether the athlete accepted it since.
+     */
+    private static function proposals(int $threadId): string
+    {
+        $rows = PlanProposal::query()->where('chat_thread_id', $threadId)->orderByDesc('id')->limit(5)->get()->reverse();
+        $lines = $rows->map(function (PlanProposal $p): string {
+            $draft = PlanDraft::in($p);
+            $what = $draft ? 'training plan draft' : ($p->kind->value === 'meal_plan' ? 'meal plan change' : 'training plan change');
+
+            return "- proposal {$p->getKey()} ({$what}, {$p->status->value}): "
+                .self::fence(self::clip((string) preg_replace('/\s+/u', ' ', (string) $p->summary), 200), 'proposals');
+        });
+
+        return $lines->isEmpty() ? '' : "<proposals note=\"made in this conversation, as they stand now\">\n".$lines->implode("\n")."\n</proposals>\n\n";
     }
 
     private static function answer(AiJob $job): string
@@ -163,7 +188,7 @@ final class RunPrompts
     /** The text cannot close its own tag (nor open a look-alike of ours). */
     private static function fence(string $text, string $tag): string
     {
-        return (string) preg_replace('#<(/?)\s*('.preg_quote($tag, '#').'|turn|newest_message|earlier_turns_summary|question|athlete_answer)\b#i', '‹$1$2', $text);
+        return (string) preg_replace('#<(/?)\s*('.preg_quote($tag, '#').'|turn|newest_message|earlier_turns_summary|proposals|question|athlete_answer)\b#i', '‹$1$2', $text);
     }
 
     public static function scopeOf(AiJob $job): string

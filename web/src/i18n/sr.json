@@ -3798,6 +3798,7 @@
     "hint": "Ne zamenjuje lekara.",
     "dismiss": "Skloni",
     "thinking": "Razmišljam…",
+    "working": "Radim na tome…",
     "queued": "Razmišljam…",
     "stopping": "Zaustavljam…",
     "lost": "Odgovor se piše na serveru…",
@@ -3809,6 +3810,8 @@
     "newTab": "Otvara se u novoj kartici",
     "seconds": "{s} s",
     "toolsUsed": "Korišćeno: {n} alat | Korišćeno: {n} alata | Korišćeno: {n} alata",
+    "read": "Pročitano: {list}",
+    "readMore": "Pročitano: {list} i još {n}",
     "toolsLabel": "Šta je trener čitao",
     "toolFailed": "nije uspelo",
     "toolRefused": "Odbijen alat: {name}",
@@ -3892,6 +3895,26 @@
       "parse_strength_session": {
         "run": "Upisujem serije…",
         "done": "Serije upisane"
+      },
+      "season": {
+        "run": "Gledam sezonu…",
+        "done": "Sezona"
+      },
+      "inbox": {
+        "run": "Gledam šta čeka…",
+        "done": "Na čekanju"
+      },
+      "propose_training_plan": {
+        "run": "Pišem plan…",
+        "done": "Nacrt plana"
+      },
+      "plan_draft": {
+        "run": "Čitam nacrt plana…",
+        "done": "Nacrt plana"
+      },
+      "ask_athlete": {
+        "run": "Pripremam pitanja…",
+        "done": "Pitanja"
       }
     },
     "empty": {
@@ -4029,6 +4052,67 @@
       },
       "servings": "{n} porc."
     },
+    "questions": {
+      "label": "Pitanja trenera",
+      "at": "Pitanje {i} od {n}",
+      "step": "Pitanje {n}: {name}",
+      "one": "izaberi jedno",
+      "many": "može više odgovora",
+      "other": "Nešto drugo",
+      "yours": "Tvoj odgovor",
+      "skip": "Preskoči",
+      "next": "Dalje",
+      "send": "Pošalji odgovore",
+      "count": "{n} pitanje | {n} pitanja | {n} pitanja",
+      "answered": "odgovoreno",
+      "inWords": "odgovoreno porukom",
+      "skipped": "preskočeno",
+      "placeholder": "Ili odgovori svojim rečima…"
+    },
+    "draft": {
+      "eyebrow": "Nacrt plana · verzija {n}",
+      "weeks": "{n} nedelja | {n} nedelje | {n} nedelja",
+      "week": "{n}. nedelja",
+      "race": "{name}, {date}",
+      "fact": {
+        "often": "Treninga nedeljno",
+        "top": "Najveća nedelja",
+        "long": "Najduži trening"
+      },
+      "season": {
+        "distance": "Kilometara po nedelji",
+        "time": "Vreme treninga po nedelji"
+      },
+      "idea": "Ideja:",
+      "changes": "Šta je promenjeno:",
+      "why": "Zašto ovako:",
+      "note": "Napomena:",
+      "overlap": "Preklapa se sa planom „{title}” ({span}); oba ostaju sačuvana.",
+      "status": {
+        "pending": "Čeka tebe",
+        "rejected": "Odbijen"
+      },
+      "accept": "Prihvati plan",
+      "ask": "Traži izmene",
+      "reject": "Odbij",
+      "toThread": "Otvori nacrt u razgovoru",
+      "toPlan": "Otvori plan",
+      "saved": "Plan je sačuvan. Počinje {date}",
+      "over": "Prva nedelja ovog nacrta je prošla, pa ne može da se prihvati. Traži od trenera novi početak.",
+      "refused": {
+        "day_is_over": "Prva nedelja ovog nacrta je prošla. Traži od trenera novi početak; ništa nije sačuvano.",
+        "not_pending": "O ovom nacrtu je već odlučeno.",
+        "plan_refused": "Aplikacija ne može da pročita ovaj nacrt kao plan. Traži od trenera da ga ispravi; ništa nije sačuvano.",
+        "other": "Nije uspelo. Pokušaj ponovo."
+      },
+      "changed": "promenjeno",
+      "keyOne": "Ključni trening",
+      "total": "Ukupno",
+      "plusRace": "+ trka",
+      "all": "Prikaži opise treninga",
+      "none": "Sakrij opise",
+      "placeholder": "Napiši šta da promenim u planu…"
+    },
     "errors": {
       "ai_not_configured": {
         "title": "Trener još nije podešen",
@@ -4081,6 +4165,10 @@
       "proposal_accepted": {
         "title": "Ovaj odgovor ostaje",
         "text": "Prihvatio si izmenu koju je predložio, pa se ne ponavlja. Postavi novo pitanje."
+      },
+      "questions_closed": {
+        "title": "Na ova pitanja se više ne odgovara",
+        "text": "Razgovor je otišao dalje. Napiši treneru svojim rečima."
       },
       "nothing_to_regenerate": {
         "title": "Nema šta da se ponovi",

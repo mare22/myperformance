@@ -508,6 +508,8 @@
     transition: background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
   }
   .mp-option__mark > .mp-icon { width: 14px; height: 14px; vertical-align: 0; opacity: 0; }
+  /* several can hold at once: a checkbox, its mark square */
+  .mp-option:has(> input[type="checkbox"]) > .mp-option__mark { border-radius: var(--radius-xs); }
   .mp-option:has(> input:checked) > .mp-option__mark { background: var(--tone); box-shadow: none; }
   .mp-option:has(> input:checked) > .mp-option__mark > .mp-icon { opacity: 1; }
 

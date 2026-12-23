@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MpButton from './MpButton.vue'
 import MpIcon from './MpIcon.vue'
@@ -12,7 +12,8 @@ import MpIcon from './MpIcon.vue'
  * emits `picker`). `disabled`:
  * the field takes nothing (no AI set up). Enter sends where there is a keyboard and a fine pointer
  * (Shift+Enter is a new line); on a phone Enter is a new line and the button sends.
- * Exposes `focus()`.
+ * Its height goes on the root as `--composer-h`, for what stays in sight right above it. Exposes
+ * `focus()`.
  */
 const props = defineProps<{
   placeholder?: string
@@ -47,11 +48,22 @@ function onKey(event: KeyboardEvent): void {
     if (!props.loading) submit()
   }
 }
-defineExpose({ focus: () => input.value?.focus() })
+const form = ref<HTMLElement | null>(null)
+let observer: ResizeObserver | null = null
+onMounted(() => {
+  if (!form.value || typeof ResizeObserver === 'undefined') return
+  observer = new ResizeObserver(() => document.documentElement.style.setProperty('--composer-h', `${form.value?.offsetHeight ?? 0}px`))
+  observer.observe(form.value)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  document.documentElement.style.removeProperty('--composer-h')
+})
+defineExpose({ focus: (options?: FocusOptions) => input.value?.focus(options) })
 </script>
 
 <template>
-  <form class="mp-composer" :data-state="loading ? 'loading' : undefined" @submit.prevent="submit">
+  <form ref="form" class="mp-composer" :data-state="loading ? 'loading' : undefined" @submit.prevent="submit">
     <div v-if="context" class="mp-composer__context">
       <MpIcon name="regular-link" />{{ context }}
       <MpButton variant="ghost" size="sm" icon="regular-x" :label="t('ui.chat.removeContext')" @click="emit('clearContext')" />

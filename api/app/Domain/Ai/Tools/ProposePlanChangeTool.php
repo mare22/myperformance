@@ -26,7 +26,7 @@ final class ProposePlanChangeTool extends McpTool
     protected string $title = 'Propose a training plan change';
 
     protected string $description = <<<'TXT'
-        Propose a change to the athlete's training plan. NOTHING CHANGES: the proposal is stored and shown in the app, where the athlete accepts or rejects it. Use it only after you have explained the change in words and named its trade-off (what the change buys, what it gives up and roughly for how long) - the trade-off is the athlete's decision. Send summary (one or two sentences in the athlete's language), why (citing the numbers you read), gives_up (the cost), plan_id (default: the plan covering today) and changes: [{op: move (session_id + date), change (session_id + any of dose, load_planned, title, prescription_md, sport_type, is_key), add (date, sport_type, dose, load_planned?, title, prescription_md?, is_key?), remove (session_id), skip (session_id + skip_reason travel|illness|injury|work|choice|weather|other)}]. Session ids come from the plan tool. A day before today is never changed. load_planned null means "not costed", never 0. The answer is the stored proposal with each session's current values beside the proposed ones; a newer proposal from this conversation replaces an older pending one.
+        Propose a change to a training plan the athlete already has (a whole new plan is propose_training_plan). NOTHING CHANGES: the proposal is stored and shown in the app, where the athlete accepts or rejects it. Use it only after you have explained the change in words and named its trade-off (what the change buys, what it gives up and roughly for how long) - the trade-off is the athlete's decision. Send summary (one or two sentences in the athlete's language), why (citing the numbers you read), gives_up (the cost), plan_id (default: the plan covering today) and changes: [{op: move (session_id + date), change (session_id + any of dose, load_planned, title, prescription_md, sport_type, is_key), add (date, sport_type, dose, load_planned?, title, prescription_md?, is_key?), remove (session_id), skip (session_id + skip_reason travel|illness|injury|work|choice|weather|other)}]. Session ids come from the plan tool. A day before today is never changed. load_planned null means "not costed", never 0. The answer is the stored proposal with each session's current values beside the proposed ones; a newer proposal from this conversation replaces an older pending one.
         TXT;
 
     public function scopes(): array
@@ -76,7 +76,7 @@ final class ProposePlanChangeTool extends McpTool
             : TrainingPlan::query()->where('start_date', '<=', $ctx->today)->where('end_date', '>=', $ctx->today)
                 ->orderByRaw("case when status in ('active', 'upcoming') then 0 else 1 end")->orderByDesc('start_date')->first();
         if ($plan === null) {
-            throw ToolError::of('not_found', isset($args['plan_id']) ? 'No plan with that id for this athlete.' : 'No plan covers today; pass plan_id (see the plan tool).');
+            throw ToolError::of('not_found', isset($args['plan_id']) ? 'No plan with that id for this athlete.' : 'No plan covers today. Pass plan_id for another plan on file (see the plan tool); when the athlete has no plan and wants one, draft it with propose_training_plan.');
         }
 
         $changes = [];

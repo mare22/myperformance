@@ -41,7 +41,7 @@ class ThreadController extends Controller
         return response()->json(['thread' => Chat::threadView(Chat::update(self::find($thread), $request->all()))]);
     }
 
-    /** POST /api/v1/ai/threads/{thread}/messages - {text, client_id?}: 202 with the run to follow */
+    /** POST /api/v1/ai/threads/{thread}/messages - {text | answers, client_id?}: 202 with the run to follow */
     public function send(Request $request, string $thread): JsonResponse
     {
         $answer = Chat::send($request->user(), self::find($thread), $request->all());

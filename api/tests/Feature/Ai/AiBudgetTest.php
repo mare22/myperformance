@@ -61,7 +61,7 @@ it('fails a run when the budget is spent and nothing else is running', function 
 
 it('counts a lost run at its reservation, never at nothing', function () {
     $run = budgetRun();
-    AiJob::forUser($this->user)->whereKey($run)->update(['started_at' => now()->subMinutes(10), 'dispatched_at' => now()->subMinutes(10)]);
+    AiJob::forUser($this->user)->whereKey($run)->update(['started_at' => now()->subMinutes(15), 'dispatched_at' => now()->subMinutes(15)]);
     RunControl::sweep();
     $job = AiJob::forUser($this->user)->find($run);
     expect($job->error_kind)->toBe('timeout')

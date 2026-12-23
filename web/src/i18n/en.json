@@ -3798,6 +3798,7 @@
     "hint": "Not a doctor.",
     "dismiss": "Dismiss",
     "thinking": "Thinking…",
+    "working": "Working on it…",
     "queued": "Thinking…",
     "stopping": "Stopping…",
     "lost": "The answer is being written on the server…",
@@ -3809,6 +3810,8 @@
     "newTab": "Opens in a new tab",
     "seconds": "{s} s",
     "toolsUsed": "Used: {n} tool | Used: {n} tools",
+    "read": "Read: {list}",
+    "readMore": "Read: {list} and {n} more",
     "toolsLabel": "What the coach read",
     "toolFailed": "failed",
     "toolRefused": "Tool refused: {name}",
@@ -3892,6 +3895,26 @@
       "parse_strength_session": {
         "run": "Writing the sets…",
         "done": "Sets written"
+      },
+      "season": {
+        "run": "Looking at the season…",
+        "done": "Season"
+      },
+      "inbox": {
+        "run": "Looking at what is waiting…",
+        "done": "Waiting"
+      },
+      "propose_training_plan": {
+        "run": "Writing the plan…",
+        "done": "Plan draft"
+      },
+      "plan_draft": {
+        "run": "Reading the plan draft…",
+        "done": "Plan draft"
+      },
+      "ask_athlete": {
+        "run": "Preparing questions…",
+        "done": "Questions"
       }
     },
     "empty": {
@@ -4029,6 +4052,67 @@
       },
       "servings": "{n} serv."
     },
+    "questions": {
+      "label": "The coach's questions",
+      "at": "Question {i} of {n}",
+      "step": "Question {n}: {name}",
+      "one": "choose one",
+      "many": "choose any that apply",
+      "other": "Something else",
+      "yours": "Your answer",
+      "skip": "Skip",
+      "next": "Next",
+      "send": "Send answers",
+      "count": "{n} question | {n} questions",
+      "answered": "answered",
+      "inWords": "answered with a message",
+      "skipped": "skipped",
+      "placeholder": "Or answer in your own words…"
+    },
+    "draft": {
+      "eyebrow": "Plan draft · version {n}",
+      "weeks": "{n} week | {n} weeks",
+      "week": "Week {n}",
+      "race": "{name}, {date}",
+      "fact": {
+        "often": "Sessions a week",
+        "top": "Biggest week",
+        "long": "Longest session"
+      },
+      "season": {
+        "distance": "Kilometres per week",
+        "time": "Training time per week"
+      },
+      "idea": "The idea:",
+      "changes": "What changed:",
+      "why": "Why this way:",
+      "note": "Note:",
+      "overlap": "It overlaps the plan “{title}” ({span}); both stay on file.",
+      "status": {
+        "pending": "Waiting for you",
+        "rejected": "Declined"
+      },
+      "accept": "Accept plan",
+      "ask": "Ask for changes",
+      "reject": "Decline",
+      "toThread": "Open the draft in the chat",
+      "toPlan": "Open the plan",
+      "saved": "The plan is saved. It starts on {date}",
+      "over": "This draft's first week is over, so it cannot be accepted. Ask the coach for a new start.",
+      "refused": {
+        "day_is_over": "This draft's first week is over. Ask the coach for a new start; nothing was saved.",
+        "not_pending": "This draft has already been decided.",
+        "plan_refused": "The app cannot read this draft as a plan. Ask the coach to fix it; nothing was saved.",
+        "other": "That did not work. Try again."
+      },
+      "changed": "changed",
+      "keyOne": "Key session",
+      "total": "Total",
+      "plusRace": "+ race",
+      "all": "Show every session",
+      "none": "Hide the sessions",
+      "placeholder": "Write what to change in the plan…"
+    },
     "errors": {
       "ai_not_configured": {
         "title": "The coach is not set up yet",
@@ -4081,6 +4165,10 @@
       "proposal_accepted": {
         "title": "This answer stays",
         "text": "You accepted the change it proposed, so it is not asked again. Ask a new question."
+      },
+      "questions_closed": {
+        "title": "These questions are closed",
+        "text": "The conversation has moved on. Write to the coach in your own words."
       },
       "nothing_to_regenerate": {
         "title": "Nothing to ask again",

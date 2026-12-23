@@ -44,7 +44,7 @@ it('starts a thread with its first message, titles it from the first words, and 
         ->and($start['mcp']['token'])->toMatch(RunTokens::PATTERN)
         ->and($start['system_prompt'])->toContain('## This run')->toContain('Europe/Belgrade')->toContain('Serbian')
         ->and($start['prompt'])->toContain('<newest_message role="athlete"')->toContain('da li sam preterao sa usponom?')
-        ->and($start['max_turns'])->toBe(30)->and($start['timeout_s'])->toBe(300)
+        ->and($start['max_turns'])->toBe(30)->and($start['timeout_s'])->toBe(600)
         ->and($start)->not->toHaveKey('max_budget_usd');
 
     // the token in the body is the run's: chat scope, this user, this run, valid now

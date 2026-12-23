@@ -8,6 +8,7 @@ import {
   aiKeys,
   fetchProposals,
   fetchThread,
+  isPlanDraft,
   useAiSettingsQuery,
   useCancelRunMutation,
   useCreateThreadMutation,
@@ -17,9 +18,12 @@ import {
   useThreadQuery,
   useUpdateThreadMutation,
   type AiRun,
+  type AnswersBlock,
   type ChatMessage,
   type MessageBlock,
   type Proposal,
+  type QuestionAnswers,
+  type QuestionsBlock,
   type SendResult,
   type ThreadPayload,
 } from '../../api/ai'
@@ -28,6 +32,7 @@ import { fetchDiary, nutritionKeys } from '../../api/nutrition'
 import { fetchToday, trainingKeys } from '../../api/training'
 import {
   MpAlert,
+  MpAnswers,
   MpBubble,
   MpButton,
   MpChat,
@@ -59,6 +64,8 @@ import CoachThreadList from './CoachThreadList.vue'
  * with a caret, Stop, "Ponovi", copy, the plan changes it proposed with Prihvati / Odbij, and every
  * failure in plain words with the way out (Podešavanja -> AI, try again). The empty screen asks
  * 3-4 questions drawn from the athlete's own situation. Model and effort sit small under the field.
+ * The coach may ask with a form in its answer, and draft a whole plan, printed in the answer: it is
+ * accepted there, or what to change in it is written in the same field and a new version comes.
  * The coach only reads, and a plan changes only on Prihvati.
  */
 const props = defineProps<{ id?: string }>()
@@ -85,6 +92,10 @@ const proposalsQ = useQuery({
   enabled: () => !!threadId.value,
 })
 const proposalsById = computed(() => new Map<number, Proposal>((proposalsQ.data.value?.proposals ?? []).map((p) => [p.id, p])))
+
+/** proposals an answer names that this list does not hold yet (it ended while nobody followed it) */
+const missing = computed(() => (proposalsQ.data.value ? stored.value.flatMap((m) => m.proposal_ids).filter((id) => !proposalsById.value.has(id)).join() : ''))
+watch(missing, (ids) => ids && void proposalsQ.refetch())
 
 // messages: the newest page (the thread query) and older pages fetched on demand
 const older = ref<ChatMessage[]>([])
@@ -137,7 +148,8 @@ const activeRunId = computed<number | null>(() => {
 
 // ---------------------------------------------------------------------------------- sending
 const draft = ref('')
-const pending = ref<{ text: string; clientId: string } | null>(null)
+const pending = ref<{ text: string; clientId: string; answers?: AnswersBlock['items'] } | null>(null)
+/** what a failed send held: sent again unchanged, it goes under the same id and is stored once */
 let lastFailed: { text: string; clientId: string } | null = null
 interface SendError {
   kind: string
@@ -201,6 +213,35 @@ async function send(text: string): Promise<void> {
     sendError.value = errorOf(e)
     lastFailed = { text: body, clientId }
     if (!draft.value) draft.value = body
+  } finally {
+    pending.value = null
+  }
+}
+
+/** The form's answers, sent as the athlete's next message; the picks stay in the form if it fails. */
+async function answer(answers: QuestionAnswers, questions: QuestionsBlock['items']): Promise<void> {
+  if (!threadId.value || busy.value || !canWrite.value) return
+  const same = JSON.stringify(answers)
+  const clientId = lastFailed && lastFailed.text === same ? lastFailed.clientId : newClientId()
+  sendError.value = null
+  pending.value = {
+    text: '',
+    clientId,
+    answers: questions.map((q) => {
+      const a = answers.items.find((x) => x.id === q.id)
+      return { id: q.id, header: q.header, question: q.question, labels: (a?.picked ?? []).map((i) => q.options[i]?.label ?? ''), other: a?.other ?? null }
+    }),
+  }
+  stick.value = true
+  focusField()
+  try {
+    seed(await sendMessage.mutateAsync({ threadId: threadId.value, answers, client_id: clientId }))
+    lastFailed = null
+  } catch (e) {
+    sendError.value = errorOf(e)
+    lastFailed = { text: same, clientId }
+    // answered elsewhere, or the conversation went on: show it as it is
+    if (sendError.value.kind === 'questions_closed') void threadQ.refetch()
   } finally {
     pending.value = null
   }
@@ -270,10 +311,11 @@ async function loadOlder(): Promise<void> {
 type CoachStatus = 'queued' | 'streaming' | 'complete' | 'error' | 'cancelled'
 type Row =
   | { key: string; kind: 'day'; label: string }
-  | { key: string; kind: 'user'; text: string; time?: string }
+  | { key: string; kind: 'user'; text: string; answers?: AnswersBlock['items']; time?: string }
   | {
       key: string
       kind: 'coach'
+      id?: number
       blocks: MessageBlock[]
       status: CoachStatus
       error: ChatMessage['error']
@@ -281,7 +323,20 @@ type Row =
       proposals: Proposal[]
       runId: number | null
       lost: boolean
+      /** its form takes answers: nothing came after it */
+      asking?: boolean
+      answered?: 'form' | 'words'
     }
+
+const answersOf = (m: ChatMessage): AnswersBlock | undefined => m.blocks.find((b): b is AnswersBlock => b.type === 'answers')
+/** What was asked in a word and what was chosen, as MpAnswers draws it. */
+function answerRows(items: AnswersBlock['items']) {
+  return items.map((a) => {
+    const said = [...a.labels, a.other].filter(Boolean).join(', ')
+    return { key: a.id, label: a.header, text: said || t('coach.questions.skipped'), skipped: !said }
+  })
+}
+const questionsOf = (blocks: MessageBlock[]): QuestionsBlock['items'] => blocks.find((b): b is QuestionsBlock => b.type === 'questions')?.items ?? []
 
 const rows = computed<Row[]>(() => {
   const out: Row[] = []
@@ -294,11 +349,11 @@ const rows = computed<Row[]>(() => {
     if (day !== lastDay) out.push({ key: `day-${day}`, kind: 'day', label: words.dayLabel(day, today) })
     lastDay = day
   }
-  for (const m of stored.value) {
+  for (const [i, m] of stored.value.entries()) {
     pushDay(dayOf(m.created_at))
     const at = m.created_at ? time(m.created_at) : undefined
     if (m.role === 'user') {
-      out.push({ key: `m${m.id}`, kind: 'user', text: m.text, time: at })
+      out.push({ key: `m${m.id}`, kind: 'user', text: m.text, answers: answersOf(m)?.items, time: at })
       continue
     }
     let msg: ChatMessage = m
@@ -318,9 +373,14 @@ const rows = computed<Row[]>(() => {
         }
       } else status = 'queued'
     }
+    const next = stored.value[i + 1]
     out.push({
       key: `m${m.id}`,
       kind: 'coach',
+      id: m.id,
+      // an answer that was stopped or failed after it asked still takes the answers
+      asking: !next && !pending.value && (status === 'complete' || status === 'error' || status === 'cancelled') && canWrite.value,
+      answered: next ? (answersOf(next)?.message_id === m.id ? 'form' : 'words') : pending.value ? (pending.value.answers ? 'form' : 'words') : undefined,
       blocks,
       status,
       error: msg.error,
@@ -332,7 +392,7 @@ const rows = computed<Row[]>(() => {
   }
   if (pending.value) {
     pushDay(today)
-    out.push({ key: `p-${pending.value.clientId}`, kind: 'user', text: pending.value.text })
+    out.push({ key: `p-${pending.value.clientId}`, kind: 'user', text: pending.value.text, answers: pending.value.answers })
     out.push({ key: `p-${pending.value.clientId}-a`, kind: 'coach', blocks: [], status: 'queued', error: null, proposals: [], runId: null, lost: false })
   }
   return out
@@ -373,19 +433,34 @@ const listOpen = ref(false)
 const pickerOpen = ref(false)
 const composer = ref<InstanceType<typeof MpComposer> | null>(null)
 
+// ---------------------------------------------------------------------------------- a drafted plan
+/** a draft waits in this conversation: what to change in it is written in the field */
+const drafted = computed(() => [...proposalsById.value.values()].some((p) => isPlanDraft(p) && p.status === 'pending'))
+/** the coach's open form is answered in the field too, in the athlete's own words */
+const asked = computed(() => {
+  const last = rows.value[rows.value.length - 1]
+  return last?.kind === 'coach' && !!last.asking && questionsOf(last.blocks).length > 0
+})
+const placeholder = computed(() => t(asked.value ? 'coach.questions.placeholder' : drafted.value ? 'coach.draft.placeholder' : 'coach.placeholder'))
+
 // ---------------------------------------------------------------------------------- scrolling like a chat
 /** follow the answer down while the reader is at the bottom; leave them alone once they scroll up */
 const stick = ref(true)
 const onScroll = () => {
   stick.value = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160
 }
+/** Down to the end, unless the last answer ends in a form or a draft taller than the screen: then to its top, where reading starts. */
 function toEnd(): void {
   window.scrollTo({ top: document.documentElement.scrollHeight })
+  const cards = (chat.value?.$el as HTMLElement | undefined)?.querySelectorAll<HTMLElement>('.mp-bubble:last-child :is(.mp-question, .mp-plandraft)')
+  const card = cards?.[cards.length - 1]
+  if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' })
 }
+const chat = ref<InstanceType<typeof MpChat> | null>(null)
 const shape = computed(() => {
   const last = rows.value[rows.value.length - 1]
   const size = last && last.kind === 'coach' ? last.blocks.reduce((n, b) => n + (b.type === 'text' ? b.text.length : 1), 0) : 0
-  return `${threadId.value}:${rows.value.length}:${size}:${last?.kind === 'coach' ? last.status : ''}`
+  return `${threadId.value}:${rows.value.length}:${size}:${last?.kind === 'coach' ? `${last.status}:${last.proposals.length}` : ''}`
 })
 watch(shape, async () => {
   const follow = stick.value
@@ -400,9 +475,13 @@ watch(
     toEnd()
   },
 )
+/** The field takes the focus where that opens no keyboard over the chat. */
+function focusField(): void {
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) composer.value?.focus({ preventScroll: true })
+}
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) composer.value?.focus()
+  focusField()
 })
 onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </script>
@@ -410,7 +489,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 <template>
   <PageTopbar :title="title" :sub="sub">
     <template #lead>
-      <MpTopbarButton class="lg:hidden" icon="regular-chats" :label="t('coach.threadsOpen')" @click="listOpen = true" />
+      <MpTopbarButton class="xl:hidden" icon="regular-chats" :label="t('coach.threadsOpen')" @click="listOpen = true" />
     </template>
     <template #actions>
       <MpTopbarButton v-if="thread && !thread.archived" icon="regular-archive" :label="t('coach.archive')" @click="setArchived(true)" />
@@ -419,13 +498,13 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   </PageTopbar>
 
   <MpPage>
-    <div class="grid gap-6 items-start grid-cols-[minmax(0,1fr)] lg:grid-cols-[264px_minmax(0,1fr)]">
-      <aside class="hidden lg:flex flex-col min-w-0 lg:sticky lg:top-[calc(var(--topbar-h)+20px)] lg:max-h-[calc(100dvh-var(--topbar-h)-40px)] lg:overflow-y-auto" :aria-label="t('coach.threads')">
+    <div class="grid gap-6 items-start grid-cols-[minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)]">
+      <aside class="hidden xl:flex flex-col min-w-0 xl:sticky xl:top-[calc(var(--topbar-h)+20px)] xl:max-h-[calc(100dvh-var(--topbar-h)-40px)] xl:overflow-y-auto" :aria-label="t('coach.threads')">
         <CoachThreadList :current="threadId" :today="today" />
       </aside>
 
       <MpChatScreen>
-        <MpChat>
+        <MpChat ref="chat">
           <!-- a conversation that does not exist (another user's is a 404 too) -->
           <MpEmpty v-if="notFound" class="my-auto" variant="card" tone="coach" icon="duotone-chats" :title="t('coach.notFound.title')" :text="t('coach.notFound.text')">
             <template #actions><MpButton variant="secondary" icon="regular-note-pencil" :to="{ name: 'coach' }">{{ t('coach.newThread') }}</MpButton></template>
@@ -457,7 +536,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
             </div>
             <template v-for="row in rows" :key="row.key">
               <MpChatDay v-if="row.kind === 'day'">{{ row.label }}</MpChatDay>
-              <MpBubble v-else-if="row.kind === 'user'" role="user" :time="row.time">{{ row.text }}</MpBubble>
+              <MpBubble v-else-if="row.kind === 'user'" role="user" :time="row.time"><MpAnswers v-if="row.answers?.length" :items="answerRows(row.answers)" /><template v-else>{{ row.text }}</template></MpBubble>
               <CoachMessage
                 v-else
                 :blocks="row.blocks"
@@ -468,6 +547,12 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
                 :stopping="stopping && row.runId === activeRunId"
                 :regenerate="row.key === regenerateKey"
                 :lost="row.lost"
+                :message-id="row.id"
+                :asking="row.asking"
+                :answered="row.answered"
+                :busy="busy"
+                @answer="answer($event, questionsOf(row.blocks))"
+                @ask-draft="composer?.focus()"
                 @copy="copy"
                 @regenerate="regenerate"
                 @refresh="threadQ.refetch()"
@@ -494,7 +579,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         <MpComposer
           ref="composer"
           v-model="draft"
-          :placeholder="t('coach.placeholder')"
+          :placeholder="placeholder"
           :label="t('coach.label')"
           :hint="t('coach.hint')"
           :loading="busy"

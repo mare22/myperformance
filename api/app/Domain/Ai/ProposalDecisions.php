@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai;
 
 use App\Domain\Nutrition\Writes\PlanWrites;
+use App\Domain\Plans\Writes\PlanImport;
 use App\Domain\Plans\Writes\PlanWrites as TrainingPlanWrites;
 use App\Domain\Training\Payloads\Context;
 use App\Models\ChatMessage;
@@ -30,6 +31,9 @@ use Illuminate\Support\Str;
  * answer is 409 (`stale`, with the changes that no longer match; `day_is_over`) and nothing is
  * applied. Meal plan changes go through the meal plan's own writer (PlanWrites); training plan
  * changes through the plan's (App\Domain\Plans\Writes\PlanWrites), under the plan screen's rules.
+ *
+ * A whole plan the coach drafted (PlanDraft) is a training_plan proposal with no plan yet;
+ * accepting brings it in as a new plan.
  */
 final class ProposalDecisions
 {
@@ -68,7 +72,7 @@ final class ProposalDecisions
             'kind' => $p->kind->value,
             'status' => $p->status->value,
             'summary' => $p->summary,
-            'payload' => $p->payload,
+            'payload' => PlanDraft::in($p) ? ['draft' => PlanDraft::shown($ctx, $p->payload['draft'])] + $p->payload : $p->payload,
             'training_plan_id' => $p->training_plan_id === null ? null : (int) $p->training_plan_id,
             'meal_plan_id' => $p->meal_plan_id === null ? null : (int) $p->meal_plan_id,
             'thread_id' => $p->chat_thread_id === null ? null : (int) $p->chat_thread_id,
@@ -77,6 +81,9 @@ final class ProposalDecisions
             // pending only: what would refuse Prihvati right now (empty = it applies)
             'applicable' => $pending ? $problems === [] : null,
             'problems' => $problems,
+            // a waiting draft: the plan it would replace and the plans it would stand beside
+            'plan_check' => $pending && $problems === [] && PlanDraft::in($p)
+                ? array_intersect_key(PlanDraft::check($ctx, $p->payload), array_flip(['refused', 'replaces', 'overlaps', 'shown'])) : null,
             'created_at' => $p->created_at?->toIso8601String(),
             'decided_at' => $p->decided_at?->toIso8601String(),
             'decision_note' => $p->decision_note,
@@ -103,7 +110,11 @@ final class ProposalDecisions
                 $code = collect($problems)->contains(fn ($x) => $x['problem'] === 'day_is_over') ? 'day_is_over' : 'stale';
                 throw AiError::conflict($code, 'The plan changed since this was proposed; nothing was applied. Ask the coach again.', ['problems' => $problems]);
             }
-            $applied = $p->kind->value === 'training_plan' ? self::applyTraining($p, $ctx) : self::applyMealPlan($p, $ctx);
+            $applied = match (true) {
+                PlanDraft::in($p) => self::applyDraft($p, $ctx),
+                $p->kind->value === 'training_plan' => self::applyTraining($p, $ctx),
+                default => self::applyMealPlan($p, $ctx),
+            };
             $p->status = ProposalStatus::Accepted;
             $p->decided_at = now();
             $p->save();
@@ -141,13 +152,17 @@ final class ProposalDecisions
 
     /**
      * What stands between this proposal and the plan as it is now: one row per change that no
-     * longer applies, {index, op, problem: gone|changed|day_is_over|no_week, fields?}.
+     * longer applies, {index, op, problem: gone|changed|day_is_over|no_week, fields?}. A plan
+     * draft has one: its first week is over.
      *
      * @return list<array<string, mixed>>
      */
     public static function problems(PlanProposal $p, Context $ctx, bool $lock = false): array
     {
         $payload = is_array($p->payload) ? $p->payload : [];
+        if (PlanDraft::in($p)) {
+            return PlanDraft::isPast($ctx, $payload['draft']) ? [['index' => null, 'op' => null, 'problem' => 'day_is_over']] : [];
+        }
         $training = $p->kind->value === 'training_plan';
         $out = [];
         foreach (array_values((array) ($payload['changes'] ?? [])) as $i => $c) {
@@ -200,6 +215,23 @@ final class ProposalDecisions
         }
 
         return $out;
+    }
+
+    /**
+     * A whole plan, through the writer a pasted plan file goes through (PlanImport).
+     *
+     * @return array<string, mixed>
+     */
+    private static function applyDraft(PlanProposal $p, Context $ctx): array
+    {
+        $payload = $p->payload;
+        $answer = PlanImport::run($ctx->user, PlanDraft::text($ctx, $payload['draft'], $payload['why'] ?? null, $payload['gives_up'] ?? null), false);
+        if ($answer['refused'] !== null) {
+            throw AiError::conflict('plan_refused', 'The draft cannot be saved as a plan; nothing was applied. Ask the coach for a new one.', ['refused' => $answer['refused']]);
+        }
+        $p->training_plan_id = (int) $answer['plan']['id'];
+
+        return ['weeks' => (int) $answer['plan']['weeks'], 'sessions' => (int) $answer['plan']['sessions']];
     }
 
     /**
