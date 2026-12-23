@@ -183,7 +183,7 @@ it('does not count silence from a day the athlete has only just written about', 
 
 it('counts the stretch a record is in, and never the time it stood closed as days nobody wrote about', function () {
     $page = fn (JournalEntry $e) => $this->getJson("/api/v1/wellness/journal/{$e->id}")->assertOk()->json();
-    $event = fn (JournalEntry $e, string $kind, string $date) => JournalFollowup::factory()->for($e)->{$kind}()->create(['local_date' => $date, 'rating' => null] + bodyWritten($date));
+    $event = fn (JournalEntry $e, string $kind, string $date) => JournalFollowup::factory()->for($e)->{$kind}()->create(['local_date' => $date, 'rating' => null, 'note' => null] + bodyWritten($date));
 
     // two days in March, over on the third; it came back yesterday
     $knee = bodyInjury('2026-03-01');
@@ -219,6 +219,37 @@ it('counts the stretch a record is in, and never the time it stood closed as day
     $event($shin, 'closed', '2026-06-05');
     $event($shin, 'reopened', '2026-06-05');
     expect($page($shin)['stats']['empty_days'])->toBe(14)->and($page($shin)['entry']['day'])->toBe(13);
+});
+
+it('counts a reopening that says how the day was as a row written about it, and one that only reopens not', function () {
+    $logs = fn (JournalEntry $e) => $this->getJson("/api/v1/wellness/journal/{$e->id}")->assertOk()->json('stats.logs');
+    $back = fn (JournalEntry $e, array $said) => JournalFollowup::factory()->for($e)->reopened()
+        ->create(['local_date' => '2026-06-16', 'rating' => null, 'training' => null, 'symptoms' => null, 'note' => null, ...$said] + bodyWritten('2026-06-16'));
+    $closed = function (string $type = 'injury'): JournalEntry {
+        $entry = bodyInjury('2026-06-01', ['type' => $type]);
+        bodyRows($entry, ['2026-06-01', 4]);
+        JournalFollowup::factory()->for($entry)->closed()->create(['local_date' => '2026-06-03', 'note' => 'Rest helped.'] + bodyWritten('2026-06-03'));
+
+        return $entry;
+    };
+
+    $silent = $closed();
+    $back($silent, []);
+    $rated = $closed();
+    $back($rated, ['rating' => 2]);
+    $told = $closed();
+    $back($told, ['note' => 'Back after the race.']);
+    $trained = $closed();
+    $back($trained, ['training' => 'felt_it']);
+    $ill = $closed('illness');
+    $back($ill, ['symptoms' => ['cough']]);
+
+    // the closing's note is never a row about a day
+    expect($logs($silent))->toBe(1)
+        ->and($logs($rated))->toBe(2)
+        ->and($logs($told))->toBe(2)
+        ->and($logs($trained))->toBe(2)
+        ->and($logs($ill))->toBe(2);
 });
 
 it('lists the diary by day: the check-in, rows on their dates, a note by itself, an injury only when no row opens it, never a weight', function () {
