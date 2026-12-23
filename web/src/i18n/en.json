@@ -297,9 +297,9 @@
       "weight": "Weight",
       "weightHint": "The calorie estimate, the macros per kilogram and the ratio of a max to body weight use this weight; the coach reads it too.",
       "logged": "Last logged weight: {kg} kg, {date}.",
-      "loggedNote": "Weights from the morning check-in and from Body are a series of their own and do not change the profile weight by themselves.",
+      "loggedNote": "Weights from the morning check-in are a series of their own and do not change the profile weight by themselves.",
       "copyLogged": "Copy {kg} kg to the profile",
-      "loggedLink": "Logged weights"
+      "loggedLink": "Morning check-in"
     },
     "heart": {
       "title": "Heart rate",
@@ -1161,7 +1161,8 @@
           "stress": "Calm",
           "motivation": "Motivation"
         },
-        "likert": "{v} / 5"
+        "likert": "{v} / 5",
+        "ratingOf": "/10"
       },
       "nav": {
         "label": "Neighbouring sessions",
@@ -3273,7 +3274,7 @@
         },
         "weight": {
           "term": "Weight and the 7-day mean",
-          "def": "The dots are weigh-ins (the journal's scale wins over the morning check-in of the same day); the line is the mean of the weigh-ins over the last 7 days.",
+          "def": "The dots are weigh-ins from the morning check-in (older weigh-ins from the body journal still count and win on the same day); the line is the mean of the weigh-ins over the last 7 days.",
           "how": "Where 7 days hold no weigh-in, the line has a gap - nothing is made up."
         }
       }

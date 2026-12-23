@@ -10,8 +10,9 @@ import { numberText, useAnchorsForm } from './profileForm'
  * Profil i zone -> Osnovno: sex, date of birth, height and the profile weight. The profile
  * weight is the one the calculations use (the calorie estimate, the macros per kilogram, the
  * ratio of a strength max to body weight, the coach's profile); weights logged in the morning
- * check-in and in Telo are a series of their own, so the last of them is shown beside the field
- * and can be copied into it, never taken over silently.
+ * check-in are a series of their own, so the last of them is shown beside the field and can be
+ * copied into it, never taken over silently. The link under it opens the check-in, where a weight
+ * is typed.
  */
 const props = defineProps<{ profile: TrainingProfilePayload }>()
 const { t } = useI18n()
@@ -64,7 +65,7 @@ function copyLogged(): void {
       <MpCardNote>
         <template v-if="logged">{{ t('profileSettings.basics.logged', { kg: kg(logged.kg), date: date(logged.date) }) }}&nbsp;</template>
         {{ t('profileSettings.basics.loggedNote') }}
-        <MpLink :to="{ name: 'body' }" icon="bold-arrow-right">{{ t('profileSettings.basics.loggedLink') }}</MpLink>
+        <MpLink :to="{ name: 'checkin' }" icon="bold-arrow-right">{{ t('profileSettings.basics.loggedLink') }}</MpLink>
       </MpCardNote>
       <div v-if="logged && canCopy">
         <MpButton variant="ghost" size="sm" icon="regular-arrow-down" @click="copyLogged">{{ t('profileSettings.basics.copyLogged', { kg: kg(logged.kg) }) }}</MpButton>

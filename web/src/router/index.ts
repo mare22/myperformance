@@ -224,6 +224,13 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'wellness.body.title', layout: 'bare' },
   },
   {
+    // the step after a saved morning check-in, while something is open
+    path: '/telo/jutro',
+    name: 'body-morning',
+    component: () => import('../screens/wellness/body/BodyMorningScreen.vue'),
+    meta: { titleKey: 'wellness.body.title', layout: 'bare' },
+  },
+  {
     // chromeless: the morning notification lands here (?date= another day)
     path: '/checkin',
     name: 'checkin',

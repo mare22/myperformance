@@ -297,9 +297,9 @@
       "weight": "Težina",
       "weightHint": "Sa ovom težinom se računaju procena kalorija, makroi po kilogramu i odnos maksimuma prema težini; čita je i trener.",
       "logged": "Poslednja upisana težina: {kg} kg, {date}.",
-      "loggedNote": "Težine iz jutarnjeg upisa i iz Tela su zaseban niz i same ne menjaju težinu u profilu.",
+      "loggedNote": "Težine iz jutarnjeg unosa su zaseban niz i same ne menjaju težinu u profilu.",
       "copyLogged": "Prepiši {kg} kg u profil",
-      "loggedLink": "Upisi težine"
+      "loggedLink": "Jutarnji unos"
     },
     "heart": {
       "title": "Puls",
@@ -1161,7 +1161,8 @@
           "stress": "Smirenost",
           "motivation": "Motivacija"
         },
-        "likert": "{v} / 5"
+        "likert": "{v} / 5",
+        "ratingOf": "/10"
       },
       "nav": {
         "label": "Susedni treninzi",
@@ -3273,7 +3274,7 @@
         },
         "weight": {
           "term": "Težina i prosek 7 dana",
-          "def": "Tačke su merenja (vaga u dnevniku ima prednost pred jutarnjim upisom istog dana); linija je prosek merenja u poslednjih 7 dana.",
+          "def": "Tačke su merenja iz jutarnjeg unosa (starija merenja iz dnevnika tela se i dalje računaju i imaju prednost istog dana); linija je prosek merenja u poslednjih 7 dana.",
           "how": "Gde u 7 dana nema nijednog merenja, linija ima prazninu - ništa se ne izmišlja."
         }
       }
