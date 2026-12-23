@@ -302,12 +302,67 @@
       "loggedLink": "Jutarnji unos"
     },
     "heart": {
-      "title": "Puls",
+      "title": "Puls i zone",
       "max": "Maksimalni puls",
+      "estimate": "procena",
+      "manual": "Izmeni zone ručno",
+      "zones": "Zone",
+      "labels": {
+        "z1": "Oporavak",
+        "z2": "Aerobna",
+        "z3": "Tempo",
+        "z4": "Prag",
+        "z5": "VO2max"
+      },
+      "upTo": "do {n}",
+      "upToPrefix": "do",
+      "from": "od {n}",
+      "endLabel": "{zone}, gornja granica",
+      "mode": {
+        "label": "Od kada važe",
+        "new": "Od danas",
+        "replace": "Ispravka"
+      },
+      "more": "Još opcija",
       "resting": "Puls u mirovanju",
       "threshold": "Puls na pragu",
-      "thresholdHint": "Najviši puls koji možeš da držiš oko sat vremena.",
-      "note": "Iz ovih brojeva se računaju opterećenje i napor svakog treninga."
+      "info": {
+        "max": {
+          "label": "Šta je maksimalni puls",
+          "def": "Najviši puls koji dostižeš pri punom naporu. Zone se računaju iz njega. Ako znaš svoj maksimum sa trke ili testa, upiši ga.",
+          "estimateLabel": "Procena iz godina",
+          "estimate": "{base} − godine ({age}) = {bpm} otk/min"
+        },
+        "zones": {
+          "label": "Šta znače zone",
+          "def": "Zone se računaju kao udeo maksimalnog pulsa, osim kad ih upišeš ručno.",
+          "line": "{zone}: {text}",
+          "z1": "vrlo lagano",
+          "z2": "lagano, možeš da pričaš",
+          "z3": "umereno",
+          "z4": "teško, pod kontrolom",
+          "z5": "vrlo teško, kratko",
+          "under": "ispod {n}"
+        },
+        "mode": {
+          "label": "Šta menja ovaj izbor",
+          "new": "Od danas: dosadašnji treninzi ostaju po starim zonama.",
+          "replace": "Ispravka: zone koje važe od {date} se menjaju, a treninzi od tada se ponovo računaju."
+        },
+        "resting": {
+          "label": "Šta menja puls u mirovanju",
+          "def": "Puls kad miruješ, najbolje izmeren ujutru pre ustajanja. Menja opterećenje treninga koje se računa iz pulsa."
+        },
+        "threshold": {
+          "label": "Šta menja puls na pragu",
+          "def": "Najviši puls koji možeš da držiš oko sat vremena. Menja opterećenje treninga koje se računa iz pulsa (hrTSS). Zone se ne računaju iz njega."
+        }
+      },
+      "errors": {
+        "between": "Upiši broj između {min} i {max}.",
+        "ends": "Upiši cele brojeve između {min} i {max}.",
+        "order": "Svaka zona mora da se završi iznad prethodne."
+      }
     },
     "pace": {
       "title": "Tempo",
@@ -323,10 +378,6 @@
       },
       "validFrom": "važe od {date}",
       "empty": {
-        "hr": {
-          "title": "Zone pulsa nisu upisane",
-          "text": "Bez njih nema vremena po zonama ni pojaseva pulsa na grafikonima."
-        },
         "pace": {
           "title": "Zone tempa nisu upisane",
           "text": "Bez njih nema vremena po zonama tempa."
@@ -353,11 +404,9 @@
         "suggest": "Popuni iz pragova",
         "suggested": "Popunjeno iz predloga. Ništa nije sačuvano dok ne potvrdiš.",
         "basis": {
-          "max_hr": "Predlog iz maksimalnog pulsa ({value} otk/min).",
           "threshold_speed": "Predlog iz tempa na pragu ({value} /km), po Frilu: P2 od 129 %, P3 od 114 %, P4 od 106 % tempa praga, P5 brže od praga."
         },
         "noSuggestion": {
-          "no_max_hr": "Za predlog prvo upiši i sačuvaj maksimalni puls.",
           "no_threshold_pace": "Za predlog prvo upiši i sačuvaj tempo na pragu.",
           "threshold_pace_too_slow": "Tempo na pragu je toliko spor da predlog ne staje u dozvoljene granice. Upiši granice ručno."
         },
@@ -372,15 +421,12 @@
         "errors": {
           "required": "Upiši granicu.",
           "unreadable": {
-            "hr": "Upiši ceo broj otkucaja.",
             "pace": "Upiši tempo kao min:s, na primer 5:15."
           },
           "range": {
-            "hr": "Granica je između {min} i {max} otk/min.",
             "pace": "Granica je između {min} i {max} /km."
           },
           "order": {
-            "hr": "Mora biti više od prethodne granice.",
             "pace": "Mora biti brže od prethodne granice."
           }
         },
