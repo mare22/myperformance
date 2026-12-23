@@ -4781,7 +4781,7 @@
           "right": "Right",
           "both": "Both"
         },
-        "name": "Name",
+        "name": "Name (optional)",
         "namePlaceholder": "e.g. Knee, outer side",
         "what": "What is it?",
         "whatPlaceholder": "e.g. A cold",
@@ -4835,7 +4835,7 @@
         "reopen": "It came back",
         "reopenSince": "Since when?",
         "reopenNote": "The same thread goes on, the old entries stay.",
-        "helped": "What helped?",
+        "helped": "What helped? (optional)",
         "closedSince": "Since when is it fine?",
         "delete": "Delete entry",
         "undoClose": "It is still ongoing after all",
@@ -4876,7 +4876,7 @@
       "close": {
         "title": "It is over",
         "when": "Since when is it fine?",
-        "note": "What helped?",
+        "note": "What helped? (optional)",
         "cancel": "Cancel",
         "confirm": "Close",
         "foot": "Nothing is deleted. If it comes back, you continue the same thread."

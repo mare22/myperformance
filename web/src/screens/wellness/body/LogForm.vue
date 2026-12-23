@@ -203,7 +203,7 @@ defineExpose({ save, saving })
 
 <template>
   <DayControl v-model="draft.date" :today="today" :min="min" :label="dayLabel" :error="words.refusal(errors.date)" />
-  <MpField v-if="closing" :label="t('wellness.body.log.helped')" optional :error="words.refusal(errors.note)">
+  <MpField v-if="closing" :label="t('wellness.body.log.helped')" :error="words.refusal(errors.note)">
     <MpInput v-model="draft.note" multiline :rows="3" />
   </MpField>
   <LogFields v-else v-model="draft" :type="entry.type" :trainings="detail.trainings" :symptoms="detail.symptoms" :last="row ? null : entry.last" :text-label="t('wellness.body.log.text')" :errors="errors" />

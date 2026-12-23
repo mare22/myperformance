@@ -60,7 +60,7 @@ async function confirm(): Promise<void> {
   <MpSheet v-model:open="open" :title="t('wellness.body.close.title')" :subtitle="subtitle" icon="regular-check" tone="neutral">
     <div v-if="entry" class="flex flex-col gap-4">
       <DayControl v-model="date" :today="today" :min="entry.date" :label="t('wellness.body.close.when')" :error="words.refusal(errors.date)" inline />
-      <MpField :label="t('wellness.body.close.note')" optional :error="words.refusal(errors.note)">
+      <MpField :label="t('wellness.body.close.note')" :error="words.refusal(errors.note)">
         <MpInput v-model="note" multiline :rows="2" />
       </MpField>
       <MpAlert v-if="problem" tone="watch" variant="compact" :text="problem" />

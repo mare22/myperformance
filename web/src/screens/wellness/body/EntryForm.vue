@@ -195,7 +195,7 @@ defineExpose({ save, saving })
       <MpField :label="t('wellness.body.form.side')" label-tag="span" :error="words.refusal(errors.side)">
         <MpSegmented v-model="side" :label="t('wellness.body.form.side')" :options="sideOptions" clearable block />
       </MpField>
-      <MpField :label="t('wellness.body.form.name')" optional :error="words.refusal(errors.label)">
+      <MpField :label="t('wellness.body.form.name')" :error="words.refusal(errors.label)">
         <MpInput v-model="draft.label" :placeholder="t('wellness.body.form.namePlaceholder')" maxlength="120" />
       </MpField>
     </template>

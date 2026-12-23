@@ -4781,7 +4781,7 @@
           "right": "Desno",
           "both": "Obe"
         },
-        "name": "Naziv",
+        "name": "Naziv (ne mora)",
         "namePlaceholder": "npr. Koleno, spolja",
         "what": "Šta je?",
         "whatPlaceholder": "npr. Prehlada",
@@ -4835,7 +4835,7 @@
         "reopen": "Vratilo se",
         "reopenSince": "Od kada?",
         "reopenNote": "Nastavlja isti tok, stari zapisi ostaju.",
-        "helped": "Šta je pomoglo?",
+        "helped": "Šta je pomoglo? (ne mora)",
         "closedSince": "Od kada je dobro?",
         "delete": "Obriši zapis",
         "undoClose": "Ipak još traje",
@@ -4876,7 +4876,7 @@
       "close": {
         "title": "Prošlo je",
         "when": "Od kada je dobro?",
-        "note": "Šta je pomoglo?",
+        "note": "Šta je pomoglo? (ne mora)",
         "cancel": "Otkaži",
         "confirm": "Zatvori",
         "foot": "Ništa se ne briše. Ako se vrati, nastavljaš isti tok."
