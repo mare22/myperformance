@@ -4,7 +4,11 @@ use App\Domain\Plans\Payloads\PlanPayload;
 use App\Domain\Plans\Payloads\SeasonPayload;
 use App\Domain\Training\Payloads\Context;
 use App\Domain\Wellness\Inbox;
+use App\Domain\Wellness\Journal;
+use App\Domain\Wellness\Payloads\BodyPayload;
+use App\Models\Activity;
 use App\Models\JournalEntry;
+use App\Models\JournalFollowup;
 use App\Models\LifeEvent;
 use App\Models\Scopes\UserScope;
 use App\Models\User;
@@ -17,7 +21,8 @@ use Illuminate\Support\Facades\File;
 /*
 | The demo season (mp:demo-seed) carries every state the plan, season and wellness screens draw:
 | weeks of every kind, a skipped, a moved and a missed session, races, two life events, six weeks
-| of check-ins with gaps, ratings and a niggle; with --unsynced, the unknown state.
+| of check-ins with gaps, ratings, an open injury with its thread, a closed one and a cold; with
+| --unsynced, the unknown state.
 */
 
 uses(RefreshDatabase::class);
@@ -77,6 +82,50 @@ it('seeds a plan with weeks of every kind and sessions skipped, moved and missed
             ->and(JournalEntry::query()->where('type', 'injury')->where('resolved', false)->count())->toBe(1);
     });
     expect($inbox['rules']['cap'])->toBe(5);
+});
+
+it('seeds an injury that is still open with its thread, one that is over with its closing note, and a short cold', function () {
+    $user = demoPlanSeed();
+    [$body, $closed, $rows, $trained] = UserScope::actingAs($user, function () use ($user) {
+        $ctx = Context::for($user);
+
+        return [BodyPayload::build($ctx, []), Journal::closed($ctx), JournalFollowup::query()->orderBy('id')->get(),
+            Activity::query()->pluck('local_date')->map(fn ($d) => $d->format('Y-m-d'))->unique()->values()->all()];
+    });
+
+    // the Achilles since 8 November: four rows, one day left out, today still to be written
+    $card = $body['open'][0];
+    expect($body['open'])->toHaveCount(1)
+        ->and($card['entry'])->toMatchArray(['type' => 'injury', 'area' => 'achilles', 'side' => 'right', 'date' => '2026-11-08', 'day' => 6, 'followups' => 4])
+        ->and($card['entry']['last'])->toBe(['date' => '2026-11-12', 'rating' => 2])
+        ->and(array_column($card['series'], 'rating'))->toBe([4, 5, 3, null, 2, null])
+        ->and([$card['ask'], $card['quiet_days']])->toBe([null, 1])
+        ->and($body['closed'])->toBe(['count' => 2]);
+    // its first row opens it in the diary, so the entry is not listed a second time
+    $began = collect($body['days'])->firstWhere('date', '2026-11-08')['items'];
+    expect(array_column($began, 'kind'))->toBe(['followup'])
+        ->and($began[0]['followup'])->toMatchArray(['opens' => true, 'rating' => 4])
+        ->and($began[0]['entry']['area'])->toBe('achilles');
+
+    // the calf: ten days, closed with a note; the cold: five days, closed on a day at 0
+    $over = collect($closed['entries'])->keyBy('type');
+    expect($closed['entries'])->toHaveCount(2)
+        ->and($over['injury'])->toMatchArray(['area' => 'calf', 'side' => 'left', 'date' => '2026-09-14', 'resolved' => true, 'resolved_on' => '2026-09-23', 'day' => 10, 'followups' => 8])
+        ->and($over['injury']['last'])->toBe(['date' => '2026-09-22', 'rating' => 0])
+        ->and($over['illness'])->toMatchArray(['resolved' => true, 'day' => 5, 'followups' => 6])
+        ->and($over['illness']['last'])->toBe(['date' => $over['illness']['resolved_on'], 'rating' => 0]);
+    $closings = $rows->filter(fn ($r) => $r->kind->value === 'closed');
+    expect($rows)->toHaveCount(18)
+        ->and($closings->map(fn ($r) => [$r->journal_entry_id, $r->local_date->format('Y-m-d'), $r->rating, $r->training])->values()->all())->toBe([
+            [$over['injury']['id'], '2026-09-23', null, null], [$over['illness']['id'], $over['illness']['resolved_on'], null, null]])
+        ->and($closings->pluck('note')->filter()->count())->toBe(2)
+        ->and($rows->where('journal_entry_id', $over['illness']['id'])->pluck('symptoms')->filter()->first())->toBe(['throat', 'nose'])
+        ->and($rows->where('journal_entry_id', $over['injury']['id'])->pluck('symptoms')->filter()->all())->toBe([]);
+
+    // a day's training agrees with the season: something only on a day that has an activity
+    foreach ($rows->filter(fn ($r) => $r->kind->value === 'log') as $row) {
+        expect(in_array($row->training->value, ['none', 'could_not'], true))->toBe(! in_array($row->local_date->format('Y-m-d'), $trained, true));
+    }
 });
 
 it('shows the unknown state when the watch has not synced for two days', function () {

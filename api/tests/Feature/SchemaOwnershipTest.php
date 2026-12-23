@@ -38,7 +38,7 @@ function schemaOwnedModelClasses(): array
 dataset('owned models', fn () => schemaOwnedModelClasses());
 
 it('finds the user-owned models', function () {
-    expect(schemaOwnedModelClasses())->toHaveCount(49); // every model with an owner: a new one changes this number
+    expect(schemaOwnedModelClasses())->toHaveCount(50); // every model with an owner: a new one changes this number
 });
 
 it('lets only the owner view, update and delete a row (policy)', function (string $class) {

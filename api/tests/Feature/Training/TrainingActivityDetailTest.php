@@ -4,6 +4,7 @@ use App\Models\ActivityStream;
 use App\Models\ActivityZoneTime;
 use App\Models\BestEffort;
 use App\Models\JournalEntry;
+use App\Models\JournalFollowup;
 use App\Models\Lap;
 use App\Models\SessionRpe;
 use App\Models\Split;
@@ -114,6 +115,35 @@ it('shapes the activity exactly like its card and carries every block of the scr
         ->and($res['streams']['available'])->toBeFalse()
         ->and($res['spike']['distance']['ratio'])->toEqual(1.0)
         ->and($res['spike']['distance']['max30_date'])->toBe('2026-06-08');
+});
+
+it('lists what was written that day under an injury or an illness, each row with its record\'s name', function () {
+    $run = F::run($this->user, '2026-06-10');
+    $knee = JournalEntry::factory()->for($this->user)->injury()->create(['local_date' => '2026-06-08', 'area' => 'knee', 'side' => 'left', 'label' => 'Knee, outside']);
+    $cold = JournalEntry::factory()->for($this->user)->illness()->create(['local_date' => '2026-06-09', 'label' => 'Cold']);
+    JournalFollowup::factory()->for($knee)->create(['local_date' => '2026-06-09', 'rating' => 6]); // the day before
+    $first = JournalFollowup::factory()->for($knee)->create(['local_date' => '2026-06-10', 'rating' => 4, 'training' => 'shortened', 'note' => 'Cut the run short.']);
+    $second = JournalFollowup::factory()->for($cold)->create(['local_date' => '2026-06-10', 'rating' => null, 'symptoms' => ['throat', 'cough'], 'note' => null]);
+    $closing = JournalFollowup::factory()->for($cold)->closed()->create(['local_date' => '2026-06-10', 'note' => 'Gone by the evening.']);
+    $theirs = JournalEntry::factory()->for(F::user())->injury()->create(['local_date' => '2026-06-10']);
+    JournalFollowup::factory()->for($theirs)->create(['local_date' => '2026-06-10']);
+
+    $day = $this->actingAs($this->user)->getJson("/api/v1/training/activities/{$run->id}")->assertOk()->json('day');
+
+    expect($day['followups'])->toBe([
+        ['id' => $first->id, 'entry_id' => $knee->id, 'type' => 'injury', 'area' => 'knee', 'side' => 'left', 'label' => 'Knee, outside',
+            'kind' => 'log', 'rating' => 4, 'training' => 'shortened', 'symptoms' => [], 'note' => 'Cut the run short.'],
+        ['id' => $second->id, 'entry_id' => $cold->id, 'type' => 'illness', 'area' => null, 'side' => null, 'label' => 'Cold',
+            'kind' => 'log', 'rating' => null, 'training' => null, 'symptoms' => ['throat', 'cough'], 'note' => null],
+        ['id' => $closing->id, 'entry_id' => $cold->id, 'type' => 'illness', 'area' => null, 'side' => null, 'label' => 'Cold',
+            'kind' => 'closed', 'rating' => null, 'training' => null, 'symptoms' => [], 'note' => 'Gone by the evening.'],
+    ])
+        // the entries themselves began on other days
+        ->and($day['journal'])->toBe([]);
+
+    // a day nothing was written for has the key, empty
+    $quiet = F::run($this->user, '2026-06-12');
+    expect($this->getJson("/api/v1/training/activities/{$quiet->id}")->json('day.followups'))->toBe([]);
 });
 
 it('says whether this install has a basemap to draw a route on', function () {

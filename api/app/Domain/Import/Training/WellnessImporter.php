@@ -11,6 +11,7 @@ use App\Domain\Import\Upsert;
 use App\Models\Activity;
 use App\Models\Enums\JournalEntryType;
 use App\Models\JournalEntry;
+use App\Models\JournalFollowup;
 use App\Models\SessionRpe;
 use App\Models\User;
 use App\Models\WellnessCheckin;
@@ -26,8 +27,9 @@ use Illuminate\Support\Facades\DB;
  *                  holding neither a rating nor a note is nothing to import.
  * - entries     -> journal_entries. The file's log has no ids: an entry is addressed by its date
  *                  and its position on that date, kept in import_key as "<date>#<n>". An
- *                  import_key no longer in the file is deleted; rows made in this app (import_key
- *                  null) are never touched.
+ *                  import_key no longer in the file is deleted, unless rows were written under
+ *                  the entry in this app (it is kept and reported); entries made in this app
+ *                  (import_key null) are never touched.
  *
  * Check-ins and ratings missing from the file are left alone (they may come from this app) and
  * reported. Runs after activities.
@@ -233,11 +235,19 @@ final class WellnessImporter implements Importer
             Upsert::save($report, 'journal_entries', $model, $row);
         }
 
-        foreach ($existing as $key => $stale) {
-            if (! isset($seen[$key])) {
-                $stale->delete();
-                $report->deleted('journal_entries');
+        // An entry the athlete went on writing under is theirs now: deleting it would take its
+        // rows along, so it stays and the report says so.
+        $stale = $existing->reject(fn (JournalEntry $entry, $key) => isset($seen[$key]));
+        $continued = $stale->isEmpty() ? [] : JournalFollowup::query()->whereIn('journal_entry_id', $stale->modelKeys())
+            ->distinct()->pluck('journal_entry_id')->all();
+        foreach ($stale as $entry) {
+            if (in_array($entry->getKey(), $continued, true)) {
+                $report->warn('journal_entries: no longer in journal.json, kept because rows were written under it in the app');
+
+                continue;
             }
+            $entry->delete();
+            $report->deleted('journal_entries');
         }
     }
 

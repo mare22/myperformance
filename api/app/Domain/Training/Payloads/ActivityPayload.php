@@ -18,6 +18,7 @@ use App\Models\ActivityZoneTime;
 use App\Models\BestEffort;
 use App\Models\DailyLoad;
 use App\Models\JournalEntry;
+use App\Models\JournalFollowup;
 use App\Models\SessionRpe;
 use App\Models\WellnessCheckin;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,8 +30,9 @@ use Illuminate\Database\Query\JoinClause;
  * computed metric with its basis, splits, laps, best efforts with their rank among all of this
  * user's efforts, zone time with the bounds valid on that date, whether chart streams exist
  * (the series are GET .../streams, StreamChart), the map track,
- * the session RPE, that day's journal and check-in and load, the spike rule for this session,
- * and the neighbours' ids.
+ * the session RPE, that day's journal (the entries dated that day, and the rows written that
+ * day under an injury or an illness, which may have begun earlier) and check-in and load, the
+ * spike rule for this session, and the neighbours' ids.
  *
  * Route-bound: the Activity arrives through the user scope, so another user's id is a 404 before
  * this runs. The only payload with absolute coordinates (route.track, streams.series.latlng).
@@ -394,6 +396,13 @@ final class ActivityPayload
                 'id' => $e->id, 'type' => $e->type?->value, 'area' => $e->area, 'label' => $e->label,
                 'severity' => $e->severity, 'note' => $e->note, 'value' => $e->value,
                 'resolved' => $e->resolved, 'resolved_on' => $e->resolved_on?->format('Y-m-d'),
+            ])->values()->all(),
+            // what was written for that day under an injury or an illness, each row with what names its record
+            'followups' => JournalFollowup::query()->where('local_date', $date)->with('journalEntry')->orderBy('id')->get()->map(fn ($f) => [
+                'id' => $f->id, 'entry_id' => $f->journal_entry_id, 'type' => $f->journalEntry?->type?->value,
+                'area' => $f->journalEntry?->area, 'side' => $f->journalEntry?->side?->value, 'label' => $f->journalEntry?->label,
+                'kind' => $f->kind->value, 'rating' => $f->rating, 'training' => $f->training?->value,
+                'symptoms' => array_values((array) ($f->symptoms ?? [])), 'note' => $f->note,
             ])->values()->all(),
             'checkin' => $checkin === null ? null : [
                 'sleep_s' => $checkin->sleep_s, 'sleep_quality' => $checkin->sleep_quality, 'fatigue' => $checkin->fatigue,

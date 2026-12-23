@@ -4,6 +4,7 @@ use App\Models\Activity;
 use App\Models\Food;
 use App\Models\HrZone;
 use App\Models\JournalEntry;
+use App\Models\JournalFollowup;
 use App\Models\LifeEvent;
 use App\Models\MealPlanStaple;
 use App\Models\PlanSession;
@@ -104,7 +105,8 @@ it('writes the same numbers for an English and a Serbian account', function () {
     }
 
     foreach (['activities', 'laps', 'best_efforts', 'activity_metrics', 'daily_loads', 'wellness_checkins', 'races', 'plan_sessions',
-        'foods', 'food_portions', 'recipes', 'meals', 'meal_plan_entries', 'shopping_list_items', 'strength_sets', 'strength_maxes', 'life_events'] as $table) {
+        'foods', 'food_portions', 'recipes', 'meals', 'meal_plan_entries', 'shopping_list_items', 'strength_sets', 'strength_maxes', 'life_events',
+        'journal_entries', 'journal_followups'] as $table) {
         expect($compared[$table] ?? 0)->toBeGreaterThan(0, "{$table} was not compared");
     }
     // and the words did change
@@ -127,6 +129,10 @@ it('writes an English account\'s season in English', function () {
             ->and(PlanSession::query()->pluck('title')->first(fn ($t) => preg_match('/^Intervals \d+ × [\d.]+ k?m, jog recovery\.$/u', (string) $t) === 1))->not->toBeNull()
             ->and(HrZone::query()->orderBy('min_bpm')->pluck('label')->all())->toBe(['Recovery', 'Aerobic', 'Tempo', 'Threshold', 'VO2max'])
             ->and(JournalEntry::query()->where('type', 'injury')->pluck('label')->sort()->values()->all())->toBe(['Left calf', 'Right Achilles'])
+            ->and(JournalEntry::query()->where('type', 'illness')->pluck('label')->all())->toBe(['Cold'])
+            ->and(JournalFollowup::query()->where('kind', 'closed')->orderBy('id')->pluck('note')->all())
+            ->toBe(['Stretching and two easier days helped.', 'Gone after four days of rest.'])
+            ->and(JournalFollowup::query()->where('kind', 'log')->whereNotNull('note')->orderBy('id')->value('note'))->toBe('Tightened, sore to the touch.')
             ->and(LifeEvent::query()->orderBy('local_date')->pluck('title')->all())->toBe(['Wedding (synthetic)', 'Work trip (synthetic)']);
 
         expect(Food::query()->whereNotNull('user_id')->pluck('name'))->toContain('Porridge oats', 'Wholemeal bread', 'Beef mince')

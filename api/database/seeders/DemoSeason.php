@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\Locale;
+use App\Models\Activity;
+use App\Models\JournalEntry;
+use App\Models\JournalFollowup;
 use App\Models\LifeEvent;
 use App\Models\Scopes\UserScope;
 use App\Models\User;
@@ -90,6 +93,21 @@ final class DemoSeason
         'Sintetička beleška.' => 'Synthetic note.',
         'Ahilova, desna' => 'Right Achilles',
         'Sintetička beleška: ukočeno ujutru, prođe posle zagrevanja.' => 'Synthetic note: stiff in the morning, eases off after the warm-up.',
+        'Prehlada' => 'Cold',
+        'Sintetička beleška: prehlada, nekoliko dana bez treninga.' => 'Synthetic note: a cold, a few days without training.',
+        // the threads of the injuries and the cold
+        'Zategao, boli na dodir.' => 'Tightened, sore to the touch.',
+        'Osetim ga uzbrdo.' => 'I feel it uphill.',
+        'Skoro ništa.' => 'Almost nothing.',
+        'Pomogli su istezanje i dva lakša dana.' => 'Stretching and two easier days helped.',
+        'Zateglo iznad pete.' => 'Tightened above the heel.',
+        'Ukočeno ujutru, niz stepenice najgore.' => 'Stiff in the morning, worst going down the stairs.',
+        'Osetim je, ali ne smeta.' => 'I feel it, but it does not get in the way.',
+        'Samo prvih nekoliko koraka ujutru.' => 'Only the first few steps in the morning.',
+        'Grlo grebe, curi nos.' => 'A scratchy throat and a runny nose.',
+        'Najgori dan, ceo dan u krevetu.' => 'The worst day, in bed all day.',
+        'Bolje, još kašljem.' => 'Better, still coughing.',
+        'Prošlo posle četiri dana odmora.' => 'Gone after four days of rest.',
         // the plan
         'Demo blok do polumaratona' => 'Demo half marathon block',
         "## Cilj\n\nPolumaraton ispod 1:38. Dva kvalitetna treninga nedeljno, dugo trčanje subotom.\n\n## Šta ovaj plan žrtvuje\n\nDeo vožnji bicikla i duže planinarenje.\n\n# NEDELJE\n\n" => "## Goal\n\nA half marathon under 1:38. Two quality sessions a week, the long run on Saturdays.\n\n## What this plan gives up\n\nSome of the bike rides and the longer hikes.\n\n# WEEKS\n\n",
@@ -673,7 +691,9 @@ final class DemoSeason
     /**
      * Check-ins on about seven of the last ten days in the last five weeks (some fields left
      * out), session ratings on about half of the sessions of the last ten weeks, and a few
-     * journal entries.
+     * journal entries: a calf injury that is over, the cold of the sick week, a note, two
+     * weigh-ins and an Achilles that is still open. What was written under the two injuries and
+     * the cold day by day is not in the file: seedThreads() writes it once they are rows.
      *
      * @return array{entries: list<array<string, mixed>>, wellness: list<array<string, mixed>>, session_rpe: list<array<string, mixed>>}
      */
@@ -723,13 +743,18 @@ final class DemoSeason
             $rpe[] = ['activity_id' => $a['id'], 'rpe' => $value, 'scale' => 'cr10', 'date' => $a['date']];
         }
 
-        $niggle = $this->today->subDays(60)->format('Y-m-d');
+        $niggle = $this->today->subDays(60);
+        $cold = $this->coldStart();
 
         return [
             '_readme' => 'Synthetic.',
             'entries' => [
-                ['date' => $niggle, 'type' => 'injury', 'area' => 'calf', 'label' => $this->t('List, levi'), 'severity' => 2,
-                    'note' => $this->t('Sintetička beleška: zategnut list posle intervala.'), 'resolved' => true, 'affects_running' => true],
+                ['date' => $niggle->format('Y-m-d'), 'type' => 'injury', 'area' => 'calf', 'label' => $this->t('List, levi'), 'severity' => 2,
+                    'note' => $this->t('Sintetička beleška: zategnut list posle intervala.'), 'resolved' => true,
+                    'resolved_on' => $niggle->addDays(9)->format('Y-m-d'), 'affects_running' => true],
+                ['date' => $cold->format('Y-m-d'), 'type' => 'illness', 'label' => $this->t('Prehlada'),
+                    'note' => $this->t('Sintetička beleška: prehlada, nekoliko dana bez treninga.'), 'resolved' => true,
+                    'resolved_on' => $cold->addDays(4)->format('Y-m-d')],
                 ['date' => $this->today->subDays(20)->format('Y-m-d'), 'type' => 'weight', 'label' => $this->t('Merenje'), 'value' => 72.8, 'note' => null],
                 ['date' => $this->today->subDays(9)->format('Y-m-d'), 'type' => 'note', 'label' => $this->t('Beleška'), 'note' => $this->t('Sintetička beleška.')],
                 ['date' => $this->today->subDays(5)->format('Y-m-d'), 'type' => 'injury', 'area' => 'achilles', 'label' => $this->t('Ahilova, desna'),
@@ -859,7 +884,96 @@ final class DemoSeason
         });
     }
 
+    /**
+     * The threads of the season's records (the app's own rows, not the snapshot's), with fixed
+     * numbers: the open Achilles written about on most of its days (one day left out, none yet
+     * today), the calf from its first day to the note it was closed with, and the cold from a
+     * scratchy throat to a day at 0. A day's training is the value given here when the season has
+     * an activity on that day, and the day's rest value when it has none. Each row is written
+     * on the day it is about, so the open record has been quiet since yesterday, not since the
+     * moment the season was seeded. The two injuries also get their side, which the journal file
+     * has no field for.
+     *
+     * @return int how many rows were written
+     */
+    public function seedThreads(User $user): int
+    {
+        // [days after the entry's date, kind, rating, training on a day with an activity, on a day without, symptoms, note]
+        $threads = [
+            'calf' => [
+                [0, 'log', 5, 'shortened', 'none', null, 'Zategao, boli na dodir.'],
+                [1, 'log', 4, 'felt_it', 'none', null, null],
+                [2, 'log', 4, 'felt_it', 'none', null, 'Osetim ga uzbrdo.'],
+                [4, 'log', 3, 'felt_it', 'none', null, null],
+                [6, 'log', 2, 'as_planned', 'none', null, 'Skoro ništa.'],
+                [7, 'log', 1, 'as_planned', 'none', null, null],
+                [8, 'log', 0, 'as_planned', 'none', null, null],
+                [9, 'closed', null, null, null, null, 'Pomogli su istezanje i dva lakša dana.'],
+            ],
+            'achilles' => [
+                [0, 'log', 4, 'shortened', 'none', null, 'Zateglo iznad pete.'],
+                [1, 'log', 5, 'felt_it', 'none', null, 'Ukočeno ujutru, niz stepenice najgore.'],
+                [2, 'log', 3, 'felt_it', 'none', null, 'Osetim je, ali ne smeta.'],
+                [4, 'log', 2, 'as_planned', 'none', null, 'Samo prvih nekoliko koraka ujutru.'],
+            ],
+            'cold' => [
+                [0, 'log', 5, 'felt_it', 'could_not', ['throat', 'nose'], 'Grlo grebe, curi nos.'],
+                [1, 'log', 7, 'felt_it', 'could_not', ['fever', 'throat', 'fatigue'], 'Najgori dan, ceo dan u krevetu.'],
+                [2, 'log', 4, 'felt_it', 'none', ['nose', 'cough'], null],
+                [3, 'log', 2, 'felt_it', 'none', ['cough'], 'Bolje, još kašljem.'],
+                [4, 'log', 0, 'as_planned', 'none', null, null],
+                [4, 'closed', null, null, null, null, 'Prošlo posle četiri dana odmora.'],
+            ],
+        ];
+
+        return UserScope::actingAs($user, function () use ($threads): int {
+            $entries = [
+                'calf' => JournalEntry::query()->where('type', 'injury')->where('area', 'calf')->first(),
+                'achilles' => JournalEntry::query()->where('type', 'injury')->where('area', 'achilles')->first(),
+                'cold' => JournalEntry::query()->where('type', 'illness')->first(),
+            ];
+            $trained = Activity::query()->pluck('local_date')->map(fn ($date) => $date->format('Y-m-d'))->flip();
+            $sides = ['calf' => 'left', 'achilles' => 'right'];
+            $written = 0;
+            foreach ($threads as $key => $rows) {
+                $entry = $entries[$key];
+                if ($entry === null) {
+                    continue;
+                }
+                if (isset($sides[$key])) {
+                    $entry->forceFill(['side' => $sides[$key]])->save();
+                }
+                $start = $entry->local_date->toImmutable();
+                foreach ($rows as $n => [$after, $kind, $rating, $onTraining, $onRest, $symptoms, $note]) {
+                    $date = $start->addDays($after)->format('Y-m-d');
+                    // written on the evening of the day it is about, as an athlete would
+                    $evening = CarbonImmutable::parse($date.' 20:00:00', self::TZ)->setTimezone((string) config('app.timezone'));
+                    $row = new JournalFollowup;
+                    $row->forceFill([
+                        'journal_entry_id' => $entry->getKey(), 'client_id' => "demo-thread-{$key}-".($n + 1), 'local_date' => $date,
+                        'kind' => $kind, 'rating' => $rating, 'training' => $trained->has($date) ? $onTraining : $onRest,
+                        'symptoms' => $symptoms, 'note' => $note === null ? null : $this->t($note), 'version' => 1,
+                        'created_at' => $evening, 'updated_at' => $evening,
+                    ]);
+                    $row->save();
+                    $written++;
+                }
+            }
+
+            return $written;
+        });
+    }
+
     /* ---- helpers --------------------------------------------------------------------------- */
+
+    /** The first day of the season's cold: the sick week's, or a fixed day when the season is too short to have one. */
+    private function coldStart(): CarbonImmutable
+    {
+        $days = array_keys($this->sick);
+        sort($days);
+
+        return $days === [] ? $this->today->subDays(33) : CarbonImmutable::parse($days[0], self::TZ);
+    }
 
     /**
      * @template T

@@ -19,7 +19,8 @@ use Throwable;
 /**
  * Fills a THROWAWAY account with a synthetic season (Database\Seeders\DemoSeason): about 150
  * activities over six months with streams, GPS in public parks inside the basemap's region, a
- * profile with zones, check-ins, session ratings, a journal with a niggle, three races, a plan
+ * profile with zones, check-ins, session ratings, a journal (an open injury written about day by
+ * day, a closed one and a cold with their threads, a note, weigh-ins), three races, a plan
  * with weeks of every kind (a skipped, a moved and a missed session) and two life events;
  * --unsynced=N leaves the last N days' activities out, so the plan shows its unknown state. It writes
  * the season as an import snapshot in a temporary folder and runs the real importer (training and
@@ -99,6 +100,7 @@ class E2eDemoSeedCommand extends Command
             $season['strength'] = (new DemoStrength((int) $this->option('seed'), $today))->seed($user);
             $season['nutrition'] = (new DemoNutrition((int) $this->option('seed'), $today))->seed($user);
             $season['life_events'] = $demo->seedLifeEvents($user);
+            $season['journal_followups'] = $demo->seedThreads($user);
         } catch (Throwable $e) {
             report($e);
             $this->error('The demo season failed: '.class_basename($e).': '.$e->getMessage());
