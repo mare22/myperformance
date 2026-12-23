@@ -9,10 +9,12 @@ import { useAuthStore } from '../../../stores/auth'
 
 /**
  * The day a form is about, the same control in every form of Telo: Danas | Juče | Drugi dan,
- * with the chosen day spelled out under it. "Drugi dan" opens a month to pick from: never after
- * today, never before `min` (the day a record began). "Today" is the API's (`today`: the user's
- * local date), not the browser's. With `label` it is a labelled field ("Od kada?"); without, the
- * control alone at the top of a form.
+ * with the chosen day spelled out under it. "Drugi dan" shows a month to pick from: never after
+ * today, never before `min` (the day a record began). The month is on screen whenever "Drugi dan"
+ * is the chosen one, so also from the start in a form that opens on an older day, where it is the
+ * only way to another day. "Today" is the API's (`today`: the user's local date), not the
+ * browser's. With `label` it is a labelled field ("Od kada?"); without, the control alone at the
+ * top of a form.
  */
 const props = defineProps<{
   today: string
@@ -35,16 +37,18 @@ const weekStart = computed(() => WEEK_START_ISO[auth.user?.week_start ?? 'monday
 type Mode = 'today' | 'yesterday' | 'other'
 const yesterday = computed(() => shiftDay(props.today, -1))
 const last = computed(() => (props.max && props.max < props.today ? props.max : props.today))
-/** "Drugi dan" was tapped: the month is open, and stays open while the chosen day is today or yesterday */
-const picking = ref(false)
+/** "Drugi dan" was tapped: it stays the chosen one while the day picked in the month is today or yesterday */
+const asked = ref(false)
 const mode = computed<Mode | undefined>({
-  get: () => (picking.value ? 'other' : model.value === props.today ? 'today' : model.value === yesterday.value ? 'yesterday' : 'other'),
+  get: () => (asked.value ? 'other' : model.value === props.today ? 'today' : model.value === yesterday.value ? 'yesterday' : 'other'),
   set: (next) => {
     if (!next) return
-    picking.value = next === 'other'
+    asked.value = next === 'other'
     if (next !== 'other') model.value = next === 'today' ? props.today : yesterday.value
   },
 })
+/** the month is shown with "Drugi dan", however that came to be the chosen one */
+const picking = computed(() => mode.value === 'other')
 const allowed = (day: string) => day <= last.value && (!props.min || day >= props.min)
 const options = computed(() => [
   { value: 'today' as Mode, label: t('wellness.body.day.today'), disabled: !allowed(props.today) },
