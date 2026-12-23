@@ -600,6 +600,7 @@
         "sleepLess": "San: {d} kraće od proseka {days} dana.",
         "sleepSame": "San: kao prosek {days} dana.",
         "noCheckin": "Jutarnji unos za danas još nije upisan.",
+        "checkinLink": "Upiši ga",
         "noForm": "Kondicija i umor stižu sa prvim treningom koji ima opterećenje.",
         "asOf": "Stanje na {date}."
       },
@@ -4724,7 +4725,8 @@
       },
       "morning": {
         "title": "Jutro",
-        "weight": "{kg} kg"
+        "weight": "{kg} kg",
+        "missing": "Još nije upisano · 20 sekundi"
       },
       "filter": {
         "title": "Šta dnevnik prikazuje",
