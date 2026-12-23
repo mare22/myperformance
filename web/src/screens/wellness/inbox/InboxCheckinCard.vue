@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { InboxCheckinItem } from '../../../api/wellness'
 import { MpButton, MpCard, MpCardNote } from '../../../components/ui'
 import { dateWeekday } from '../../../lib/format'
+import { carryCheckin } from '../carry'
 import CheckinFields from '../checkin/CheckinFields.vue'
 import { useCheckinForm, type SaveOutcome } from '../checkin/useCheckinForm'
 
@@ -11,8 +12,9 @@ import { useCheckinForm, type SaveOutcome } from '../checkin/useCheckinForm'
  * The morning check-in as a Za upis card: sleep and the five 1-5 scales (5 is always good), the
  * same form as /checkin (`useCheckinForm`, written to the card's own date, so a card left open
  * past midnight still saves that morning). Resting HR, HRV, weight, flags and a note are one tap
- * away on the full form. Save writes the morning (through the outbox) and hands the outcome to
- * the sheet, which then writes the `saved` mark.
+ * away on the full form, which opens with what was answered here, still unsaved. Save writes the
+ * morning (through the outbox) and hands the outcome to the sheet, which then writes the `saved`
+ * mark.
  */
 const props = defineProps<{ item: InboxCheckinItem }>()
 const emit = defineEmits<{ start: []; saved: [outcome: SaveOutcome, answered: number]; failed: []; skip: []; leave: [] }>()
@@ -26,6 +28,12 @@ async function save(): Promise<void> {
   if (r === 'sent' || r === 'queued' || r === 'nothing') emit('saved', r, form.answered.value)
   else emit('failed')
 }
+
+function toFullForm(): void {
+  carryCheckin(props.item.date, form.changes.value)
+  emit('leave')
+}
+
 const problem = computed(() => {
   const o = form.outcome.value
   if (!form.dirty.value) return null
@@ -50,7 +58,7 @@ const problem = computed(() => {
     </div>
     <MpCardNote v-else>{{ form.query.isError.value ? t('wellness.checkin.loadFailed') : t('wellness.loading') }}</MpCardNote>
     <MpCardNote v-if="problem">{{ problem }}</MpCardNote>
-    <MpButton variant="ghost" size="sm" icon-end="regular-caret-right" class="self-start" :to="{ name: 'checkin', query: isToday ? {} : { date: item.date } }" @click="emit('leave')">
+    <MpButton variant="ghost" size="sm" icon-end="regular-caret-right" class="self-start" :to="{ name: 'checkin', query: isToday ? {} : { date: item.date } }" @click="toFullForm">
       {{ t('wellness.inbox.fullCheckin') }}
     </MpButton>
     <template #footer>

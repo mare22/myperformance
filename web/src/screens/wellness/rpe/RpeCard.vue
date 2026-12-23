@@ -8,6 +8,7 @@ import { MpBadge, MpButton, MpCard, MpKpi, MpKpiGrid, MpSkeleton, MpStatus } fro
 import { num, time } from '../../../lib/format'
 import { OutboxRejected } from '../../../lib/outbox'
 import { outbox } from '../../../lib/useOutbox'
+import { takeRating } from '../carry'
 import RpeFields from './RpeFields.vue'
 
 /**
@@ -15,7 +16,8 @@ import RpeFields from './RpeFields.vue'
  * Borg CR10 scale with its words, a note, and the load the rating gives (sRPE = RPE x minutes,
  * the server's number, arbitrary units). Strava's perceived exertion is shown as the number in
  * force until the athlete rates it themselves (the badge says where it came from). Save sends only
- * what changed, with the debrief's version, through the outbox.
+ * what changed, with the debrief's version, through the outbox. A rating entered in Za upis and left
+ * unsaved for the gym logger is taken over here, still unsaved.
  */
 const props = defineProps<{ activityId: number }>()
 const { t } = useI18n()
@@ -40,6 +42,9 @@ watch(
     note.value = p.rating.note ?? ''
     base.value = { rpe: rpe.value, note: note.value }
     seededFor.value = p
+    const carried = takeRating(p.activity.id)
+    if (carried?.rpe !== undefined) rpe.value = carried.rpe
+    if (carried?.note !== undefined) note.value = carried.note
   },
   { immediate: true },
 )

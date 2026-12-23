@@ -5,7 +5,6 @@ import {
   usePutCheckinMutation,
   wellnessKeys,
   type CheckinDayPayload,
-  type CheckinPatch,
   type LikertKey,
   type WellnessField,
   type WellnessFlag,
@@ -13,6 +12,10 @@ import {
 import { hoursMinutes, num } from '../../../lib/format'
 import { OutboxRejected, type OutboxEntry } from '../../../lib/outbox'
 import { outbox, useOutbox } from '../../../lib/useOutbox'
+import type { CarriedCheckin } from '../carry'
+import { applyChanges, changesFrom, clone, EMPTY, NUMBER_KEYS, type Draft, type NumberKey } from './draft'
+
+export type { NumberKey }
 
 /**
  * The morning form as one piece of state with two homes: `/checkin` (the whole form) and the Za
@@ -23,6 +26,8 @@ import { outbox, useOutbox } from '../../../lib/useOutbox'
  *   outbox for that day, drawn over it) fills the form when it opens; a later answer re-seeds it
  *   only while nothing here differs from the last seed or save. A refetch never overwrites a
  *   field being edited.
+ * - **Answers can be carried in.** `carried` (../carry.ts: what a card had unsaved when it led here)
+ *   is laid over the first seed of its own date, as unsaved edits.
  * - **Text stays text while typed.** Sleep, resting HR, HRV and weight keep what was typed ("7h20",
  *   "73,4") and the server reads it on save (its sleep parser, the decimal comma); a value from
  *   the server is formatted once, when it seeds.
@@ -34,37 +39,13 @@ import { outbox, useOutbox } from '../../../lib/useOutbox'
 
 export type SaveOutcome = 'sent' | 'queued' | 'nothing' | 'refused' | 'conflict' | 'failed'
 
-interface Draft {
-  likert: Partial<Record<LikertKey, number | null>>
-  sleep: string
-  resting_hr: string
-  hrv_rmssd_ms: string
-  weight_kg: string
-  flags: Partial<Record<WellnessFlag, boolean>>
-  note: string
-}
-
-export type NumberKey = 'resting_hr' | 'hrv_rmssd_ms' | 'weight_kg'
-const NUMBER_KEYS: NumberKey[] = ['resting_hr', 'hrv_rmssd_ms', 'weight_kg']
 const NUMBER_DIGITS: Record<NumberKey, number> = { resting_hr: 0, hrv_rmssd_ms: 1, weight_kg: 1 }
-
-const EMPTY: Draft = { likert: {}, sleep: '', resting_hr: '', hrv_rmssd_ms: '', weight_kg: '', flags: {}, note: '' }
-
-function clone(d: Draft): Draft {
-  return { ...d, likert: { ...d.likert }, flags: { ...d.flags } }
-}
 
 /** A stored number as the form shows it: the user's decimal separator, no grouping, trailing zeros dropped. */
 function numText(value: number | null | undefined, digits: number): string {
   if (value === null || value === undefined) return ''
   const d = Number.isInteger(value) ? 0 : digits
   return num(value, d).replace(/\s/g, '')
-}
-
-function flagsOn(flags: Draft['flags']): string[] {
-  return Object.keys(flags)
-    .filter((k) => flags[k as WellnessFlag])
-    .sort()
 }
 
 /** The form's copy of a day: the server's answer, then this device's waiting writes for that day over it. */
@@ -82,47 +63,9 @@ function seedFrom(payload: CheckinDayPayload, waiting: OutboxEntry[]): Draft {
   const url = `/wellness/checkin/${payload.date}`
   for (const e of waiting) {
     if (e.state !== 'pending' || e.method !== 'PUT' || e.url !== url) continue
-    for (const [key, value] of Object.entries(e.body ?? {})) {
-      if (key === 'version') continue
-      if (key === 'sleep') draft.sleep = value === null ? '' : String(value)
-      else if (key === 'sleep_s') draft.sleep = typeof value === 'number' ? hoursMinutes(value) : ''
-      else if (key === 'note') draft.note = typeof value === 'string' ? value : ''
-      else if (key === 'flags') {
-        if (value === null) draft.flags = {}
-        else
-          for (const [flag, on] of Object.entries(value as Record<string, boolean | null>)) {
-            if (on) draft.flags[flag as WellnessFlag] = true
-            else delete draft.flags[flag as WellnessFlag]
-          }
-      } else if ((NUMBER_KEYS as string[]).includes(key)) draft[key as NumberKey] = value === null ? '' : String(value)
-      else if (key in draft.likert || payload.registry.fields.some((f) => f.key === key && f.type === 'likert'))
-        draft.likert[key as LikertKey] = typeof value === 'number' ? value : null
-    }
+    applyChanges(draft, e.body ?? {}, hoursMinutes)
   }
   return draft
-}
-
-/** The PUT body that turns `base` into `now`: only the fields that differ (null clears). */
-function changesFrom(base: Draft, now: Draft): CheckinPatch {
-  const body: CheckinPatch = {}
-  for (const key of new Set([...Object.keys(base.likert), ...Object.keys(now.likert)]) as Set<LikertKey>) {
-    const value = now.likert[key] ?? null
-    if (value !== (base.likert[key] ?? null)) body[key] = value
-  }
-  if (now.sleep.trim() !== base.sleep.trim()) body.sleep = now.sleep.trim() || null
-  for (const k of NUMBER_KEYS) {
-    if (now[k].trim() !== base[k].trim()) body[k] = now[k].trim() || null
-  }
-  const was = flagsOn(base.flags)
-  const is = flagsOn(now.flags)
-  if (was.join() !== is.join()) {
-    const flags: Partial<Record<WellnessFlag, boolean | null>> = {}
-    for (const f of is) if (!was.includes(f)) flags[f as WellnessFlag] = true
-    for (const f of was) if (!is.includes(f)) flags[f as WellnessFlag] = null
-    body.flags = flags
-  }
-  if (now.note.trim() !== base.note.trim()) body.note = now.note.trim() || null
-  return body
 }
 
 /** Field keys of a 422 mapped onto the form's own (`sleep_s` is typed as `sleep`, a flag as `flags`). */
@@ -132,7 +75,7 @@ function formKey(field: string): string {
   return field
 }
 
-export function useCheckinForm(date: MaybeRefOrGetter<string | null>) {
+export function useCheckinForm(date: MaybeRefOrGetter<string | null>, carried: CarriedCheckin | null = null) {
   const qc = useQueryClient()
   const box = useOutbox()
   const query = useCheckinQuery(date)
@@ -153,6 +96,12 @@ export function useCheckinForm(date: MaybeRefOrGetter<string | null>) {
     Object.assign(draft, clone(next))
     base.value = clone(next)
     seeded.value = p
+    // over the draft but not the base: they count as unsaved. Another date's payload (a cached
+    // yesterday) leaves them waiting for their own.
+    if (carried?.date === p.date) {
+      applyChanges(draft, { ...carried.patch }, hoursMinutes)
+      carried = null
+    }
   }
 
   watch(
