@@ -1,4 +1,4 @@
-<!-- Lists: list row, list group, data table. -->
+<!-- Lists: list row, list group, thread, data table. -->
 <div class="sc-section__head">
   <span class="mp-eyebrow" data-tone="accent">Liste i tabele</span>
   <h2>Jedan red za sve što se niže</h2>
@@ -81,6 +81,119 @@
         </a>
       </div>
       <p class="sc-note">data-variant="separated" · data-size="sm" · tačka u boji umesto pločice</p>
+      <div class="mp-list">
+        <div class="mp-list__head"><span class="mp-section__eyebrow">Sub 9. jan</span></div>
+        <a class="mp-row" href="#" data-wrap>
+          <span class="mp-icon-tile" data-tone="recovery" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-sun-horizon"/></svg></span>
+          <span class="mp-row__main"><span class="mp-row__title">Jutro</span><span class="mp-row__sub">san 7:00 · puls 51 · 72,5 kg</span></span>
+          <span class="mp-row__trailing mp-num">19<span class="mp-num__unit">/25</span></span>
+        </a>
+        <a class="mp-row" href="#" data-wrap>
+          <span class="mp-icon-tile" data-tone="watch" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-bandaids"/></svg></span>
+          <span class="mp-row__main"><span class="mp-row__title">Koleno, spolja</span><span class="mp-row__sub">Osetim samo niz stepenice.</span></span>
+          <span class="mp-row__trailing mp-num">3<span class="mp-num__unit">/10</span></span>
+        </a>
+        <a class="mp-row" href="#" data-wrap>
+          <span class="mp-icon-tile" data-tone="coach" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-notebook"/></svg></span>
+          <span class="mp-row__main"><span class="mp-row__title">Beleška</span><span class="mp-row__sub">Naporna nedelja na poslu, legao kasno tri večeri zaredom, pa sam danas preskočio jutarnje trčanje i odspavao posle ručka.</span></span>
+        </a>
+      </div>
+      <p class="sc-note">data-wrap · podnaslov u dva reda, pa se seče</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ THREAD ============ -->
+<div class="sc-sub">
+  <h3>Tok</h3>
+  <p><span class="sc-kbd">.mp-thread</span> · zapisi o jednoj stvari, najnoviji prvi: pločica nosi ocenu u boji tona, dan je jak, tekst se slobodno prelama · <span class="sc-kbd">data-variant="event"</span> je tanak red za otvaranje i zatvaranje · <span class="sc-kbd">data-variant="empty"</span> je dan bez zapisa, sa dugmetom pored reda.</p>
+  <div class="sc-grid" data-min="360">
+    <div>
+      <div class="mp-list">
+        <ul class="mp-thread" data-tone="watch" aria-label="Tok">
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" href="#">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md">2</span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">pon 11. jan</strong> · nije bilo treninga</span><span class="mp-thread__text">Zabolelo na trenutak niz stepenice, posle ništa.</span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" href="#">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md">4</span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">pet 8. jan</strong> · osećao sam ga na treningu, ali sam ga završio po planu</span><span class="mp-thread__text">Lagana četiri kilometra, zateglo posle.</span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <div class="mp-thread__row" data-variant="empty">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md" data-state="empty"></span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">čet 7. jan</strong> · bez zapisa</span></span>
+            </div>
+            <span class="mp-thread__action"><button type="button" class="mp-btn" data-variant="ghost" data-tone="accent">Upiši</button></span>
+          </li>
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" href="#">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md">10</span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">uto 5. jan</strong></span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" href="#">
+              <span class="mp-icon-tile mp-thread__tile" data-tone="neutral" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-notebook"/></svg></span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">uto 5. jan</strong></span><span class="mp-thread__text">Fizioterapeut: vežbe za kuk dva puta dnevno.
+Kontrola za dve nedelje.</span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" href="#">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md">6</span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">pon 4. jan</strong> · skratio sam trening</span><span class="mp-thread__text">Zabolelo na sedmom kilometru, spolja. Skratio sam trčanje.</span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <div class="mp-thread__row" data-variant="event">
+              <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-plus"/></svg>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">Otvoreno u utorak 5. jan</strong></span></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="flex flex-col gap-3">
+      <div class="mp-list">
+        <ul class="mp-thread" data-tone="watch" aria-label="Tok">
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" data-variant="event" href="#">
+              <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-check"/></svg>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">Zatvoreno u ponedeljak 18. jan</strong> · prošlo od nedelje</span><span class="mp-thread__text">Pomogla pauza i kraće nizbrdice.</span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" href="#">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md">0</span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">ned 17. jan</strong> · trening po planu</span><span class="mp-thread__text">Osam kilometara, ništa.</span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <div class="mp-thread__row" data-variant="empty">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md" data-state="empty"></span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">pet 15. jan</strong> · bez zapisa</span></span>
+            </div>
+          </li>
+          <li class="mp-thread__item">
+            <a class="mp-thread__row" href="#">
+              <span class="mp-icon-tile mp-thread__tile" data-size="md">2</span>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">čet 14. jan</strong> · osećao sam ga na treningu</span><span class="mp-thread__text">Na četvrtom kilometru, pa stalo.</span></span>
+            </a>
+          </li>
+          <li class="mp-thread__item">
+            <div class="mp-thread__row" data-variant="event">
+              <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-counter-clockwise"/></svg>
+              <span class="mp-thread__main"><span class="mp-thread__line"><strong class="mp-thread__head">Vratilo se u četvrtak 14. jan</strong></span></span>
+            </div>
+          </li>
+        </ul>
+        <div class="mp-list__foot"><button type="button" class="mp-btn" data-variant="ghost" data-size="sm">Prikaži ceo tok (još 8)</button></div>
+      </div>
     </div>
   </div>
 </div>

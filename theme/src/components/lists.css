@@ -1,6 +1,6 @@
 /* ==========================================================================
    LISTS
-   List row (.mp-row: leading tile, title, subtitle, trailing value/chevron, 44 px min, pressable), list group (.mp-list), data table (.mp-table: sticky head, numeric columns right-aligned tabular, sortable header; below md it turns into cards via data-label).
+   List row (.mp-row: leading tile, title, subtitle, trailing value/chevron, 44 px min, pressable), list group (.mp-list), thread (.mp-thread: dated entries with a rating tile and free text), data table (.mp-table: sticky head, numeric columns right-aligned tabular, sortable header; below md it turns into cards via data-label).
    Only var(--...) tokens and Tailwind utilities - no colour literals.
    Everything goes inside @layer components { }.
 
@@ -54,6 +54,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* a sub that is somebody's own sentence may take two lines */
+  .mp-row[data-wrap] .mp-row__sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .mp-row__sub > .mp-icon { width: 14px; height: 14px; margin-inline-end: 4px; vertical-align: -2px; color: var(--text-3); }
   .mp-row__sub > .mp-badge, .mp-row__sub > .mp-status { vertical-align: middle; margin-inline-end: 4px; }
@@ -203,6 +212,76 @@
     color: var(--text-3);
   }
   .mp-list__date::after { content: ""; flex: 1; height: 1px; background: var(--border-1); }
+
+  /* ---- Thread ----------------------------------------------------------------
+     What was written about one thing, entry by entry, inside an .mp-list or an .mp-card.
+     <ul class="mp-thread" data-tone="watch">
+       <li class="mp-thread__item">
+         <a class="mp-thread__row" href="#">
+           <span class="mp-icon-tile mp-thread__tile" data-size="md">2</span>
+           <span class="mp-thread__main">
+             <span class="mp-thread__line"><strong class="mp-thread__head">pon 11. jan</strong> · nije bilo treninga</span>
+             <span class="mp-thread__text">Zabolelo na trenutak niz stepenice.</span>
+           </span>
+         </a>
+         <span class="mp-thread__action">button</span>
+       </li>
+     </ul>
+     data-variant on a row: "event" (a small icon and muted words: opened, closed) or "empty" (a day
+     without an entry: a dashed tile). The action is beside the row, never inside its link. */
+  .mp-thread { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .mp-thread__item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mp-thread__item + .mp-thread__item,
+  .mp-list > .mp-list__head + .mp-thread,
+  .mp-list > .mp-thread + .mp-list__foot { border-top: 1px solid var(--border-1); }
+  .mp-thread__row {
+    position: relative;
+    isolation: isolate;   /* keeps the pressed highlight above the card's own background */
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    min-height: var(--control-h);
+    padding: 12px 0;
+    color: var(--text-1);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mp-thread__tile { font-family: var(--font-display); font-size: var(--text-num-sm); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  /* as high as the tile, so a single line stands at its middle and longer text starts at its top */
+  .mp-thread__main { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: 40px; }
+  .mp-thread__line { font-size: var(--text-label); line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
+  .mp-thread__head { font-weight: 600; color: var(--text-1); }
+  .mp-thread__text { font-size: var(--text-body); line-height: 1.5; color: var(--text-1); white-space: pre-line; overflow-wrap: anywhere; }
+  .mp-thread__text:empty { display: none; }
+  .mp-thread__action { flex: none; }
+  /* a text button ends where the rows' text ends; its touch area reaches into the card's padding */
+  .mp-thread__action > .mp-btn[data-variant="ghost"] { --_px: 12px; margin-inline-end: -12px; }
+
+  .mp-thread__row[data-variant="event"] { gap: 8px; padding: 13px 0; }
+  .mp-thread__row[data-variant="event"] > .mp-icon { width: 18px; height: 18px; vertical-align: 0; color: var(--text-2); }
+  .mp-thread__row[data-variant="event"] .mp-thread__main { min-height: 0; }
+  .mp-thread__row[data-variant="event"] .mp-thread__text { font-size: var(--text-label); line-height: 1.4; }
+  .mp-thread__row[data-variant="event"] :is(.mp-thread__head, .mp-thread__text),
+  .mp-thread__row[data-variant="empty"] :is(.mp-thread__head, .mp-thread__text) { font-weight: 400; color: var(--text-2); }
+  .mp-thread__tile[data-state="empty"] { border: 1px dashed var(--border-3); background: transparent; box-shadow: none; }
+  .mp-thread__tile[data-state="empty"]::after { content: ""; width: 4px; height: 4px; border-radius: var(--radius-full); background: var(--border-3); }
+
+  a.mp-thread__row { cursor: pointer; }
+  a.mp-thread__row::before {
+    content: "";
+    position: absolute;
+    inset: 2px calc(-1 * var(--_bleed, 8px));
+    border-radius: var(--radius-md);
+    background: transparent;
+    transition: background var(--dur-1) var(--ease-out);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a.mp-thread__row:hover::before { background: var(--surface-2); }
+  a.mp-thread__row:active::before { background: var(--surface-3); }
+  a.mp-thread__row:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-md); }
 
   /* ---- Data table ----------------------------------------------------------------- */
   .mp-table {
