@@ -463,6 +463,77 @@ mrtvo 3x5 110</textarea>
   </div>
 </div>
 
+<!-- ============ SCALE WITH A WORDED ZERO ============ -->
+<div class="sc-sub">
+  <h3>Skala sa nulom koja nešto znači</h3>
+  <p><span class="sc-kbd">.mp-scale[data-zero]</span>: nula je odgovor za sebe, pa dobija ceo red i reč; 1–10 su dva reda po pet na svakoj širini. Ništa nije unapred izabrano, a dodir na izabrano briše izbor.</p>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-specimen flex flex-col gap-5">
+      <div class="mp-field">
+        <span class="mp-field__label">Koliko je najjače bolelo?</span>
+        <div class="mp-scale" data-count="11" data-zero data-tone="watch">
+          <div class="mp-scale__row" role="radiogroup" aria-label="Najjači bol tog dana">
+            <button type="button" class="mp-scale__btn" data-variant="zero" aria-pressed="false">0 <span class="mp-scale__word">Ne boli</span></button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">1</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="true">2</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">3</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">4</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">5</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">6</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">7</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">8</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">9</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">10</button>
+          </div>
+          <div class="mp-scale__legend"><span>0 ne boli · 10 najjači mogući bol</span><span class="mp-scale__prev">prošli put: 2</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-5" data-on="canvas">
+      <div class="mp-field">
+        <span class="mp-field__label">Koliko ti je loše? <span class="mp-field__optional">još bez odgovora</span></span>
+        <div class="mp-scale" data-count="11" data-zero data-tone="watch">
+          <div class="mp-scale__row" role="radiogroup" aria-label="Koliko ti je loše">
+            <button type="button" class="mp-scale__btn" data-variant="zero" aria-pressed="false">0 <span class="mp-scale__word">Dobro sam</span></button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">1</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">2</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">3</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">4</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">5</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">6</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">7</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">8</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">9</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">10</button>
+          </div>
+          <div class="mp-scale__legend"><span>0 dobro sam · 10 nikad gore</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen flex flex-col gap-5">
+      <div class="mp-field">
+        <span class="mp-field__label">Koliko je najjače bolelo? <span class="mp-field__optional">izabrana nula</span></span>
+        <div class="mp-scale" data-count="11" data-zero data-tone="watch">
+          <div class="mp-scale__row" role="radiogroup" aria-label="Najjači bol tog dana, nula">
+            <button type="button" class="mp-scale__btn" data-variant="zero" aria-pressed="true">0 <span class="mp-scale__word">Ne boli</span></button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">1</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">2</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">3</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">4</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">5</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">6</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">7</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">8</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">9</button>
+            <button type="button" class="mp-scale__btn" aria-pressed="false">10</button>
+          </div>
+          <div class="mp-scale__legend"><span>0 ne boli · 10 najjači mogući bol</span><span class="mp-scale__prev">prošli put: 1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ DATE PICKERS ============ -->
 <div class="sc-sub">
   <h3>Datum i period</h3>

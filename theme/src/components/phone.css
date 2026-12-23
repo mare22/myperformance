@@ -90,6 +90,7 @@
   .mp-phone .mp-readiness { display: flex; align-items: stretch; column-gap: 0; }
   .mp-phone .mp-readiness__tile { padding: 12px 8px 10px; }
   .mp-phone .mp-scale[data-count="11"] > .mp-scale__row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mp-phone .mp-scale[data-count="11"][data-zero] > .mp-scale__row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .mp-phone .mp-activity[data-layout="wide"] { display: flex; }
   .mp-phone .mp-activity[data-layout="wide"] .mp-activity__route { height: auto; }
   .mp-phone .mp-activity[data-layout="wide"] .mp-activity__route > svg { position: static; height: auto; }
