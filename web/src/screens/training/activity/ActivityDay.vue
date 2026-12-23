@@ -40,7 +40,7 @@ function journalSub(e: JournalEntryRow): string | undefined {
   return parts.join(' · ') || undefined
 }
 
-/** That day's rows under an injury or an illness (an answer from before they existed has none). */
+/** That day's rows under an injury or an illness; an answer that carries no list of them has none. */
 const body = useBodyWords()
 const followups = computed<JournalFollowupRow[]>(() => day.value.followups ?? [])
 /** An injury or illness that began that day is said by its opening row, not twice. */

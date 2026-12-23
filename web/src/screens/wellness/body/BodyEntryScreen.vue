@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { toApiError } from '../../../api/errors'
 import { addJournalEntry, useDeleteJournalEntryMutation, useJournalEntryQuery, type JournalFollowup, type NewJournalEntry } from '../../../api/wellness'
 import { MpButton, MpCard, MpCardNote, MpDaybars, MpEmpty, MpList, MpMenuItem, MpModal, MpPageHeader, MpSection, MpSheet, MpSkeleton, MpThread, MpThreadRow, MpTopbarButton } from '../../../components/ui'
@@ -26,12 +26,25 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * closing sheet); a closed one "Vratilo se", which continues the same thread. A row opens its own
  * form. The menu edits the record's own fields or deletes it: with rows under it that asks first,
  * because the thread goes with it and cannot be put back; without rows the toast can undo it.
+ * The back arrow returns to the screen the page was opened from (the Body page, the closed
+ * records, an activity), otherwise to the Body page.
  */
 const props = defineProps<{ id: string }>()
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const words = useBodyWords()
 const entryId = computed(() => Number(props.id))
+/**
+ * Where the page was opened from, when that is the Body page (as it was left: its filter is in
+ * its URL), the closed list or an activity (its day block); the plain Body page otherwise.
+ */
+const back = computed<RouteLocationRaw>(() => {
+  // read again for each record this page shows
+  void route.fullPath
+  const prev = typeof window !== 'undefined' ? (window.history.state?.back as string | null | undefined) : null
+  return prev && (/^\/telo(\/proslo)?(\?|$)/.test(prev) || /^\/trening\/\d+(\?|$)/.test(prev)) ? prev : { name: 'body' }
+})
 const query = useJournalEntryQuery(entryId)
 const detail = computed(() => (query.data.value && query.data.value.entry.id === entryId.value ? query.data.value : null))
 const entry = computed(() => detail.value?.entry ?? null)
@@ -161,7 +174,7 @@ async function destroy(): Promise<void> {
 </script>
 
 <template>
-  <PageDetail :title="title" :back="{ name: 'body' }">
+  <PageDetail :title="title" :back="back">
     <template v-if="detail && tracked" #actions>
       <MpTopbarButton icon="regular-dots-three" :label="t('wellness.body.entry.menu')" @click="menuOpen = true" />
     </template>

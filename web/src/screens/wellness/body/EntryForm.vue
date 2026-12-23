@@ -74,10 +74,10 @@ const problem = ref<'stale' | 'failed' | 'gone' | 'empty' | null>(null)
 
 const isNote = computed(() => props.type === 'note')
 const tracked = computed(() => props.type === 'injury' || props.type === 'illness')
-/** an older record may carry text of its own (written before rows existed): it stays editable */
+/** a record that holds text of its own (its `note`, apart from the rows of its thread) keeps it editable */
 const ownNote = computed(() => isNote.value || (!!props.entry && !!props.entry.note))
 
-/** The body sites as chips; a site typed long ago that is not on the list stays a chip of its own. */
+/** The body sites as chips; a record's site that is not on the list (free text) is a chip of its own. */
 const siteOptions = computed(() => {
   const keys = [...props.sites]
   if (draft.value.area && !keys.includes(draft.value.area)) keys.push(draft.value.area)

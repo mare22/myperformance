@@ -27,9 +27,9 @@ import { bodyIcon, bodyTone, useBodyWords } from './body/words'
  * "Dnevnik": the last 14 days, newest first, one block a day: that morning's check-in in one row
  * (sleep, pulse, weight; a doorway to the check-in, the only place weight is typed) and what was
  * written for that day: a row of a record with its rating, a closing or a reopening, a note. One
- * button filters it (`?prikaz=`); "Starije" reaches 28 days further back. The closed records are
- * one row at the end; "Upis" is the floating button (the chooser). From 1024 px what is open sits
- * in the side column.
+ * button filters it (`?prikaz=`); "Starije" reaches 28 days further back, until the API answers a
+ * window that begins later than asked (its limit). The closed records are one row at the end;
+ * "Upis" is the floating button (the chooser). From 1024 px what is open sits in the side column.
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -58,6 +58,8 @@ const intro = computed(() => !!body.value && nothingYet(body.value))
 function older(): void {
   if (body.value) from.value = shiftDay(body.value.from, -28)
 }
+/** the answer begins later than the day asked for: the API reaches no further back, so "Starije" has nothing more to bring */
+const reachedLimit = computed(() => !!body.value && from.value !== null && !query.isPlaceholderData.value && body.value.from > from.value)
 
 // ---- "is it over?": the closing sheet, and putting the question off
 const closing = ref<JournalEntry | null>(null)
@@ -131,7 +133,7 @@ function row(item: BodyDayItem): DiaryRow {
   if (e.type === 'note') {
     return { key: `e${e.id}`, title: e.label?.trim() || words.type('note'), sub: e.note ?? undefined, icon: bodyIcon('note'), tone: bodyTone('note'), to: formLink({ name: 'body-entry-edit', params: { id: e.id } }) }
   }
-  // a record from before rows existed stands on its own day with the words it was opened with
+  // a record with no row on its first day stands on that day itself, with the words it holds
   return {
     key: `e${e.id}`,
     title: words.title(e),
@@ -188,7 +190,7 @@ const ratingUnit = computed(() => (body.value ? t('wellness.body.record.of', { m
       </MpList>
       <MpList v-if="!days.length" empty>{{ filter === 'all' ? t('wellness.body.noEntries') : t('wellness.body.filter.empty') }}</MpList>
       <MpCardNote v-if="intro">{{ t('wellness.body.diaryHint') }}</MpCardNote>
-      <MpButton v-if="body.older" class="self-center" variant="ghost" icon="regular-clock-counter-clockwise" :loading="query.isFetching.value && from !== null" @click="older">{{ t('wellness.body.older') }}</MpButton>
+      <MpButton v-if="body.older && !reachedLimit" class="self-center" variant="ghost" icon="regular-clock-counter-clockwise" :loading="query.isFetching.value && from !== null" @click="older">{{ t('wellness.body.older') }}</MpButton>
       <MpList v-if="body.closed.count" class="lg:hidden">
         <MpRow :title="t('wellness.body.closed.title')" :sub="t('wellness.body.closed.count', { n: num(body.closed.count) }, body.closed.count)" icon="regular-check" tone="neutral" :to="{ name: 'body-closed' }" />
       </MpList>

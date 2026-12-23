@@ -2,10 +2,14 @@
  * TanStack Query hooks for the wellness API.
  *
  * Keying rule: a check-in is keyed by its date and a rating by its activity (never show another
- * day's answers while loading); the journal by its window and filters (a view: keep the previous
- * answer while the next loads); Telo by its window (the same: "Starije" widens it); an injury's or
- * illness's page by its id. Za upis is one key, refetched when the app comes back to the
- * front. Every key starts with 'wellness'; writes (mutations.ts) refetch by prefix.
+ * day's answers while loading); Telo by its window (a view: the previous answer stays while the
+ * next loads, "Starije" widens it); an injury's or illness's page by its id; the closed records
+ * are one key. Za upis is one key. Every key starts with 'wellness'; writes (mutations.ts)
+ * refetch by prefix.
+ *
+ * What says "today" (Za upis, Telo, a record's page, the closed records: day counts, "danas",
+ * which days a form offers) is asked again when the app comes back to the front, so a page left
+ * open overnight does not go on showing yesterday's day.
  */
 
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
@@ -62,15 +66,21 @@ export function useBodyQuery(params: MaybeRefOrGetter<{ from?: string | null; to
     queryFn: ({ queryKey, signal }) => get<BodyPayload>('/wellness/body', queryKey[2], signal),
     placeholderData: keepPreviousData,
     enabled: () => toValue(options.enabled ?? true),
+    refetchOnWindowFocus: true,
   })
 }
 
-/** One injury or illness: its thread, the daily ratings and what its forms offer. */
+/**
+ * One injury or illness: its thread, the daily ratings and what its forms offer. Asked for any
+ * id a route carries (an id that names nothing is the API's 404, which the pages show as "gone");
+ * not asked only when there is no id (a form for a new entry).
+ */
 export function useJournalEntryQuery(id: MaybeRefOrGetter<number | null | undefined>) {
   return useQuery({
     queryKey: computed(() => wellnessKeys.entry(toValue(id) ?? 0)),
     queryFn: ({ signal }) => get<JournalEntryDetail>(`/wellness/journal/${toValue(id)}`, {}, signal),
-    enabled: () => !!toValue(id),
+    enabled: () => Number.isInteger(toValue(id)),
+    refetchOnWindowFocus: true,
   })
 }
 
@@ -79,6 +89,7 @@ export function useClosedJournalQuery() {
   return useQuery({
     queryKey: wellnessKeys.closed(),
     queryFn: ({ signal }) => get<JournalClosedPayload>('/wellness/journal/closed', {}, signal),
+    refetchOnWindowFocus: true,
   })
 }
 
