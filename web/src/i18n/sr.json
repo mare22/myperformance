@@ -4984,7 +4984,7 @@
     },
     "notConfigured": {
       "title": "Strava još nije podešena",
-      "text": "Server još nema pristupne podatke Strava aplikacije. Kad ih upišeš na serveru, ovde povezuješ svoj nalog."
+      "text": "Na računaru na kom radi ova aplikacija pokreni ./mp strava: kaže gde se pravi tvoja Strava API aplikacija i traži njen Client ID i Client Secret. Posle toga ovde povezuješ svoj nalog."
     },
     "connect": {
       "title": "Poveži Strava nalog",

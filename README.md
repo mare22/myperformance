@@ -113,9 +113,10 @@ cd myperformance
 
 Setup asks for a port and the address you will open the app at (Enter takes `8095` and
 `http://localhost:8095`), builds the stack, then asks for your e-mail address, a language, a time
-zone and a password. The first run takes five to ten minutes, most of it Docker building images.
-The install itself needs no file edited by hand, and running setup again is safe: it does only
-what is still missing.
+zone, a password and where your activities come from (Strava, Garmin, or Enter to decide later).
+The first run takes five to ten minutes, most of it Docker building images. The install itself
+needs no file edited by hand, and running setup again is safe: it does only what is still
+missing.
 
 Then open <http://localhost:8095>, or the address you gave (the app accepts a sign-in only
 there), and sign in with your e-mail address and password. If you pressed Enter at the password
@@ -151,21 +152,14 @@ The app reaches Strava through an API application of your own:
 
 1. Create an application at <https://www.strava.com/settings/api>. As its **Authorization Callback
    Domain** give the host of your address: `localhost` for a default install.
-2. In `secrets/strava.env`, uncomment `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` and fill them
-   in from the application's page.
-3. Restart the app and its workers so they read the file:
-
-   ```bash
-   ./mp compose restart app queue scheduler
-   ```
-
-4. In the app, open Settings → Strava and connect.
+2. Run `./mp strava` and give it the Client ID and the Client Secret from the application's page.
+3. In the app, open Settings → Strava and connect.
 
 The first sync brings your history in, 25 activities every 15 minutes; after that new ones arrive
 within the hour. At a [public https address](#on-a-server) a webhook brings them at once: set
-`STRAVA_VERIFY_TOKEN` (any long random string) in the same file, restart, run
-`./mp artisan mp:strava-webhook create`, then put the id it prints in the file as
-`STRAVA_WEBHOOK_SUBSCRIPTION_ID` and restart again.
+`STRAVA_VERIFY_TOKEN` (any long random string) in `secrets/strava.env`, restart with
+`./mp compose restart app queue scheduler`, run `./mp artisan mp:strava-webhook create`, then put
+the id it prints in the file as `STRAVA_WEBHOOK_SUBSCRIPTION_ID` and restart again.
 
 ### Garmin
 

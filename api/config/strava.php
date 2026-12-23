@@ -6,6 +6,7 @@
 | Credentials are never in api/.env: they live in secrets/strava.env (KEY=VALUE lines, mode 600),
 | mounted read-only into the PHP containers at /run/secrets/mp_strava and read when needed
 | (App\Domain\Strava\StravaConfig). Missing or empty = "not_configured", and the feature says so.
+| `./mp strava` asks for the first two and writes them; the webhook's two are added by hand.
 |
 |   STRAVA_CLIENT_ID=...                 the Strava API application's client id
 |   STRAVA_CLIENT_SECRET=...             its secret
