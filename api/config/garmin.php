@@ -6,8 +6,8 @@
 */
 
 return [
-    // Off: Garmin is not offered anywhere.
-    'enabled' => (bool) env('MP_GARMIN_ENABLED', false),
+    // false: Garmin is not offered anywhere.
+    'enabled' => (bool) env('MP_GARMIN_ENABLED', true),
 
     'api_base' => 'https://personal.connectapi.garmin.com',
     'token_path' => '/personalapitoken-service/personal-api/personal-api-key/token',

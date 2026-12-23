@@ -2405,9 +2405,9 @@ Next, as you need them:
            string), run ./mp compose restart app queue scheduler, then connect at
            $MP_URL/settings/strava
            New activities arrive within the hour; no webhook is needed.
-  Garmin   Experimental and off: add MP_GARMIN_ENABLED=true to api/.env, run
-           ./mp compose restart app queue scheduler, then paste your Garmin Personal API key
-           at $MP_URL/settings/garmin
+  Garmin   Experimental: paste your Garmin Personal API key at $MP_URL/settings/garmin
+           (the screen links to where you make one). One source is active at a time:
+           connecting Garmin disconnects Strava.
   Coach    The AI coach runs on your own Claude subscription: run "claude setup-token" on your
            computer and paste the token (or an Anthropic API key) at $MP_URL/settings/ai
   Map      Routes are drawn on a plain ground until you add the map of where you train:

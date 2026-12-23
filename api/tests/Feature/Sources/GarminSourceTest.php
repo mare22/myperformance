@@ -87,6 +87,14 @@ it('connects with a key: one exchange, the key stored encrypted and never shown,
     Queue::assertPushed(SourceSyncJob::class, fn ($job) => $job->provider === 'garmin' && $job->mode === 'connect');
 });
 
+it('is offered on a new install: the switch is on unless api/.env turns it off', function () {
+    // the file as an install reads it, not the value MockGarmin sets for these tests
+    expect((require config_path('garmin.php'))['enabled'])->toBeTrue();
+
+    $this->actingAs($this->user)->withHeaders(GARMIN_SPA)
+        ->getJson('/api/v1/sources')->assertOk()->assertJsonPath('providers.garmin.available', true);
+});
+
 it('refuses a key Garmin does not take, and stays off while Garmin is switched off', function () {
     $this->actingAs($this->user)->withHeaders(GARMIN_SPA)
         ->postJson('/api/v1/sources/garmin', ['api_key' => 'not-a-key', 'key_valid_days' => 90])

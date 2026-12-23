@@ -169,15 +169,9 @@ within the hour. At a [public https address](#on-a-server) a webhook brings them
 
 ### Garmin
 
-Garmin is experimental and off until you switch it on:
-
-```bash
-echo 'MP_GARMIN_ENABLED=true' >> api/.env
-./mp compose restart app queue scheduler
-```
-
-Settings → Garmin then takes a Personal API key and links to where you make one. It brings
-activities only, and one source is active at a time: connecting Garmin disconnects Strava.
+In the app, open Settings → Garmin: it links to where you make a Personal API key in Garmin
+Connect and takes the key. Garmin support is experimental and brings activities only. One source
+is active at a time: connecting Garmin disconnects Strava.
 
 ### The AI coach
 
