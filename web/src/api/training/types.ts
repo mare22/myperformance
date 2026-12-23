@@ -591,6 +591,22 @@ export interface JournalEntryRow {
   resolved_on: IsoDate | null
 }
 
+/** A row written for that day under an injury or an illness, with what names its record. */
+export interface JournalFollowupRow {
+  id: number
+  entry_id: number
+  type: 'injury' | 'illness'
+  area: string | null
+  side: 'left' | 'right' | 'both' | null
+  label: string | null
+  kind: 'log' | 'closed' | 'reopened'
+  /** 0-10, 10 worst; null = not rated. */
+  rating: number | null
+  training: 'as_planned' | 'felt_it' | 'shortened' | 'could_not' | 'none' | null
+  symptoms: Array<'fever' | 'throat' | 'nose' | 'cough' | 'stomach' | 'fatigue'>
+  note: string | null
+}
+
 export interface CheckinFields {
   sleep_s: number | null
   /** Likert 1-5, 5 always good (soreness included). */
@@ -608,6 +624,7 @@ export interface CheckinFields {
 export interface DayBlock {
   date: IsoDate
   journal: JournalEntryRow[]
+  followups: JournalFollowupRow[]
   checkin: (CheckinFields & { note: string | null }) | null
   load: {
     load: number
