@@ -290,7 +290,7 @@ test('a row is offered only the days the order of its thread allows', () => {
   assert.deepEqual(rowDays({ date: '2027-01-02', resolved: true, resolved_on: null }, thread.slice(0, 2), 'reopened', null, TODAY), { min: '2027-01-02', max: TODAY })
 })
 
-const card = (id, date) => ({ entry: { id, date }, series: [], ask: null, quiet_days: 0 })
+const card = (id, date, entry = {}) => ({ entry: { id, date, day: (Date.parse(TODAY) - Date.parse(date)) / 864e5 + 1, resolved: false, resolved_on: null, ...entry }, series: [], ask: null, quiet_days: 0 })
 const BODY = { today: TODAY, from: '2026-12-30', open: [card(1, '2027-01-04'), card(2, '2027-01-09')], days: DAYS }
 
 test('a day can be asked about for the records begun by then that have no row for it', () => {
@@ -306,6 +306,11 @@ test('a day can be asked about for the records begun by then that have no row fo
   assert.deepEqual(askable({ ...BODY, from: '2027-01-09' }, '2027-01-10').map((c) => c.entry.id), [1, 2])
   // a note of that day is not a row of the record
   assert.equal(writtenOn({ days: [{ date: TODAY, checkin: null, items: [entryItem(TODAY, 'note', 1)] }] }, 1, TODAY), false)
+  // a record that came back today still stood closed yesterday: it is asked about from the day it returned
+  const back = { ...BODY, open: [card(3, '2026-12-01', { day: 1 })], days: [] }
+  assert.deepEqual(askable(back, '2027-01-11').map((c) => c.entry.id), [])
+  assert.deepEqual(askable(back, TODAY).map((c) => c.entry.id), [3])
+  assert.equal(morningDue(back, null), false)
 })
 
 test('the morning step is shown once a day, and only while yesterday can still be asked about', () => {

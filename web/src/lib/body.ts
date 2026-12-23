@@ -339,13 +339,14 @@ export function writtenOn(body: Pick<BodyPayload, 'days'>, entryId: number, date
 }
 
 /**
- * The open records a day can still be asked about: begun by then, with nothing written for it. A
- * day before the window (`from`) is never asked about: its rows are not here to tell what is
- * already written.
+ * The open records a day can still be asked about: in their present stretch by then (begun, and
+ * for one that came back not a day it still stood closed), with nothing written for it. A day
+ * before the window (`from`) is never asked about: its rows are not here to tell what is already
+ * written.
  */
-export function askable(body: Pick<BodyPayload, 'open' | 'days' | 'from'>, date: string): BodyOpenCard[] {
+export function askable(body: Pick<BodyPayload, 'today' | 'open' | 'days' | 'from'>, date: string): BodyOpenCard[] {
   if (date < body.from) return []
-  return body.open.filter((card) => card.entry.date <= date && !writtenOn(body, card.entry.id, date))
+  return body.open.filter((card) => stretchStart(card.entry, body.today) <= date && !writtenOn(body, card.entry.id, date))
 }
 
 /** What this device remembers of the step: the day it was last finished or skipped. */
