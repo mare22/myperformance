@@ -27,6 +27,11 @@ class JournalEntryFactory extends Factory
         ]);
     }
 
+    public function illness(): static
+    {
+        return $this->state(fn () => ['type' => 'illness', 'label' => 'Synthetic cold']);
+    }
+
     public function weight(): static
     {
         return $this->state(fn () => ['type' => 'weight', 'label' => null, 'note' => null, 'value' => fake()->randomFloat(1, 60, 85)]);
