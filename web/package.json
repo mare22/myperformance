@@ -21,6 +21,7 @@
     "test:body": "node --test scripts/test-body.mjs",
     "test:about": "node --test scripts/test-about.mjs",
     "test:zones": "node --test scripts/test-zones.mjs",
+    "test:hr-zones": "node --test scripts/test-hr-zones.mjs",
     "test:timezone": "node --test scripts/test-timezone.mjs",
     "test:dose": "node --test scripts/test-dose.mjs",
     "preview:build": "node scripts/preview.mjs build",
