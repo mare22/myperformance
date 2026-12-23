@@ -1,6 +1,7 @@
 /* ==========================================================================
    FORMS
-   .mp-field        label + control + hint/error; the control carries [aria-invalid]
+   .mp-field        label + control + hint/error; the control carries [aria-invalid];
+                    .mp-field__head = the label with a badge beside it and the "i" at the end
    .mp-input        the control itself (input / textarea / select): 44 px, 16 px font;
                     data-variant="plain" = no box (a page that is itself the writing surface)
    .mp-input-group  input with leading/trailing icon or affix slots
@@ -40,7 +41,12 @@
     line-height: 1.4;
   }
   .mp-field__error > .mp-icon { width: 14px; height: 14px; vertical-align: 0; }
-  .mp-field:has(:disabled) > .mp-field__label { color: var(--text-disabled); }
+  .mp-field:has(:disabled) > .mp-field__label,
+  .mp-field:has(:disabled) > .mp-field__head > .mp-field__label { color: var(--text-disabled); }
+  /* a label that carries more than its words: a small badge beside it (what kind of value the
+     field holds: "procena") and the "i" at the end of the line, where the explanation lives */
+  .mp-field__head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+  .mp-field__head > .mp-info { margin-inline-start: auto; }
   .mp-field-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
 
   /* ---- Input ------------------------------------------------------------- */

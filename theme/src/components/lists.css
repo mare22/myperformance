@@ -1,6 +1,6 @@
 /* ==========================================================================
    LISTS
-   List row (.mp-row: leading tile, title, subtitle, trailing value/chevron, 44 px min, pressable), list group (.mp-list), thread (.mp-thread: dated entries with a rating tile and free text), data table (.mp-table: sticky head, numeric columns right-aligned tabular, sortable header; below md it turns into cards via data-label).
+   List row (.mp-row: leading tile, title, subtitle, trailing value/chevron or a short field (.mp-row__entry), 44 px min, pressable), list group (.mp-list: head with a count or the "i", rows, one error line for the group), thread (.mp-thread: dated entries with a rating tile and free text), data table (.mp-table: sticky head, numeric columns right-aligned tabular, sortable header; below md it turns into cards via data-label).
    Only var(--...) tokens and Tailwind utilities - no colour literals.
    Everything goes inside @layer components { }.
 
@@ -88,6 +88,12 @@
     transition: color var(--dur-1) var(--ease-out), translate var(--dur-1) var(--ease-out);
   }
   .mp-row__dot { flex: none; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--tone); }
+  /* a row that ends in a short field: the number the row is about is typed in place, after the
+     part of it that is not typed ("110–" and then the zone's last beat)
+       <span class="mp-row__entry"><span class="mp-row__entry-prefix mp-num">110–</span><input class="mp-input mp-num" inputmode="numeric" aria-label="..."></span> */
+  .mp-row__entry { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+  .mp-row__entry-prefix { font-size: var(--text-body); font-weight: 600; color: var(--text-2); white-space: nowrap; }
+  .mp-row__entry > .mp-input { width: 64px; padding: 0; text-align: center; }
 
   /* pressable rows: hover widens the highlight to the card edge */
   a.mp-row, button.mp-row, label.mp-row, .mp-row[data-variant="interactive"] { cursor: pointer; }
@@ -187,6 +193,9 @@
   .mp-list__count { font-family: var(--font-display); font-size: var(--text-label); font-weight: 700; color: var(--text-3); }
   .mp-list__foot { display: flex; justify-content: center; padding: 4px 0; }
   .mp-list__foot > .mp-btn { width: 100%; }
+  /* one error for the whole group, under its rows: fields that are only right together */
+  .mp-list__error { display: flex; align-items: center; gap: 5px; padding: 6px 0 2px; font-size: var(--text-caption); font-weight: 500; line-height: 1.4; color: var(--worse); }
+  .mp-list__error > .mp-icon { flex: none; width: 14px; height: 14px; vertical-align: 0; }
   /* inside a card the group is the card: no second border */
   .mp-card > .mp-list,
   .mp-card__body > .mp-list { padding: 0; border: 0; background: transparent; box-shadow: none; border-radius: 0; --_bleed: 10px; }

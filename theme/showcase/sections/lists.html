@@ -103,6 +103,77 @@
   </div>
 </div>
 
+<!-- ============ ROWS THAT ARE TYPED IN, ONE ERROR FOR THE GROUP ============ -->
+<div class="sc-sub">
+  <h3>Red sa poljem i greška za celu grupu</h3>
+  <p>Zaglavlje grupe može da nosi <span class="sc-kbd">.mp-info</span> umesto broja. <span class="sc-kbd">.mp-row__entry</span> je kratko polje na kraju reda, sa delom koji se ne kuca ispred njega (<span class="sc-kbd">__entry-prefix</span>). Kad polja važe samo zajedno, greška je jedna, ispod redova: <span class="sc-kbd">.mp-list__error</span>.</p>
+  <div class="sc-grid" data-min="360">
+    <div class="sc-specimen">
+      <div class="mp-list" data-variant="plain">
+        <div class="mp-list__head"><span class="mp-section__eyebrow">Zone</span><button class="mp-info" type="button" aria-label="Šta znače zone" aria-expanded="false">i</button></div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-1"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z1 Oporavak</span></span>
+          <span class="mp-row__trailing mp-num">do 109</span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-2"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z2 Aerobna</span></span>
+          <span class="mp-row__trailing mp-num">110–144</span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-3"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z3 Tempo</span></span>
+          <span class="mp-row__trailing mp-num">145–161</span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-4"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z4 Prag</span></span>
+          <span class="mp-row__trailing mp-num">162–179</span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-5"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z5 VO2max</span></span>
+          <span class="mp-row__trailing mp-num">od 180</span>
+        </div>
+      </div>
+      <p class="sc-note">čitanje · opseg desno</p>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-list" data-variant="plain">
+        <div class="mp-list__head"><span class="mp-section__eyebrow">Zone</span><button class="mp-info" type="button" aria-label="Šta znače zone" aria-expanded="false">i</button></div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-1"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z1 Oporavak</span></span>
+          <span class="mp-row__entry"><span class="mp-row__entry-prefix mp-num">do</span><input class="mp-input mp-num" type="text" inputmode="numeric" value="109" aria-label="Z1 Oporavak, poslednji otkucaj"></span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-2"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z2 Aerobna</span></span>
+          <span class="mp-row__entry"><span class="mp-row__entry-prefix mp-num">110–</span><input class="mp-input mp-num" type="text" inputmode="numeric" value="100" aria-label="Z2 Aerobna, poslednji otkucaj" aria-invalid="true" aria-describedby="l-zones-err"></span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-3"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z3 Tempo</span></span>
+          <span class="mp-row__entry"><span class="mp-row__entry-prefix mp-num">101–</span><input class="mp-input mp-num" type="text" inputmode="numeric" value="161" aria-label="Z3 Tempo, poslednji otkucaj"></span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-4"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z4 Prag</span></span>
+          <span class="mp-row__entry"><span class="mp-row__entry-prefix mp-num">162–</span><input class="mp-input mp-num" type="text" inputmode="numeric" value="179" aria-label="Z4 Prag, poslednji otkucaj"></span>
+        </div>
+        <div class="mp-row">
+          <span class="mp-row__dot" data-tone="zone-5"></span>
+          <span class="mp-row__main"><span class="mp-row__title">Z5 VO2max</span></span>
+          <span class="mp-row__trailing mp-num">od 180</span>
+        </div>
+        <span class="mp-list__error" id="l-zones-err" role="alert"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning-circle"/></svg>Svaka zona mora da se završi iznad prethodne.</span>
+      </div>
+      <p class="sc-note">unos · kuca se poslednji otkucaj zone, sledeća počinje jedan iznad</p>
+    </div>
+  </div>
+</div>
+
 <!-- ============ THREAD ============ -->
 <div class="sc-sub">
   <h3>Tok</h3>

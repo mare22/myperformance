@@ -141,6 +141,53 @@ Sutra probam šest kilometara, lagano, po ravnom.</textarea>
   </div>
 </div>
 
+<!-- ============ FIELD HEAD: BADGE + "i" ============ -->
+<div class="sc-sub">
+  <h3>Naziv polja sa oznakom i „i“</h3>
+  <p><span class="sc-kbd">.mp-field__head</span> drži naziv, malu oznaku pored njega (kakva je vrednost u polju: procena) i <span class="sc-kbd">.mp-info</span> na kraju reda. Objašnjenje se otvara u listu; ispod polja nema pomoćnog teksta, samo greška kad je ima.</p>
+  <div class="sc-grid" data-min="280">
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <div class="mp-field__head">
+          <label class="mp-field__label" for="f-head-est">Maksimalni puls</label>
+          <span class="mp-badge" data-size="sm">procena</span>
+          <button class="mp-info" type="button" aria-label="Šta je maksimalni puls" aria-expanded="false">i</button>
+        </div>
+        <div class="mp-input-group" data-tone="hr">
+          <input class="mp-input mp-num" id="f-head-est" type="text" inputmode="numeric" value="186">
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">otk/min</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <div class="mp-field__head">
+          <label class="mp-field__label" for="f-head-err">Maksimalni puls</label>
+          <button class="mp-info" type="button" aria-label="Šta je maksimalni puls" aria-expanded="true">i</button>
+        </div>
+        <div class="mp-input-group" data-tone="hr">
+          <input class="mp-input mp-num" id="f-head-err" type="text" inputmode="numeric" value="19" aria-invalid="true" aria-describedby="f-head-err-msg">
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">otk/min</span></span>
+        </div>
+        <span class="mp-field__error" id="f-head-err-msg"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning-circle"/></svg>Upiši broj između 100 i 250.</span>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-field">
+        <div class="mp-field__head">
+          <label class="mp-field__label" for="f-head-dis">Maksimalni puls</label>
+          <button class="mp-info" type="button" aria-label="Šta je maksimalni puls" aria-expanded="false">i</button>
+        </div>
+        <div class="mp-input-group" data-tone="hr">
+          <input class="mp-input mp-num" id="f-head-dis" type="text" inputmode="numeric" value="186" disabled>
+          <span class="mp-input-group__trailing"><span class="mp-input-group__unit">otk/min</span></span>
+        </div>
+      </div>
+      <p class="sc-note">isključeno polje · zone se unose ručno</p>
+    </div>
+  </div>
+</div>
+
 <!-- ============ TEXTAREA + SELECT ============ -->
 <div class="sc-sub">
   <h3>Tekst u više redova i izbor</h3>

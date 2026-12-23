@@ -2,12 +2,15 @@
 import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MpIcon from './MpIcon.vue'
+import MpInfo from './MpInfo.vue'
 import { provideField } from './field'
 
 /**
  * theme: `.mp-field` (forms.css) - every labelled control. The control in the slot (MpInput,
  * MpSelect, MpInputGroup > MpInput, MpSearch...) takes its id, aria-describedby and aria-invalid from
- * here. `error` replaces the hint and marks the control invalid.
+ * here. `error` replaces the hint and marks the control invalid. `info` puts the "i" at the end of
+ * the label's line (it emits `info`; the explanation is the screen's sheet) and slot `badge` a small
+ * MpBadge beside the label, saying what kind of value the field holds ("procena").
  */
 const props = defineProps<{
   label: string
@@ -19,7 +22,11 @@ const props = defineProps<{
   optional?: boolean
   /** `span` for a value that is not a form control (a key to copy): it is then labelled by id */
   labelTag?: 'label' | 'span'
+  /** the "i" button's accessible name ("Šta je maksimalni puls"); emits `info` */
+  info?: string
+  infoOpen?: boolean
 }>()
+const emit = defineEmits<{ info: [] }>()
 
 const { t } = useI18n()
 const generated = useId()
@@ -36,7 +43,14 @@ provideField({
 
 <template>
   <div class="mp-field">
-    <component :is="labelTag ?? 'label'" :id="`${id}-label`" class="mp-field__label" :for="labelTag === 'span' ? undefined : id">
+    <div v-if="info || $slots.badge" class="mp-field__head">
+      <component :is="labelTag ?? 'label'" :id="`${id}-label`" class="mp-field__label" :for="labelTag === 'span' ? undefined : id">
+        {{ label }}<template v-if="optional">&nbsp;<span class="mp-field__optional">({{ t('ui.optional') }})</span></template>
+      </component>
+      <slot name="badge" />
+      <MpInfo v-if="info" :label="info" :expanded="infoOpen" @click="emit('info')" />
+    </div>
+    <component :is="labelTag ?? 'label'" v-else :id="`${id}-label`" class="mp-field__label" :for="labelTag === 'span' ? undefined : id">
       {{ label }}<template v-if="optional">&nbsp;<span class="mp-field__optional">({{ t('ui.optional') }})</span></template>
     </component>
     <slot :id="id" :labelId="`${id}-label`" />

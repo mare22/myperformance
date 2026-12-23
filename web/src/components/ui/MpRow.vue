@@ -14,8 +14,10 @@ import { useAction } from './useAction'
  * or a dot (`dot`: a food row), the title (wraps to two lines) and sub (one line, or two with
  * `wrap`: somebody's own sentence), a trailing
  * number (`trailing`, already formatted; null = dash) with an optional caption, and the chevron when
- * the row is a link. `check` (true/false) shows the round check of a done item instead. A row with
- * `to`/`href` is an `<a>`, `as="button"` a button, otherwise a static `<div>`.
+ * the row is a link. `check` (true/false) shows the round check of a done item instead. Slot `entry`
+ * ends the row in a short field instead (one MpInput with its own `aria-label`), after `entryPrefix`,
+ * the part of the value that is not typed ("110–"). A row with `to`/`href` is an `<a>`,
+ * `as="button"` a button, otherwise a static `<div>`.
  */
 const props = withDefaults(
   defineProps<{
@@ -30,6 +32,8 @@ const props = withDefaults(
     trailingUnit?: string
     trailingSub?: string
     trailingTone?: Tone
+    /** printed before the field of slot `entry`, already formatted */
+    entryPrefix?: string
     check?: boolean
     size?: 'sm' | 'lg'
     state?: 'done' | 'missed' | 'today' | 'loading'
@@ -67,7 +71,11 @@ const trailingMissing = computed(() => props.trailing !== undefined && isMissing
       <span class="mp-row__title"><slot name="title">{{ title }}</slot></span>
       <span v-if="sub || $slots.sub" class="mp-row__sub"><slot name="sub">{{ sub }}</slot></span>
     </span>
-    <slot name="trailing">
+    <span v-if="$slots.entry" class="mp-row__entry">
+      <span v-if="entryPrefix" class="mp-row__entry-prefix mp-num">{{ entryPrefix }}</span>
+      <slot name="entry" />
+    </span>
+    <slot v-else name="trailing">
       <span v-if="trailing !== undefined" class="mp-row__trailing mp-num" :data-tone="trailingTone">
         <span v-if="trailingMissing" class="mp-dash">—</span>
         <template v-else>{{ trailing }}<span v-if="trailingUnit" class="mp-num__unit">{{ trailingUnit }}</span></template>
