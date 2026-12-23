@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { BodyOpenCard, BodyPayload } from '../../../api/wellness'
-import { MpButton, MpCardNote, MpEmpty, MpSection } from '../../../components/ui'
+import { MpButton, MpCard, MpCardNote, MpSection } from '../../../components/ui'
 import { nothingYet } from '../../../lib/body'
 import { num } from '../../../lib/format'
 import { formLink } from './leave'
@@ -23,15 +23,14 @@ const asking = computed(() => props.body.open.some((card) => card.ask && !props.
 </script>
 
 <template>
-  <MpEmpty v-if="intro" variant="card" :tone="bodyTone('injury')" :icon="bodyIcon('injury')" :title="t('wellness.body.intro.title')" :text="t('wellness.body.intro.text')">
-    <template #actions>
-      <div class="flex flex-col gap-2 w-full">
-        <MpButton variant="primary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'povreda' } })">{{ t('wellness.body.intro.injury') }}</MpButton>
-        <MpButton variant="secondary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'bolest' } })">{{ t('wellness.body.intro.illness') }}</MpButton>
-        <MpButton variant="secondary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'beleska' } })">{{ t('wellness.body.intro.note') }}</MpButton>
-      </div>
-    </template>
-  </MpEmpty>
+  <MpCard v-if="intro" :title="t('wellness.body.intro.title')" :icon="bodyIcon('injury')" :tone="bodyTone('injury')">
+    <MpCardNote>{{ t('wellness.body.intro.text') }}</MpCardNote>
+    <div class="flex flex-col gap-2">
+      <MpButton variant="primary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'povreda' } })">{{ t('wellness.body.intro.injury') }}</MpButton>
+      <MpButton variant="secondary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'bolest' } })">{{ t('wellness.body.intro.illness') }}</MpButton>
+      <MpButton variant="secondary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'beleska' } })">{{ t('wellness.body.intro.note') }}</MpButton>
+    </div>
+  </MpCard>
   <template v-else-if="body.open.length">
     <MpSection size="sm" :eyebrow="`${t('wellness.body.open')} · ${num(body.open.length)}`" />
     <OpenCard

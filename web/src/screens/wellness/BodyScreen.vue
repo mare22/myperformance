@@ -135,6 +135,8 @@ function row(item: BodyDayItem): DiaryRow {
     to: { name: 'body-entry', params: { id: e.id } },
   }
 }
+/** the diary as it is listed: each shown day with its rows worked out once */
+const diary = computed(() => days.value.map((day) => ({ day, rows: day.items.map(row) })))
 const ratingUnit = computed(() => (body.value ? t('wellness.body.record.of', { max: num(body.value.scale.max) }) : undefined))
 </script>
 
@@ -160,11 +162,11 @@ const ratingUnit = computed(() => (body.value ? t('wellness.body.record.of', { m
       </div>
 
       <MpSection size="sm" :eyebrow="t('wellness.body.diary')">
-        <template #action>
+        <template v-if="!intro" #action>
           <MpButton variant="secondary" size="sm" icon-end="regular-caret-down" :aria-label="t('wellness.body.filter.button', { what: t(`wellness.body.filter.${filter}`) })" @click="filterOpen = true">{{ t(`wellness.body.filter.${filter}`) }}</MpButton>
         </template>
       </MpSection>
-      <MpList v-for="day in days" :key="day.date" :title="words.heading(day.date, body.today)">
+      <MpList v-for="{ day, rows } in diary" :key="day.date" :title="words.heading(day.date, body.today)">
         <MpRow
           v-if="day.checkin"
           :title="t('wellness.body.morning.title')"
@@ -176,9 +178,7 @@ const ratingUnit = computed(() => (body.value ? t('wellness.body.record.of', { m
           :trailing-unit="compositeMax !== null ? t('wellness.body.record.of', { max: num(compositeMax) }) : undefined"
           :to="morningTo(day)"
         />
-        <template v-for="item in day.items" :key="row(item).key">
-          <MpRow :title="row(item).title" :sub="row(item).sub" wrap :icon="row(item).icon" :tone="row(item).tone" :trailing="row(item).rating" :trailing-unit="ratingUnit" :to="row(item).to" />
-        </template>
+        <MpRow v-for="r in rows" :key="r.key" :title="r.title" :sub="r.sub" wrap :icon="r.icon" :tone="r.tone" :trailing="r.rating" :trailing-unit="r.rating === undefined ? undefined : ratingUnit" :to="r.to" />
       </MpList>
       <MpList v-if="!days.length" empty>{{ filter === 'all' ? t('wellness.body.noEntries') : t('wellness.body.filter.empty') }}</MpList>
       <MpCardNote v-if="intro">{{ t('wellness.body.diaryHint') }}</MpCardNote>
