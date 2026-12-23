@@ -124,6 +124,10 @@ unset key COMPOSE_PROFILES COMPOSE_FILE COMPOSE_PROJECT_NAME COMPOSE_ENV_FILES \
 # recreate the containers of images that did not change. (`sudo` drops the variable: there a
 # rebuild costs that recreate, nothing else.)
 export BUILDX_NO_DEFAULT_ATTESTATIONS=1
+# macOS tar writes a file's extended attributes as an extra ._<name> member, which the check of a
+# backup (archive_check) refuses, so a backup made on a Mac could not be made or restored. This
+# turns those members off; GNU tar ignores it.
+export COPYFILE_DISABLE=1
 
 is_setting() { case " $SETTING_KEYS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
