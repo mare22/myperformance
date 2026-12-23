@@ -8,6 +8,7 @@
  */
 
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/vue-query'
+import { toApiError } from '../errors'
 import { http } from '../http'
 import { newClientId } from '../../lib/outbox'
 import { aiKeys } from './queries'
@@ -173,6 +174,11 @@ function afterDecision(qc: QueryClient, proposal: Proposal): void {
   void qc.invalidateQueries({ queryKey: aiKeys.threadsAll() })
 }
 
+/** Refused as it stands (409): decided or changed in another tab, so the cards show what it is now. */
+function afterRefusal(qc: QueryClient, error: unknown): void {
+  if (toApiError(error).status === 409) void qc.invalidateQueries({ queryKey: aiKeys.proposalsAll() })
+}
+
 /** Prihvati: applies the change (409 `stale` / `day_is_over` when the plan moved since). */
 export function useAcceptProposalMutation() {
   const qc = useQueryClient()
@@ -183,6 +189,7 @@ export function useAcceptProposalMutation() {
       // the plan screens read what changed
       void qc.invalidateQueries({ queryKey: data.proposal.kind === 'meal_plan' ? ['nutrition'] : ['training'] })
     },
+    onError: (e) => afterRefusal(qc, e),
   })
 }
 
@@ -193,5 +200,6 @@ export function useRejectProposalMutation() {
     mutationFn: async ({ id, note }: { id: number; note?: string }) =>
       (await http.post<{ proposal: Proposal }>(`/ai/proposals/${id}/reject`, note ? { note } : {})).data.proposal,
     onSuccess: (proposal) => afterDecision(qc, proposal),
+    onError: (e) => afterRefusal(qc, e),
   })
 }

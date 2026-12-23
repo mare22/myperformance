@@ -252,7 +252,62 @@ const SCENARIOS = {
       { blocks: [text(['Predlog je sačuvan - ', 'ništa se u planu ne menja dok ga ti ne prihvatiš.'], { delayMs: 60 })], stop: 'end_turn' },
     ];
   },
+
+  // The coach asks with a form (ask_athlete) before it writes a plan: one choice, then several.
+  ask: () => [
+    {
+      blocks: [
+        text(['Imam tvoje treninge; ', 'fale mi još ', 'dve stvari.\n'], { delayMs: 60 }),
+        toolUse('mcp__mp__ask_athlete', {
+          questions: [
+            { header: 'Dani', question: 'Koliko dana nedeljno možeš da treniraš?', options: [{ label: '4 dana', description: 'Tri trčanja i snaga' }, { label: '5 dana' }] },
+            { header: 'Teren', question: 'Gde možeš da trčiš uzbrdo?', multi: true, options: [{ label: 'Planina vikendom' }, { label: 'Brdo u gradu' }, { label: 'Traka sa nagibom' }] },
+          ],
+        }),
+      ],
+      stop: 'tool_use',
+    },
+    { blocks: [text(['Odgovori, pa pišem plan.'])], stop: 'end_turn' },
+  ],
+
+  // The coach drafts a whole plan (propose_training_plan): four weeks from next Monday, or, when
+  // the conversation already has a waiting draft, a new version of it with an easier first week.
+  // Picked by [[scenario:draft]] or by the answers to the form of `ask`. The call takes a while to
+  // write, as a whole plan does.
+  draft: (req) => {
+    const steps = [{ blocks: [text(['Gledam šta već postoji.\n']), toolUse('mcp__mp__plan_draft', {})], stop: 'tool_use' }];
+    const have = resultOf(req, 'mcp__mp__plan_draft');
+    const waiting = have?.status === 'pending' ? have : null;
+    const words = { why: 'Poslednje četiri nedelje su mirne, pa obim može polako da raste.', gives_up: 'Brzinu na ravnom: nema tempa do kraja plana.' };
+    const args = waiting
+      ? { base_proposal_id: waiting.proposal_id, summary: 'Prva nedelja je lakša, ostalo je isto.', ...words, weeks: [{ ...waiting.draft.weeks[0], purpose: 'Lakši početak.', sessions: waiting.draft.weeks[0].sessions.slice(0, 2) }] }
+      : { ...draftPlan(), summary: 'Četiri nedelje: tri rastu, četvrta je lakša. Brda jednom, dugo jednom.', ...words };
+    return [
+      ...steps,
+      { blocks: [text(['Pišem plan', '.\n']), { ...toolUse('mcp__mp__propose_training_plan', args), writeMs: 6000 }], stop: 'tool_use' },
+      { blocks: [text(['Evo nacrta. ', 'Prva nedelja je slična onome što već trčiš; ', 'pogledaj da li ti odgovaraju dani.'], { delayMs: 60 })], stop: 'end_turn' },
+    ];
+  },
 };
+
+/** Four weeks from next Monday, as propose_training_plan takes them. */
+function draftPlan() {
+  const now = new Date();
+  const monday = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + ((8 - (now.getUTCDay() || 7)) % 7 || 7));
+  const day = (n) => new Date(monday + n * 86_400_000).toISOString().slice(0, 10);
+  const weeks = [['build', 8, 14], ['build', 9, 16], ['build', 10, 18], ['deload', 7, 12]].map(([kind, easy, long], i) => ({
+    date: day(i * 7),
+    kind,
+    title: kind === 'deload' ? 'Lakša nedelja' : 'Osnova i brda',
+    purpose: kind === 'deload' ? 'Telo stiže ono što je urađeno.' : 'Obim raste polako.',
+    sessions: [
+      { date: day(i * 7 + 1), sport_type: 'Run', dose: `${easy}km`, load_planned: easy * 6, text: 'Lagano trčanje. Puls do 145.' },
+      { date: day(i * 7 + 3), sport_type: 'Run', dose: '10km', load_planned: 80, is_key: true, text: 'Brda. 6 puta 3 min uzbrdo jako, nazad lagano.' },
+      { date: day(i * 7 + 5), sport_type: 'TrailRun', dose: `${long}km`, is_key: true, start_time: '08:00', text: 'Dugo po stazi. Uzbrdo hodaj, jedi na svakih 30 minuta.' },
+    ],
+  }));
+  return { title: 'Četiri nedelje osnove', start_date: day(0), end_date: day(27), weeks };
+}
 
 // The coach's long answer (Serbian, Markdown) for the `coach` scenario, in streaming pieces.
 const COACH_ANSWER = [
@@ -293,15 +348,15 @@ function resultOf(req, name) {
 
 /**
  * A chat run (Laravel's coach prompt: the athlete's newest message in <newest_message>): a marker
- * in that newest message picks the script (an earlier turn's marker does not), and no marker plays
- * `coach`. Anything else: null.
+ * in that newest message picks the script (an earlier turn's marker does not), the answers to a
+ * form ("→ ..." under each question) play `draft`, and anything else `coach`. Not a chat run: null.
  */
 function chatScenario(req) {
   const textIn = promptText(req);
   const newest = /<newest_message\b[^>]*>([\s\S]*?)<\/newest_message>/.exec(textIn);
   if (!newest) return null;
   const marked = scenarioOf({ messages: [{ role: 'user', content: newest[1] }] });
-  return marked || { name: 'coach', opt: {} };
+  return marked || { name: /^→ /m.test(newest[1]) ? 'draft' : 'coach', opt: {} };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -505,6 +560,8 @@ async function streamStep(res, body, step, closed) {
       const half = Math.ceil(json.length / 2);
       for (const part of [json.slice(0, half), json.slice(half)]) {
         if (part) sse(res, 'content_block_delta', { type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: part } });
+        // writeMs: a long call takes the model this long to write, and the run is silent meanwhile
+        if (block.writeMs && part === json.slice(0, half)) await sleep(block.writeMs);
       }
       sse(res, 'content_block_stop', { type: 'content_block_stop', index });
       out += 20;

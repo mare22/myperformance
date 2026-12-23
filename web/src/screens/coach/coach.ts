@@ -7,7 +7,7 @@ import type {
   MealPlanEntryValues,
   MessageBlock,
   PlanSessionValues,
-  Proposal,
+  ChangeProposal,
   ToolBlock,
   TrainingPlanChange,
 } from '../../api/ai'
@@ -30,9 +30,13 @@ import { usePlanWords } from '../plan/plan'
 /** The app tools the coach can call (App\Domain\Ai\Tools); any other name reads as "podaci". */
 const TOOLS = [
   'athlete_profile', 'training_today', 'activities', 'activity', 'stats', 'readiness_load', 'zone_time', 'wellness_journal',
-  'plan', 'food_day', 'food_week', 'pantry_search', 'strength', 'propose_plan_change', 'propose_meal_plan_change',
+  'season', 'inbox', 'plan', 'food_day', 'food_week', 'pantry_search', 'strength',
+  'propose_plan_change', 'propose_meal_plan_change', 'propose_training_plan', 'plan_draft', 'ask_athlete',
   'meal_to_cost', 'cost_meal', 'session_to_parse', 'parse_strength_session',
 ] as const
+const isKnown = (name: string | null): boolean => (TOOLS as readonly string[]).includes(name ?? '')
+/** The tools that make something the answer shows itself (a proposal, a form): not "read". */
+const MAKES = new Set(['propose_plan_change', 'propose_meal_plan_change', 'propose_training_plan', 'ask_athlete'])
 
 /** Error kinds whose fix is in Podešavanja -> AI (the credential, the budget, the switch). */
 const SETTINGS_KINDS = new Set(['ai_not_configured', 'auth_failed', 'budget', 'budget_exceeded', 'confinement'])
@@ -40,7 +44,7 @@ const SETTINGS_KINDS = new Set(['ai_not_configured', 'auth_failed', 'budget', 'b
 const RETRY_KINDS = new Set(['rate_limited', 'timeout', 'internal', 'agent_unreachable', 'agent_refused', 'not_started', 'max_turns', 'network', 'stream', 'cancelled', 'refused'])
 const KNOWN_ERRORS = new Set([
   'ai_not_configured', 'auth_failed', 'budget', 'budget_exceeded', 'confinement', 'rate_limited', 'rate_limited_app', 'timeout', 'refused',
-  'max_turns', 'run_in_progress', 'thread_archived', 'proposal_accepted', 'nothing_to_regenerate', 'cancelled',
+  'max_turns', 'run_in_progress', 'thread_archived', 'proposal_accepted', 'questions_closed', 'nothing_to_regenerate', 'cancelled',
   'network', 'stream',
 ])
 
@@ -58,22 +62,40 @@ export function useCoachWords() {
   // ---- tools
   function toolLabel(b: ToolBlock, running: boolean): string {
     if (!b.allowed) return t('coach.toolRefused', { name: b.name ?? b.tool ?? '?' })
-    const known = b.tool && (TOOLS as readonly string[]).includes(b.tool) ? b.tool : null
+    const known = isKnown(b.tool) ? b.tool : null
     return known ? t(`coach.tools.${known}.${running ? 'run' : 'done'}`) : t(running ? 'coach.toolAny.run' : 'coach.toolAny.done')
   }
   function seconds(ms: number | null): string | undefined {
     if (ms === null || ms === undefined) return undefined
     return t('coach.seconds', { s: num(ms / 1000, ms < 10_000 ? 1 : 0) })
   }
-  /** One chip per tool call; `live` while the answer is still being written (a call without an end is running). */
+  /**
+   * One chip per tool call; `live` while the answer is still being written (a call without an end
+   * is running). An app tool the model first called by its short name was refused and then called
+   * properly: that says nothing to the athlete and is left out.
+   */
   function chips(blocks: MessageBlock[], live: boolean): ToolChip[] {
     return blocks
-      .filter((b): b is ToolBlock => b.type === 'tool')
+      .filter((b): b is ToolBlock => b.type === 'tool' && (b.allowed || !isKnown(b.name)))
       .map((b, i) => {
         const running = live && b.allowed && b.ok === null
         const state: ToolChip['state'] = !b.allowed ? 'refused' : running ? 'running' : b.ok === false ? 'error' : 'ok'
         return { key: b.id ?? i, label: toolLabel(b, running), state, meta: state === 'error' ? t('coach.toolFailed') : state === 'ok' ? seconds(b.ms) : undefined }
       })
+  }
+  /**
+   * What the coach read, as one line ("Pročitano: Plan, Statistika"). When it read nothing: how many
+   * tools it used if one of them did not work, else null - what it made stands in the answer itself.
+   */
+  function read(blocks: MessageBlock[]): string | null {
+    const tools = blocks.filter((b): b is ToolBlock => b.type === 'tool' && b.allowed && b.ok === true && !MAKES.has(b.tool ?? ''))
+    const names = [...new Set(tools.map((b) => toolLabel(b, false)))]
+    if (!names.length) {
+      const all = chips(blocks, true).filter((c) => c.state !== 'running')
+      return all.some((c) => c.state !== 'ok') ? t('coach.toolsUsed', { n: all.length }, all.length) : null
+    }
+    const shown = names.slice(0, 4).join(', ')
+    return names.length > 4 ? t('coach.readMore', { list: shown, n: names.length - 4 }) : t('coach.read', { list: shown })
   }
   /** What the coach is doing right now, for the typing line. */
   function doing(blocks: MessageBlock[]): string {
@@ -224,7 +246,7 @@ export function useCoachWords() {
       }
     }
   }
-  function changes(p: Proposal): ProposalChange[] {
+  function changes(p: ChangeProposal): ProposalChange[] {
     const list = p.kind === 'training_plan' ? p.payload.changes.map(trainingChange) : p.payload.changes.map(mealChange)
     for (const problem of p.problems) {
       const at = problem.index === null ? -1 : problem.index
@@ -265,5 +287,5 @@ export function useCoachWords() {
     return out.slice(0, 4)
   }
 
-  return { chips, doing, error, modelName, effortName, picker, when, dayLabel, changes, applied, suggestions }
+  return { chips, read, doing, error, modelName, effortName, picker, when, dayLabel, changes, applied, suggestions }
 }

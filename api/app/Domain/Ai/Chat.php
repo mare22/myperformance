@@ -28,6 +28,8 @@ use Illuminate\Support\Facades\DB;
  *   {type: "text", text}
  *   {type: "tool", id, tool, name, allowed, args, ok, ms, error}   (tool: the app tool's name;
  *       name: what the model asked for when it was not an app tool - it was refused)
+ *   {type: "questions", items} on an answer that asked with a form, {type: "answers", message_id,
+ *       items} on the athlete's message that answered it (Questions)
  */
 final class Chat
 {
@@ -159,8 +161,9 @@ final class Chat
     }
 
     /**
-     * POST /api/v1/ai/threads/{thread}/messages: {text, client_id?}. A resent client_id gets the
-     * same messages and run back (nothing is stored or run twice).
+     * POST /api/v1/ai/threads/{thread}/messages: {text, client_id?}, or {answers, client_id?} for
+     * the form the coach's last answer asked with (Questions). A resent client_id gets the same
+     * messages and run back (nothing is stored or run twice).
      *
      * @param  array<string, mixed>  $body
      * @return array<string, mixed>
@@ -168,11 +171,19 @@ final class Chat
     public static function send(User $user, ChatThread $thread, array $body): array
     {
         $data = AiError::validate($body, [
-            'text' => ['required', 'string', 'max:'.(int) config('ai.chat.max_text_chars', 8000)],
+            'text' => ['required_without:answers', 'string', 'max:'.(int) config('ai.chat.max_text_chars', 8000)],
+            'answers' => ['sometimes', 'array'],
+            'answers.message_id' => ['required_with:answers', 'integer', 'min:1'],
+            'answers.items' => ['required_with:answers', 'array', 'list', 'max:4'],
+            'answers.items.*.id' => ['required', 'string', 'max:8', 'distinct'],
+            'answers.items.*.picked' => ['sometimes', 'array', 'list', 'max:6'],
+            'answers.items.*.picked.*' => ['integer', 'min:0', 'max:5'],
+            'answers.items.*.other' => ['sometimes', 'nullable', 'string', 'max:'.Questions::OTHER_CHARS],
             'client_id' => ['sometimes', 'nullable', 'string', 'uuid'],
         ]);
-        $text = trim((string) $data['text']);
-        if ($text === '') {
+        $answers = $data['answers'] ?? null;
+        $text = trim((string) ($data['text'] ?? ''));
+        if ($text === '' && $answers === null) {
             throw AiError::field('text', 'required', 'The message is empty.');
         }
         if (($replay = self::replay($data['client_id'] ?? null)) !== null) {
@@ -188,17 +199,23 @@ final class Chat
         }
         $settings = Access::assertCanStart($user, Access::CHAT);
 
-        [$userMessage, $assistant, $job] = DB::transaction(function () use ($thread, $text, $data, $settings): array {
+        [$userMessage, $assistant, $job] = DB::transaction(function () use ($user, $thread, $text, $answers, $data, $settings): array {
             $locked = ChatThread::query()->whereKey($thread->getKey())->lockForUpdate()->firstOrFail();
             $busy = AiJob::query()->where('chat_thread_id', $locked->getKey())
                 ->whereIn('status', [AiJobStatus::Queued->value, AiJobStatus::Running->value])->first();
             if ($busy !== null) {
                 throw AiError::conflict('run_in_progress', 'The coach is still answering in this conversation.', ['run' => RunViews::run($busy)]);
             }
+            $content = [['type' => 'text', 'text' => $text]];
+            if ($answers !== null) {
+                // under the lock: of two taps on the form, the second finds it closed
+                $said = Questions::answer($user, $locked, $answers);
+                $content = [['type' => 'text', 'text' => $said['text']], $said['block']];
+            }
             $userMessage = ChatMessage::query()->create([
                 'chat_thread_id' => $locked->getKey(),
                 'role' => ChatRole::User->value,
-                'content' => [['type' => 'text', 'text' => $text]],
+                'content' => $content,
                 'status' => ChatMessageStatus::Complete->value,
                 'client_id' => $data['client_id'] ?? null,
             ]);
@@ -243,8 +260,8 @@ final class Chat
     /**
      * POST /api/v1/ai/threads/{thread}/regenerate: answer the athlete's last message again. Only
      * the thread's last message, when it is the coach's answer and its run has ended; the old
-     * answer is replaced (deleted - its run, tokens and cost stay on ai_jobs), its pending
-     * proposals are superseded, and a new run answers the same message. Refused when a proposal
+     * answer is replaced (deleted - its run, tokens and cost stay on ai_jobs), its proposals are
+     * withdrawn (Proposals::withdraw), and a new run answers the same message. Refused when a proposal
      * of that answer was accepted already (the plan changed because of it).
      *
      * @return array<string, mixed> as send(): {thread, user_message, assistant_message, run}
@@ -274,8 +291,7 @@ final class Chat
             }
             // read again under the lock: a second tap finds the new answer streaming and stops here
             [$old, $userMessage] = self::lastAnswer($locked);
-            PlanProposal::query()->where('ai_job_id', $old->ai_job_id)->where('status', 'pending')
-                ->update(['status' => 'superseded', 'decided_at' => now()]);
+            Proposals::withdraw((int) $old->ai_job_id);
             $old->delete();
             $job = AiJob::query()->create([
                 'kind' => AiJobKind::Chat->value,

@@ -349,7 +349,7 @@ it('starts a run once, however often its queue job runs', function () {
 
 it('ends what the worker lost: a run past its timeout, an unanswered cancel, a run never handed over', function () {
     $late = chatRun();
-    AiJob::forUser($this->user)->whereKey($late)->update(['started_at' => now()->subMinutes(10)]);
+    AiJob::forUser($this->user)->whereKey($late)->update(['started_at' => now()->subMinutes(15)]);
 
     $sweep = RunControl::sweep();
     expect($sweep['timed_out'])->toBe(1)

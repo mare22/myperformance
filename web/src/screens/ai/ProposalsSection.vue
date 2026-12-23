@@ -2,15 +2,17 @@
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { aiKeys, fetchProposal, useProposalsQuery, type Proposal, type ProposalKind } from '../../api/ai'
+import { aiKeys, fetchProposal, isPlanDraft, useProposalsQuery, type Proposal, type ProposalKind } from '../../api/ai'
 import { MpSection } from '../../components/ui'
+import CoachPlanDraft from '../coach/CoachPlanDraft.vue'
 import CoachProposal from '../coach/CoachProposal.vue'
 
 /**
  * The coach's plan changes waiting for Prihvati / Odbij, outside the chat: on Danas every kind, in
  * Plan ishrane the meal plan's (`kind`). Each is the same proposal block the chat draws
  * (CoachProposal: the diff in words, why, what it gives up, Prihvati / Odbij), so a proposal looks
- * and acts the same wherever it is decided. One decided here stays in place with what became of it
+ * and acts the same wherever it is decided; a whole plan's draft is a short card that leads to its
+ * conversation, where it is read and changed. One decided here stays in place with what became of it
  * until the screen is left (the pending list no longer has it). Nothing is drawn while none waits.
  */
 const props = defineProps<{ kind?: ProposalKind }>()
@@ -43,6 +45,9 @@ const shown = computed(() => {
 <template>
   <template v-if="shown.length">
     <MpSection :eyebrow="t('proposals.eyebrow')" eyebrow-tone="coach" :title="pending.length ? t('proposals.title', { n: pending.length }, pending.length) : t('proposals.decided')" title-tag="h2" />
-    <CoachProposal v-for="p in shown" :key="p.id" :proposal="p" />
+    <template v-for="p in shown" :key="p.id">
+      <CoachPlanDraft v-if="isPlanDraft(p)" :proposal="p" elsewhere />
+      <CoachProposal v-else :proposal="p" />
+    </template>
   </template>
 </template>

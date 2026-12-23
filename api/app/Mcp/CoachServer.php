@@ -41,7 +41,10 @@ final class CoachServer extends Server
             Tools\PantrySearchTool::class,
             Tools\StrengthTool::class,
             Tools\ProposePlanChangeTool::class,
+            Tools\ProposeTrainingPlanTool::class,
+            Tools\PlanDraftTool::class,
             Tools\ProposeMealPlanChangeTool::class,
+            Tools\AskAthleteTool::class,
         ],
         AiRunToken::SCOPE_OBRADI_MEAL => [
             Tools\MealToCostTool::class,

@@ -34,7 +34,7 @@ opens every day:
 | **Records** | Best efforts from 400 m up, critical speed and a time prediction for your next race. |
 | **Plan** | A training plan you write as a text file: weeks with a purpose and a load target, planned against done as plain counts, and a season view with your races. |
 | **Nutrition** | A food diary with your own foods and recipes, a weekly meal plan with its shopping list, and a catalogue of about 8,000 foods to search (more with Open Food Facts and its barcodes). |
-| **Coach** | A chat with Claude that reads your training, sleep, plan and food through read-only tools. It can propose a change to your plan or meal plan; nothing changes until you accept it. |
+| **Coach** | A chat with Claude that reads your training, sleep, plan and food through read-only tools. It can ask you what it needs to know, draft a whole training plan and change it as you ask, and propose a change to your plan or meal plan; nothing changes until you accept it. |
 
 The interface is built for a phone first and laid out again for a desktop, in Serbian (Latin) and
 English.

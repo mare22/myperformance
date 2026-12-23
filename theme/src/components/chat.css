@@ -1,6 +1,6 @@
 /* ==========================================================================
    CHAT
-   Coach chat: thread (.mp-chat), bubbles (.mp-bubble data-role=user|coach), composer (.mp-composer with attach + send), suggested questions (.mp-suggest), typing indicator, a chart inside an answer (.mp-bubble__chart), memory/notes card, data-missing notice; an answer as it streams (Markdown with .mp-bubble__table / __caret, tool chips .mp-bubble__tools / __used, a plan change .mp-proposal, the composer's model row .mp-composer__meta); Obradi (.mp-obradi): the coach processing one waiting meal or gym sentence where it stands.
+   Coach chat: thread (.mp-chat), bubbles (.mp-bubble data-role=user|coach), composer (.mp-composer with attach + send), suggested questions (.mp-suggest), typing indicator, a chart inside an answer (.mp-bubble__chart), memory/notes card, data-missing notice; an answer as it streams (Markdown with .mp-bubble__table / __caret, tool chips .mp-bubble__tools / __used, a plan change .mp-proposal, the composer's model row .mp-composer__meta); the coach's questions as a form (.mp-question) and the athlete's answers (.mp-answers); a whole plan drafted in the chat (.mp-plandraft) with its weeks as a table (.mp-planweeks); Obradi (.mp-obradi): the coach processing one waiting meal or gym sentence where it stands.
    Only var(--...) tokens and Tailwind utilities - no colour literals.
    Everything goes inside @layer components { }.
 
@@ -26,7 +26,7 @@
   .mp-chat {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 18px;
     min-width: 0;
     padding: 4px 0 12px;
   }
@@ -83,31 +83,29 @@
   .mp-bubble__attach > .mp-icon { flex: none; width: 16px; height: 16px; color: var(--text-3); }
   .mp-bubble__body > .mp-bubble__attach { display: flex; width: fit-content; margin-top: 8px; }
 
-  /* the coach: avatar + content; cool, calm, no sparkles */
-  .mp-bubble[data-role="coach"] { align-self: flex-start; max-width: 100%; }
+  /* the coach: unboxed text over the full column, a small avatar in the name's row; no sparkles */
+  .mp-bubble[data-role="coach"] { align-self: stretch; width: 100%; }
   .mp-bubble__avatar {
-    flex: none;
+    position: absolute;
+    inset: 0 auto auto 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    margin-top: 2px;
+    width: 24px;
+    height: 24px;
     border-radius: var(--radius-full);
     background: var(--coach-soft);
     color: var(--coach);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--coach) 30%, transparent);
   }
-  .mp-bubble__avatar > .mp-icon { width: 18px; height: 18px; vertical-align: 0; }
-  .mp-bubble__content { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
-  .mp-bubble__name { display: flex; align-items: center; gap: 8px; font-size: var(--text-caption); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--coach); }
-  .mp-bubble__name > .mp-bubble__time { font-weight: 500; letter-spacing: 0; text-transform: none; }
-  .mp-bubble[data-role="coach"] .mp-bubble__body {
-    padding: 12px 16px;
-    border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg);
-    background: var(--coach-soft);
-    border: 1px solid color-mix(in oklab, var(--coach) 22%, transparent);
-  }
+  .mp-bubble__avatar > .mp-icon { width: 15px; height: 15px; vertical-align: 0; }
+  .mp-bubble__content { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
+  .mp-bubble__name { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: var(--text-label); font-weight: 600; color: var(--coach); }
+  .mp-bubble__avatar + .mp-bubble__content > .mp-bubble__name { padding-inline-start: 32px; }
+  .mp-bubble__name > .mp-bubble__time { font-weight: 500; }
+  .mp-bubble[data-role="coach"] .mp-bubble__body { line-height: 1.6; }
+  /* prose keeps a readable line; tables, code and cards take the whole column */
+  .mp-bubble[data-role="coach"] .mp-bubble__body > :is(p, ul, ol, h3, h4, h5, blockquote) { max-width: 66ch; }
   /* a chart or a KPI row inside an answer: an inset well */
   .mp-bubble__chart {
     padding: 12px 14px;
@@ -174,7 +172,7 @@
   .mp-bubble__action:hover { color: var(--text-1); background: var(--surface-2); }
   .mp-bubble__action[aria-pressed="true"] { color: var(--coach); }
   @media (pointer: coarse) { .mp-bubble__action { width: 44px; height: 44px; } }
-  .mp-bubble[data-state="error"] .mp-bubble__body { border-color: color-mix(in oklab, var(--worse) 40%, transparent); background: color-mix(in oklab, var(--worse) 10%, transparent); }
+  .mp-bubble[data-state="error"] .mp-bubble__body { padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid color-mix(in oklab, var(--worse) 40%, transparent); background: color-mix(in oklab, var(--worse) 10%, transparent); }
   /* a quoted figure the coach pulled from the data: a tiny KPI inline */
   .mp-bubble__figure { display: inline-flex; align-items: baseline; gap: 4px; padding: 1px 6px; border-radius: var(--radius-xs); background: var(--surface-1); border: 1px solid var(--border-1); font-family: var(--font-display); font-weight: 700; color: var(--tone); white-space: nowrap; }
   .mp-bubble__figure > small { font-family: var(--font-sans); font-size: 0.8em; font-weight: 500; color: var(--text-3); }
@@ -184,17 +182,13 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 44px;
-    padding: 0 16px;
-    border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg);
-    background: var(--coach-soft);
-    border: 1px solid color-mix(in oklab, var(--coach) 22%, transparent);
+    min-height: 28px;
   }
   .mp-typing > i { width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--coach); animation: mp-typing 1.2s ease-in-out infinite; }
   .mp-bubble__content > .mp-typing { align-self: flex-start; max-width: 100%; }
   .mp-typing > i:nth-child(2) { animation-delay: 0.15s; }
   .mp-typing > i:nth-child(3) { animation-delay: 0.3s; }
-  .mp-typing__text { margin-inline-start: 6px; font-size: var(--text-caption); color: var(--text-3); }
+  .mp-typing__text { margin-inline-start: 6px; font-size: var(--text-label); color: var(--text-2); }
   @keyframes mp-typing { 0%, 60%, 100% { opacity: 0.35; translate: 0 0; } 30% { opacity: 1; translate: 0 -3px; } }
 
   /* ---- Suggested questions ------------------------------------------------- */
@@ -243,9 +237,8 @@
     gap: 8px;
     margin-inline: calc(-1 * var(--page-gutter));
     padding: 10px var(--page-gutter) 10px;
-    background: var(--surface-glass);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
+    /* solid: a draft's buttons scroll under it, and their words must not show through its hint */
+    background: var(--surface-1);
     border-top: 1px solid var(--border-1);
   }
   .mp-composer__field {
@@ -301,7 +294,11 @@
   .mp-composer__context > .mp-icon { color: var(--coach); }
   .mp-composer__context > .mp-btn { margin-inline-start: auto; }
   @media (min-width: 1024px) {
-    .mp-composer { bottom: 0; margin-inline: 0; padding-inline: 0; border-top: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    /* solid, with a short fade above: an answer scrolls away under it, never behind its hint */
+    .mp-composer { bottom: 0; margin-inline: 0; padding-inline: 0; border-top: 0; background: var(--surface-0); }
+    .mp-composer::before { content: ""; position: absolute; inset: auto 0 100%; height: 24px; background: var(--gradient-fade-bottom); pointer-events: none; }
+    /* suggestions or a notice stand right above it and are not dimmed */
+    .mp-chat-screen > :not(.mp-chat) + .mp-composer::before { display: none; }
   }
 
   /* no attach button: the field takes the first column */
@@ -380,11 +377,12 @@
   .mp-bubble__body blockquote { padding-left: 12px; border-left: 3px solid color-mix(in oklab, var(--coach) 40%, transparent); color: var(--text-2); }
   .mp-bubble__body hr { margin: 1em 0; border: 0; border-top: 1px solid var(--border-2); }
   /* a table scrolls inside its bubble, never the page */
-  .mp-bubble__table { max-width: 100%; overflow-x: auto; border-radius: var(--radius-sm); background: var(--surface-1); border: 1px solid var(--border-1); }
+  .mp-bubble__table { max-width: 100%; overflow-x: auto; border-block: 1px solid var(--border-1); }
   .mp-bubble__table > table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: var(--text-label); line-height: 1.4; font-variant-numeric: tabular-nums; }
   .mp-bubble__table :is(th, td) { padding: 7px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-1); }
   .mp-bubble__table td { max-width: 24em; }
-  .mp-bubble__table th { background: var(--surface-2); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); white-space: nowrap; }
+  .mp-bubble__table :is(th, td):first-child { padding-inline-start: 0; }
+  .mp-bubble__table th { border-bottom-color: var(--border-2); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); white-space: nowrap; }
   .mp-bubble__table tr:last-child > td { border-bottom: 0; }
   .mp-bubble__table [data-align="right"] { text-align: right; }
   .mp-bubble__table [data-align="center"] { text-align: center; }
@@ -471,6 +469,240 @@
   .mp-proposal__problem { grid-column: 2; font-size: var(--text-caption); color: var(--text-2); }
   .mp-proposal__actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .mp-proposal__result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--text-label); color: var(--text-2); }
+
+  /* ---- The coach asks: a form in the answer, one question at a time -------------
+     <form class="mp-question">
+       <div class="mp-question__steps"><button class="mp-question__step" aria-current="step">Dani</button>...</div>
+       <fieldset class="mp-question__set"><legend class="mp-question__legend">...</legend>
+         <p class="mp-question__hint">Pitanje 1 od 4 · izaberi jedno</p>  .mp-option rows  </fieldset>
+       <div class="mp-question__foot">Preskoči | Dalje</div>
+     </form>
+     Answered, it folds to <p class="mp-question__done">; the choices are the athlete's next message
+     (.mp-answers in their bubble). */
+  .mp-question {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    max-width: 560px;
+    padding: 14px;
+    border: 1px solid color-mix(in oklab, var(--coach) 40%, transparent);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    scroll-margin-top: calc(var(--topbar-h) + 12px);
+    animation: var(--animate-rise);
+  }
+  .mp-question__steps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mp-question__step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--control-h-sm);
+    padding: 0 12px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-1);
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--text-2);
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  }
+  .mp-question__step > .mp-icon { width: 13px; height: 13px; color: var(--coach); vertical-align: 0; }
+  .mp-question__step:hover { border-color: var(--border-2); color: var(--text-1); }
+  .mp-question__step[aria-current] { background: var(--coach-soft); border-color: var(--coach); color: var(--text-1); }
+  .mp-question__step:focus-visible { box-shadow: var(--ring-focus); }
+  @media (pointer: coarse) { .mp-question__step { min-height: var(--control-h); } }
+  .mp-question__set { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .mp-question__legend { padding: 0; font-size: var(--text-lead); font-weight: 600; line-height: 1.35; color: var(--text-1); overflow-wrap: anywhere; }
+  .mp-question__legend:focus { outline: none; }
+  .mp-question__hint { margin: 4px 0; font-size: var(--text-label); color: var(--text-2); }
+  .mp-question .mp-option { min-height: 48px; padding-block: 9px; border-radius: var(--radius-sm); }
+  .mp-question .mp-option__title { font-weight: 500; }
+  .mp-question .mp-option__sub { font-size: var(--text-label); color: var(--text-2); }
+  .mp-question__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mp-question__foot > .mp-btn[data-variant="ghost"] { margin-inline-start: -10px; }
+  .mp-question__done {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-sm);
+    background: var(--surface-1);
+    font-size: var(--text-label);
+    color: var(--text-2);
+  }
+  .mp-question__done > .mp-icon { width: 14px; height: 14px; color: var(--coach); vertical-align: 0; }
+  /* the athlete's answers in their bubble: what was asked in a word, what they chose */
+  .mp-answers { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; margin: 0; white-space: normal; }
+  .mp-answers > dt { font-family: var(--font-sans); letter-spacing: 0; color: var(--text-2); }
+  .mp-answers > dd { margin: 0; color: var(--text-1); overflow-wrap: anywhere; }
+  .mp-answers > dd[data-state="skipped"] { color: var(--text-3); }
+
+  /* ---- A whole plan the coach drafted, printed in its answer ------------------------------------
+     <section class="mp-plandraft" data-state="pending|busy|accepted|rejected|superseded">
+       __head (eyebrow + .mp-status) · __title + __sub · __text · __facts (dl: its figures at a
+       glance) · __season-head + .mp-splitbars (a bar a week in its kind's tone) + __legend
+       · .mp-planweeks · __text ... · __foot (__result, __actions)
+     In the chat __foot stays in sight right above the composer (--composer-h, its height) while the
+     plan is read. Decided against, or replaced by a newer version, it is one line: data-fold. */
+  .mp-plandraft {
+    --_pad: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    padding: var(--_pad);
+    border: 1px solid color-mix(in oklab, var(--coach) 40%, transparent);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    /* more than the gap it leaves: it is scrolled to while it still rises into place */
+    scroll-margin-top: calc(var(--topbar-h) + 24px);
+    animation: var(--animate-rise);
+  }
+  @media (max-width: 767px) { .mp-plandraft { --_pad: 14px; } }
+  .mp-plandraft[data-state="accepted"] { border-color: color-mix(in oklab, var(--status-ok) 40%, transparent); }
+  .mp-plandraft[data-fold] { gap: 2px; padding: 12px 14px; border-color: var(--border-1); }
+  .mp-plandraft__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: -8px; }
+  .mp-plandraft[data-fold] .mp-plandraft__head { margin-bottom: 0; }
+  .mp-plandraft__eyebrow { font-size: var(--text-label); font-weight: 600; color: var(--coach); }
+  .mp-plandraft__title { font-family: var(--font-display); font-size: var(--text-title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; color: var(--text-1); overflow-wrap: anywhere; }
+  .mp-plandraft[data-fold] .mp-plandraft__title { font-family: var(--font-sans); font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
+  .mp-plandraft__sub { margin-top: 4px; font-size: var(--text-label); line-height: 1.45; color: var(--text-2); }
+  .mp-plandraft__text { max-width: 72ch; font-size: var(--text-body); line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+  .mp-plandraft__text > b { font-weight: 600; color: var(--text-1); }
+  .mp-plandraft__text + .mp-plandraft__text { margin-top: -8px; }
+  .mp-plandraft__facts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 12px; margin: 0; }
+  /* the numbers stand on one line also when one of the names takes two */
+  .mp-plandraft__facts > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
+  .mp-plandraft__facts dt { font-size: var(--text-caption); line-height: 1.35; color: var(--text-2); }
+  .mp-plandraft__facts dd { margin: 4px 0 0; font-family: var(--font-display); font-size: var(--text-num-sm); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--text-1); }
+  .mp-plandraft__facts small { display: block; margin-top: 3px; font-family: var(--font-sans); font-size: var(--text-caption); font-weight: 500; color: var(--text-2); }
+  .mp-plandraft__season-head { margin-bottom: 8px; font-size: var(--text-caption); color: var(--text-2); }
+  .mp-plandraft__legend, .mp-planweeks__legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--text-caption); color: var(--text-2); }
+  .mp-plandraft__legend { margin-top: 10px; }
+  :is(.mp-plandraft__legend, .mp-planweeks__legend) > span { display: inline-flex; align-items: center; gap: 6px; }
+  :is(.mp-plandraft__legend, .mp-planweeks__legend) > span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--tone); }
+  .mp-plandraft .mp-splitbars__bar { max-width: 56px; }
+  .mp-plandraft__foot {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 calc(-1 * var(--_pad)) calc(-1 * var(--_pad));
+    padding: 12px var(--_pad);
+    border-top: 1px solid var(--border-1);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--surface-1);
+  }
+  .mp-plandraft__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mp-plandraft__actions > .mp-btn { flex: 1 1 auto; min-width: max-content; }
+  .mp-plandraft__result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 10px 10px 14px; border-radius: var(--radius-md); background: var(--surface-2); font-size: var(--text-label); line-height: 1.45; color: var(--text-1); }
+  .mp-plandraft[data-state="accepted"] .mp-plandraft__result { background: color-mix(in oklab, var(--status-ok) 12%, transparent); }
+  .mp-plandraft__result > span { flex: 1 1 12em; min-width: 0; }
+  /* a pixel under the composer, whose height is rounded: no line of the plan shows between them */
+  .mp-chat-screen .mp-plandraft__foot { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b) + var(--composer-h, 1px) - 1px); z-index: 2; }
+  /* one row on a phone too: the words are enough without their icons */
+  @media (max-width: 767px) {
+    .mp-plandraft__actions > .mp-btn { padding-inline: 10px; }
+    .mp-plandraft__actions > .mp-btn .mp-icon { display: none; }
+  }
+  @media (min-width: 1024px) {
+    .mp-chat-screen .mp-plandraft__foot { bottom: calc(var(--composer-h, 1px) - 1px); }
+    .mp-plandraft__actions > .mp-btn { flex: 0 0 auto; }
+    .mp-plandraft__actions > .mp-btn[data-variant="ghost"] { margin-inline-start: auto; }
+    /* the foot stands on the composer's edge, where its fade would dim it */
+    .mp-chat-screen:has(.mp-plandraft__foot) > .mp-composer::before { display: none; }
+  }
+  /* while the athlete types on a phone there is no room for both */
+  @media (max-width: 1023px) { :root[data-keyboard="open"] .mp-chat-screen .mp-plandraft__foot { position: static; } }
+
+  /* ---- A whole plan as one table: a row a week, its days as columns -----------------------------
+     <div class="mp-planweeks">
+       __top (__legend + the button that opens every week) · __head (the weekdays, stays in sight)
+       <section class="mp-planweek" data-tone="fitness" data-changed>
+         <button class="mp-planweek__row" aria-expanded>
+           __n · __name (__title + __sub, __mark) · .mp-planweeks__days > .mp-planweek__day[data-state="out|rest"] > .mp-planweek__chip[data-tone][data-strong]
+           · __sum · caret </button>
+         <div class="mp-planweek__body"> __purpose, .mp-planweek__session rows: __when, __what + __detail, __dose </div>
+     From 560 px of its own width a week is one line; under that its days go below its name. */
+  .mp-planweeks { container: mp-planweeks / inline-size; min-width: 0; }
+  .mp-planweeks__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+  .mp-planweeks__top > .mp-btn { flex: none; margin-inline: -10px; }
+  .mp-planweeks__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; min-width: 0; }
+  .mp-planweeks__head {
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--safe-t));
+    z-index: 1;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-1);
+    background: var(--surface-1);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-2);
+  }
+  .mp-planweeks__total { display: none; }
+  .mp-planweek { border-bottom: 1px solid var(--border-1); }
+  .mp-planweek:last-child { border-bottom: 0; }
+  .mp-planweek__row {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto 12px;
+    align-items: center;
+    gap: 6px 10px;
+    width: 100%;
+    padding: 10px 0;
+    text-align: left;
+  }
+  .mp-planweek__row > .mp-planweeks__days { grid-area: 2 / 1 / auto / -1; }
+  .mp-planweek__row:focus-visible { border-radius: var(--radius-sm); box-shadow: var(--ring-focus); }
+  .mp-planweek__n { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--tone-soft); font-family: var(--font-display); font-size: var(--text-caption); font-weight: 700; color: var(--tone); }
+  .mp-planweek__name { min-width: 0; }
+  .mp-planweek__title { display: block; font-size: var(--text-label); font-weight: 600; line-height: 1.3; color: var(--text-1); overflow-wrap: anywhere; }
+  .mp-planweek__sub { display: block; margin-top: 1px; font-size: var(--text-caption); line-height: 1.35; color: var(--text-2); }
+  .mp-planweek__mark { display: block; margin-top: 1px; font-size: var(--text-caption); font-weight: 600; line-height: 1.35; color: var(--coach); }
+  .mp-planweek[data-changed] { margin-inline: -8px; padding-inline: 8px; border-radius: var(--radius-sm); background: var(--coach-soft); }
+  .mp-planweek__sum { font-family: var(--font-display); font-size: var(--text-label); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; text-align: right; color: var(--text-1); white-space: nowrap; }
+  .mp-planweek__sum > small { display: block; font-size: var(--text-caption); font-weight: 500; color: var(--text-2); }
+  .mp-planweek__row > .mp-icon { width: 12px; height: 12px; color: var(--text-3); vertical-align: 0; transition: rotate var(--dur-1) var(--ease-out); }
+  .mp-planweek__row[aria-expanded="true"] > .mp-icon { rotate: 90deg; }
+  .mp-planweek__day { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 28px; }
+  .mp-planweek__day[data-state="rest"]::before { content: ""; align-self: center; width: 4px; height: 4px; border-radius: var(--radius-full); background: var(--border-2); }
+  .mp-planweek__chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 3px 1px;
+    border-radius: var(--radius-xs);
+    background: var(--tone-soft-2);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--text-1);
+    overflow-wrap: anywhere;
+  }
+  .mp-planweek__chip[data-strong] { background: var(--tone); color: var(--text-on-color); font-weight: 700; }
+  .mp-planweeks__legend > span:not([data-strong])::before { background: var(--tone-soft-2); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 45%, transparent); }
+  @container mp-planweeks (min-width: 560px) {
+    .mp-planweeks__head > .mp-planweeks__days { margin-inline: 154px 88px; }
+    .mp-planweeks__total { position: absolute; inset: 8px 22px auto auto; display: block; }
+    .mp-planweeks__days { gap: 4px; }
+    .mp-planweek__row { grid-template-columns: 26px 108px minmax(0, 1fr) 56px 12px; padding: 6px 0; }
+    .mp-planweek__row > .mp-planweeks__days { grid-area: auto; }
+    .mp-planweek__row:hover .mp-planweek__title { color: var(--coach); }
+    .mp-planweek__chip { font-size: var(--text-caption); }
+  }
+  .mp-planweek__body { padding: 2px 0 14px 36px; animation: var(--animate-fade); }
+  .mp-planweek__purpose { margin-bottom: 6px; font-size: var(--text-label); line-height: 1.5; color: var(--text-2); }
+  .mp-planweek__session { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; padding: 8px 0 8px 10px; border-inline-start: 2px solid var(--tone); }
+  .mp-planweek__session + .mp-planweek__session { margin-top: 4px; }
+  .mp-planweek__when { font-size: var(--text-label); color: var(--text-2); }
+  .mp-planweek__what { display: block; font-size: var(--text-label); font-weight: 600; line-height: 1.35; color: var(--text-1); overflow-wrap: anywhere; }
+  .mp-planweek__detail { display: block; margin-top: 2px; font-size: var(--text-label); line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
+  .mp-planweek__dose { font-family: var(--font-display); font-size: var(--text-label); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-1); white-space: nowrap; }
+  @container mp-planweeks (max-width: 559.98px) { .mp-planweek__body { padding-inline-start: 0; } }
 
   /* ---- Memory card: what the coach remembers (and the user can edit) --------- */
   .mp-memory { gap: 10px; }

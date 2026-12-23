@@ -51,7 +51,8 @@ return [
 
     // Per kind of run: turns and seconds (mp-agent clamps them to its own limits too).
     'runs' => [
-        'chat' => ['max_turns' => 30, 'timeout_s' => 300],
+        // a whole training plan is one long tool call: minutes of writing with a larger model
+        'chat' => ['max_turns' => 30, 'timeout_s' => 600],
         'obradi_meal' => ['max_turns' => 15, 'timeout_s' => 180],
         'obradi_strength' => ['max_turns' => 15, 'timeout_s' => 180],
         'test' => ['max_turns' => 2, 'timeout_s' => 60],

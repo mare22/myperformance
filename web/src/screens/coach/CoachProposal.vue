@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useAcceptProposalMutation, useRejectProposalMutation, type Proposal } from '../../api/ai'
+import { useAcceptProposalMutation, useRejectProposalMutation, type ChangeProposal } from '../../api/ai'
 import { toApiError } from '../../api/errors'
 import { MpButton, MpProposal } from '../../components/ui'
 import { date } from '../../lib/format'
@@ -14,7 +14,7 @@ import { useCoachWords } from './coach'
  * plan changes before Prihvati; Prihvati applies all of it or nothing, and only while the plan is
  * as the coach saw it (otherwise the server says what moved, drawn on the changed rows).
  */
-const props = defineProps<{ proposal: Proposal }>()
+const props = defineProps<{ proposal: ChangeProposal }>()
 const { t } = useI18n()
 const words = useCoachWords()
 const accept = useAcceptProposalMutation()
@@ -101,7 +101,7 @@ async function onReject(): Promise<void> {
     :notes="p.status === 'pending' ? notes : []"
   >
     <template v-if="p.status === 'pending'" #actions>
-      <MpButton v-if="!stale" variant="secondary" tone="coach" size="sm" icon="bold-check" :loading="accept.isPending.value" :disabled="reject.isPending.value" @click="onAccept">{{ t('coach.proposal.accept') }}</MpButton>
+      <MpButton v-if="!stale" variant="soft" tone="coach" size="sm" icon="bold-check" :loading="accept.isPending.value" :disabled="reject.isPending.value" @click="onAccept">{{ t('coach.proposal.accept') }}</MpButton>
       <MpButton variant="ghost" size="sm" :loading="reject.isPending.value" :disabled="accept.isPending.value" @click="onReject">{{ t('coach.proposal.reject') }}</MpButton>
     </template>
     <template v-if="result || failure" #result>{{ failure ?? result }}</template>

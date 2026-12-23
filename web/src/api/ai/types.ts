@@ -174,7 +174,31 @@ export interface ToolBlock {
   error: string | null
 }
 
-export type MessageBlock = TextBlock | ToolBlock
+/** The coach's questions as a form (ask_athlete); open while its answer is the thread's last message. */
+export interface CoachQuestion {
+  id: string
+  /** one or two words, the step's name */
+  header: string
+  question: string
+  /** several options can hold at once */
+  multi: boolean
+  options: { label: string; description: string | null }[]
+}
+export interface QuestionsBlock {
+  type: 'questions'
+  items: CoachQuestion[]
+}
+
+/** The athlete's answers to that form, on their next message (its `text` says the same in words). */
+export interface AnswersBlock {
+  type: 'answers'
+  /** the coach's message that asked */
+  message_id: number
+  /** no labels and no other: the question was skipped */
+  items: { id: string; header: string; question: string; labels: string[]; other: string | null }[]
+}
+
+export type MessageBlock = TextBlock | ToolBlock | QuestionsBlock | AnswersBlock
 
 export type ChatRole = 'user' | 'assistant'
 export type ChatMessageStatus = 'streaming' | 'complete' | 'error' | 'cancelled'
@@ -237,8 +261,16 @@ export interface NewThreadBody {
   client_id?: string
 }
 
+/** What the athlete picked in the coach's form: options by their place in the question's list. */
+export interface QuestionAnswers {
+  message_id: number
+  items: { id: string; picked: number[]; other: string | null }[]
+}
+
+/** Words, or the answers to the form the coach's last message asked with (409 `questions_closed` once the conversation went on). */
 export interface SendBody {
-  text: string
+  text?: string
+  answers?: QuestionAnswers
   client_id?: string
 }
 
@@ -365,9 +397,84 @@ interface ProposalBase {
   decision_note: string | null
 }
 
-export type Proposal =
+/** One session of a plan draft. Its day and place in that day are its key. */
+export interface DraftSession {
+  key: string
+  date: string
+  sport_type: string
+  /** as the plan file writes it (8km, 6-8km, <=8km, 90min, 1.5h) */
+  dose: string | null
+  distance_min_m: number | null
+  distance_max_m: number | null
+  duration_min_s: number | null
+  duration_max_s: number | null
+  is_ceiling: boolean
+  /** null = not costed (a dash), never 0 */
+  load_planned: number | null
+  is_key: boolean
+  /** HH:MM */
+  start_time: string | null
+  /** what to do; `name` is its first sentence, `detail` the rest */
+  text: string
+  name: string
+  detail: string | null
+}
+
+export interface DraftWeek {
+  /** from 1 */
+  index: number
+  start_date: string
+  end_date: string
+  kind: string | null
+  load_target_min: number | null
+  load_target_max: number | null
+  title: string | null
+  purpose: string | null
+  /** the first day of its calendar week, which the plan's own first day may come after */
+  first_day: string
+  /** what its sessions add up to (the top of a range), the goal race left out; null when none gives one */
+  distance_m: number | null
+  duration_s: number | null
+  /** not as it was in the version before */
+  changed: boolean
+  /** a day with no session is a rest day */
+  sessions: DraftSession[]
+}
+
+/** A whole training plan the coach drafted: no plan exists until Prihvati. */
+export interface PlanDraftPayload {
+  version: number
+  /** 1, then one more for each version the coach made of it */
+  draft_version: number
+  why: string
+  gives_up: string
+  draft: {
+    title: string
+    start_date: string
+    end_date: string
+    race: { id: number; slug: string; name: string; date: string } | null
+    weeks: DraftWeek[]
+  }
+}
+
+/** Pending drafts: what accepting would do to the plans on file (as PlanImport says it). */
+export interface PlanDraftCheck {
+  refused: string | null
+  replaces: { title: string; same_text: boolean; hand_edited: number } | null
+  overlaps: { id: number; title: string; start_date: string; end_date: string }[]
+  shown: { this: boolean; title: string } | null
+}
+
+export type ChangeProposal =
   | (ProposalBase & { kind: 'training_plan'; payload: TrainingPlanProposalPayload })
   | (ProposalBase & { kind: 'meal_plan'; payload: MealPlanProposalPayload })
+export type PlanDraftProposal = ProposalBase & { kind: 'training_plan'; payload: PlanDraftPayload; plan_check: PlanDraftCheck | null }
+export type Proposal = ChangeProposal | PlanDraftProposal
+
+/** Whether a proposal is a whole plan (a draft) rather than changes to a plan on file. */
+export function isPlanDraft(p: Proposal): p is PlanDraftProposal {
+  return 'draft' in p.payload
+}
 
 export interface ProposalsPayload {
   proposals: Proposal[]
@@ -375,6 +482,6 @@ export interface ProposalsPayload {
 
 export interface AcceptResult {
   proposal: Proposal
-  /** what was applied, by operation (moved, changed, added, removed, skipped) */
+  /** what was applied, by operation (moved, changed, added, removed, skipped; weeks and sessions for a draft) */
   applied: Record<string, number>
 }

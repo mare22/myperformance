@@ -18,7 +18,8 @@ use RuntimeException;
 final class AiError extends RuntimeException
 {
     private const RULE_CODES = [
-        'required' => 'required', 'required_without' => 'required', 'string' => 'text', 'integer' => 'integer',
+        'required' => 'required', 'required_without' => 'required', 'required_with' => 'required',
+        'string' => 'text', 'integer' => 'integer',
         'numeric' => 'number', 'boolean' => 'boolean', 'array' => 'list', 'in' => 'invalid', 'min' => 'too_small',
         'max' => 'too_big', 'gte' => 'too_small', 'lte' => 'too_big', 'date_format' => 'date', 'regex' => 'invalid',
         'uuid' => 'uuid', 'prohibited' => 'not_allowed', 'list' => 'list', 'distinct' => 'duplicate',
