@@ -391,23 +391,44 @@
     },
     "goal": {
       "title": "Nutrition goal",
-      "validFrom": "valid from {date}",
-      "none": "No goal is set yet: until you save one, the diary works with the estimate and without macros.",
-      "base": {
-        "label": "Base",
-        "own": "My number",
-        "estimate": "Estimate it",
-        "field": "Base for a day without training",
-        "ownHint": "The estimate from your profile would be {kcal} kcal ({low}–{high}).",
-        "ownHintNone": "An estimate from your profile is not possible: {list} missing.",
-        "estimateText": "Estimate for a day without training: {kcal} kcal ({low}–{high}).",
-        "estimateHow": "Mifflin-St Jeor × {factor}, from: {list}.",
-        "estimateMissing": "An estimate is not possible yet: {list} missing. Enter it under Basics, or enter your own number.",
-        "missing": {
-          "weight_kg": "weight",
-          "height_cm": "height",
-          "birth_date": "date of birth"
-        },
+      "want": {
+        "label": "What the goal is",
+        "lose": "Lose weight",
+        "keep": "Keep my weight",
+        "gain": "Gain weight",
+        "own": "My own calories"
+      },
+      "pace": {
+        "label": "Pace",
+        "easy": "Easy",
+        "moderate": "Moderate",
+        "fast": "Faster"
+      },
+      "own": {
+        "label": "Calories a day",
+        "placeholder": "e.g. {n}"
+      },
+      "result": {
+        "label": "You eat a day",
+        "keep": "As much as you spend",
+        "lose": "You spend {spend} − {kcal} · about {kg} kg a week",
+        "gain": "You spend {spend} + {kcal} · about {kg} kg a week",
+        "less": "{kcal} less than you spend",
+        "more": "{kcal} more than you spend"
+      },
+      "underResting": "Below what you spend at rest (about {kcal} kcal).",
+      "missing": {
+        "text": "Missing for the estimate: {list}.",
+        "weight_kg": "weight",
+        "height_cm": "height",
+        "birth_date": "date of birth"
+      },
+      "info": {
+        "result": "What you spend is an estimate from height, weight, age and sex, for a day without training.",
+        "resultOwn": "What you spend is your number from \"What I spend\", for a day without training.",
+        "how": "The estimate",
+        "range": "{kcal} kcal ({low}–{high})",
+        "formula": "Mifflin-St Jeor × {factor}, from: {list}.",
         "basis": {
           "weight": "{kg} kg",
           "height": "{cm} cm",
@@ -416,44 +437,66 @@
           "sexF": "female",
           "sexX": "other"
         },
+        "credit": {
+          "same_day": "On a training day the training calories are added.",
+          "trailing_7": "Training calories are added as the mean of the last 7 days.",
+          "none": "Training calories are not added."
+        },
+        "week": "The kilograms a week are a rough figure.",
+        "medical": "This is not medical advice.",
         "caveats": {
           "sex_unknown_computed_as_male": "No sex is entered, so the formula computes as for a man.",
           "sex_other_computed_as_female": "The formula has only a male and a female constant; for \"Other\" it uses the female one."
-        }
+        },
+        "macros": "Grams per kg use the weight in your profile, and carbohydrate is the rest of the goal. Without a goal only what was eaten is shown.",
+        "training": "Training calories are added to the same day's goal, spread evenly over seven days, or not added.",
+        "base": "Without training. The estimate is from height, weight, age and sex. Enter your own number if it was measured: it is not the number you eat.",
+        "until": "A reminder for you. The goal does not change by itself after that day."
       },
-      "adjust": {
-        "label": "Adjustment",
-        "deficit": "Deficit",
-        "none": "None",
-        "surplus": "Surplus",
-        "amount": "How much a day",
-        "until": "Planned until",
-        "untilHint": "The day you plan to keep the adjustment until."
-      },
+      "more": "More options",
+      "about": "Explanation: {what}",
       "macros": {
         "label": "Macros",
-        "perKg": "Grams per kg",
-        "percent": "Shares",
         "none": "No goal",
+        "g_per_kg": "Grams per kg",
+        "percent": "Percent",
         "protein": "Protein",
         "fat": "Fat",
         "carbs": "Carbohydrate",
-        "perKgHint": "Carbohydrate is the rest of the goal's energy.",
-        "sum": "Sum: {n}%",
-        "sumError": "The shares must add up to 100%; now it is {n}%.",
-        "noneText": "Without a macro goal only what was eaten is shown."
+        "grams": "{n} g",
+        "sumError": "The sum is {n}%, it must be 100%.",
+        "over": "Protein and fat are over the daily goal.",
+        "value": {
+          "none": "no goal",
+          "g_per_kg": "grams per kg",
+          "percent": "percent"
+        }
       },
       "credit": {
-        "label": "Training calories",
-        "same_day": "Added on the same day",
-        "trailing_7": "Mean of the last 7 days",
-        "none": "Not added"
+        "label": "Food on a training day",
+        "same_day": "I eat more that day",
+        "trailing_7": "Spread it over the week",
+        "none": "Same goal every day",
+        "value": {
+          "same_day": "I eat more",
+          "trailing_7": "over the week",
+          "none": "same goal"
+        }
       },
-      "day": "Today: {kcal} kcal",
-      "dayMacros": "P {p} g · C {c} g · F {f} g",
-      "history": "The change holds from today; earlier days keep the goal they had.",
+      "base": {
+        "label": "What I spend",
+        "estimate": "The app's estimate",
+        "own": "My own number",
+        "kcal": "{n} kcal",
+        "field": "I spend a day"
+      },
+      "until": {
+        "label": "Until when",
+        "none": "not set",
+        "field": "Date"
+      },
       "saved": "The goal was saved.",
-      "stale": "The goal was changed on another device in the meantime, and those values are loaded now. Review them and save again.",
+      "stale": "The goal was changed on another device in the meantime. Your changes are still in the fields: review them and save again.",
       "error": {
         "title": "The goal did not load",
         "text": "Check your connection and try again."
