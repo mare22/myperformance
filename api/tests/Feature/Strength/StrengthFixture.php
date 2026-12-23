@@ -70,6 +70,17 @@ final class StrengthFixture
         ]);
     }
 
+    /**
+     * A payload as a reader receives it: through JSON, so a whole kilogram is an integer.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public static function wire(array $payload): array
+    {
+        return json_decode((string) json_encode($payload), true, flags: JSON_THROW_ON_ERROR);
+    }
+
     /** A uuid for client_id. */
     public static function uuid(): string
     {

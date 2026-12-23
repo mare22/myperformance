@@ -13,18 +13,19 @@ use App\Models\StrengthMax;
 use App\Models\StrengthSet;
 
 /**
- * The max card of a movement, read standing in the gym:
- * the board says "3 x 12 at 55-60 % of max" and the card answers in one tap. Nothing on it is a
- * model.
+ * The max card of a movement: what answers a gym board's "3 x 12 at 55-60 % of max". Nothing on
+ * it is a model.
  *
- * - **The heaviest weight wins, not the rep count.** The one-rep max is the heaviest single on
- *   file: a max with reps 1 (`strength_maxes`; tested, or a logged single) or a logged working set
- *   of one repetition. At the same weight a test wins over a logged single, then the newer date.
- * - **No single, no one-rep max.** The card then leads with the heaviest set and its reps
- *   ("5 x 70 kg"), labelled as not a one-rep max, and has no percentage table: a table off a
- *   five-rep set would be an estimated 1RM, which is refused everywhere.
- * - The heaviest set ever rides beside the max when it is a different set; when it is heavier
- *   than the single the card says so (the max is at least that, the percentages run low).
+ * - **The heaviest weight wins, not the rep count.** The one-rep max (`one_rm`) is the heaviest
+ *   single on file: a max with reps 1 (`strength_maxes`; tested, or a logged single) or a logged
+ *   working set of one repetition. At the same weight a test wins over a logged single, then the
+ *   newer date.
+ * - **No single, no one-rep max.** `one_rm` is then null, the card carries only the heaviest set
+ *   and its reps ("5 x 70 kg") with the caveat `no_single`, and `percentages` is empty: a table
+ *   off a five-rep set would be an estimated 1RM, which is refused everywhere.
+ * - `heaviest` is the heaviest set ever; `heaviest_differs` when it is not the single, and the
+ *   caveat `heavier_set` when it is heavier than the single (the max is at least that, the
+ *   percentages run low).
  * - Percentages of the one-rep max, 40-100 % in 5 % steps, rounded to the nearest 2,5 kg (exact
  *   kilograms beside), plates per side of a 20 kg bar on a barbell lift.
  * - `heavy`: the last set at 80 % of the max or more, and the heaviest since when that was more

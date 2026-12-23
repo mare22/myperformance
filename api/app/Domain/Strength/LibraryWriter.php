@@ -13,10 +13,10 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The writes beside the sessions: tested maxes (the one number a percentage table is read from)
+ * The writes beside the sessions: a tested max (the one number a percentage table is read from)
  * and the exercise book (the user's own movements and their aliases). Same contract as
- * SessionWriter: an idempotent create by `client_id`, field-by-field edits, 409 `stale` on an
- * older `version`, 422 with codes.
+ * SessionWriter: an idempotent create by `client_id`, field-by-field edits of a book entry, 409
+ * `stale` on an older `version`, 422 with codes.
  *
  * - A max is a tested max (`tested: true`, source athlete) of one movement on one day: weight_kg
  *   above 0, reps 1 by default (only a single is a one-rep max; a tested 3RM is kept and shown as
@@ -89,62 +89,6 @@ final class LibraryWriter
         }
 
         return [$max->refresh(), true];
-    }
-
-    /** @param  array<string, mixed>  $input */
-    public function updateMax(StrengthMax $max, array $input): StrengthMax
-    {
-        $in = StrengthError::validate($input, [
-            'version' => ['nullable', 'integer'],
-            'local_date' => ['sometimes', 'required', 'date_format:Y-m-d'],
-            'weight_kg' => ['sometimes', 'required', 'numeric', 'gt:0', 'max:'.Rules::WEIGHT_KG_MAX],
-            'reps' => ['sometimes', 'required', 'integer', 'min:1', 'max:20'],
-            'body_mass_kg' => ['nullable', 'numeric', 'gt:0', 'max:'.Rules::BODY_MASS_MAX],
-            'note' => ['nullable', 'string', 'max:'.Rules::NOTE_MAX],
-        ]);
-
-        return DB::transaction(function () use ($max, $in): StrengthMax {
-            $max = StrengthMax::query()->whereKey($max->getKey())->lockForUpdate()->firstOrFail();
-            $this->fresh($max, $in, fn (StrengthMax $m) => self::maxShape($m));
-            if (array_key_exists('local_date', $in)) {
-                $this->notFuture($in['local_date']);
-                $max->local_date = $in['local_date'];
-            }
-            foreach (['weight_kg', 'reps', 'body_mass_kg'] as $field) {
-                if (array_key_exists($field, $in)) {
-                    $max->{$field} = $in[$field];
-                }
-            }
-            if (array_key_exists('note', $in)) {
-                $max->note = self::text($in['note']);
-            }
-            $this->bump($max);
-
-            return $max->refresh();
-        });
-    }
-
-    public function deleteMax(StrengthMax $max): void
-    {
-        $max->delete();
-    }
-
-    /** @return array<string, mixed> */
-    public static function maxShape(StrengthMax $m): array
-    {
-        return [
-            'id' => (int) $m->getKey(),
-            'client_id' => $m->client_id,
-            'version' => (int) ($m->version ?? 1),
-            'user_exercise_id' => (int) $m->user_exercise_id,
-            'local_date' => $m->local_date?->format('Y-m-d'),
-            'weight_kg' => $m->weight_kg,
-            'reps' => $m->reps,
-            'tested' => (bool) $m->tested,
-            'body_mass_kg' => $m->body_mass_kg,
-            'source' => $m->source?->value,
-            'note' => $m->note,
-        ];
     }
 
     /* ---- the exercise book ---------------------------------------------------------------- */

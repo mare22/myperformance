@@ -13,10 +13,10 @@ use App\Models\Activity;
 use App\Models\StrengthSession;
 
 /**
- * GET /strength/weeks?weeks=52&end=YYYY-MM-DD: Statistika -> Snaga's weeks:
- * sessions per week, sets, reps and tonnage (with tonnage_partial, never a
- * headline), and working sets per muscle per week, fractional (primary 1.0, secondary 0.5,
- * warm-ups never), over 1-104 weeks (default 52) that honour the user's week start.
+ * The gym week by week as the coach reads it (StrengthTool, view weeks; `weeks` and `end` =
+ * YYYY-MM-DD in the query): sessions per week, sets, reps and tonnage (with tonnage_partial,
+ * never a headline), and working sets per muscle per week, fractional (primary 1.0, secondary
+ * 0.5, warm-ups never), over 1-104 weeks (default 52) that honour the user's week start.
  *
  * Missing is not zero: a week with no gym record is `no_record` with null figures; a week whose
  * sessions nobody has written the sets for reports its sessions and null sets; a muscle cell is a

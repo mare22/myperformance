@@ -13,10 +13,10 @@ use App\Models\StrengthSession;
 use App\Models\StrengthSet;
 
 /**
- * GET /strength/maxes: the max cards (MaxCards) of the main lifts the user has a weighed set or a
- * max for, in card order, then of every other movement with a max on file (by name); plus the
- * picker list of every movement trained, tested or in the book (most recently trained first) and
- * the fixed numbers the cards use.
+ * The maxes as the coach reads them (StrengthTool, view maxes): the max cards (MaxCards) of the
+ * main lifts the user has a weighed set or a max for, in card order, then of every other movement
+ * with a max on file (by name); plus every movement trained, tested or in the book (most recently
+ * trained first) and the fixed numbers the cards use.
  */
 final class MaxesPayload
 {

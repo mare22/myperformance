@@ -8,6 +8,7 @@ use App\Domain\Nutrition\Payloads\MealPlanPayload;
 use App\Domain\Nutrition\Payloads\StatsPayload;
 use App\Domain\Plans\Payloads\PlanPayload;
 use App\Domain\Plans\Payloads\SeasonPayload;
+use App\Domain\Strength\Payloads\ExerciseHistoryPayload;
 use App\Domain\Strength\Payloads\ExerciseSearchPayload;
 use App\Domain\Strength\Payloads\MaxesPayload;
 use App\Domain\Strength\Payloads\SessionListPayload;
@@ -40,6 +41,7 @@ use App\Models\SessionRpe;
 use App\Models\StrengthSession;
 use App\Models\TrainingPlan;
 use App\Models\User;
+use App\Models\UserExercise;
 use App\Models\WellnessCheckin;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoNutrition;
@@ -246,11 +248,13 @@ it('answers pantry_search with the search payload, the exact match and the line 
         ->and(McpFixture::read($this->token, 'pantry_search', ['q' => 'hleb', 'line' => '2 kriške sintetički hleb'])['line']['reason'])->toBe('no_unit');
 });
 
-it('answers strength views exactly as the gym screens', function () {
+it('answers strength views with the strength payloads themselves', function () {
     $session = StrengthSession::query()->forUser($this->user)->where('activity_id', $this->gym->id)->firstOrFail();
+    $entry = UserExercise::query()->forUser($this->user)->where('key', 'Back_Squat')->firstOrFail();
     expect(McpFixture::read($this->token, 'strength', ['view' => 'sessions']))->toBe(screen(fn ($ctx) => SessionListPayload::build($ctx, [])))
         ->and(McpFixture::read($this->token, 'strength', ['view' => 'session', 'id' => $session->id]))->toBe(screen(fn ($ctx) => SessionPayload::build($ctx, $session)))
         ->and(McpFixture::read($this->token, 'strength', ['view' => 'maxes']))->toBe(screen(fn ($ctx) => MaxesPayload::build($ctx)))
+        ->and(McpFixture::read($this->token, 'strength', ['view' => 'exercise', 'id' => $entry->id, 'limit' => 5]))->toBe(screen(fn ($ctx) => ExerciseHistoryPayload::build($ctx, $entry, ['limit' => '5'])))
         ->and(McpFixture::read($this->token, 'strength', ['view' => 'weeks', 'weeks' => 8]))->toBe(screen(fn ($ctx) => WeeksPayload::build($ctx, ['weeks' => '8'])))
         ->and(McpFixture::read($this->token, 'strength', ['view' => 'resolve', 'name' => 'čučanj']))->toBe(screen(fn ($ctx) => ExerciseSearchPayload::resolve($ctx, ['name' => 'čučanj'])))
         ->and(McpFixture::read($this->token, 'strength', ['view' => 'search', 'q' => 'squat']))->toBe(screen(fn ($ctx) => ExerciseSearchPayload::search($ctx, ['q' => 'squat'])));
