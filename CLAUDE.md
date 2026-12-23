@@ -17,7 +17,8 @@ documentation: explain code in a comment next to it, never in a new `.md` file.
 Everything goes through `./mp` (`./mp help`); PHP and Composer exist only in containers.
 
 - `./mp setup` installs or updates the stack (and restarts Horizon); `./mp up`, `down`, `build`,
-  `ps`, `logs`; `./mp backup [FILE]`, `./mp restore FILE`.
+  `ps`, `logs`; `./mp backup [FILE]`, `./mp restore FILE`; `./mp strava` writes the Strava
+  application's id and secret into `secrets/strava.env` (asked for, or two lines of stdin).
 - `./mp artisan …`, `./mp composer …`, `./mp psql`, `./mp sh [service]`, `./mp compose …`.
 - `./mp test [--filter=Name]`: Pest in the app container against the `mp_test` database.
 - Web: `./mp web-check` (typecheck). The lints and unit suites are npm scripts in `web/`: with

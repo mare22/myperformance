@@ -33,7 +33,7 @@ class StravaSyncCommand extends Command
     public function handle(StravaSync $sync): int
     {
         if (! StravaConfig::configured()) {
-            $this->line('Strava is not configured (secrets/strava.env): nothing to sync.');
+            $this->line('Strava is not configured (./mp strava sets it up): nothing to sync.');
 
             return self::SUCCESS;
         }

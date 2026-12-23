@@ -4984,7 +4984,7 @@
     },
     "notConfigured": {
       "title": "Strava is not set up yet",
-      "text": "The server has no Strava application credentials yet. Once you add them on the server, you connect your account here."
+      "text": "On the machine this app runs on, run ./mp strava: it says where to create your Strava API application and asks for its Client ID and Client Secret. Then you connect your account here."
     },
     "connect": {
       "title": "Connect your Strava account",

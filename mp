@@ -36,6 +36,11 @@
 #   ./mp nginx-reload       apply an edit of docker/nginx: render the template, nginx -t, reload
 #   ./mp web-build          web/'s packages if needed, typecheck, lint and vite build into
 #                           web/dist (that is a deploy: nginx serves it)
+#   ./mp strava             Strava as the source of your activities: says where to create your
+#                           Strava API application, asks for its Client ID and Client Secret,
+#                           writes them to secrets/strava.env and restarts what reads it. Run
+#                           again, it replaces them. Without a terminal it reads the two from two
+#                           lines of standard input (printf '%s\n%s\n' ID SECRET | ./mp strava)
 #   ./mp basemap --bbox W,S,E,N [--maxzoom 15] [--build YYYYMMDD]
 #                           the map under activities: cut that box (degrees) out of a Protomaps
 #                           daily build of OpenStreetMap into api/storage/app/basemap/
@@ -589,8 +594,9 @@ ensure_env() {
     chmod 644 secrets/ai-agent-smoke-hmac.key
   fi
   # The Strava API application's credentials: whoever runs the stack creates the application at
-  # strava.com and fills this in. Empty means "not configured". Mounted at /run/secrets/mp_strava
-  # in the PHP containers, which run as this file's owner.
+  # strava.com and gives its id and secret to ./mp strava, which writes them here. Empty means
+  # "not configured". Mounted at /run/secrets/mp_strava in the PHP containers, which run as this
+  # file's owner.
   if [ ! -f secrets/strava.env ]; then
     echo "secrets/strava.env missing: creating it empty (Strava stays not configured)" >&2
     (umask 077; printf '# STRAVA_CLIENT_ID=\n# STRAVA_CLIENT_SECRET=\n# STRAVA_VERIFY_TOKEN=\n# STRAVA_WEBHOOK_SUBSCRIPTION_ID=\n' > secrets/strava.env)
@@ -1025,7 +1031,9 @@ RESTORE_TMP=""          # restore's work folder
 # Held by a restore for itself alone and by a backup with other backups, each for its whole run;
 # setup looks at it. Half-way through a restore the database, the keys and the files are not one
 # install's: a backup would archive the mix, a setup would start the app on it, and a second
-# restore would take away the fence the first one's answer depends on (restore_fence).
+# restore would take away the fence the first one's answer depends on (restore_fence). ./mp
+# strava holds it as a backup does, while it replaces secrets/strava.env and restarts what reads
+# the file: a restore swaps secrets/ and has the app stopped.
 RESTORE_ALONE="$ROOT/.cache/restore.lock"
 
 backup_cleanup() {
@@ -1620,7 +1628,7 @@ restore() {
   command -v tar > /dev/null 2>&1 || die "restore: there is no tar on this machine"
   trap restore_cleanup EXIT
   lock_now "$RESTORE_ALONE" x \
-    || die "restore: nothing was touched. Another ./mp restore or a ./mp backup is running in this folder (it holds .cache/restore.lock): let it finish, then run this again."
+    || die "restore: nothing was touched. Another ./mp restore, a ./mp backup or a ./mp strava is running in this folder (it holds .cache/restore.lock): let it finish, then run this again."
   archive_check "$file"
 
   # the notes, the settings and the keys, where only this user reads them
@@ -1889,6 +1897,211 @@ EOF
   fi
 }
 
+# --- Strava -------------------------------------------------------------------------------------
+# The app reaches Strava as an API application that whoever runs it creates at strava.com. The
+# application's Client ID and Client Secret are two lines of secrets/strava.env, which compose
+# mounts into the PHP containers (the secret mp_strava) and App\Domain\Strava\StravaConfig reads.
+# ./mp strava asks for the two and writes them, and so does setup when Strava is chosen there:
+# nobody edits the file by hand. The secret is read without being shown and handled in the shell
+# itself: it is never printed, never an argument of a command, and never in a command's
+# environment (a local variable is exported when the caller's environment has one of its name,
+# so the ones that hold it are taken out with export -n).
+STRAVA_ENV="$ROOT/secrets/strava.env"
+STRAVA_TMP="" # the file while it is written
+STRAVA_SET=0  # 1 once strava_credentials has put a Client ID and a Client Secret in place
+
+# The variable named <1> without the white space around its value (a pasted one's, a carriage
+# return).
+trim_var() {
+  local text="${!1}"
+  text="${text#"${text%%[![:space:]]*}"}"
+  text="${text%"${text##*[![:space:]]}"}"
+  printf -v "$1" '%s' "$text"
+}
+
+# 0 when secrets/strava.env gives both the Client ID and the Client Secret a value, read as the
+# app reads it: KEY=value lines, a key's last line counts, and an empty value is none.
+strava_configured() {
+  local line key value id="" secret=""
+  if [ ! -f "$STRAVA_ENV" ] || [ ! -r "$STRAVA_ENV" ]; then return 1; fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in *=*) ;; *) continue ;; esac
+    key="${line%%=*}"
+    value="${line#*=}"
+    trim_var key
+    trim_var value
+    case "$value" in '""' | "''") value="" ;; esac
+    case "$key" in
+      STRAVA_CLIENT_ID) id="$value" ;;
+      STRAVA_CLIENT_SECRET) secret="$value" ;;
+    esac
+  done < "$STRAVA_ENV"
+  [ -n "$id" ] && [ -n "$secret" ]
+}
+
+# secrets/strava.env with <client id> and <client secret> in it. Each takes the place of the
+# first line that sets its key or would without the "#" in front (the lines ./mp made the file
+# with), or is added at the end; a later line that sets the key again goes, because the app reads
+# the last one. Every other line stays as it is. Written beside the file, for this user alone,
+# and moved into place: the app never reads half of it.
+strava_write() {
+  local id="$1" secret="$2" line key value commented written=""
+  export -n id secret line value
+  STRAVA_TMP="$(mktemp "$ROOT/secrets/.strava.env.XXXXXX")" \
+    || die "strava: nothing was changed. No file can be made in secrets/: run this as the user that owns this folder."
+  {
+    if [ -f "$STRAVA_ENV" ]; then
+      while IFS= read -r line || [ -n "$line" ]; do
+        key=""
+        commented=0
+        case "$line" in *=*) key="${line%%=*}" ;; esac
+        trim_var key
+        case "$key" in
+          '#'*)
+            commented=1
+            key="${key#\#}"
+            trim_var key
+            ;;
+        esac
+        case "$key" in
+          STRAVA_CLIENT_ID) value="$id" ;;
+          STRAVA_CLIENT_SECRET) value="$secret" ;;
+          *)
+            printf '%s\n' "$line"
+            continue
+            ;;
+        esac
+        case " $written " in
+          *" $key "*) [ "$commented" = 0 ] || printf '%s\n' "$line" ;;
+          *)
+            printf '%s=%s\n' "$key" "$value"
+            written="$written $key"
+            ;;
+        esac
+      done < "$STRAVA_ENV"
+    fi
+    case " $written " in *" STRAVA_CLIENT_ID "*) ;; *) printf 'STRAVA_CLIENT_ID=%s\n' "$id" ;; esac
+    case " $written " in *" STRAVA_CLIENT_SECRET "*) ;; *) printf 'STRAVA_CLIENT_SECRET=%s\n' "$secret" ;; esac
+  } > "$STRAVA_TMP"
+  chmod 600 "$STRAVA_TMP"
+  # as root (a setup told --uid): for the user the PHP containers run as, who reads it through
+  # the mount
+  if [ "$(id -u)" = 0 ]; then chown "$MP_UID:$MP_GID" "$STRAVA_TMP"; fi
+  mv -f "$STRAVA_TMP" "$STRAVA_ENV"
+  STRAVA_TMP=""
+}
+
+strava_cleanup() {
+  [ -z "$STRAVA_TMP" ] || rm -f "$STRAVA_TMP"
+  lock_release
+}
+
+# Of the services that mount the file (compose.yaml: app, queue, scheduler), the ones that are
+# running, space separated; 1 when docker does not say.
+strava_readers() {
+  local all service found=""
+  all="$("${DOCKER[@]}" ps --filter "label=com.docker.compose.project=$MP_NAME" --filter label=com.docker.compose.oneoff=False \
+    --filter status=running --format '{{.Label "com.docker.compose.service"}}')" || return 1
+  for service in app queue scheduler; do
+    case $'\n'"$all"$'\n' in *$'\n'"$service"$'\n'*) found="$found $service" ;; esac
+  done
+  echo "${found# }"
+}
+
+# Asks for the application's Client ID and Client Secret, writes them, and restarts what reads
+# them. On a terminal it says first where the application is made, and Enter instead of either
+# answer leaves everything as it is (STRAVA_SET stays 0). Without a terminal the two are the
+# first two lines of standard input. The Client ID is a number: what else was given for it is
+# never repeated, because it may be the secret, given first. Always called as a plain command:
+# after `if`, `&&` or `||` bash would not stop at a step in it that fails.
+strava_credentials() {
+  local id="" secret="" was=0 enter="to leave this for later" readers
+  export -n id secret
+  STRAVA_SET=0
+  if [ -e "$STRAVA_ENV" ] && { [ ! -f "$STRAVA_ENV" ] || [ ! -r "$STRAVA_ENV" ]; }; then
+    die "strava: secrets/strava.env is not a file this user can read: run this as the user that owns this folder"
+  fi
+  (umask 077; mkdir -p "$ROOT/secrets")
+  if strava_configured; then was=1; fi
+  if [ -t 0 ]; then
+    cat << EOF
+Create an API application at https://www.strava.com/settings/api, and give it this as its
+Authorization Callback Domain: $URL_NAME
+Its page then shows the Client ID and the Client Secret that are asked for here.
+EOF
+    if [ "$was" = 1 ]; then
+      echo "secrets/strava.env has a Client ID and a Client Secret already: what you give here replaces them."
+      enter="to keep those"
+    fi
+    while :; do
+      printf 'Client ID (or just Enter, %s): ' "$enter" >&2
+      IFS= read -r id || true
+      trim_var id
+      if [ -z "$id" ] || matches "$id" '^[0-9]+$'; then break; fi
+      echo "The Client ID is a number, the one on the application's page; again." >&2
+    done
+    if [ -n "$id" ]; then
+      printf 'Client Secret (it is not shown): ' >&2
+      IFS= read -r -s secret || true
+      echo >&2
+      trim_var secret
+    fi
+    if [ -z "$id" ] || [ -z "$secret" ]; then
+      echo "Nothing was changed. ./mp strava asks again whenever you want."
+      return 0
+    fi
+  else
+    IFS= read -r id || true
+    IFS= read -r secret || true
+    trim_var id
+    trim_var secret
+    if ! matches "$id" '^[0-9]+$' || [ -z "$secret" ]; then
+      die "strava: nothing was changed. Without a terminal, standard input gives the application's Client ID (a number) on its first line and its Client Secret on the second: printf '%s\n%s\n' ID SECRET | ./mp strava"
+    fi
+  fi
+
+  # not beside a restore, which swaps secrets/ and has the app stopped; held until what reads the
+  # file has been restarted
+  trap strava_cleanup EXIT
+  lock_now "$RESTORE_ALONE" s \
+    || die "strava: nothing was changed. A ./mp restore is running in this folder (it holds .cache/restore.lock): let it finish, then run ./mp strava again."
+  strava_write "$id" "$secret"
+  if [ "$was" = 1 ]; then
+    echo "secrets/strava.env: the Client ID and the Client Secret were replaced; its other lines are as they were."
+  else
+    echo "secrets/strava.env has the Client ID and the Client Secret now; its other lines are as they were."
+  fi
+  # a container sees the file it was started with
+  readers="$(strava_readers)" \
+    || die "strava: both are in secrets/strava.env, but docker did not say what is running (above). A running stack reads them after: ./mp compose restart app queue scheduler"
+  if [ -n "$readers" ]; then
+    # shellcheck disable=SC2086
+    dc restart $readers \
+      || die "strava: both are in secrets/strava.env, but the restart did not go through (above), and until it does the app does not read them: ./mp compose restart $readers"
+    echo "restarted ${readers// /, }: each reads the file when it starts"
+    # php-fpm is back within seconds; said only if it is not
+    case " $readers " in *" app "*) check_site 30 > /dev/null ;; esac
+  else
+    echo "The stack is not running: it reads them when it starts (./mp up)."
+  fi
+  lock_release
+  trap - EXIT
+  STRAVA_SET=1
+}
+
+strava() {
+  [ "$#" -eq 0 ] \
+    || die "strava: it takes no arguments (what is on a command line, everybody on this machine can read): it asks for the Client ID and the Client Secret, or reads them from two lines of standard input"
+  not_root strava
+  stack
+  guard
+  step "Your Strava API application"
+  strava_credentials
+  [ "$STRAVA_SET" = 1 ] || return 0
+  echo
+  echo "Strava is set up. Connect your account at $MP_URL/settings/strava"
+}
+
 # --- Setup --------------------------------------------------------------------------------------
 setup_help() {
   cat << 'EOF'
@@ -1931,6 +2144,10 @@ Behind a reverse proxy that ends TLS (docker/reverse-proxy.example.conf), with -
                        /16 at most): whose X-Forwarded-For is believed
 
   --no-foods           do not download the USDA food catalogue (7 MB) now
+
+Strava or Garmin: a terminal is asked on the run that makes the account. Otherwise, or later:
+./mp strava sets Strava up (a script gives it two lines on standard input); Garmin needs only
+its key, pasted in the app.
 EOF
 }
 
@@ -2151,11 +2368,17 @@ setup_account() {
   trap - EXIT
 }
 
-# The site answers on this machine: its own health route, through the stack's nginx.
+# The site answers on this machine: its own health route, through the stack's nginx. Asked once,
+# or for up to <seconds> when php-fpm has just been restarted.
 check_site() {
-  local code="" address="$MP_BIND"
+  local code="" address="$MP_BIND" left="${1:-0}"
   if [ "$address" = 0.0.0.0 ]; then address=127.0.0.1; fi
-  code="$(http_status "$address" "$MP_HTTP_PORT" "$URL_HOST" /api/v1/health 2> /dev/null || true)"
+  while :; do
+    code="$(http_status "$address" "$MP_HTTP_PORT" "$URL_HOST" /api/v1/health 2> /dev/null || true)"
+    if [ "$code" = 200 ] || [ "$left" -le 0 ]; then break; fi
+    left=$((left - 1))
+    sleep 1
+  done
   [ "$code" = 200 ] || die "the stack is up, but http://$address:$MP_HTTP_PORT/api/v1/health answers '${code:-nothing}': ./mp logs"
   echo "http://$address:$MP_HTTP_PORT/api/v1/health answers 200"
 }
@@ -2389,6 +2612,50 @@ setup() {
            under Podešavanja (Settings)."
   fi
 
+  # The run that made the account asks, on a terminal, one thing more: where its activities come
+  # from. Strava needs its application's credentials here (the same routine as ./mp strava);
+  # Garmin needs nothing outside the app. Any other run asks nothing: later is ./mp strava.
+  local chosen=later answer
+  if [ -n "$ACCOUNT_STARTS" ] && [ "$INTERACTIVE" = 1 ]; then
+    step "Your activities"
+    while :; do
+      answer="$(lower "$(ask "Where they come from: strava, garmin, or later" later)")"
+      case "$answer" in
+        strava)
+          strava_credentials
+          if [ "$STRAVA_SET" = 1 ]; then chosen=strava; fi
+          break
+          ;;
+        garmin)
+          chosen=garmin
+          break
+          ;;
+        later) break ;;
+      esac
+      echo "strava, garmin or later; again." >&2
+    done
+  fi
+  # What is said of each source below: the one that was chosen, or both. Strava's line follows
+  # what secrets/strava.env holds, whichever run put it there.
+  local sources=""
+  if [ "$chosen" != garmin ]; then
+    if strava_configured; then
+      sources="  Strava   Connect your account at $MP_URL/settings/strava"
+    else
+      sources="  Strava   Run ./mp strava: it says where to create your Strava API application and asks
+           for its Client ID and Client Secret. Then connect at $MP_URL/settings/strava"
+    fi
+    sources="$sources
+           New activities arrive within the hour; no webhook is needed."
+  fi
+  if [ "$chosen" != strava ]; then
+    sources="${sources:+$sources
+}  Garmin   Experimental: paste your Garmin Personal API key at $MP_URL/settings/garmin
+           (the screen links to where you make one)."
+    [ "$chosen" = garmin ] || sources="$sources One source is active at a time:
+           connecting Garmin disconnects Strava."
+  fi
+
   step "Checking the site"
   check_site
 
@@ -2403,15 +2670,7 @@ MyPerformance is running.
            ./mp artisan mp:user-reset-2fa (two-step verification off) let you back in.
 
 Next, as you need them:
-  Strava   Create an API application at https://www.strava.com/settings/api with the
-           Authorization Callback Domain "$URL_NAME", put its id and secret in
-           secrets/strava.env (uncomment the lines; STRAVA_VERIFY_TOKEN is any long random
-           string), run ./mp compose restart app queue scheduler, then connect at
-           $MP_URL/settings/strava
-           New activities arrive within the hour; no webhook is needed.
-  Garmin   Experimental: paste your Garmin Personal API key at $MP_URL/settings/garmin
-           (the screen links to where you make one). One source is active at a time:
-           connecting Garmin disconnects Strava.
+$sources
   Coach    The AI coach runs on your own Claude subscription: run "claude setup-token" on your
            computer and paste the token (or an Anthropic API key) at $MP_URL/settings/ai
   Map      Routes are drawn on a plain ground until you add the map of where you train:
@@ -2457,6 +2716,7 @@ case "$cmd" in
     nginx_check
     dc exec -T mp-nginx sh -c '. /docker-entrypoint.d/18-mp/preview-peer.envsh && /docker-entrypoint.d/20-envsubst-on-templates.sh && nginx -t && nginx -s reload'
     ;;
+  strava) strava "$@" ;;
   basemap) basemap "$@" ;;
   web-preview) web_preview "$@" ;;
   shots) shots "$@" ;;

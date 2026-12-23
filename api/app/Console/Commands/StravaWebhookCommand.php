@@ -28,7 +28,7 @@ class StravaWebhookCommand extends Command
     public function handle(): int
     {
         if (! StravaConfig::webhookConfigured()) {
-            $this->error('Strava is not configured: secrets/strava.env needs STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET and STRAVA_VERIFY_TOKEN.');
+            $this->error('Strava is not configured for a webhook: it needs the application\'s id and secret (./mp strava) and STRAVA_VERIFY_TOKEN in secrets/strava.env.');
 
             return self::FAILURE;
         }

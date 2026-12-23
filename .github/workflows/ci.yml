@@ -1,9 +1,10 @@
 # What the README promises, checked on a stock runner with nothing installed for it: the web
 # checks, the PHP formatter, the AI worker's unit tests, and the real thing: `./mp setup` on a
-# fresh clone, the whole Pest suite inside the stack it started, a sign-in over plain http, the
-# synthetic season, the AI worker's network, a backup and its restore (the ones that go through,
-# the ones that are refused, the ones that are undone and the ones whose database client is cut
-# off), then `./mp down -v`. No secret is needed and none is used.
+# fresh clone, the whole Pest suite inside the stack it started, a sign-in over plain http,
+# `./mp strava` with made-up credentials, the synthetic season, the AI worker's network, a backup
+# and its restore (the ones that go through, the ones that are refused, the ones that are undone
+# and the ones whose database client is cut off), then `./mp down -v`. No secret is needed and
+# none is used.
 name: CI
 
 on:
@@ -130,7 +131,7 @@ jobs:
       # the time zone it starts with are given here.
       - name: ./mp setup
         id: setup
-        run: time ./mp setup --yes --email "$EMAIL" --locale en --timezone America/New_York
+        run: time ./mp setup --yes --email "$EMAIL" --locale en --timezone America/New_York 2>&1 | tee "$RUNNER_TEMP/setup.log"
 
       - name: The account setup made
         run: |
@@ -138,6 +139,10 @@ jobs:
           # the password it made: one line, for this user alone
           [ "$(wc -l < secrets/first-password.txt)" = 1 ]
           [ "$(stat -c %a secrets/first-password.txt)" = 600 ]
+          # --yes: the run that made the account did not ask where its activities come from, and
+          # its closing text says how Strava is set up later
+          if grep -q 'Where they come from' "$RUNNER_TEMP/setup.log"; then echo "setup asked a question"; exit 1; fi
+          grep -q 'Strava   Run ./mp strava' "$RUNNER_TEMP/setup.log"
 
       - name: Health, the front page, the security headers
         run: |
@@ -174,6 +179,30 @@ jobs:
 
       - name: ./mp test
         run: time ./mp test
+
+      # The README's "Connect your data", Strava, as a script drives it: the application's Client
+      # ID and Client Secret on two lines of standard input (made up: nothing here reaches
+      # Strava). They are in secrets/strava.env in place of its two empty lines, beside the
+      # lines that were there; the file is still this user's alone; the secret is never said;
+      # and the app, which the command restarted, reads them.
+      - name: ./mp strava
+        run: |
+          jar="$RUNNER_TEMP/cookies.txt"
+          secret='ci-fake-secret&/|\0001'
+          configured() { curl -fsS -b "$jar" -H "Referer: $BASE/" -H 'Accept: application/json' "$BASE/api/v1/strava" | jq .configured; }
+          .github/ci/sign-in.sh "$BASE" "$EMAIL" secrets/first-password.txt "$jar"
+          [ "$(configured)" = false ]
+          echo '# a line that was there' >> secrets/strava.env
+
+          printf '%s\n%s\n' 12345 "$secret" | ./mp strava 2>&1 | tee "$RUNNER_TEMP/strava.log"
+          if grep -qF ci-fake-secret "$RUNNER_TEMP/strava.log"; then echo "the secret was printed"; exit 1; fi
+          grep -q 'restarted app, queue, scheduler' "$RUNNER_TEMP/strava.log"
+          tail -n 1 "$RUNNER_TEMP/strava.log" | grep -qF "$BASE/settings/strava"
+          diff secrets/strava.env <(printf '%s\n' STRAVA_CLIENT_ID=12345 "STRAVA_CLIENT_SECRET=$secret" \
+            '# STRAVA_VERIFY_TOKEN=' '# STRAVA_WEBHOOK_SUBSCRIPTION_ID=' '# a line that was there')
+          [ "$(stat -c %a secrets/strava.env)" = 600 ]
+          [ "$(ls -A secrets | grep -c strava)" = 1 ]
+          [ "$(configured)" = true ]
 
       # The README's "Try it with demo data": a throwaway account and the synthetic season through
       # the real import and derive. The account stays until the step after the next, which needs
@@ -212,6 +241,8 @@ jobs:
 
           time ./mp setup --yes | tee "$RUNNER_TEMP/setup-again.log"
           grep -q 'restarted: they run the code that is here now' "$RUNNER_TEMP/setup-again.log"
+          # Strava was set up in an earlier step: the closing text sends nobody to ./mp strava
+          grep -qF "Strava   Connect your account at $BASE/settings/strava" "$RUNNER_TEMP/setup-again.log"
           [ "$(docker inspect -f '{{.State.StartedAt}}' mp-queue)" != "$started" ]
           for _ in $(seq 1 30); do
             if [ "$(computed)" != "$before" ]; then break; fi
