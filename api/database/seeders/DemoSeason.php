@@ -889,8 +889,10 @@ final class DemoSeason
      * numbers: the open Achilles written about on most of its days (one day left out, none yet
      * today), the calf from its first day to the note it was closed with, and the cold from a
      * scratchy throat to a day at 0. A day's training is the value given here when the season has
-     * an activity on that day, and the day's rest value when it has none. The two injuries also
-     * get their side, which the journal file has no field for.
+     * an activity on that day, and the day's rest value when it has none. Each row is written
+     * on the day it is about, so the open record has been quiet since yesterday, not since the
+     * moment the season was seeded. The two injuries also get their side, which the journal file
+     * has no field for.
      *
      * @return int how many rows were written
      */
@@ -944,11 +946,14 @@ final class DemoSeason
                 $start = $entry->local_date->toImmutable();
                 foreach ($rows as $n => [$after, $kind, $rating, $onTraining, $onRest, $symptoms, $note]) {
                     $date = $start->addDays($after)->format('Y-m-d');
+                    // written on the evening of the day it is about, as an athlete would
+                    $evening = CarbonImmutable::parse($date.' 20:00:00', self::TZ)->setTimezone((string) config('app.timezone'));
                     $row = new JournalFollowup;
                     $row->forceFill([
                         'journal_entry_id' => $entry->getKey(), 'client_id' => "demo-thread-{$key}-".($n + 1), 'local_date' => $date,
                         'kind' => $kind, 'rating' => $rating, 'training' => $trained->has($date) ? $onTraining : $onRest,
                         'symptoms' => $symptoms, 'note' => $note === null ? null : $this->t($note), 'version' => 1,
+                        'created_at' => $evening, 'updated_at' => $evening,
                     ]);
                     $row->save();
                     $written++;
