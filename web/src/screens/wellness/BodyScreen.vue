@@ -66,6 +66,12 @@ function close(card: BodyOpenCard): void {
   closing.value = card.entry
   closeOpen.value = true
 }
+/** that record's rows inside the diary's window: the closing sheet offers no day before the newest of them */
+const closingRows = computed(() => {
+  const id = closing.value?.id
+  if (!body.value || id === undefined) return []
+  return body.value.days.flatMap((day) => day.items).flatMap((item) => (item.kind === 'followup' && item.followup.entry_id === id ? [item.followup] : []))
+})
 const patch = usePatchJournalEntryMutation()
 /** records whose question was put off here: hidden at once, before the answer that says so arrives */
 const quiet = ref(new Set<number>())
@@ -202,5 +208,5 @@ const ratingUnit = computed(() => (body.value ? t('wellness.body.record.of', { m
   <MpSheet v-model:open="filterOpen" :title="t('wellness.body.filter.title')" variant="menu">
     <MpMenuItem v-for="k in DIARY_FILTERS" :key="k" :label="t(`wellness.body.filter.${k}`)" :checked="filter === k" @click="setFilter(k)" />
   </MpSheet>
-  <CloseSheet v-if="body" v-model:open="closeOpen" :entry="closing" :today="body.today" />
+  <CloseSheet v-if="body" v-model:open="closeOpen" :entry="closing" :today="body.today" :rows="closingRows" />
 </template>

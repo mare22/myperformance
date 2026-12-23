@@ -5082,14 +5082,21 @@
       "invalid": "Check this value.",
       "after_closed": "Not after the day it was over. If it came back, log “It came back”.",
       "before_closed": "Not before the day it was over.",
-      "out_of_order": "That day is before an earlier closing or reopening.",
+      "out_of_order": "Closings and reopenings must stay in the same order.",
       "after_followups": "Not after the day of the first entry.",
       "has_followups": "The kind cannot change while there are entries.",
       "empty": "Give at least a rating, a tap or a sentence.",
       "not_newest_event": "Only the latest closing or reopening can be deleted.",
       "already_closed": "This is already closed.",
       "not_closed": "This is still ongoing.",
-      "past_date": "That day has already passed."
+      "past_date": "That day has already passed.",
+      "before_logs": "Not before the day of the latest entry.",
+      "before_reopened": "Not before the day it came back.",
+      "no_thread": "Day entries exist only under an injury or an illness.",
+      "illness_only": "Symptoms are logged only under an illness.",
+      "immutable": "This cannot be changed.",
+      "prohibited": "This is not logged here.",
+      "taken": "Already saved elsewhere. Open the form again."
     },
     "units": {
       "bpm": "bpm",

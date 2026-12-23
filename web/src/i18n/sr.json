@@ -5082,14 +5082,21 @@
       "invalid": "Proveri ovu vrednost.",
       "after_closed": "Posle dana kad je prošlo ne može. Ako se vratilo, upiši „Vratilo se”.",
       "before_closed": "Ne može pre dana kad je prošlo.",
-      "out_of_order": "Taj dan je pre nekog ranijeg zatvaranja ili vraćanja.",
+      "out_of_order": "Zatvaranja i vraćanja moraju ostati istim redom.",
       "after_followups": "Ne može posle dana prvog zapisa.",
       "has_followups": "Vrsta ne može da se menja dok postoje zapisi.",
       "empty": "Upiši bar ocenu, dodir ili rečenicu.",
       "not_newest_event": "Može da se obriše samo poslednje zatvaranje ili vraćanje.",
       "already_closed": "Ovo je već zatvoreno.",
       "not_closed": "Ovo još traje.",
-      "past_date": "Taj dan je već prošao."
+      "past_date": "Taj dan je već prošao.",
+      "before_logs": "Ne može pre dana poslednjeg zapisa.",
+      "before_reopened": "Ne može pre dana kad se vratilo.",
+      "no_thread": "Zapisi po danima postoje samo uz povredu ili bolest.",
+      "illness_only": "Simptomi se upisuju samo uz bolest.",
+      "immutable": "Ovo ne može da se menja.",
+      "prohibited": "Ovo se ovde ne upisuje.",
+      "taken": "Već je sačuvano na drugom mestu. Otvori formu ponovo."
     },
     "units": {
       "bpm": "bpm",

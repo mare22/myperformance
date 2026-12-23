@@ -15,7 +15,7 @@ import {
   type JournalFollowupPatch,
 } from '../../../api/wellness'
 import { MpAlert, MpButton, MpCardNote, MpField, MpInput, MpList, MpRow } from '../../../components/ui'
-import { askable, clampDay, emptyLog, logFields, logFromRow, logPatch, logSaysSomething, type LogDraft } from '../../../lib/body'
+import { askable, clampDay, emptyLog, logFields, logFromRow, logPatch, logSaysSomething, rowDays, type LogDraft } from '../../../lib/body'
 import CloseSheet from './CloseSheet.vue'
 import DayControl from './DayControl.vue'
 import { formLink, formSteps, useLeave } from './leave'
@@ -29,7 +29,8 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * record again and carries that day's rating like any row). A closing is edited here too: its day
  * and what helped. A new row goes out with a client_id; an edit sends only what changed with the
  * row's version, and when another device changed the row meanwhile (409) the form keeps what was
- * typed, takes the row as it now is and says so. A row is deleted from here; deleting a closing
+ * typed, takes the row as it now is and says so. The day control offers only the days the
+ * thread's order allows (lib/body.ts `rowDays`). A row is deleted from here; deleting a closing
  * opens the record again, deleting a reopening closes it again.
  *
  * Under a new row: "Prošlo je" (the closing sheet; what was typed is saved first) and, when another
@@ -52,9 +53,9 @@ const leave = useLeave({ name: 'body-entry', params: { id: props.detail.entry.id
 
 const kind: FollowupKind = props.row?.kind ?? (props.reopen ? 'reopened' : 'log')
 const closing = kind === 'closed'
-/** a reopening cannot stand before the day the record was closed; nothing stands before the record */
-const min = computed(() => (kind === 'reopened' && !props.row ? entry.value.resolved_on ?? entry.value.date : entry.value.date))
-const base = ref<LogDraft>(props.row ? logFromRow(props.row) : emptyLog(clampDay(props.day ?? props.detail.today, min.value, props.detail.today)))
+/** the days this row may carry */
+const days = computed(() => rowDays(entry.value, props.detail.thread, kind, props.row, today.value))
+const base = ref<LogDraft>(props.row ? logFromRow(props.row) : emptyLog(clampDay(props.day ?? props.detail.today, days.value.min, days.value.max)))
 const draft = ref<LogDraft>({ ...base.value, symptoms: [...base.value.symptoms] })
 const version = ref(props.row?.version ?? null)
 const errors = ref<Record<string, string>>({})
@@ -92,6 +93,7 @@ async function write(): Promise<'sent' | 'queued' | 'same' | null> {
       return r.status
     }
     const r = await add.mutateAsync({ entryId: entry.value.id, body: body(draft.value) })
+    if (!props.row) savedOn.value = draft.value.date
     return r.status
   } catch (error) {
     const refusal = readRefusal<JournalFollowup>(error)
@@ -149,6 +151,9 @@ async function destroy(): Promise<void> {
 // ---- "Prošlo je" from a new row: what was typed is saved first, then the closing sheet opens
 const closeOpen = ref(false)
 const rowSaved = ref<'sent' | 'queued' | null>(null)
+/** the day of the row this form wrote: the closing cannot stand before it, and the thread may not hold it yet */
+const savedOn = ref<string | null>(null)
+const closingRows = computed(() => [...props.detail.thread, ...(savedOn.value ? [{ date: savedOn.value, kind: 'log' as const }] : [])])
 const closed = ref(false)
 async function startClosing(): Promise<void> {
   if (saving.value) return
@@ -168,7 +173,7 @@ function onClosed(): void {
   leave.done()
 }
 
-// ---- "Sledeće": another open record with nothing written for this day
+// ---- "Sledeće": another open record with nothing written for this day (a day the Body page holds the rows of)
 const bodyQuery = useBodyQuery({}, { enabled: () => kind === 'log' && !props.row })
 const next = computed(() => {
   const data = bodyQuery.data.value
@@ -202,7 +207,7 @@ defineExpose({ save, saving })
 </script>
 
 <template>
-  <DayControl v-model="draft.date" :today="today" :min="min" :label="dayLabel" :error="words.refusal(errors.date)" />
+  <DayControl v-model="draft.date" :today="today" :min="days.min" :max="days.max" :label="dayLabel" :error="words.refusal(errors.date)" />
   <MpField v-if="closing" :label="t('wellness.body.log.helped')" :error="words.refusal(errors.note)">
     <MpInput v-model="draft.note" multiline :rows="3" />
   </MpField>
@@ -224,5 +229,5 @@ defineExpose({ save, saving })
     />
   </MpList>
   <MpButton v-if="row" class="self-center" variant="ghost" icon="regular-trash" :loading="remove.isPending.value" @click="destroy">{{ deleteLabel }}</MpButton>
-  <CloseSheet v-model:open="closeOpen" :entry="entry" :today="today" @closed="onClosed" />
+  <CloseSheet v-model:open="closeOpen" :entry="entry" :today="today" :rows="closingRows" @closed="onClosed" />
 </template>

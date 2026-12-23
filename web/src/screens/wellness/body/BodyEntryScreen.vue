@@ -221,7 +221,7 @@ async function destroy(): Promise<void> {
   </PageDetail>
 
   <template v-if="entry && detail">
-    <CloseSheet v-model:open="closeOpen" :entry="entry" :today="detail.today" />
+    <CloseSheet v-model:open="closeOpen" :entry="entry" :today="detail.today" :rows="detail.thread" />
     <MpSheet v-model:open="menuOpen" :title="title" variant="menu">
       <MpMenuItem :label="t('wellness.body.entry.edit')" icon="regular-pencil-simple" :to="formLink({ name: 'body-entry-edit', params: { id } })" @click="menuOpen = false" />
       <MpMenuItem :label="t('wellness.body.entry.delete')" icon="regular-trash" variant="danger" @click="askDelete" />

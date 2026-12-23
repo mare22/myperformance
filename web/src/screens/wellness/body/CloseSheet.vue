@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useAddFollowupMutation, type JournalEntry } from '../../../api/wellness'
+import { useAddFollowupMutation, type JournalEntry, type JournalFollowup } from '../../../api/wellness'
 import { MpAlert, MpButton, MpCardNote, MpField, MpInput, MpSheet } from '../../../components/ui'
+import { closingMin } from '../../../lib/body'
+import { num } from '../../../lib/format'
 import { toast } from '../../../lib/toast'
 import DayControl from './DayControl.vue'
 import { readRefusal } from './refusal'
@@ -10,12 +12,17 @@ import { useBodyWords } from './words'
 
 /**
  * "Prošlo je": closing an injury or an illness. Asks since when it is fine (today preselected,
- * never before the record began) and, optionally, what helped; writes a `closed` row under the
- * record (POST …/followups), which closes it. Nothing is deleted: the thread stays and "Vratilo
- * se" continues it. The toast that confirms it is queued here; `closed` tells the screen it
- * happened.
+ * never before the newest row the screen knows of: the API refuses a closing that stands before
+ * what is written) and, optionally, what helped; writes a `closed` row under the record
+ * (POST …/followups), which closes it. Nothing is deleted: the thread stays and "Vratilo se"
+ * continues it. The toast that confirms it is queued here; `closed` tells the screen it happened.
  */
-const props = defineProps<{ entry: JournalEntry | null; today: string }>()
+const props = defineProps<{
+  entry: JournalEntry | null
+  today: string
+  /** the record's rows as far as the screen holds them (the thread, the diary's window): the newest sets the first day offered */
+  rows?: Array<Pick<JournalFollowup, 'date' | 'kind'>>
+}>()
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ closed: [] }>()
 const { t } = useI18n()
@@ -34,9 +41,13 @@ watch(open, (isOpen) => {
   failed.value = false
 })
 
-const subtitle = computed(() => (props.entry ? [words.title(props.entry), props.entry.day !== null ? t('wellness.body.record.day', { n: props.entry.day }) : null].filter(Boolean).join(' · ') : undefined))
-/** A refusal that no field of this sheet shows (it was closed elsewhere meanwhile). */
-const problem = computed(() => words.refusal(errors.value.kind ?? errors.value.entry) ?? (failed.value ? t('wellness.body.toast.failed') : undefined))
+const subtitle = computed(() => (props.entry ? [words.title(props.entry), props.entry.day !== null ? t('wellness.body.record.day', { n: num(props.entry.day) }) : null].filter(Boolean).join(' · ') : undefined))
+const min = computed(() => (props.entry ? closingMin(props.entry, props.today, props.rows) : props.today))
+/** A refusal that no field of this sheet shows (it was closed elsewhere meanwhile), or a save that did not go through. */
+const problem = computed(() => {
+  const other = Object.keys(errors.value).find((field) => field !== 'date' && field !== 'note')
+  return (other ? words.refusal(errors.value[other]) : undefined) ?? (failed.value ? t('wellness.body.toast.failed') : undefined)
+})
 
 async function confirm(): Promise<void> {
   const entry = props.entry
@@ -59,7 +70,7 @@ async function confirm(): Promise<void> {
 <template>
   <MpSheet v-model:open="open" :title="t('wellness.body.close.title')" :subtitle="subtitle" icon="regular-check" tone="neutral">
     <div v-if="entry" class="flex flex-col gap-4">
-      <DayControl v-model="date" :today="today" :min="entry.date" :label="t('wellness.body.close.when')" :error="words.refusal(errors.date)" inline />
+      <DayControl v-model="date" :today="today" :min="min" :label="t('wellness.body.close.when')" :error="words.refusal(errors.date)" inline />
       <MpField :label="t('wellness.body.close.note')" :error="words.refusal(errors.note)">
         <MpInput v-model="note" multiline :rows="2" />
       </MpField>
