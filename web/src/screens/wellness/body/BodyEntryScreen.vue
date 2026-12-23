@@ -6,7 +6,7 @@ import { toApiError } from '../../../api/errors'
 import { addJournalEntry, useDeleteJournalEntryMutation, useJournalEntryQuery, type JournalFollowup, type NewJournalEntry } from '../../../api/wellness'
 import { MpButton, MpCard, MpCardNote, MpDaybars, MpEmpty, MpList, MpMenuItem, MpModal, MpPageHeader, MpSection, MpSheet, MpSkeleton, MpThread, MpThreadRow, MpTopbarButton } from '../../../components/ui'
 import { PageDetail } from '../../../layouts/templates'
-import { seriesBars, threadItems, type ThreadItem } from '../../../lib/body'
+import { seriesBars, stretchStart, threadItems, type ThreadItem } from '../../../lib/body'
 import { dateLong, dateWeekday, dayOfMonth, num } from '../../../lib/format'
 import { newClientId } from '../../../lib/outbox'
 import { toast } from '../../../lib/toast'
@@ -19,12 +19,13 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * An injury's or an illness's own page (/telo/:id, GET /wellness/journal/{entry}): whether it is
  * still going on and which day it is on (or how long it lasted), the worst rating of each of the
  * last 28 days as bars (a dot for a day without a rating: unknown, never zero; no chart at all
- * while nothing was ever rated), and "Tok": every
- * row newest first, with the days nobody wrote about standing between them as what they are. An
- * open record offers a new row and "Prošlo je" (the closing sheet); a closed one "Vratilo se",
- * which continues the same thread. A row opens its own form. The menu edits the record's own
- * fields or deletes it: with rows under it that asks first, because the thread goes with it and
- * cannot be put back; without rows the toast can undo it.
+ * while nothing was ever rated), and "Tok": every row newest first, with the days nobody wrote
+ * about standing between them as what they are. The day count is the API's, of the stretch the
+ * record is in (since it last came back), so the dates beside it are that stretch's too; the
+ * thread below still shows the whole life. An open record offers a new row and "Prošlo je" (the
+ * closing sheet); a closed one "Vratilo se", which continues the same thread. A row opens its own
+ * form. The menu edits the record's own fields or deletes it: with rows under it that asks first,
+ * because the thread goes with it and cannot be put back; without rows the toast can undo it.
  */
 const props = defineProps<{ id: string }>()
 const { t } = useI18n()
@@ -60,12 +61,16 @@ const status = computed(() => {
 })
 /** a day of this year with its weekday, a day of another year with the year */
 const day = (iso: string) => (detail.value && iso.slice(0, 4) === detail.value.today.slice(0, 4) ? dateWeekday(iso) : dateLong(iso))
+/** the dates of the stretch the day count is about: since it last came back, or since it began */
 const period = computed(() => {
   const e = entry.value
-  if (!e) return undefined
-  if (!e.resolved) return t('wellness.body.record.since', { date: day(e.date) })
-  return `${day(e.date)} – ${e.resolved_on ? day(e.resolved_on) : t('wellness.body.closed.noDate')}`
+  if (!e || !detail.value) return undefined
+  const from = day(stretchStart(e, detail.value.today))
+  if (!e.resolved) return t('wellness.body.record.since', { date: from })
+  return `${from} – ${e.resolved_on ? day(e.resolved_on) : t('wellness.body.closed.noDate')}`
 })
+/** it was over once and came back: the rows are of its whole life, the day count of the last stretch only */
+const cameBack = computed(() => !!detail.value && detail.value.thread.some((r) => r.kind === 'reopened'))
 /** the row that closed it, while it is closed: what the athlete wrote then is said under the heading */
 const closing = computed(() => (entry.value?.resolved ? detail.value?.thread.find((r) => r.kind === 'closed') ?? null : null))
 const closingNote = computed(() => closing.value?.note ?? null)
@@ -78,7 +83,8 @@ const summary = computed(() => {
   if (!d) return ''
   const logs = t('wellness.body.entry.logs', { n: num(d.stats.logs) }, d.stats.logs)
   const parts: string[] = []
-  if (d.entry.resolved && d.entry.day !== null) parts.push(t('wellness.body.entry.logsIn', { logs, n: num(d.entry.day) }, d.entry.day))
+  // "9 zapisa za 14 dana" only where both numbers are about the same days
+  if (d.entry.resolved && d.entry.day !== null && !cameBack.value) parts.push(t('wellness.body.entry.logsIn', { logs, n: num(d.entry.day) }, d.entry.day))
   else parts.push(logs)
   if (d.stats.empty_days > 0) parts.push(t('wellness.body.entry.emptyDays', { n: num(d.stats.empty_days) }, d.stats.empty_days))
   if (d.entry.resolved && d.stats.peak !== null) parts.push(t('wellness.body.entry.peak', { n: num(d.stats.peak) }))

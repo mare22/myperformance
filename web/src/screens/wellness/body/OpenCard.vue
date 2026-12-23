@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { BodyOpenCard, BodyPayload } from '../../../api/wellness'
 import { MpButton, MpCard, MpCardNote, MpDaybars, MpDivider, MpList, MpRow } from '../../../components/ui'
-import { seriesBars } from '../../../lib/body'
+import { seriesBars, stretchStart } from '../../../lib/body'
 import { dateWeekday, num } from '../../../lib/format'
 import { formLink } from './leave'
 import { bodyIcon, bodyTone, useBodyWords } from './words'
@@ -12,7 +12,9 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * One open injury or illness on the Body page: what it is and which day it is on, its newest
  * rating with the day it is from (a dash while nothing was rated: unknown, not zero), and one bar
  * a day for the last two weeks (a dot for a day without a rating, a thin line for a recorded 0, a
- * dashed slot for today while today has none). The header is the doorway to the record's page.
+ * dashed slot for today while today has none). The day count is of the stretch the record is in
+ * (since it last came back), and "od …" beside the bars is that stretch's first day. The header
+ * is the doorway to the record's page.
  *
  * When the API says so (`ask`) the card asks whether it is over, with the numbers the API sent:
  * after days without a row it offers a new row, the closing, or to be asked again later; after
@@ -58,7 +60,7 @@ const question = computed(() => {
     </MpList>
     <div class="flex items-end justify-between gap-3">
       <MpDaybars class="flex-1" :days="bars" :label="words.bars(title, card.series, today)" :max="scale.max" :tone="bodyTone(entry.type)" />
-      <MpCardNote>{{ t('wellness.body.record.since', { date: dateWeekday(entry.date) }) }}</MpCardNote>
+      <MpCardNote>{{ t('wellness.body.record.since', { date: dateWeekday(stretchStart(entry, today)) }) }}</MpCardNote>
     </div>
     <template v-if="question">
       <MpDivider />

@@ -1,6 +1,7 @@
 // The synthetic story behind the Telo mocks (preview.mjs --mocks scripts/preview-mocks/telo*.mjs):
 // one invented runner with a knee that hurt for two weeks, a cold, a tight hamstring, an old
-// calf, two notes and a morning check-in every day. Nothing here is anybody's data.
+// calf, an Achilles that was over and came back, two notes and a morning check-in every day.
+// Nothing here is anybody's data.
 //
 // It is a small stand-in for the API, not a list of canned answers: rows are kept in memory and
 // every answer is built from them the way the contract says (src/api/wellness/types.ts), so one
@@ -14,7 +15,10 @@
 //
 // The numbers of the rules (scale 0-10, asked after 7 quiet days or 2 rated days at 0, a snooze of
 // 7 days, 14 and 28 days of bars) are the specification's; the screens must read them from the
-// answers, never from here.
+// answers, never from here. So are the rules of time: `day` counts the stretch a record is in
+// (since it last came back), the days it stood closed are no empty days, silence is counted from
+// the day a row was written when that is later than the day it is about, and a closing stands
+// neither before what is written nor out of order with the record's other events.
 
 const SCALE = { min: 0, max: 10 }
 const ASK = { silent_days: 7, painfree_days: 2, snooze_days: 7 }
@@ -29,7 +33,7 @@ const shift = (iso, days) => new Date(utc(iso) + days * 86_400_000).toISOString(
 const apart = (from, to) => Math.round((utc(to) - utc(from)) / 86_400_000)
 const stamp = (iso, hour = 7) => `${iso}T${String(hour).padStart(2, '0')}:10:00+01:00`
 
-/** The story, whole. A row is in the account once its day is over; `from` names the day a closing was written. */
+/** The story, whole. A row is in the account once its day is over; `from` names the day a closing or a reopening was written. */
 const STORY = {
   entries: [
     { id: 1, date: '2027-01-04', type: 'injury', area: 'knee', side: 'right', label: 'Koleno, spolja' },
@@ -39,6 +43,8 @@ const STORY = {
     // from before rows existed: closed with the old fields only, no thread
     { id: 5, date: '2026-11-20', type: 'injury', area: 'calf', side: 'left', label: 'List, levi', severity: 2, note: 'Zategao na brzom treningu.', affects_running: true, resolved: true, resolved_on: '2026-12-02' },
     { id: 6, date: '2027-01-06', type: 'injury', area: 'hamstring', side: 'left', only: 'hamstring' },
+    // was over after five days, came back a month later
+    { id: 7, date: '2026-12-08', type: 'injury', area: 'achilles', side: 'left', only: 'reopened' },
   ],
   rows: [
     [1, '2027-01-04', 6, 'shortened', 'Zabolelo na sedmom kilometru, spolja. Skratio sam trčanje.'],
@@ -63,10 +69,21 @@ const STORY = {
     [6, '2027-01-08', 3, 'felt_it', 'Bolje, ali osetim pri istezanju.'],
     [6, '2027-01-09', 3, 'none', null],
     [6, '2027-01-10', 3, 'felt_it', 'Isto kao juče.'],
+    [7, '2026-12-08', 4, 'shortened', 'Zateže pri odrazu, skratio sam.'],
+    [7, '2026-12-09', 3, 'none', null],
+    [7, '2026-12-10', 2, 'felt_it', 'Bolje posle istezanja.'],
+    [7, '2026-12-11', 1, 'as_planned', null],
+    [7, '2027-01-13', 3, 'none', 'Ukočeno ujutru, popusti kad se razhodam.'],
+    [7, '2027-01-14', 2, 'felt_it', 'Lagano, osetim je na uzbrdici.'],
+    [7, '2027-01-15', 1, 'as_planned', null],
+    [7, '2027-01-16', 0, 'as_planned', 'Ništa.'],
   ],
-  closings: [
-    { entry: 1, date: '2027-01-17', from: '2027-01-19', note: 'Pomogla pauza i kraće nizbrdice.' },
-    { entry: 2, date: '2027-01-13', from: '2027-01-15', note: null },
+  events: [
+    { entry: 7, kind: 'closed', date: '2026-12-12', from: '2026-12-13', note: 'Tri dana bez trčanja.' },
+    { entry: 7, kind: 'reopened', date: '2027-01-12', from: '2027-01-12', rating: 3, training: 'felt_it', note: 'Vratilo se posle dugog trčanja u nedelju.' },
+    { entry: 7, kind: 'closed', date: '2027-01-16', from: '2027-01-17', note: 'Led i dva dana odmora.' },
+    { entry: 1, kind: 'closed', date: '2027-01-17', from: '2027-01-19', note: 'Pomogla pauza i kraće nizbrdice.' },
+    { entry: 2, kind: 'closed', date: '2027-01-13', from: '2027-01-15', note: null },
   ],
 }
 
@@ -95,30 +112,33 @@ function morning(date, i) {
 /**
  * The account as of `today`. `state`: 'story' (everything the story has by then), 'empty' (a new
  * account: this morning's check-in and nothing else). `hamstring` adds the injury nobody wrote
- * about for a week. `unwritten`: how many days before today have no rows yet (1 = nothing was
- * written about yesterday, which is what the step after the morning check-in asks about).
- * `morning: false` leaves today's check-in unwritten, so the inbox has its card waiting.
+ * about for a week, `reopened` the one that was over and came back. `unwritten`: how many days
+ * before today have no rows yet (1 = nothing was written about yesterday, which is what the step
+ * after the morning check-in asks about). `morning: false` leaves today's check-in unwritten, so
+ * the inbox has its card waiting.
  */
-export function createTelo({ today = '2027-01-14', state = 'story', hamstring = false, unwritten = 0, morning: checkedIn = true } = {}) {
+export function createTelo({ today = '2027-01-14', state = 'story', hamstring = false, reopened = false, unwritten = 0, morning: checkedIn = true } = {}) {
   const db = { entries: [], rows: [], checkins: new Map(), marks: new Map(), nextEntry: 100, nextRow: 1000 }
 
   const blankEntry = { area: null, label: null, severity: null, note: null, value: null, resolved: false, resolved_on: null, affects_running: null, imported: false, side: null, ask_after: null }
   if (state === 'story') {
+    const wanted = { hamstring, reopened }
     for (const e of STORY.entries) {
-      if (e.date > today || (e.only === 'hamstring' && !hamstring)) continue
+      if (e.date > today || (e.only && !wanted[e.only])) continue
       const { only: _only, ...fields } = e
-      db.entries.push({ ...blankEntry, client_id: `story-entry-${e.id}`, version: 1, updated_at: stamp(e.date, 20), ...fields })
+      db.entries.push({ ...blankEntry, client_id: `story-entry-${e.id}`, version: 1, written: e.date, updated_at: stamp(e.date, 20), ...fields })
     }
+    // every row is written on the evening of the day it is about
     for (const [entry_id, date, rating, taps, note] of STORY.rows) {
       if (date >= shift(today, -unwritten) || !db.entries.some((e) => e.id === entry_id)) continue
       const illness = Array.isArray(taps)
-      db.rows.push({ id: db.nextRow++, entry_id, client_id: `story-row-${entry_id}-${date}`, version: 1, date, kind: 'log', rating, training: illness ? null : taps, symptoms: illness ? taps : [], note, updated_at: stamp(date, 21) })
+      db.rows.push({ id: db.nextRow++, entry_id, client_id: `story-row-${entry_id}-${date}`, version: 1, date, kind: 'log', rating, training: illness ? null : taps, symptoms: illness ? taps : [], note, written: date, updated_at: stamp(date, 21) })
     }
-    for (const c of STORY.closings) {
+    for (const c of STORY.events) {
       const entry = db.entries.find((e) => e.id === c.entry)
       if (!entry || c.from > today) continue
-      db.rows.push({ id: db.nextRow++, entry_id: c.entry, client_id: `story-closed-${c.entry}`, version: 1, date: c.date, kind: 'closed', rating: null, training: null, symptoms: [], note: c.note, updated_at: stamp(c.from, 8) })
-      Object.assign(entry, { resolved: true, resolved_on: c.date, version: 2 })
+      db.rows.push({ id: db.nextRow++, entry_id: c.entry, client_id: `story-${c.kind}-${c.entry}-${c.date}`, version: 1, date: c.date, kind: c.kind, rating: c.rating ?? null, training: c.training ?? null, symptoms: [], note: c.note, written: c.from, updated_at: stamp(c.from, 8) })
+      Object.assign(entry, { resolved: c.kind === 'closed', resolved_on: c.kind === 'closed' ? c.date : null, version: entry.version + 1 })
     }
   }
   const firstMorning = state === 'story' ? '2026-12-20' : today
@@ -128,7 +148,22 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
 
   const tracked = (e) => e.type === 'injury' || e.type === 'illness'
   const rowsOf = (id) => db.rows.filter((r) => r.entry_id === id).sort((a, b) => (a.date === b.date ? a.id - b.id : a.date < b.date ? -1 : 1))
-  const endOf = (e) => (e.resolved ? e.resolved_on : today)
+  const later = (a, b) => (b && b > a ? b : a)
+  const earlier = (a, b) => (b && b < a ? b : a)
+  /** The record's closings and reopenings, newest first. */
+  const eventsOf = (id) => rowsOf(id).filter((r) => r.kind !== 'log').sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1))
+  /** The day the record last came back, or null. */
+  const reopenedOn = (id) => eventsOf(id).find((r) => r.kind === 'reopened')?.date ?? null
+  /** The record's last day: today while open, the day it was resolved (never after today); null for one closed without a date. */
+  const endOf = (e) => (e.resolved ? (e.resolved_on ? later(e.date, earlier(today, e.resolved_on)) : null) : later(e.date, today))
+  /** The day a closed record was over, as the rules of order see it. */
+  const closedOn = (e) => (e.resolved && e.resolved_on ? endOf(e) : null)
+  /** The first day of the stretch the record is in: the day it last came back, else its own date. */
+  function stretchStart(e) {
+    const back = reopenedOn(e.id)
+    const end = endOf(e)
+    return back && end && back >= e.date && back <= end ? back : e.date
+  }
 
   function entryView(e) {
     const rows = rowsOf(e.id)
@@ -140,7 +175,7 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
       resolved: e.resolved, resolved_on: e.resolved_on, affects_running: e.affects_running, imported: e.imported, updated_at: e.updated_at, side: e.side, ask_after: e.ask_after,
       followups: rows.length,
       last: last ? { date: last.date, rating: last.rating } : null,
-      day: tracked(e) && end ? apart(e.date, end) + 1 : null,
+      day: tracked(e) && end ? Math.max(1, apart(stretchStart(e), end) + 1) : null,
     }
   }
   const refOf = (e) => ({ id: e.id, type: e.type, area: e.area, side: e.side, label: e.label, resolved: e.resolved })
@@ -165,14 +200,19 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     return out
   }
 
+  /** Days of silence: since the newest row (or the entry), but never from before the day that was written. */
   function quietDays(e) {
     const rows = rowsOf(e.id)
-    return apart(rows.length ? rows[rows.length - 1].date : e.date, today)
+    const newest = rows[rows.length - 1]
+    const about = newest ? later(e.date, newest.date) : e.date
+    return Math.max(0, apart(later(about, (newest ?? e).written), today))
   }
 
   function askOf(e) {
     if (e.resolved || (e.ask_after && e.ask_after > today)) return null
-    const rated = series(e, 400).filter((d) => d.rating !== null)
+    // the newest rated days, counted from the last reopening on
+    const since = reopenedOn(e.id)
+    const rated = series(e, 100_000).filter((d) => d.rating !== null && (!since || d.date >= since))
     if (rated.length >= ASK.painfree_days && rated.slice(-ASK.painfree_days).every((d) => d.rating === 0)) return 'painfree'
     return quietDays(e) >= ASK.silent_days ? 'silent' : null
   }
@@ -204,10 +244,25 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     return { today, from, to, open, days, closed: { count: db.entries.filter((e) => tracked(e) && e.resolved).length }, older, ...offers(), ask: ASK }
   }
 
+  /** The days the record stood closed before it came back: strictly between a closing and the reopening after it. */
+  function closedDays(e) {
+    const out = new Set()
+    let from = null
+    for (const r of rowsOf(e.id)) {
+      if (r.kind === 'closed') from = r.date
+      else if (r.kind === 'reopened' && from !== null) {
+        for (let d = shift(from, 1); d < r.date; d = shift(d, 1)) out.add(d)
+        from = null
+      }
+    }
+    return out
+  }
+
   function detail(e) {
     const rows = rowsOf(e.id)
     const life = series(e, 100_000)
     const written = new Set(rows.map((r) => r.date))
+    const apartDays = closedDays(e)
     const rated = life.filter((d) => d.rating !== null)
     return {
       today,
@@ -217,8 +272,9 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
       stats: {
         logs: rows.filter((r) => r.kind === 'log').length,
         rated_days: rated.length,
-        // days of the record that have no row at all; while it is open, today is still to be written
-        empty_days: life.filter((d) => (e.resolved || d.date < today) && !written.has(d.date)).length,
+        // days of the record that have no row at all; while it is open, today is still to be
+        // written, and the days it stood closed are not days nobody wrote about
+        empty_days: life.filter((d) => (e.resolved || d.date < today) && !written.has(d.date) && !apartDays.has(d.date)).length,
         peak: rated.length ? Math.max(...rated.map((d) => d.rating)) : null,
       },
       ask: askOf(e),
@@ -305,15 +361,51 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
   const text = (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null)
 
   function addRow(entry, b, clientId) {
-    const row = { id: db.nextRow++, entry_id: entry.id, client_id: clientId, version: 1, date: b.date, kind: b.kind ?? 'log', rating: b.rating ?? null, training: b.training ?? null, symptoms: entry.type === 'illness' ? [...(b.symptoms ?? [])] : [], note: text(b.note), updated_at: stamp(today, 9) }
+    const row = { id: db.nextRow++, entry_id: entry.id, client_id: clientId, version: 1, date: b.date, kind: b.kind ?? 'log', rating: b.rating ?? null, training: b.training ?? null, symptoms: entry.type === 'illness' ? [...(b.symptoms ?? [])] : [], note: text(b.note), written: today, updated_at: stamp(today, 9) }
     db.rows.push(row)
     return row
   }
 
-  /** An entry's state after its rows: closed by its newest closing unless a reopening came after it. */
-  function settle(entry) {
-    const events = rowsOf(entry.id).filter((r) => r.kind !== 'log')
-    const newest = events[events.length - 1]
+  /** What a row of this kind may say under this entry; the refusal, or null. */
+  function says(entry, kind, f) {
+    if (!tracked(entry)) return refuse('entry', 'no_thread')
+    const symptoms = (f.symptoms ?? []).length ? f.symptoms : null
+    if (kind === 'closed') for (const field of ['rating', 'training']) if (f[field] != null) return refuse(field, 'prohibited')
+    if (kind === 'closed' && symptoms) return refuse('symptoms', 'prohibited')
+    if (symptoms && entry.type !== 'illness') return refuse('symptoms', 'illness_only')
+    if (kind === 'log' && f.rating == null && f.training == null && !symptoms && !text(f.note)) return refuse('followup', 'empty')
+    return null
+  }
+
+  /** Where a row may stand in time (`row` is the one being moved, null for a new one); the refusal, or null. */
+  function dated(entry, kind, date, row) {
+    if (date > today) return refuse('date', 'future_date')
+    if (date < entry.date) return refuse('date', 'before_start')
+    const over = closedOn(entry)
+    if (kind === 'log') return over && date > over ? refuse('date', 'after_closed') : null
+    if (!row && kind === 'reopened' && over && date < over) return refuse('date', 'before_closed')
+    const events = eventsOf(entry.id)
+    const at = row ? events.findIndex((e) => e.id === row.id) : -1
+    if (kind === 'closed') {
+      // the closing the record stands on comes after everything written; an older one after what stands on or before it
+      const standing = !row || (at === 0 && entry.resolved)
+      const written = rowsOf(entry.id).filter((r) => r.kind !== 'closed' && (standing || r.date <= row.date)).map((r) => r.date).sort().pop()
+      if (written && date < written) return refuse('date', 'before_logs')
+    }
+    const before = events[at + 1]
+    const after = at > 0 ? events[at - 1] : null
+    if ((before && date < before.date) || (after && date > after.date)) return refuse('date', 'out_of_order')
+    return null
+  }
+
+  /**
+   * An entry's state after one of its closings or reopenings was written, moved or removed: closed
+   * by its newest closing unless a reopening came after it. A day's row changes nothing here (a
+   * record closed by its own fields has no events and stays closed).
+   */
+  function settle(entry, row) {
+    if (row.kind === 'log') return
+    const newest = eventsOf(entry.id)[0]
     const closedNow = newest?.kind === 'closed'
     if (entry.resolved !== closedNow || (closedNow && entry.resolved_on !== newest.date)) {
       Object.assign(entry, { resolved: closedNow, resolved_on: closedNow ? newest.date : null, ask_after: null, version: entry.version + 1, updated_at: stamp(today, 9) })
@@ -325,10 +417,15 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     if (again) return { status: 200, body: { entry: entryView(again), replayed: true } }
     const date = b.date ?? today
     if (date > today) return refuse('date', 'future_date')
-    const entry = { ...blankEntry, id: db.nextEntry++, client_id: b.client_id ?? null, version: 1, date, type: b.type, area: text(b.area), label: text(b.label), note: text(b.note), side: b.side ?? null, severity: b.severity ?? null, affects_running: b.affects_running ?? null, resolved: b.resolved === true, resolved_on: b.resolved === true ? (b.resolved_on ?? null) : null, updated_at: stamp(today, 9) }
-    db.entries.push(entry)
+    if (b.resolved_on && b.resolved_on < date) return refuse('resolved_on', 'before_start')
+    if (b.resolved_on && b.resolved_on > today) return refuse('resolved_on', 'future_date')
+    const entry = { ...blankEntry, id: db.nextEntry++, client_id: b.client_id ?? null, version: 1, date, type: b.type, area: text(b.area), label: text(b.label), note: text(b.note), side: b.side ?? null, severity: b.severity ?? null, affects_running: b.affects_running ?? null, resolved: b.resolved === true, resolved_on: b.resolved === true ? (b.resolved_on ?? null) : null, written: today, updated_at: stamp(today, 9) }
     const first = b.first ?? {}
-    if (tracked(entry) && (first.rating != null || first.training != null || (first.symptoms ?? []).length || text(first.note))) addRow(entry, { ...first, date }, `${b.client_id}:1`)
+    const holds = first.rating != null || first.training != null || (first.symptoms ?? []).length > 0 || text(first.note) !== null
+    if (holds && !tracked(entry)) return refuse('first', 'no_thread')
+    if (holds && (first.symptoms ?? []).length && entry.type !== 'illness') return refuse('first.symptoms', 'illness_only')
+    db.entries.push(entry)
+    if (holds) addRow(entry, { ...first, date }, `${b.client_id}:1`)
     return { status: 201, body: { entry: entryView(entry), replayed: false } }
   }
 
@@ -336,8 +433,16 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     if (isStale(entry, b)) return stale(entry, entryView)
     if (b.type !== undefined && b.type !== entry.type && rowsOf(entry.id).length) return refuse('type', 'has_followups')
     if (b.date !== undefined && b.date > today) return refuse('date', 'future_date')
-    if (b.date !== undefined && rowsOf(entry.id).some((r) => r.date < b.date)) return refuse('date', 'after_followups')
+    const resolvedOn = b.resolved_on !== undefined ? b.resolved_on : entry.resolved_on
+    if (resolvedOn && resolvedOn < (b.date ?? entry.date)) return refuse('resolved_on', 'before_start')
+    // only a date that is being changed is judged against today and the last reopening
+    if (b.resolved_on && b.resolved_on !== entry.resolved_on) {
+      if (b.resolved_on > today) return refuse('resolved_on', 'future_date')
+      const back = reopenedOn(entry.id)
+      if (back && b.resolved_on < back) return refuse('resolved_on', 'before_reopened')
+    }
     if (b.ask_after && b.ask_after < today) return refuse('ask_after', 'past_date')
+    if (b.date !== undefined && rowsOf(entry.id).some((r) => r.date < b.date)) return refuse('date', 'after_followups')
     for (const key of ['date', 'type', 'side', 'ask_after', 'severity', 'affects_running', 'resolved', 'resolved_on']) if (b[key] !== undefined) entry[key] = b[key]
     for (const key of ['area', 'label', 'note']) if (b[key] !== undefined) entry[key] = text(b[key])
     Object.assign(entry, { version: entry.version + 1, updated_at: stamp(today, 9) })
@@ -345,30 +450,31 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
   }
 
   function storeRow(entry, b) {
+    // a key is the user's, not the entry's: one that made a row under another entry makes none here
     const again = db.rows.find((r) => r.client_id === b.client_id)
+    if (again && again.entry_id !== entry.id) return refuse('client_id', 'taken')
     if (again) return { status: 200, body: { followup: rowView(again), entry: entryView(entry), replayed: true } }
-    if (!tracked(entry)) return refuse('entry', 'no_thread')
     const kind = b.kind ?? 'log'
-    if (!b.date || b.date > today) return refuse('date', 'future_date')
-    if (b.date < entry.date) return refuse('date', 'before_start')
-    if (kind === 'closed' && entry.resolved) return refuse('kind', 'already_closed')
-    if (kind === 'reopened' && !entry.resolved) return refuse('kind', 'not_closed')
-    if (kind === 'log' && entry.resolved && entry.resolved_on && b.date > entry.resolved_on) return refuse('date', 'after_closed')
-    if (kind === 'reopened' && entry.resolved_on && b.date < entry.resolved_on) return refuse('date', 'before_closed')
-    if (kind === 'log' && b.rating == null && b.training == null && !(b.symptoms ?? []).length && !text(b.note)) return refuse('followup', 'empty')
+    const refused = says(entry, kind, b) ?? (kind === 'closed' && entry.resolved ? refuse('kind', 'already_closed') : null) ?? (kind === 'reopened' && !entry.resolved ? refuse('kind', 'not_closed') : null) ?? dated(entry, kind, b.date ?? '', null)
+    if (refused) return refused
+    // a record closed by its own fields gets the closing it never had, so the thread shows it was over before it came back
+    const over = closedOn(entry)
+    if (kind === 'reopened' && over && eventsOf(entry.id)[0]?.kind !== 'closed') addRow(entry, { kind: 'closed', date: over }, null)
     const row = addRow(entry, b, b.client_id)
-    settle(entry)
+    settle(entry, row)
     return { status: 201, body: { followup: rowView(row), entry: entryView(entry), replayed: false } }
   }
 
   function updateRow(entry, row, b) {
     if (isStale(row, b)) return stale(row, rowView)
-    if (b.date !== undefined && (b.date > today || b.date < entry.date)) return refuse('date', b.date > today ? 'future_date' : 'before_start')
+    if (b.kind !== undefined && b.kind !== row.kind) return refuse('kind', 'immutable')
+    const refused = says(entry, row.kind, { ...row, ...b }) ?? (b.date !== undefined && b.date !== row.date ? dated(entry, row.kind, b.date, row) : null)
+    if (refused) return refused
     for (const key of ['date', 'rating', 'training']) if (b[key] !== undefined) row[key] = b[key]
     if (b.symptoms !== undefined) row.symptoms = [...b.symptoms]
     if (b.note !== undefined) row.note = text(b.note)
     Object.assign(row, { version: row.version + 1, updated_at: stamp(today, 9) })
-    settle(entry)
+    settle(entry, row)
     return { followup: rowView(row), entry: entryView(entry) }
   }
 
@@ -376,7 +482,7 @@ export function createTelo({ today = '2027-01-14', state = 'story', hamstring = 
     const events = rowsOf(entry.id).filter((r) => r.kind !== 'log')
     if (row.kind !== 'log' && events[events.length - 1]?.id !== row.id) return refuse('followup', 'not_newest_event')
     db.rows = db.rows.filter((r) => r.id !== row.id)
-    settle(entry)
+    settle(entry, row)
     return { followup: null, entry: entryView(entry) }
   }
 
