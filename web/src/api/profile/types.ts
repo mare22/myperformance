@@ -11,13 +11,22 @@ export interface AboutPayload {
   max_bytes: number
 }
 
-/** Bounds computed from the thresholds on file, to confirm or edit; never stored by themselves. */
+/** Bounds computed from the anchor on file, to confirm or edit; never stored by themselves. */
 export interface ZoneSuggestion<Z> {
-  /** what the bounds were computed from */
-  basis: 'threshold_hr' | 'max_hr' | 'threshold_speed'
-  /** the threshold's value (bpm or seconds per km) */
+  /** what the bounds were computed from: the maximum heart rate, or the threshold pace */
+  basis: 'max_hr' | 'threshold_speed'
+  /** that anchor's value (bpm or seconds per km) */
   anchor: number
   zones: Z[]
+}
+
+/**
+ * How heart-rate zones are computed from a maximum heart rate: zone `i + 2` starts at
+ * `Math.round(max * shares[i])` and zone 1 at 0, which is what the server's suggestion holds.
+ */
+export interface HrZoneScheme {
+  basis: 'max_hr'
+  shares: number[]
 }
 
 /** One kind's zone sets: the one in force today, every set's date, and the suggestion. */
@@ -28,8 +37,8 @@ export interface ZoneSetsPayload<Z> {
   /** every set's valid_from, ascending */
   sets: string[]
   suggestion: ZoneSuggestion<Z> | null
-  /** why there is no suggestion: the threshold it needs is not on file, or is so slow that a bound would pass the range */
-  suggestion_reason: 'no_threshold_or_max_hr' | 'no_threshold_pace' | 'threshold_pace_too_slow' | null
+  /** why there is no suggestion: the anchor it needs is not on file, or is so slow that a bound would pass the range */
+  suggestion_reason: 'no_max_hr' | 'no_threshold_pace' | 'threshold_pace_too_slow' | null
 }
 
 export type Sex = 'M' | 'F' | 'X'
@@ -70,7 +79,12 @@ export interface TrainingProfilePayload {
   anchors: Anchors
   /** the last weight logged in a check-in or the journal; a series of its own, never the profile weight */
   logged_weight: { kg: number; date: string; source: 'checkin' | 'journal' } | null
-  zones: { hr: ZoneSetsPayload<HrZoneBound>; pace: ZoneSetsPayload<PaceZoneBound> }
+  /**
+   * 220 minus the age today, from the birth date or the birth year; null without either, or when
+   * it is outside `limits.max_hr`. Something to offer while no maximum is on file, never a stored value.
+   */
+  max_hr_estimate: { bpm: number; age: number } | null
+  zones: { hr: ZoneSetsPayload<HrZoneBound> & { scheme: HrZoneScheme }; pace: ZoneSetsPayload<PaceZoneBound> }
   limits: {
     height_cm: Range
     weight_kg: Range

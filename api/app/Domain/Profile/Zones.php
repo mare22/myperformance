@@ -33,8 +33,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * Every write that changes a bound marks the activities the set judges for a new derive in the
  * same transaction (Rederive); a name or a label alone derives nothing again. A write also
  * records on the profile what the bounds in force came from (`hr_basis` / `pace_basis`): the
- * suggestion's basis when they are exactly the suggestion computed from the thresholds on file,
- * otherwise `explicit` (Anchors judges it again when a threshold changes).
+ * suggestion's basis when they are exactly the suggestion computed from the anchor on file (the
+ * maximum heart rate, the threshold pace), otherwise `explicit` (Anchors judges it again when
+ * that anchor changes).
  */
 final class Zones
 {
@@ -63,7 +64,9 @@ final class Zones
 
     /**
      * One kind's sets as the settings screen reads them: the set in force today (by the readers'
-     * own rule), every set's valid_from, and the suggestion from the thresholds on file.
+     * own rule), every set's valid_from, and the suggestion from the anchor on file. Heart rate
+     * also carries the suggestion's `scheme`, so the screen can show the zones of a maximum heart
+     * rate that is not saved yet.
      *
      * @return array<string, mixed>
      */
@@ -77,7 +80,7 @@ final class Zones
             'sets' => self::dates($kind),
             'suggestion' => ZoneSuggestion::for($kind, $profile),
             'suggestion_reason' => ZoneSuggestion::reason($kind, $profile),
-        ];
+        ] + ($kind === 'hr' ? ['scheme' => ZoneSuggestion::hrScheme()] : []);
     }
 
     /**
@@ -174,7 +177,7 @@ final class Zones
     }
 
     /**
-     * What the bounds of the set in force today came from, judged against the thresholds on
+     * What the bounds of the set in force today came from, judged against the anchors on
      * `$profile` as it stands (saved or about to be): the suggestion's basis when they are exactly
      * the suggestion, otherwise `explicit`. Null without any set.
      */
@@ -335,7 +338,7 @@ final class Zones
 
     /**
      * The basis of a set's rows: the suggestion's when they have exactly the bounds the
-     * thresholds on `$profile` give, otherwise `explicit`.
+     * anchors on `$profile` give, otherwise `explicit`.
      *
      * @param  list<array<string, mixed>>  $rows  table attributes, by zone_index
      */

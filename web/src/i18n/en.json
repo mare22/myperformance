@@ -353,12 +353,11 @@
         "suggest": "Fill from thresholds",
         "suggested": "Filled from the suggestion. Nothing is saved until you confirm.",
         "basis": {
-          "threshold_hr": "Suggested from the threshold heart rate ({value} bpm), after Friel: Z2 from 85%, Z3 from 90%, Z4 from 95%, Z5 from 100% of threshold.",
-          "max_hr": "Suggested from the maximum heart rate ({value} bpm): 10% bands, Z2 from 60% up to Z5 from 90%. With a threshold heart rate the suggestion is more accurate.",
+          "max_hr": "Suggested from the maximum heart rate ({value} bpm).",
           "threshold_speed": "Suggested from the threshold pace ({value} /km), after Friel: P2 from 129%, P3 from 114%, P4 from 106% of threshold pace, P5 faster than threshold."
         },
         "noSuggestion": {
-          "no_threshold_or_max_hr": "For a suggestion, first enter and save the threshold or the maximum heart rate.",
+          "no_max_hr": "For a suggestion, first enter and save the maximum heart rate.",
           "no_threshold_pace": "For a suggestion, first enter and save the threshold pace.",
           "threshold_pace_too_slow": "The threshold pace is so slow that a suggestion would not fit the allowed bounds. Enter the bounds by hand."
         },

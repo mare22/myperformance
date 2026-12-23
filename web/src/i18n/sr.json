@@ -353,12 +353,11 @@
         "suggest": "Popuni iz pragova",
         "suggested": "Popunjeno iz predloga. Ništa nije sačuvano dok ne potvrdiš.",
         "basis": {
-          "threshold_hr": "Predlog iz pulsa na pragu ({value} otk/min), po Frilu: Z2 od 85 %, Z3 od 90 %, Z4 od 95 %, Z5 od 100 % praga.",
-          "max_hr": "Predlog iz maksimalnog pulsa ({value} otk/min): pojasevi po 10 %, Z2 od 60 % do Z5 od 90 %. Sa pulsom na pragu predlog je tačniji.",
+          "max_hr": "Predlog iz maksimalnog pulsa ({value} otk/min).",
           "threshold_speed": "Predlog iz tempa na pragu ({value} /km), po Frilu: P2 od 129 %, P3 od 114 %, P4 od 106 % tempa praga, P5 brže od praga."
         },
         "noSuggestion": {
-          "no_threshold_or_max_hr": "Za predlog prvo upiši i sačuvaj puls na pragu ili maksimalni puls.",
+          "no_max_hr": "Za predlog prvo upiši i sačuvaj maksimalni puls.",
           "no_threshold_pace": "Za predlog prvo upiši i sačuvaj tempo na pragu.",
           "threshold_pace_too_slow": "Tempo na pragu je toliko spor da predlog ne staje u dozvoljene granice. Upiši granice ručno."
         },
