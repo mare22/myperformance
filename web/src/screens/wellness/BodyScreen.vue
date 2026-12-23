@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useBodyQuery, useCheckinQuery, usePatchJournalEntryMutation, type BodyDay, type BodyDayItem, type BodyOpenCard, type CheckinRecord, type JournalEntry, type WellnessFlag } from '../../api/wellness'
 import { MpButton, MpCardNote, MpEmpty, MpFab, MpList, MpMenuItem, MpRow, MpSection, MpSheet, MpSkeleton, MpSkeletonRow, type IconName, type Tone } from '../../components/ui'
 import { PageFeed } from '../../layouts/templates'
-import { DIARY_FILTERS, filterDays, nothingYet, shiftDay, type DiaryFilter } from '../../lib/body'
+import { DIARY_FILTERS, filterDays, morningMissing, nothingYet, shiftDay, type DiaryFilter } from '../../lib/body'
 import { dateWeekday, hoursMinutes, kg, num } from '../../lib/format'
 import { toast } from '../../lib/toast'
 import type { RouteLocationRaw } from 'vue-router'
@@ -23,6 +23,9 @@ import { bodyIcon, bodyTone, useBodyWords } from './body/words'
  * itself: "Prošlo je" opens the closing sheet, "Pratim još" / "Pitaj me za N dana" put the
  * question off by the API's `snooze_days`. While nothing is open and nothing was ever written the
  * page introduces itself instead.
+ *
+ * While today's morning check-in is not in, the page begins with its row ("Jutro: još nije
+ * upisano"), the doorway to the check-in at any hour of the day.
  *
  * "Dnevnik": the last 14 days, newest first, one block a day: that morning's check-in in one row
  * (sleep, pulse, weight; a doorway to the check-in, the only place weight is typed) and what was
@@ -54,6 +57,8 @@ function setFilter(next: DiaryFilter): void {
 }
 const days = computed(() => (body.value ? filterDays(body.value.days, filter.value) : []))
 const intro = computed(() => !!body.value && nothingYet(body.value))
+/** today's check-in is not in yet: the page begins with its row, whatever the filter shows */
+const morningTodo = computed(() => morningMissing(body.value))
 
 function older(): void {
   if (body.value) from.value = shiftDay(body.value.from, -28)
@@ -164,7 +169,11 @@ const ratingUnit = computed(() => (body.value ? t('wellness.body.record.of', { m
       </MpEmpty>
     </template>
     <template v-else>
-      <!-- phone: what is open comes first; from 1024 px it is the side column -->
+      <MpList v-if="morningTodo">
+        <MpRow :title="t('wellness.body.morning.title')" :sub="t('wellness.body.morning.missing')" icon="duotone-sun-horizon" tone="recovery" state="today" :to="{ name: 'checkin' }" />
+      </MpList>
+
+      <!-- phone: what is open comes next; from 1024 px it is the side column -->
       <div class="flex flex-col gap-3 lg:hidden">
         <BodyOpen :body="body" :quiet="quiet" @close="close" @snooze="snooze" />
       </div>

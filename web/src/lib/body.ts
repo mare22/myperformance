@@ -356,6 +356,15 @@ export interface MorningMark {
 }
 
 /**
+ * Whether today's morning check-in is still to be written: the page then says so in its first
+ * row, a doorway to the check-in. Once it is in, it is the first row of today's block.
+ */
+export function morningMissing(body: Pick<BodyPayload, 'today' | 'days'> | null | undefined): boolean {
+  if (!body) return false
+  return !body.days.some((day) => day.date === body.today && day.checkin !== null)
+}
+
+/**
  * Whether the step after the morning check-in is shown: something is open that yesterday can
  * still be asked about, and the step was neither finished nor skipped today on this device.
  */

@@ -2,16 +2,17 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RecoveryField, TodayPayload, TsbBandKey } from '../../api/training'
-import { MpBignum, MpInfoSheet, MpReadiness, MpSheet, type DeltaProps, type IconName } from '../../components/ui'
+import { MpBignum, MpInfoSheet, MpLink, MpReadiness, MpSheet, type DeltaProps, type IconName } from '../../components/ui'
 import { date, hoursMinutes, num, signed } from '../../lib/format'
 import { formText, trendChange, useLoadDelta } from '../../lib/load'
 import { betterOf } from '../../lib/polarity'
 
 /**
  * Danas hero (theme tpl-danas `.mp-readiness`): form (TSB) as the big number with its band in
- * words, the morning's sleep / HRV / resting HR against the user's own 28 days as doorways to
- * Statistika -> Opterećenje. Bands, time constants and tiers come from the payload; the words
- * describe, they never prescribe. A tile's change is green or red by the field's polarity
+ * words, the morning's sleep / HRV / resting HR against the user's own 28 days. The three come
+ * from the morning check-in, so each tile opens it (today's: to write it, or to see and correct
+ * what was written), and while it is not in the words end with a link to it. Bands, time
+ * constants and tiers come from the payload; the words describe, they never prescribe. A tile's change is green or red by the field's polarity
  * (`betterOf`, shared with the check-in summary).
  */
 const props = defineProps<{ data: TodayPayload }>()
@@ -56,7 +57,7 @@ function tile(key: RecoveryField['key'], label: string, icon: IconName, show: (v
     value,
     unit,
     delta: f && f.delta !== null ? { change: f.delta, better, format: key === 'sleep_secs' ? hoursMinutes : (v: number) => num(v, key === 'hrv_rmssd' ? 1 : 0), base: t('screens.today.readiness.base', { days: baseDays.value }) } satisfies DeltaProps : undefined,
-    to: { name: 'stats', params: { tab: 'opterecenje' } },
+    to: { name: 'checkin' },
   }
 }
 const tiles = computed(() => [
@@ -81,8 +82,9 @@ const words = computed(() => {
     const key = minutes > 0 ? 'sleepMore' : minutes < 0 ? 'sleepLess' : 'sleepSame'
     out.text.push(' ' + t(`screens.today.words.${key}`, { d: `${num(Math.abs(minutes), 0)}\u00a0min`, days: baseDays.value }))
   }
-  if (!props.data.recovery.checked_in) out.text.push(' ' + t('screens.today.words.noCheckin'))
   if (form.value && form.value.as_of !== props.data.today) out.text.push(' ' + t('screens.today.words.asOf', { date: date(form.value.as_of) }))
+  // last: the link to the check-in follows this sentence
+  if (!props.data.recovery.checked_in) out.text.push(' ' + t('screens.today.words.noCheckin'))
   return out
 })
 
@@ -122,7 +124,10 @@ const caveats = computed(() => {
     <template #number>
       <MpBignum variant="tone" :label="t('screens.today.readiness.form')" :value="number.value" :delta="number.delta" :status="number.status" />
     </template>
-    <template #words><strong v-if="words.strong">{{ words.strong }}</strong>{{ words.text.join('') }}</template>
+    <template #words>
+      <strong v-if="words.strong">{{ words.strong }}</strong>{{ words.text.join('') }}
+      <MpLink v-if="!data.recovery.checked_in" :to="{ name: 'checkin' }">{{ t('screens.today.words.checkinLink') }}</MpLink>
+    </template>
   </MpReadiness>
 
   <MpSheet v-model:open="sheet" variant="info" :title="t('screens.today.sheet.term')">

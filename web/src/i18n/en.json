@@ -600,6 +600,7 @@
         "sleepLess": "Sleep: {d} shorter than the {days}-day average.",
         "sleepSame": "Sleep: the same as the {days}-day average.",
         "noCheckin": "This morning's check-in is not in yet.",
+        "checkinLink": "Write it",
         "noForm": "Fitness and fatigue start with the first session that has a load.",
         "asOf": "As of {date}."
       },
@@ -4724,7 +4725,8 @@
       },
       "morning": {
         "title": "Morning",
-        "weight": "{kg} kg"
+        "weight": "{kg} kg",
+        "missing": "Not in yet · 20 seconds"
       },
       "filter": {
         "title": "What the diary shows",

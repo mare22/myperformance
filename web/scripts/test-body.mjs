@@ -2,8 +2,8 @@
 //   node --test scripts/test-body.mjs      (from web/; Node 22.18+ strips the types itself)
 // A record's name, a day's label, a series as bars, a thread with its gaps, the stretch a record
 // is in and the days a row or a closing may carry, the diary's filter, what a row's form sends
-// and what it keeps when the row changed elsewhere, and when the step after the morning check-in
-// is shown. Throughout: a day without a rating is unknown, never zero, and "today" is the one
+// and what it keeps when the row changed elsewhere, when today's check-in is still to be written
+// and when the step after the morning check-in is shown. Throughout: a day without a rating is unknown, never zero, and "today" is the one
 // handed in.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -21,6 +21,7 @@ import {
   logPatch,
   logSaysSomething,
   morningDue,
+  morningMissing,
   nothingYet,
   rebaseDraft,
   recordTitle,
@@ -325,4 +326,15 @@ test('the morning step is shown once a day, and only while yesterday can still b
   assert.equal(morningDue({ ...unwritten, open: [] }, null), false)
   assert.equal(morningDue({ ...unwritten, open: [card(3, TODAY)] }, null), false)
   assert.equal(morningDue(null, null), false)
+})
+
+test("today's check-in is missing until today's block holds one, whatever else the day or the days before hold", () => {
+  assert.equal(morningMissing(BODY), false)
+  // no block for today at all, though yesterday's morning is in
+  assert.equal(morningMissing({ today: TODAY, days: [DAYS[1], DAYS[2]] }), true)
+  // today has rows of its own but no morning
+  assert.equal(morningMissing({ today: TODAY, days: [{ date: TODAY, checkin: null, items: [entryItem(TODAY, 'note')] }, DAYS[1]] }), true)
+  assert.equal(morningMissing({ today: TODAY, days: [] }), true)
+  // nothing is said before the page has loaded
+  assert.equal(morningMissing(null), false)
 })
