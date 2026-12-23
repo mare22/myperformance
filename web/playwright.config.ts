@@ -7,8 +7,10 @@ import { defineConfig } from '@playwright/test'
  *   E2E_EMAIL=... E2E_PASSWORD_FILE=/path/600-file npm run e2e
  *
  * The browser is installed into node_modules (PLAYWRIGHT_BROWSERS_PATH=0, see package.json
- * "e2e:install"), never into the shared $HOME cache. The specs need a throwaway account:
- * `./mp e2e` makes one, runs them and deletes it. Nothing here holds a secret.
+ * "e2e:install"), never into the shared $HOME cache. Each spec needs a throwaway account of its
+ * own (auth.spec.ts the one above; onboarding.spec.ts one that is new to the first-run setup, in
+ * E2E_FIRST_RUN_EMAIL and E2E_FIRST_RUN_PASSWORD_FILE) and is skipped without it: `./mp e2e`
+ * makes both, runs the specs and deletes the accounts. Nothing here holds a secret.
  */
 export default defineConfig({
   testDir: './e2e',
