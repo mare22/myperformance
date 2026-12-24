@@ -170,20 +170,50 @@
 </div>
 
 <div class="sc-sub">
-  <h3>Jedna vežba kroz treninge · <code class="sc-label">liftTop</code></h3>
-  <p>Najteža radna serija svakog treninga kao tačka na pravoj liniji (nikad zaglađenoj: svaka tačka je podignuta serija), broj ponavljanja iznad tačke. Isprekidane linije su samo ono što je upisano: maksimum iz jednog ponavljanja (testiran ili podignut) i prag teške serije. Bez jednice nema ni linije maksimuma - nikad procena.</p>
-  <article class="mp-card" data-tone="strength">
-    <header class="mp-card__header">
-      <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
-      <h3 class="mp-card__title">Čučanj · najteža serija</h3>
-      <span class="mp-card__window">14 treninga</span>
-    </header>
-    <div class="mp-card__body">
-      <div class="mp-chart" data-h="md" id="ch-lift-top">
-        <div class="mp-chart__canvas"></div>
+  <h3>Jedna vežba kroz vreme · <code class="sc-label">liftProgress</code></h3>
+  <p>Jedna linija sa blagim prelivom ispod: procena maksimuma ili najbolja serija svakog treninga. Vreme teče ravnomerno, pa je pauza široka koliko je trajala; linija se nikad ne zaglađuje. Tačka na poslednjem treningu u boji snage, a najbolja stvarno podignuta serija perioda je zlatna tačka sa natpisom iznad - ili ispod, tamo gde linija prolazi iznad nje. Posle duge pauze linija se prekida; trening koji stoji sam je mala tačka.</p>
+  <div class="sc-grid" data-min="360">
+    <article class="mp-card" data-tone="strength">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
+        <h3 class="mp-card__title">Mrtvo dizanje · procena maksimuma</h3>
+        <span class="mp-card__window">6 meseci</span>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-chart" data-h="md" id="ch-lift-a"><div class="mp-chart__canvas"></div></div>
       </div>
-    </div>
-  </article>
+    </article>
+    <article class="mp-card" data-tone="strength">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
+        <h3 class="mp-card__title">Bench press · rekord ispod linije</h3>
+        <span class="mp-card__window">6 meseci</span>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-chart" data-h="md" id="ch-lift-b"><div class="mp-chart__canvas"></div></div>
+      </div>
+    </article>
+    <article class="mp-card" data-tone="strength">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
+        <h3 class="mp-card__title">Plank · pauza prekida liniju</h3>
+        <span class="mp-card__window">12 nedelja</span>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-chart" data-h="md" id="ch-lift-c"><div class="mp-chart__canvas"></div></div>
+      </div>
+    </article>
+    <article class="mp-card" data-tone="strength">
+      <header class="mp-card__header">
+        <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
+        <h3 class="mp-card__title">Zgibovi · kratak period</h3>
+        <span class="mp-card__window">4 nedelje</span>
+      </header>
+      <div class="mp-card__body">
+        <div class="mp-chart" data-h="md" id="ch-lift-d"><div class="mp-chart__canvas"></div></div>
+      </div>
+    </article>
+  </div>
 </div>
 
 <div class="sc-sub">
@@ -453,13 +483,24 @@
       titles: months.map(function (m, k) { return m + ' ' + (k === 0 ? '2025' : '2026'); })
     }, { tone: 'pace', invert: true, step: 10, name: 'Tempo pri Z2', unit: '/km', fmt: function (s) { return C.fmt.pace(s); }, nName: 'Trčanja', window: '12 meseci', axisNote: function (m) { return 'Brže je gore · osa od ' + m; } });
 
-    // 4d. one lift over its sessions: the heaviest working set, reps over the point, the max on file
-    var liftKg = [70, 72.5, 75, 75, 77.5, 80, null, 80, 82.5, 85, 85, 87.5, 90, 92.5], liftReps = [5, 5, 5, 5, 5, 5, null, 5, 5, 5, 3, 3, 3, 3];
-    var liftDates = days(98).filter(function (_, k) { return k % 7 === 2; });
-    C.liftTop('#ch-lift-top', {
-      dates: liftDates, y: liftKg, reps: liftReps,
-      lines: [{ value: 110, label: '1RM 110 kg', strong: true }, { value: 88, label: '80 % · 88 kg' }]
-    }, { tone: 'strength', name: 'Najteža serija', unit: 'kg', fmt: function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); }, repsName: 'Ponavljanja', window: '14 treninga' });
+    // 4d. one lift over time: the rolling best estimate, the best real set in gold, a pause, a short window
+    var liftEnd = new Date(2026, 10, 12), liftAll = days(183, liftEnd), kgFmt = function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); };
+    var rolling = function (sessions) {   // [day, kg, reps] -> the highest estimate of the 42 days ending at each session
+      var est = sessions.map(function (x) { return [x[0], x[1] * 36 / (37 - x[2])]; });
+      return est.map(function (e) { return Math.max.apply(null, est.filter(function (o) { return o[0] <= e[0] && o[0] >= e[0] - 42; }).map(function (o) { return o[1]; })); });
+    };
+    var dl = [[6, 120, 5], [13, 122.5, 5], [20, 125, 5], [27, 127.5, 5], [34, 130, 5], [48, 130, 5], [55, 135, 3], [62, 110, 8], [69, 140, 3], [76, 140, 3], [80, 150, 1], [87, 160, 1], [118, 120, 5], [125, 130, 5], [132, 132.5, 5], [139, 135, 3], [153, 142.5, 3], [160, 140, 3], [167, 110, 5], [174, 140, 3]];
+    C.liftProgress('#ch-lift-a', { dates: dl.map(function (x) { return liftAll[x[0]]; }), y: rolling(dl), mark: { date: liftAll[87], value: 160, label: '160 kg' } },
+      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
+    var bp = [[5, 75, 5], [12, 75, 5], [19, 77.5, 5], [26, 77.5, 5], [33, 80, 5], [47, 80, 5], [54, 80, 5], [61, 82.5, 5], [68, 82.5, 5], [82, 82.5, 5], [95, 90, 1], [103, 82.5, 5], [110, 82.5, 5], [117, 85, 5], [131, 85, 5], [145, 85, 5], [159, 85, 5], [166, 85, 5], [173, 85, 4], [180, 87.5, 5]];
+    C.liftProgress('#ch-lift-b', { dates: bp.map(function (x) { return liftAll[x[0]]; }), y: rolling(bp), mark: { date: liftAll[95], value: 90, label: '90 kg' } },
+      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
+    var pl = [[104, 90], [150, 60], [157, 60], [164, 65], [171, 70], [179, 75]];
+    C.liftProgress('#ch-lift-c', { dates: pl.map(function (x) { return liftAll[x[0]]; }), y: pl.map(function (x) { return x[1]; }), breaks: [false, true, false, false, false, false], mark: { date: liftAll[104], value: 90, label: '90 s' } },
+      { tone: 'strength', name: 'Najduže držanje', unit: 's', from: liftAll[98], to: liftAll[182], window: '12 nedelja' });
+    var pu = [[156, 8], [161, 9], [168, 9], [175, 10], [182, 9]];
+    C.liftProgress('#ch-lift-d', { dates: pu.map(function (x) { return liftAll[x[0]]; }), y: pu.map(function (x) { return x[1]; }), mark: { date: liftAll[175], value: 10, label: '10' } },
+      { tone: 'strength', name: 'Najviše ponavljanja', from: liftAll[154], to: liftAll[182], window: '4 nedelje' });
 
     // 5. hr trace: 6 x 1 km intervals
     var t = [], hr = [], T = 62 * 60;

@@ -32,7 +32,7 @@ export type ChartPreset =
   | 'weightTrend'
   | 'sleepHrv'
   | 'racePrediction'
-  | 'liftTop'
+  | 'liftProgress'
 
 /** Options every preset shares, plus preset-specific keys. */
 export interface ChartOptions {

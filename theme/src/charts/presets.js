@@ -1164,77 +1164,132 @@
   };
 
   /* =======================================================================
-     liftTop - one movement over its sessions: the heaviest working set of each
-     data: { dates: [ISO...] (or labels / x), y: [value|null...] (each session's heaviest working
-             set in the chart's unit; null = no set in that unit that session: a gap, never a zero),
-             reps: [n|null...] (that set's repetitions, printed over its point: "×5"),
-             lines: [{ value, label, strong }] (optional reference lines: the one-rep max on file
-             strong, in the tone; the heavy-set threshold quiet), titles, tips (optional) }
-     opts: tone ('strength'), name, unit, fmt, repsFmt(n) (the point label, default "×5"),
-           repsName (tooltip row for the reps), window, empty, axisNote
-     A line with a point per session (never smoothed: every point is a real set), the reps over
-     each point (where points crowd, only where the reps change and on the latest), dashed reference lines labelled at the left (clear of the latest point), a halo on
-     the latest session. No estimate is drawn: a reference line is only what the screen passes.
+     liftProgress - one movement over time: a single line of its best
+     data: { dates: [ISO...] (oldest first), y: [value|null...] (the estimated maximum, or each
+             session's best set, in the chart's unit; null = nothing to plot that day: the line
+             stops there, never a zero),
+             breaks: [bool...] (optional; true = the line does not reach this point from the one
+             before it: the pause between them was too long to join),
+             mark: { date: ISO, value, label } (optional: the best real set of the window, a gold
+             dot with its label over it, or under it where the line passes above the dot),
+             titles, tips (optional) }
+     opts: tone ('strength'), name, unit, fmt, from / to (ISO dates: the ends of the x axis,
+           default the first and the last date), window, empty, axisNote(min) (the note of an
+           axis that does not start at 0 is printed only when this is given: the axis is
+           labelled, and the card this chart lives in carries no other words)
+     Time runs evenly along x, so a pause is as wide as it was long; the ticks are month starts,
+     or weeks when the window is two months or less. The line is never smoothed (every corner is
+     a session) and has a soft fade under it, a dot on the latest point and a small dot on any
+     point that stands alone between two pauses.
      ======================================================================= */
-  C.liftTop = function (el, data, opts) {
+  var DAY_MS = 864e5;
+  function dayNo(d) { var x = F().toDate(d); return Math.round(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / DAY_MS); }
+  function dayDate(n) { var u = new Date(n * DAY_MS); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }
+  /** The ticks of a date axis, in day numbers: month starts thinned to what the width holds, or
+      whole weeks back from the end when the window is two months or less. */
+  function dateTicks(from, to, width) {
+    var fm = F(), out = [], span = to - from, d;
+    if (span <= 62) {
+      var step = span <= 35 ? 7 : 14;
+      for (d = to; d >= from; d -= step) out.unshift({ x: d, text: fm.date(dayDate(d)) });
+      return out;
+    }
+    var a = dayDate(from), m = new Date(a.getFullYear(), a.getMonth(), 1), months = [];
+    for (;;) { d = dayNo(m); if (d > to) break; if (d >= from) months.push(m); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); }
+    var every = Math.max(1, Math.ceil(months.length / Math.max(2, Math.floor(width / 38))));
+    months.forEach(function (mm, i) { if ((months.length - 1 - i) % every === 0) out.push({ x: dayNo(mm), text: fm.month(mm) }); });
+    return out;
+  }
+  C.liftProgress = function (el, data, opts) {
     opts = opts || {};
     var f = frameOf(el), fm = F(), t = C.tokens();
-    var y = data.y || [];
-    if (!nums(y).length) return C.empty(f.frame, opts.empty);
-    var tone = opts.tone || 'strength', c = C.tone(tone);
+    var y = data.y || [], dates = data.dates || [];
+    var known = [];
+    y.forEach(function (v, i) { if (isNum(v) && dates[i] != null) known.push(i); });
+    if (!known.length) return C.empty(f.frame, opts.empty);
+    var tone = opts.tone || 'strength', c = C.tone(tone), gold = C.tone('gold');
     var vf = typeof opts.fmt === 'function' ? opts.fmt : function (v) { return fm.num(v); };
     var unit = opts.unit || '';
     var name = opts.name || T('value');
-    var reps = Array.isArray(data.reps) ? data.reps : [];
-    var rf = typeof opts.repsFmt === 'function' ? opts.repsFmt : function (n) { return '×' + fm.num(n, 0); };
-    var lines = (data.lines || []).filter(function (l) { return l && isNum(l.value); });
-    var labels = xLabels(data, y.length);
-    var yr = yRange(nums(y).concat(lines.map(function (l) { return l.value; })), assign({ fmt: vf }, opts));
-    var lp = last(y);
-    /* points closer than ~34 px: the reps only where they change (and on the latest point) */
-    var dense = (f.canvas.clientWidth || 360) / Math.max(1, y.length) < 34;
-    var prevReps = function (i) { for (var j = i - 1; j >= 0; j--) if (isNum(y[j])) return reps[j]; return null; };
-    var series = [{
-      type: 'line', name: name, data: y, smooth: false, connectNulls: false, z: 3,
-      showSymbol: true, symbol: 'circle', symbolSize: 8,
-      lineStyle: { width: 2.5, color: c }, itemStyle: { color: c, borderColor: t.surface1, borderWidth: 2 },
-      areaStyle: { color: gradient(c, 0.22, 0) },
-      label: { show: reps.length > 0, position: 'top', distance: 8, formatter: function (p) { var i = p.dataIndex, k = reps[i]; return isNum(k) && (!dense || i === lp.i || !isNum(prevReps(i)) || prevReps(i) !== k) ? rf(k) : ''; }, color: t.text2, fontFamily: t.fontDisplay, fontSize: 11, fontWeight: 600 },
-      labelLayout: { hideOverlap: true },
-      markLine: lines.length ? {
-        silent: true, symbol: 'none',
-        data: lines.map(function (l) {
-          return {
-            yAxis: l.value,
-            label: pill({ formatter: l.label || vf(l.value), position: 'insideStartTop', color: l.strong ? c : t.text3, fontSize: 11, fontWeight: l.strong ? 700 : 600 }),
-            lineStyle: { color: l.strong ? C.rgba(c, 0.85) : t.border3, type: [4, 4], width: l.strong ? 1.5 : 1 }
-          };
-        })
-      } : undefined
-    }];
-    if (lp) series = series.concat(halo(lp.i, lp.v, c));
-    var dense = labels.length > 10;
+    var breaks = Array.isArray(data.breaks) ? data.breaks : [];
+    var xs = dates.map(function (d) { return d == null ? null : dayNo(d); });
+    /* runs of points the line joins: a pause (breaks[i]) or a day without a value ends one */
+    var runs = [], run = [];
+    known.forEach(function (i, k) {
+      if (k > 0 && (breaks[i] || known[k - 1] !== i - 1)) { runs.push(run); run = []; }
+      run.push(i);
+    });
+    runs.push(run);
+    var lastI = known[known.length - 1];
+    var from = opts.from != null ? dayNo(opts.from) : xs[known[0]];
+    var to = opts.to != null ? dayNo(opts.to) : xs[lastI];
+    if (to - from < 6) { from -= 3; to += 3; }
+    var mark = data.mark && isNum(data.mark.value) && data.mark.date != null ? { x: dayNo(data.mark.date), v: data.mark.value, label: data.mark.label == null ? vf(data.mark.value) : String(data.mark.label) } : null;
+    if (mark && (mark.x < from || mark.x > to)) mark = null;
+    /* an even scale: round steps from a round floor (zero when the values spread over most of
+       the way down to it), with a little air above the highest point for the mark's label */
+    var vals = known.map(function (i) { return y[i]; }).concat(mark ? [mark.v] : []);
+    var lo = minOf(vals), hi = maxOf(vals), fromZero = opts.baseline === 0 || lo <= 0 || (hi - lo) / hi > 0.45;
+    var step = niceStep(fromZero ? hi : Math.max(hi - lo, hi * 0.08), 3);
+    var yMin = fromZero ? Math.min(0, niceFloor(lo, step)) : Math.max(0, niceFloor(lo - step * 0.25, step));
+    var yMax = niceCeil(hi + step * 0.25, step);
+    /* the line's height where the mark stands (between two joined points), null where there is no line */
+    var lineAt = function (x) {
+      for (var r = 0; r < runs.length; r++) {
+        for (var k = 0; k < runs[r].length; k++) {
+          var i = runs[r][k], j = runs[r][k + 1];
+          if (xs[i] === x) return y[i];
+          if (j != null && xs[i] < x && x < xs[j]) return y[i] + (y[j] - y[i]) * (x - xs[i]) / (xs[j] - xs[i]);
+        }
+      }
+      return null;
+    };
+    var series = runs.filter(function (r) { return r.length > 1; }).map(function (r) {
+      return {
+        type: 'line', name: name, data: r.map(function (i) { return [xs[i], y[i], i]; }), smooth: false, symbol: 'none', z: 3,
+        lineStyle: { width: 2.25, color: c }, itemStyle: { color: c }, areaStyle: { color: gradient(c, 0.3, 0) }, emphasis: { disabled: true }
+      };
+    });
+    var lone = runs.filter(function (r) { return r.length === 1 && r[0] !== lastI; }).map(function (r) { return [xs[r[0]], y[r[0]], r[0]]; });
+    if (lone.length) series.push({ type: 'scatter', name: name, data: lone, symbolSize: 6, itemStyle: { color: c, opacity: 1 }, z: 4, emphasis: { disabled: true } });
+    if (mark) {
+      var under = lineAt(mark.x), below = under != null && under > mark.v;
+      series.push({
+        type: 'scatter', silent: true, z: 8, tooltip: { show: false }, animation: false, data: [[mark.x, mark.v]], symbolSize: 11,
+        itemStyle: { color: gold, opacity: 1, borderColor: t.surface1, borderWidth: 2 },
+        label: { show: true, position: below ? 'bottom' : 'top', distance: 6, formatter: mark.label, color: gold, fontFamily: t.fontDisplay, fontSize: 11, fontWeight: 600 }
+      });
+    }
+    /* the latest point: on its own run it is the only sign of that session, so it answers the pointer */
+    var lastAlone = runs[runs.length - 1].length === 1;
+    series.push({ type: 'scatter', name: name, silent: !lastAlone, z: 7, tooltip: lastAlone ? undefined : { show: false }, animation: false, data: [[xs[lastI], y[lastI], lastI]], symbolSize: 10, itemStyle: { color: c, opacity: 1, borderColor: t.surface1, borderWidth: 2 }, emphasis: { disabled: true } });
+    var ticks = dateTicks(from, to, (f.canvas.clientWidth || 320) - 48), tickText = {};
+    ticks.forEach(function (k) { tickText[k.x] = k.text; });
     var opt = assign(baseOption(opts), {
-      grid: { left: 4, right: 16, top: 30, bottom: 4, containLabel: true },
-      xAxis: categoryX(labels, { axisLabel: { interval: dense ? 'auto' : 0, hideOverlap: true, showMinLabel: true, showMaxLabel: true } }),
-      yAxis: { type: 'value', min: yr.min, max: yr.max, splitNumber: 3, axisLabel: { formatter: function (v) { return vf(v); } } },
+      /* the date labels are placed by hand (customValues), so the grid leaves their line itself
+         and a label that stands on an end of the axis is drawn inwards */
+      grid: { left: 4, right: 14, top: 26, bottom: 24, containLabel: true },
+      xAxis: {
+        type: 'value', min: from, max: to, splitLine: { show: false },
+        axisLabel: { customValues: ticks.map(function (k) { return k.x; }), formatter: function (v) { return tickText[v] || ''; }, hideOverlap: true, alignMinLabel: ticks.length && ticks[0].x === from ? 'left' : null, alignMaxLabel: ticks.length && ticks[ticks.length - 1].x === to ? 'right' : null },
+        axisPointer: { snap: true }
+      },
+      yAxis: { type: 'value', min: yMin, max: yMax, interval: step, axisLabel: { formatter: function (v) { return vf(v); } } },
       tooltip: {
         trigger: 'axis', triggerOn: 'mousemove|click',
         formatter: function (ps) {
-          var p = ps[0]; if (!p) return '';
-          var k = p.dataIndex;
-          var rows = [{ color: c, label: name, value: isNum(y[k]) ? vf(y[k]) : null, unit: unit }];
-          if (opts.repsName && reps.length) rows.push({ label: opts.repsName, value: isNum(reps[k]) ? fm.num(reps[k], 0) : null });
-          return C.tip(xTipTitle(data, k), rows.concat(tipExtra(data, k)), opts.window);
+          var p = ps && ps[0]; if (!p || !Array.isArray(p.value)) return '';
+          var i = p.value[2];
+          return C.tip(xTipTitle(data, i), [{ color: c, label: name, value: vf(y[i]), unit: unit }].concat(tipExtra(data, i)), opts.window);
         }
       },
       series: series
     });
-    C.mount(f.frame, opt, assign({}, opts, { baselineNote: yr.note }));
+    C.mount(f.frame, opt, assign({}, opts, { baselineNote: yMin > 0 && typeof opts.axisNote === 'function' ? opts.axisNote(vf(yMin)) : null }));
     return opt;
   };
 
   /* Small wrappers for the Vue layer: mount by name, update in place, destroy. */
   C.draw = function (name, el, data, opts) { if (typeof C[name] !== 'function') throw new Error('MP.charts: unknown preset ' + name); return C[name](el, data, opts); };
-  C.presets = ['area', 'sparkline', 'loadLanes', 'weeklyVolume', 'zonesStacked', 'trend', 'hrTrace', 'paceWithGap', 'altitude', 'splitsBars', 'calendarHeatmap', 'macroDonut', 'kcalVsGoal', 'weightTrend', 'sleepHrv', 'racePrediction', 'liftTop'];
+  C.presets = ['area', 'sparkline', 'loadLanes', 'weeklyVolume', 'zonesStacked', 'trend', 'hrTrace', 'paceWithGap', 'altitude', 'splitsBars', 'calendarHeatmap', 'macroDonut', 'kcalVsGoal', 'weightTrend', 'sleepHrv', 'racePrediction', 'liftProgress'];
 })();
