@@ -66,6 +66,25 @@ it('estimates the base from the profile with its range, and names the sex it com
         ->assertJsonPath('estimate.caveats', ['sex_other_computed_as_female']);
 });
 
+it('offers three paces with the kilograms a week each stands for, and the energy of a gram of each macro', function () {
+    // the same with an empty profile: neither depends on the athlete
+    $out = $this->actingAs($this->user)->getJson('/api/v1/profile/nutrition-goal')->assertOk()->json();
+
+    expect($out['paces'])->toBe([
+        ['key' => 'easy', 'kcal' => 250, 'kg_per_week' => 0.2],
+        ['key' => 'moderate', 'kcal' => 500, 'kg_per_week' => 0.5],
+        ['key' => 'fast', 'kcal' => 750, 'kg_per_week' => 0.7],
+    ])->and($out['kcal_per_g'])->toEqual(['protein_g' => 4, 'carb_g' => 4, 'fat_g' => 9]);
+
+    // every pace, either way, is an adjustment the API takes, and the answer to a write carries them too
+    foreach ($out['paces'] as $pace) {
+        foreach ([-$pace['kcal'], $pace['kcal']] as $adjustment) {
+            $this->putJson('/api/v1/profile/nutrition-goal', ['adjustment_kcal' => $adjustment])->assertOk()
+                ->assertJsonPath('goal.adjustment_kcal', $adjustment)->assertJsonPath('paces', $out['paces']);
+        }
+    }
+});
+
 it('writes the first goal dated today, in "my number" mode with a deficit and macros per kilogram', function () {
     goalProfile($this->user);
     $out = $this->actingAs($this->user)->putJson('/api/v1/profile/nutrition-goal', [

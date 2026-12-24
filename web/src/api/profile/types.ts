@@ -133,6 +133,13 @@ export type NutritionGoalField = Exclude<keyof NutritionGoalSettings, 'valid_fro
 /** PUT /profile/nutrition-goal: only the keys present are written. */
 export type NutritionGoalPatch = Partial<Pick<NutritionGoalSettings, NutritionGoalField>> & { updated_at?: string | null }
 
+/** One of the speeds of losing or gaining weight: what the day's goal is under or over the spending, and about how much that is a week */
+export interface GoalPace {
+  key: 'easy' | 'moderate' | 'fast'
+  kcal: number
+  kg_per_week: number
+}
+
 /** GET/PUT /api/v1/profile/nutrition-goal */
 export interface NutritionGoalPayload {
   today: string
@@ -161,6 +168,10 @@ export interface NutritionGoalPayload {
     adjustment_kcal: number
     macros: { protein_g: number | null; carb_g: number | null; fat_g: number | null; reason: string | null }
   }
+  /** slowest first */
+  paces: GoalPace[]
+  /** the energy of a gram, for the grams of a goal still being typed */
+  kcal_per_g: { protein_g: number; carb_g: number; fat_g: number }
   limits: {
     base_kcal: Range
     adjustment_kcal: Range

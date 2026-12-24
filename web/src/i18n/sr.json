@@ -436,23 +436,44 @@
     },
     "goal": {
       "title": "Cilj ishrane",
-      "validFrom": "važi od {date}",
-      "none": "Cilj još nije podešen: dok ga ne sačuvaš, dnevnik računa sa procenom i bez makroa.",
-      "base": {
-        "label": "Osnova",
-        "own": "Moj broj",
-        "estimate": "Proceni",
-        "field": "Osnova za dan bez treninga",
-        "ownHint": "Procena iz profila bi bila {kcal} kcal ({low}–{high}).",
-        "ownHintNone": "Procena iz profila nije moguća: fali {list}.",
-        "estimateText": "Procena za dan bez treninga: {kcal} kcal ({low}–{high}).",
-        "estimateHow": "Mifflin-St Jeor × {factor}, iz: {list}.",
-        "estimateMissing": "Procena još nije moguća: fali {list}. Upiši to u Osnovno, ili upiši svoj broj.",
-        "missing": {
-          "weight_kg": "težina",
-          "height_cm": "visina",
-          "birth_date": "datum rođenja"
-        },
+      "want": {
+        "label": "Šta je cilj",
+        "lose": "Da smršam",
+        "keep": "Da održim težinu",
+        "gain": "Da dobijem na težini",
+        "own": "Svoj broj kalorija"
+      },
+      "pace": {
+        "label": "Tempo",
+        "easy": "Lagano",
+        "moderate": "Umereno",
+        "fast": "Brže"
+      },
+      "own": {
+        "label": "Kalorije dnevno",
+        "placeholder": "npr. {n}"
+      },
+      "result": {
+        "label": "Jedeš dnevno",
+        "keep": "Koliko i trošiš",
+        "lose": "Trošiš {spend} − {kcal} · oko {kg} kg nedeljno",
+        "gain": "Trošiš {spend} + {kcal} · oko {kg} kg nedeljno",
+        "less": "{kcal} manje nego što trošiš",
+        "more": "{kcal} više nego što trošiš"
+      },
+      "underResting": "Ispod potrošnje u mirovanju (oko {kcal} kcal).",
+      "missing": {
+        "text": "Za procenu fali: {list}.",
+        "weight_kg": "težina",
+        "height_cm": "visina",
+        "birth_date": "datum rođenja"
+      },
+      "info": {
+        "result": "Potrošnja je procena iz visine, težine, godina i pola, za dan bez treninga.",
+        "resultOwn": "Potrošnja je tvoj broj iz „Koliko trošim“, za dan bez treninga.",
+        "how": "Procena",
+        "range": "{kcal} kcal ({low}–{high})",
+        "formula": "Mifflin-St Jeor × {factor}, iz: {list}.",
         "basis": {
           "weight": "{kg} kg",
           "height": "{cm} cm",
@@ -461,44 +482,66 @@
           "sexF": "žensko",
           "sexX": "drugo"
         },
+        "credit": {
+          "same_day": "Na dan treninga dodaju se kalorije treninga.",
+          "trailing_7": "Kalorije treninga dodaju se kao prosek poslednjih 7 dana.",
+          "none": "Kalorije treninga se ne dodaju."
+        },
+        "week": "Kilogrami nedeljno su gruba računica.",
+        "medical": "Ovo nije medicinski savet.",
         "caveats": {
           "sex_unknown_computed_as_male": "Pol nije upisan, pa formula računa kao za muškarca.",
           "sex_other_computed_as_female": "Formula ima samo mušku i žensku konstantu; za „Drugo“ računa žensku."
-        }
+        },
+        "macros": "Grami po kg računaju se iz težine u profilu, a ugljeni hidrati su ostatak cilja. Bez cilja se vidi samo ono što je pojedeno.",
+        "training": "Kalorije treninga dodaju se cilju istog dana, ravnomerno na sedam dana, ili se ne dodaju.",
+        "base": "Bez treninga. Procena je iz visine, težine, godina i pola. Svoj broj upiši ako je izmeren: to nije broj koji jedeš.",
+        "until": "Podsetnik za tebe. Cilj se posle tog dana ne menja sam."
       },
-      "adjust": {
-        "label": "Korekcija",
-        "deficit": "Deficit",
-        "none": "Bez korekcije",
-        "surplus": "Suficit",
-        "amount": "Koliko dnevno",
-        "until": "Planirano do",
-        "untilHint": "Dan do kog planiraš da držiš korekciju."
-      },
+      "more": "Još opcija",
+      "about": "Objašnjenje: {what}",
       "macros": {
         "label": "Makroi",
-        "perKg": "Grami po kg",
-        "percent": "Udeli",
         "none": "Bez cilja",
+        "g_per_kg": "Grami po kg",
+        "percent": "Procenti",
         "protein": "Proteini",
         "fat": "Masti",
         "carbs": "Ugljeni hidrati",
-        "perKgHint": "Ugljeni hidrati su ostatak energije cilja.",
-        "sum": "Zbir: {n} %",
-        "sumError": "Udeli moraju da daju 100 %; sada je {n} %.",
-        "noneText": "Bez cilja za makroe vidi se samo ono što je pojedeno."
+        "grams": "{n} g",
+        "sumError": "Zbir je {n} %, treba 100 %.",
+        "over": "Proteini i masti prelaze dnevni cilj.",
+        "value": {
+          "none": "bez cilja",
+          "g_per_kg": "grami po kg",
+          "percent": "procenti"
+        }
       },
       "credit": {
-        "label": "Kalorije treninga",
-        "same_day": "Dodaju se istog dana",
-        "trailing_7": "Prosek poslednjih 7 dana",
-        "none": "Ne dodaju se"
+        "label": "Hrana na dan treninga",
+        "same_day": "Jedem više tog dana",
+        "trailing_7": "Rasporedi na nedelju",
+        "none": "Isti cilj svaki dan",
+        "value": {
+          "same_day": "jedem više",
+          "trailing_7": "na nedelju",
+          "none": "isti cilj"
+        }
       },
-      "day": "Danas: {kcal} kcal",
-      "dayMacros": "P {p} g · UH {c} g · M {f} g",
-      "history": "Izmena važi od danas; raniji dani ostaju po cilju koji su imali.",
+      "base": {
+        "label": "Koliko trošim",
+        "estimate": "Procena aplikacije",
+        "own": "Svoj broj",
+        "kcal": "{n} kcal",
+        "field": "Trošim dnevno"
+      },
+      "until": {
+        "label": "Do kada",
+        "none": "nije zadato",
+        "field": "Datum"
+      },
       "saved": "Cilj je sačuvan.",
-      "stale": "Cilj je u međuvremenu izmenjen na drugom uređaju i sada su učitane te vrednosti. Pregledaj ih i sačuvaj ponovo.",
+      "stale": "Cilj je u međuvremenu izmenjen na drugom uređaju. Tvoje izmene su još u poljima: pregledaj ih i sačuvaj ponovo.",
       "error": {
         "title": "Cilj se nije učitao",
         "text": "Proveri vezu i pokušaj ponovo."

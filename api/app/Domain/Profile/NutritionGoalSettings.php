@@ -7,6 +7,8 @@ namespace App\Domain\Profile;
 use App\Domain\Nutrition\Goals;
 use App\Domain\Nutrition\Support\Input;
 use App\Domain\Nutrition\Support\Stale;
+use App\Domain\Training\Analytics\Energy;
+use App\Domain\Training\Analytics\Num;
 use App\Domain\Training\Payloads\Context;
 use App\Models\NutritionGoal;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -42,6 +44,13 @@ final class NutritionGoalSettings
 
     public const TRAINING_CREDITS = ['same_day', 'trailing_7', 'none'];
 
+    /**
+     * The paces the screen offers for losing or gaining weight, slowest first: how many kilocalories
+     * a day the goal is under or over what the athlete spends. The steps are round numbers around
+     * the common advice of about half a kilogram a week; any other adjustment is still accepted.
+     */
+    public const PACES = ['easy' => 250, 'moderate' => 500, 'fast' => 750];
+
     private const INTEGERS = ['base_kcal', 'adjustment_kcal', 'protein_pct', 'fat_pct', 'carb_pct'];
 
     private const DECIMALS = ['protein_g_per_kg', 'fat_g_per_kg'];
@@ -55,7 +64,8 @@ final class NutritionGoalSettings
     /**
      * GET /api/v1/profile/nutrition-goal: the goal in force today (null before the first), what
      * Nutrition\Goals estimates the base to be from the profile (or what it lacks), and today's
-     * goal as it stands.
+     * goal as it stands, with what the screen needs to work out a goal while it is being chosen
+     * (`paces`, `kcal_per_g`).
      *
      * @return array<string, mixed>
      */
@@ -101,6 +111,8 @@ final class NutritionGoalSettings
                     'reason' => $target['macros']['reason'],
                 ],
             ],
+            'paces' => self::paces(),
+            'kcal_per_g' => Energy::KCAL_PER_G,
             'limits' => self::LIMITS + ['held_until' => [$ctx->today, null]],
         ];
     }
@@ -149,6 +161,23 @@ final class NutritionGoalSettings
                 ));
             }
         });
+    }
+
+    /**
+     * The paces with the kilograms a week each stands for, to one decimal: a week of the daily
+     * difference over the energy of a kilogram of body mass. That energy is a convention, so the
+     * figure is a rough one.
+     *
+     * @return list<array{key: string, kcal: int, kg_per_week: float}>
+     */
+    private static function paces(): array
+    {
+        $out = [];
+        foreach (self::PACES as $key => $kcal) {
+            $out[] = ['key' => $key, 'kcal' => $kcal, 'kg_per_week' => Num::round($kcal * 7 / Energy::KCAL_PER_KG_MASS, 1)];
+        }
+
+        return $out;
     }
 
     /** @return array<string, mixed> */

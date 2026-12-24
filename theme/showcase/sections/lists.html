@@ -176,6 +176,23 @@
 
 <!-- ============ THREAD ============ -->
 <div class="sc-sub">
+  <h3>Red koji se otvara</h3>
+  <p><span class="sc-kbd">.mp-fold</span>: podešavanje koje se retko menja. Zatvoren kaže na šta je podešeno, otvoren pokazuje polja na istom mestu, a „i“ stoji pored dugmeta.</p>
+  <div class="sc-grid" data-min="360">
+    <article class="mp-card">
+      <div class="mp-list">
+        <div class="mp-list__head"><span class="mp-section__eyebrow">Još opcija</span></div>
+        <div class="mp-fold"><div class="mp-fold__head"><button class="mp-fold__toggle" type="button" aria-expanded="false"><span class="mp-fold__title">Makroi</span><span class="mp-fold__value">grami po kg</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-down"/></svg></button></div></div>
+        <div class="mp-fold" data-state="open">
+          <div class="mp-fold__head"><button class="mp-fold__toggle" type="button" aria-expanded="true" aria-controls="fold-until"><span class="mp-fold__title">Do kada</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-down"/></svg></button><button class="mp-info" type="button" aria-label="Šta znači datum">i</button></div>
+          <div class="mp-fold__body" id="fold-until"><input class="mp-input mp-num" type="date" aria-label="Do kada" value="2027-02-21"></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div class="sc-sub">
   <h3>Tok</h3>
   <p><span class="sc-kbd">.mp-thread</span> · zapisi o jednoj stvari, najnoviji prvi: pločica nosi ocenu u boji tona, dan je jak, tekst se slobodno prelama · <span class="sc-kbd">data-variant="event"</span> je tanak red za otvaranje i zatvaranje · <span class="sc-kbd">data-variant="empty"</span> je dan bez zapisa, sa dugmetom pored reda.</p>
   <div class="sc-grid" data-min="360">

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { isMissing } from '../../lib/format'
 import MpDelta from './MpDelta.vue'
+import MpInfo from './MpInfo.vue'
 import MpStatus from './MpStatus.vue'
 import type { DeltaProps, Tone } from './types'
 
@@ -9,7 +10,8 @@ import type { DeltaProps, Tone } from './types'
  * theme: `.mp-bignum` (kpi.css) - the hero number: label, the number (null = the dash
  * in the disabled tier), its unit or goal ("/ 2.137 kcal"), a delta pill with its baseline and a
  * status chip, a basis line (`base`: "na osnovu 14 trčanja u 90 dana") and words (slot `words`:
- * over a target is said here, never in red).
+ * over a target is said here, never in red). `info`: the number is a form's answer, so the label is
+ * an eyebrow in the tone with the "i" at the end of its line (emits `info`).
  */
 const props = defineProps<{
   value: string | null
@@ -22,13 +24,21 @@ const props = defineProps<{
   delta?: DeltaProps
   status?: { text: string; tone?: Exclude<Tone, 'danger' | 'worse'> }
   base?: string
+  /** the "i" button's accessible name; emits `info` */
+  info?: string
+  infoOpen?: boolean
 }>()
+const emit = defineEmits<{ info: [] }>()
 const missing = computed(() => isMissing(props.value))
 </script>
 
 <template>
   <div class="mp-bignum" :data-variant="variant" :data-size="size" :data-layout="layout" :data-state="missing ? 'empty' : undefined">
-    <span v-if="label" class="mp-bignum__label">{{ label }}</span>
+    <div v-if="info" class="mp-bignum__head">
+      <span class="mp-bignum__label">{{ label }}</span>
+      <MpInfo :label="info" :expanded="infoOpen" @click="emit('info')" />
+    </div>
+    <span v-else-if="label" class="mp-bignum__label">{{ label }}</span>
     <span class="mp-num">
       <span v-if="missing" class="mp-dash">—</span>
       <template v-else>{{ value }}<span v-if="goal" class="mp-bignum__goal">{{ goal }}</span><span v-else-if="unit" class="mp-num__unit">{{ unit }}</span></template>
