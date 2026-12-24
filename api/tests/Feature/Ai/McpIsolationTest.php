@@ -53,7 +53,7 @@ beforeEach(function () {
 function rowsOf(User $user): array
 {
     $out = [];
-    foreach (DB::table('information_schema.columns')->where('table_schema', 'public')->where('column_name', 'user_id')->pluck('table_name') as $table) {
+    foreach (DB::table('information_schema.columns')->where('table_schema', 'public')->where('column_name', 'user_id')->orderBy('table_name')->pluck('table_name') as $table) {
         $out[$table] = DB::table($table)->where('user_id', $user->id)->orderBy('id')->get()->map(fn ($r) => (array) $r)->all();
     }
 
