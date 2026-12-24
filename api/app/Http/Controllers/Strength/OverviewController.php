@@ -8,6 +8,7 @@ use App\Domain\Strength\Rules;
 use App\Domain\Strength\StrengthError;
 use App\Domain\Training\Payloads\Context;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,8 +34,9 @@ class OverviewController extends Controller
             'muscles.*' => ['string', 'distinct', Rule::in(Rules::MUSCLES)],
         ]);
 
+        // the account's `updated_at` is the version other settings are edited against: a pin is not one of them
         $user = $request->user();
-        $user->forceFill(['strength_pins' => Muscles::ordered(array_values($data['muscles']))])->save();
+        User::withoutTimestamps(fn () => $user->forceFill(['strength_pins' => Muscles::ordered(array_values($data['muscles']))])->save());
 
         return response()->json(OverviewPayload::muscles(Context::for($user)));
     }

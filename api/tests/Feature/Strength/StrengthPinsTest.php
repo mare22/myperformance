@@ -73,6 +73,42 @@ it('refuses six muscles, a duplicate, an unknown name and anything that is no li
         ->and(json_decode(($this->stored)($this->user), true))->toBe(['glutes', 'calves', 'lats', 'chest', 'biceps']);
 });
 
+it('leaves the account\'s own version alone, so a setting edited next is not stale', function () {
+    $at = $this->getJson('/api/v1/push')->assertOk()->json('updated_at');
+    $stamp = DB::table('users')->where('id', $this->user->id)->value('updated_at');
+
+    $this->travel(90)->seconds();
+    $this->putJson('/api/v1/strength/muscles/pins', ['muscles' => ['chest', 'lats']])->assertOk();
+
+    expect(DB::table('users')->where('id', $this->user->id)->value('updated_at'))->toBe($stamp)
+        ->and(json_decode(($this->stored)($this->user), true))->toBe(['lats', 'chest']);
+    // the morning notification is edited against that version: a star before it is no conflict
+    $this->patchJson('/api/v1/push/morning', ['enabled' => true, 'updated_at' => $at])->assertOk()->assertJsonPath('morning.enabled', true);
+    // and the model the request answered from still stamps its other writes
+    expect(DB::table('users')->where('id', $this->user->id)->value('updated_at'))->not->toBe($stamp);
+});
+
+it('reads a stored choice that is not a valid one without failing', function (mixed $stored, ?array $pinned) {
+    F::history($this->user);
+    DB::table('users')->where('id', $this->user->id)->update(['strength_pins' => json_encode($stored)]);
+    $this->user->refresh();
+
+    $r = $this->getJson('/api/v1/strength/overview')->assertOk();
+
+    expect($r->json('muscles'))->toHaveCount(17)
+        ->and($r->json('pins_chosen'))->toBe($pinned !== null)
+        // not a list at all reads as "not chosen": the default five
+        ->and(($this->pinned)($r))->toBe($pinned ?? ['quadriceps', 'abdominals', 'lats', 'chest', 'forearms']);
+})->with([
+    'names that are no muscle and things that are no name' => [['chest', 'legs', 7, null, ['lats'], 'Chest', 'lats'], ['lats', 'chest']],
+    'more than five: the first five of the page\'s order' => [['forearms', 'triceps', 'biceps', 'shoulders', 'chest', 'neck', 'quadriceps'], ['quadriceps', 'neck', 'chest', 'shoulders', 'biceps']],
+    'a muscle twice' => [['chest', 'chest', 'neck'], ['neck', 'chest']],
+    'an object with names as its values' => [['a' => 'chest', 'b' => 'calves'], ['calves', 'chest']],
+    'nothing valid in it: a choice of none' => [['legs', 3], []],
+    'a word, not a list' => ['chest', null],
+    'a number' => [5, null],
+]);
+
 it('keeps each user\'s choice their own', function () {
     $other = F::user();
     $this->putJson('/api/v1/strength/muscles/pins', ['muscles' => ['chest']])->assertOk();
