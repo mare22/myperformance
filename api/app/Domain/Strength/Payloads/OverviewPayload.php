@@ -24,16 +24,19 @@ use App\Models\User;
  *   `window_days`; a set is hard at an RPE of `hard_rpe` or with at most `hard_reps_left`
  *   repetitions left; a row says its age in days up to `date_after_days` and a date after.
  * - `muscles`: always all seventeen, in the page's order and groups (Muscles). `pins_chosen` is
- *   false while the pinned ones are the default.
+ *   false while the pinned ones are the default. A stretch and cardio give no muscle a hard set
+ *   (Rules::trainsMuscles); they are rows of `exercises` like any other.
  * - `last_session`: the latest session with a set and its exercises in the order they were done
  *   (`user_exercise_ids` point into `exercises`); `time` is the session's own, null when it has
  *   none. Null with no session.
  * - `new_records`: the records set in the last `window_days` days, one per exercise (its
- *   heaviest), newest first, at most Rules::NEW_RECORDS_MAX.
+ *   heaviest), newest first, at most Rules::NEW_RECORDS_MAX. A record of an exercise's first
+ *   day beat nothing and is not among them.
  * - `exercises`: every exercise with a logged set, the most recently trained first. `top` is the
  *   top set of its last session in its own measure; `direction` up, level, down or null (too few
- *   sessions to say, or a band); `trend` the line beside a direction, oldest first, null without
- *   one; `regular` whether it belongs in the main list.
+ *   sessions to say, a fall seen in too few, or a band); `trend` the line beside a direction,
+ *   oldest first, in the series the direction was read in, null without one; `regular` whether
+ *   it belongs in the main list.
  */
 final class OverviewPayload
 {

@@ -166,6 +166,37 @@ it('sends a trend only beside a direction: one value per day trained in the last
         ->and($plank->trend())->toBe([60.0, 60.0, 60.0, 60.0]);
 });
 
+it('counts day 42 in the last window, days 43 to 84 in the one before, and day 85 in neither', function () {
+    $on = fn (array $days) => progress(array_map(fn (int $day) => Lift::session($day, Lift::kg($day > 42 ? 80.0 : 85.0, 5)), $days));
+
+    // two sessions in each window, at the four edges: 5 x 80 (90.0) then 5 x 85 (95.63)
+    expect($on([84, 43, 42, 1])->direction())->toBe('up')
+        ->and($on([84, 43, 42, 1])->trend())->toBe([90.0, 90.0, 95.63, 95.63])
+        // day 85 is before the window before: one session there is too few
+        ->and($on([85, 43, 42, 1])->direction())->toBeNull()
+        ->and($on([85, 43, 42, 1])->trend())->toBeNull()
+        // day 43 is not in the last window: one session there is too few
+        ->and($on([84, 44, 43, 1])->direction())->toBeNull()
+        // day 42 is not in the window before
+        ->and($on([84, 42, 41, 1])->direction())->toBeNull();
+
+    // the trend ends at day 84: a session on day 85 is no value of it
+    $p = progress([Lift::session(85, Lift::kg(60.0, 5)), ...array_map(fn (int $day) => Lift::session($day, Lift::kg($day > 42 ? 80.0 : 85.0, 5)), [84, 43, 42, 1])]);
+    expect($p->direction())->toBe('up')
+        ->and($p->trend())->toBe([90.0, 90.0, 95.63, 95.63])
+        ->and(array_column($p->line(), 'local_date'))->toHaveCount(5);
+});
+
+it('sends no trend for a fall seen in two sessions, as it has no direction', function () {
+    $thin = progress([...Lift::sessions([70, 50], Lift::kg(110.0, 5)), ...Lift::sessions([30, 2], Lift::kg(90.0, 5))]);
+    $seen = progress([...Lift::sessions([70, 50], Lift::kg(110.0, 5)), ...Lift::sessions([30, 16, 2], Lift::kg(90.0, 5))]);
+
+    expect($thin->direction())->toBeNull()
+        ->and($thin->trend())->toBeNull()
+        ->and($seen->direction())->toBe('down')
+        ->and($seen->trend())->toBe([123.75, 123.75, 101.25, 101.25, 101.25]);
+});
+
 it('gives a band exercise no direction', function () {
     $sessions = [...Lift::sessions([70, 50], Lift::reps(12)), ...Lift::sessions([30, 20, 2], Lift::reps(15))];
 
@@ -187,6 +218,54 @@ it('reads an added-load exercise in both its series', function () {
         ...Lift::sessions([30, 20, 2], [Lift::kg(15.0, 5), Lift::kg(15.0, 5), Lift::reps(10)]),
     ];
     expect(progress($sessions, addedLoad: true)->direction())->toBe('down');
+});
+
+it('draws the trend of an added-load exercise from the series that gave its direction', function () {
+    // measured in kilograms (most sets are loaded), up because the unloaded sets rose: the line
+    // is the repetitions that rose, not the kilograms that held
+    $p = progress([
+        ...Lift::sessions([70, 50], [Lift::kg(10.0, 5), Lift::kg(10.0, 5), Lift::reps(10)]),
+        ...Lift::sessions([30, 20, 2], [Lift::kg(10.0, 5), Lift::kg(10.0, 5), Lift::reps(12)]),
+    ], addedLoad: true);
+    expect($p->measure()->unit())->toBe('kg')
+        ->and($p->direction())->toBe('up')
+        ->and($p->trend())->toBe([10.0, 10.0, 12.0, 12.0, 12.0]);
+
+    // measured in repetitions (most sets are unloaded) and those fell, up because more weight was
+    // added: the line is the kilograms, never the falling repetitions beside "up"
+    $p = progress([
+        ...Lift::sessions([70, 50], [Lift::reps(12), Lift::reps(12), Lift::kg(10.0, 5)]),
+        ...Lift::sessions([30, 20, 2], [Lift::reps(9), Lift::reps(9), Lift::kg(12.5, 5)]),
+    ], addedLoad: true);
+    expect($p->measure()->unit())->toBe('reps')
+        ->and($p->direction())->toBe('up')
+        ->and($p->trend())->toBe([10.0, 10.0, 12.5, 12.5, 12.5]);
+
+    // down from the loaded series while the unloaded one holds: the kilograms
+    $p = progress([
+        ...Lift::sessions([70, 50], [Lift::reps(10), Lift::reps(10), Lift::kg(20.0, 5)]),
+        ...Lift::sessions([30, 20, 2], [Lift::reps(10), Lift::reps(10), Lift::kg(15.0, 5)]),
+    ], addedLoad: true);
+    expect($p->measure()->unit())->toBe('reps')
+        ->and($p->direction())->toBe('down')
+        ->and($p->trend())->toBe([20.0, 20.0, 15.0, 15.0, 15.0]);
+
+    // both say the same: the series the exercise is measured in
+    $p = progress([
+        ...Lift::sessions([70, 50], [Lift::reps(10), Lift::reps(10), Lift::kg(10.0, 5)]),
+        ...Lift::sessions([30, 20, 2], [Lift::reps(12), Lift::reps(12), Lift::kg(12.5, 5)]),
+    ], addedLoad: true);
+    expect($p->direction())->toBe('up')
+        ->and($p->trend())->toBe([10.0, 10.0, 12.0, 12.0, 12.0]);
+
+    // only one series has enough sessions to say anything: that one
+    $p = progress([
+        ...Lift::sessions([70, 50], [Lift::kg(10.0, 5), Lift::kg(10.0, 5)]),
+        ...Lift::sessions([30, 20], [Lift::kg(10.0, 5), Lift::kg(10.0, 5)]),
+        Lift::session(2, [Lift::kg(10.0, 5), Lift::kg(10.0, 5), Lift::reps(15)]),
+    ], addedLoad: true);
+    expect($p->direction())->toBe('level')
+        ->and($p->trend())->toBe([10.0, 10.0, 10.0, 10.0, 10.0]);
 });
 
 it('reads a session in its own commonest measure when it has no set of the exercise\'s', function () {

@@ -11,6 +11,7 @@ namespace App\Domain\Strength;
  *
  * - Fewer than Rules::DIRECTION_MIN_SESSIONS sessions in either window is no answer (null), and
  *   "down" needs Rules::DIRECTION_MIN_SESSIONS_DOWN in the last one: two thin weeks are not a loss.
+ *   Numbers that say down with fewer sessions than that are no answer either (null), never level.
  * - `B` is the best set of the window before: the highest estimate for an estimated measure, the
  *   top set (Measure::rank) for the others. Up is tested first, then down; the rest is level.
  *
@@ -101,13 +102,19 @@ final class Direction
                 return self::UP;
             }
         }
-        if ($counted[1] >= Rules::DIRECTION_MIN_SESSIONS_DOWN
-            && $nowBest <= $best['e'] * (1 - Rules::DOWN_PCT / 100) + self::EPS
-            && self::lighterAtSharedReps($before, $now)) {
-            return self::DOWN;
-        }
+        $down = $nowBest <= $best['e'] * (1 - Rules::DOWN_PCT / 100) + self::EPS && self::lighterAtSharedReps($before, $now);
 
-        return self::LEVEL;
+        return $down ? self::fall($counted[1]) : self::LEVEL;
+    }
+
+    /**
+     * What a fall is called: down with enough sessions in the last window to say so, and with
+     * fewer no answer at all. It is not level: the numbers went down, there are only too few of
+     * them yet.
+     */
+    private static function fall(int $sessions): ?string
+    {
+        return $sessions >= Rules::DIRECTION_MIN_SESSIONS_DOWN ? self::DOWN : null;
     }
 
     /**
@@ -171,7 +178,7 @@ final class Direction
         $down = ($k <= $kg + self::EPS && $r <= $reps - Rules::REPS_SLACK)
             || ($k <= $kg * (1 - Rules::KG_DOWN_PCT / 100) + self::EPS && $r <= $reps);
 
-        return $down && count($now) >= Rules::DIRECTION_MIN_SESSIONS_DOWN ? self::DOWN : self::LEVEL;
+        return $down ? self::fall(count($now)) : self::LEVEL;
     }
 
     /**
@@ -190,7 +197,7 @@ final class Direction
         }
         $down = $is <= $was - max(Rules::REPS_SLACK, $was * Rules::REPS_DOWN_PCT / 100) + self::EPS;
 
-        return $down && count($now) >= Rules::DIRECTION_MIN_SESSIONS_DOWN ? self::DOWN : self::LEVEL;
+        return $down ? self::fall(count($now)) : self::LEVEL;
     }
 
     /**
@@ -221,7 +228,7 @@ final class Direction
         }
         $down = $longest <= $seconds - max(Rules::TIME_DOWN_S, $seconds * Rules::TIME_DOWN_PCT / 100) + self::EPS;
 
-        return $down && count($now) >= Rules::DIRECTION_MIN_SESSIONS_DOWN ? self::DOWN : self::LEVEL;
+        return $down ? self::fall(count($now)) : self::LEVEL;
     }
 
     /**
@@ -246,7 +253,7 @@ final class Direction
         $down = ($k < $kg - self::EPS && $m <= $metres + self::EPS)
             || (abs($k - $kg) <= self::EPS && $m <= $metres * (1 - Rules::CARRY_PCT / 100) + self::EPS);
 
-        return $down && count($now) >= Rules::DIRECTION_MIN_SESSIONS_DOWN ? self::DOWN : self::LEVEL;
+        return $down ? self::fall(count($now)) : self::LEVEL;
     }
 
     /**

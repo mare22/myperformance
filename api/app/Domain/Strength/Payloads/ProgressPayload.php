@@ -24,10 +24,10 @@ use App\Models\UserExercise;
  * - `records`: all time, from the second session on, heaviest first. `reps` is the repetition
  *   count a weighed record is for and null for any other (most repetitions, a hold, a carry).
  * - `chart`: `kind` estimate (the line is the rolling best estimated one-rep max, `unit` kg) or
- *   top (each session's top set in `unit`); one point per session of the last `days` days, oldest
- *   first, with the best real set of that day (`top`) and `breaks_before` where more than
- *   `bounds.window_days` days passed since the point before. The ranges a screen may cut it to
- *   are `ranges` (days), opened on `default_range`.
+ *   top (each day's top set in `unit`); one point per day trained in the last `days` days, oldest
+ *   first (two sessions of one day are one point), with the best real set of that day (`top`) and
+ *   `breaks_before` where more than `bounds.window_days` days passed since the point before. The
+ *   ranges a screen may cut it to are `ranges` (days), opened on `default_range`.
  * - `estimate`: the headline "≈ kg", the estimate line's last value; null for a chart of kind
  *   top and once its day is more than `bounds.window_days` days old. Unrounded kilograms to two
  *   decimals: the screen shows whole kilograms and always marks it as an estimate.

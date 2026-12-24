@@ -36,15 +36,14 @@ final class Progress
 
     private Measure $measure;
 
-    private bool $directed = false;
-
-    private ?string $direction = null;
+    /** @var array{0: string|null, 1: Measure|null}|null the direction and the series it was read in */
+    private ?array $read = null;
 
     /** @var list<array<string, mixed>>|null */
     private ?array $line = null;
 
-    /** @var list<array<string, mixed>>|null */
-    private ?array $days = null;
+    /** @var array<string, list<array<string, mixed>>> the exercise day by day, by the key of the series read */
+    private array $days = [];
 
     /**
      * @param  list<array<string, mixed>>  $sessions  {session_id, client_id, activity_id, local_date, time, sets: [{reps, weight_kg, seconds, distance_m, per_side, kind, rpe}]}
@@ -141,38 +140,27 @@ final class Progress
      */
     public function direction(): ?string
     {
-        if ($this->directed) {
-            return $this->direction;
-        }
-        $this->directed = true;
-        $measure = $this->measure;
-        if ($this->band && $measure->metric === 'reps') {
-            return $this->direction = null;
-        }
-        if ($this->addedLoad && in_array($measure->metric, ['weight_reps', 'reps'], true)) {
-            return $this->direction = Direction::either(
-                $this->directionIn(Measure::of('weight_reps', $measure->perSide)),
-                $this->directionIn(Measure::of('reps', $measure->perSide)),
-            );
-        }
-
-        return $this->direction = $this->directionIn($measure);
+        return $this->read()[0];
     }
 
     /**
      * The small line beside a direction: one value per day trained in the last two windows,
      * oldest first, the day's estimate for an estimated measure and its top set's value in the
-     * measure's unit otherwise. Null without a direction or without two values to join.
+     * measure's unit otherwise. It is drawn from the series the direction was read in, so the two
+     * never contradict each other: for an added-load exercise that is its loaded sets (kg) or its
+     * unloaded ones (repetitions), whichever said so. Null without a direction or without two
+     * values to join.
      *
      * @return list<float>|null
      */
     public function trend(): ?array
     {
-        if ($this->direction() === null) {
+        [$direction, $series] = $this->read();
+        if ($direction === null || $series === null) {
             return null;
         }
         $values = [];
-        foreach ($this->days() as $day) {
+        foreach ($this->days($series) as $day) {
             if ($this->day($day['local_date']) <= 2 * Rules::WINDOW_DAYS) {
                 $values[] = round($day['value'], 2);
             }
@@ -284,6 +272,38 @@ final class Progress
         return $last === null || Dates::diff($last['local_date'], $this->today) > Rules::WINDOW_DAYS ? null : $last['value'];
     }
 
+    /**
+     * The direction and the series it was read in. An added-load exercise has two series, its
+     * loaded and its unloaded sets: each is read on its own and Direction::either joins the two
+     * answers, which is always the answer of one of them. That one is the series of the trend;
+     * when both say the same it is the one the exercise is measured in.
+     *
+     * @return array{0: string|null, 1: Measure|null}
+     */
+    private function read(): array
+    {
+        if ($this->read !== null) {
+            return $this->read;
+        }
+        $own = $this->measure;
+        if ($this->band && $own->metric === 'reps') {
+            return $this->read = [null, null];
+        }
+        if (! $this->addedLoad || ! in_array($own->metric, ['weight_reps', 'reps'], true)) {
+            $direction = $this->directionIn($own);
+
+            return $this->read = [$direction, $direction === null ? null : $own];
+        }
+        $series = [Measure::of($own->metric, $own->perSide), Measure::of($own->metric === 'reps' ? 'weight_reps' : 'reps', $own->perSide)];
+        $answers = [$this->directionIn($series[0]), $this->directionIn($series[1])];
+        $direction = Direction::either(...$answers);
+        if ($direction === null) {
+            return $this->read = [null, null];
+        }
+
+        return $this->read = [$direction, $answers[0] === $direction ? $series[0] : $series[1]];
+    }
+
     private function directionIn(Measure $measure): ?string
     {
         $series = fn (array $sessions) => array_map(
@@ -316,13 +336,13 @@ final class Progress
      *
      * @return list<array{local_date: string, value: float, top: array<string, mixed>}>
      */
-    private function days(): array
+    private function days(?Measure $series = null): array
     {
-        if ($this->days !== null) {
-            return $this->days;
+        $measure = $series ?? $this->measure;
+        if (isset($this->days[$measure->key()])) {
+            return $this->days[$measure->key()];
         }
-        $measure = $this->measure;
-        $estimated = $this->estimated();
+        $estimated = $measure->metric === 'weight_reps' && $measure->estimated;
         $byDate = [];
         foreach ($this->sessions as $session) {
             foreach ($session['sets'] as $set) {
@@ -350,7 +370,7 @@ final class Progress
             }
         }
 
-        return $this->days = $out;
+        return $this->days[$measure->key()] = $out;
     }
 
     /** The day number of a date: today is 1, yesterday 2. */

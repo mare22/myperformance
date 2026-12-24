@@ -66,8 +66,27 @@ it('needs every shared count to be lighter', function () {
     expect(estimated($before, $now))->toBe('level');
 });
 
-it('needs three sessions in the last window to say down', function () {
-    expect(estimated(Lift::window(2, Lift::kg(110.0, 5)), Lift::window(2, Lift::kg(90.0, 5))))->toBe('level');
+it('gives no answer, not level, to a fall seen in fewer than three sessions', function () {
+    // 5 x 110 then 5 x 90: down with three sessions, nothing to say with two
+    expect(estimated(Lift::window(2, Lift::kg(110.0, 5)), Lift::window(3, Lift::kg(90.0, 5))))->toBe('down')
+        ->and(estimated(Lift::window(2, Lift::kg(110.0, 5)), Lift::window(2, Lift::kg(90.0, 5))))->toBeNull()
+        // two sessions are enough for the other two answers
+        ->and(estimated(Lift::window(2, Lift::kg(110.0, 5)), Lift::window(2, Lift::kg(110.0, 5))))->toBe('level')
+        ->and(estimated(Lift::window(2, Lift::kg(110.0, 5)), Lift::window(2, Lift::kg(115.0, 5))))->toBe('up')
+        // and a fall that is no "down" (no shared count) stays level with two
+        ->and(estimated(Lift::window(2, Lift::kg(160.0, 1)), Lift::window(2, Lift::kg(140.0, 3))))->toBe('level');
+
+    // the same in every other measure
+    $two = fn (Measure $measure, array $before, array $now) => Direction::of($measure, Lift::window(2, $before), Lift::window(2, $now));
+    expect($two(Measure::of('weight_reps'), Lift::kg(40.0, 12), Lift::kg(40.0, 10)))->toBeNull()
+        ->and($two(Measure::of('weight_reps'), Lift::kg(40.0, 12), Lift::kg(40.0, 12)))->toBe('level')
+        ->and($two(Measure::of('reps'), Lift::reps(10), Lift::reps(8)))->toBeNull()
+        ->and($two(Measure::of('reps'), Lift::reps(10), Lift::reps(9)))->toBe('level')
+        ->and($two(Measure::of('time'), Lift::hold(60.0), Lift::hold(50.0)))->toBeNull()
+        ->and($two(Measure::of('time'), Lift::hold(60.0), Lift::hold(55.0)))->toBe('level')
+        ->and($two(Measure::of('distance', loaded: true), Lift::carry(40.0, 48.0), Lift::carry(40.0, 40.0)))->toBeNull()
+        ->and($two(Measure::of('distance', loaded: true), Lift::carry(40.0, 48.0), Lift::carry(40.0, 48.0)))->toBe('level')
+        ->and($two(Measure::of('distance'), Lift::carry(100.0), Lift::carry(90.0)))->toBeNull();
 });
 
 it('says up for more weight at the same repetitions, however little', function () {
@@ -104,7 +123,7 @@ it('reads a weighed set of more than ten repetitions by its kilograms and repeti
         ->and($of(Lift::kg(38.0, 12)))->toBe('down')     // 5 % less kg without more repetitions
         ->and($of(Lift::kg(38.0, 13)))->toBe('level')
         ->and($of(Lift::kg(39.0, 12)))->toBe('level')
-        ->and($of(Lift::kg(40.0, 10), 2))->toBe('level') // two sessions are too few for down
+        ->and($of(Lift::kg(40.0, 10), 2))->toBeNull()    // two sessions are too few to say down, and it is not level
         ->and(Direction::of($measure, Lift::window(1, Lift::kg(40.0, 12)), Lift::window(3, Lift::kg(40.0, 13))))->toBeNull();
 });
 
@@ -118,7 +137,7 @@ it('reads unweighed repetitions', function () {
         ->and($of(10, 8))->toBe('down')       // two fewer (10 % would be one)
         ->and($of(30, 28))->toBe('level')     // 10 % of thirty is three
         ->and($of(30, 27))->toBe('down')
-        ->and($of(10, 8, 2))->toBe('level');
+        ->and($of(10, 8, 2))->toBeNull();     // a fall in two sessions is no answer
 });
 
 it('reads a hold at the weight of the best one before, or more', function () {
