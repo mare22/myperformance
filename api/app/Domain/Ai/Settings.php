@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Ai;
 
+use App\Models\AiJob;
 use App\Models\AiSetting;
+use App\Models\Enums\AiJobStatus;
 use App\Models\Enums\AiProvider;
 use App\Models\User;
 use Illuminate\Validation\Rule;
@@ -63,6 +65,7 @@ final class Settings
                 'set' => $s->secret !== null,
                 'hint' => $s->secret === null ? null : $s->secret_hint,
                 'updated_at' => $s->secret_updated_at?->toIso8601String(),
+                'proved' => self::proved($s),
             ],
             'ready' => $s->exists && $s->isEnabled(),
             'usage' => Usage::monthToDate($user, $provider, $budget),
@@ -78,6 +81,28 @@ final class Settings
                 'default_effort' => AiSetting::DEFAULT_EFFORT,
             ],
         ];
+    }
+
+    /**
+     * Whether Claude has answered on the credential on file ("Test veze" or any other run): of the
+     * runs made since it was stored, the last one that says anything about it - an answer, or a
+     * refusal of the credential itself - was an answer. A run that failed for another reason
+     * proves nothing either way.
+     */
+    private static function proved(AiSetting $s): bool
+    {
+        if (! $s->isEnabled() || $s->secret_updated_at === null) {
+            return false;
+        }
+        $last = AiJob::query()
+            ->where('user_id', $s->user_id)
+            ->where('created_at', '>=', $s->secret_updated_at)
+            ->where(fn ($q) => $q->where('status', AiJobStatus::Succeeded->value)
+                ->orWhere(fn ($w) => $w->where('status', AiJobStatus::Failed->value)->where('error_kind', 'auth_failed')))
+            ->orderByDesc('id')
+            ->first(['id', 'status']);
+
+        return $last?->status === AiJobStatus::Succeeded;
     }
 
     /**

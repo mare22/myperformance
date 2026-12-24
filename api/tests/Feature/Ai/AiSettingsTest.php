@@ -23,7 +23,7 @@ it('starts with the AI off, Sonnet at medium effort, and no secret', function ()
 
     $this->getJson('/api/v1/ai/settings')->assertOk()->assertJson([
         'provider' => 'disabled', 'model' => 'sonnet', 'model_id' => 'claude-sonnet-5-5', 'effort' => 'medium',
-        'monthly_budget_usd' => null, 'ready' => false, 'secret' => ['set' => false, 'hint' => null],
+        'monthly_budget_usd' => null, 'ready' => false, 'secret' => ['set' => false, 'hint' => null, 'proved' => false],
         'usage' => ['runs' => 0, 'cost_usd' => 0, 'budget_usd' => null],
     ])->assertJsonPath('options.efforts', ['low', 'medium', 'high'])
         ->assertJsonPath('options.models.1', ['alias' => 'opus', 'model_id' => 'claude-opus-5-5']);
@@ -117,6 +117,42 @@ it('runs a connection test on the user\'s own credential through the worker, and
     $this->getJson("/api/v1/ai/runs/{$run}")->assertOk()->assertJsonPath('run.status', 'succeeded')->assertJsonPath('run.reply', 'OK');
 
     expect(collect(F::$log)->filter(fn ($l) => str_contains($l, F::OAUTH) || str_contains($l, F::API_KEY)))->toBeEmpty();
+});
+
+it('calls the credential proved once Claude answered on it, and not for being on file', function () {
+    $this->actingAs($user = F::user());
+    $proved = fn (): bool => $this->getJson('/api/v1/ai/settings')->assertOk()->json('secret.proved');
+    $test = fn (): int => (int) $this->postJson('/api/v1/ai/settings/test')->assertStatus(202)->json('run.id');
+    $fail = fn (string $kind) => AiJob::factory()->for($user)->create(['kind' => 'chat', 'status' => 'failed', 'error_kind' => $kind]);
+
+    $this->travelTo(now()->startOfSecond());
+    $this->putJson('/api/v1/ai/settings', ['provider' => 'subscription'])->assertOk();
+    $this->putJson('/api/v1/ai/settings/secret', ['secret' => F::OAUTH])->assertOk()
+        ->assertJsonPath('ready', true)->assertJsonPath('secret.proved', false);
+
+    // under way, and failed for a reason that is not the credential: still only on file
+    $run = $test();
+    expect($proved())->toBeFalse();
+    $fail('agent_unreachable');
+    expect($proved())->toBeFalse();
+
+    F::events($run, 1, [['type' => 'text_delta', 'text' => 'OK', 'message_id' => 'm1'], F::result(['text' => 'OK'])])->assertOk();
+    expect($proved())->toBeTrue();
+    $fail('timeout');
+    expect($proved())->toBeTrue();
+    // refused since: it no longer works
+    $fail('auth_failed');
+    expect($proved())->toBeFalse();
+    AiJob::factory()->for($user)->succeeded()->create();
+    expect($proved())->toBeTrue();
+
+    // another credential starts unproved, whatever the one before it did
+    $this->travel(1)->minutes();
+    $this->putJson('/api/v1/ai/settings/secret', ['secret' => F::OAUTH.'2'])->assertOk()->assertJsonPath('secret.proved', false);
+    // and nobody else's runs prove it
+    AiJob::factory()->for(F::user())->succeeded()->create();
+    expect($proved())->toBeFalse();
+    $this->deleteJson('/api/v1/ai/settings/secret')->assertOk()->assertJsonPath('secret.proved', false);
 });
 
 it('refuses a run with the AI off, before anything is stored or sent', function () {

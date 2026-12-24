@@ -41,7 +41,13 @@ export interface AiSettingsPayload {
   /** the budget is enforced for an API key only */
   budget_applies: boolean
   /** write-only: never the secret, at most its last four characters */
-  secret: { set: boolean; hint: string | null; updated_at: string | null }
+  secret: {
+    set: boolean
+    hint: string | null
+    updated_at: string | null
+    /** Claude answered on it since it was stored, and has not refused it after; false: merely on file */
+    proved: boolean
+  }
   /** a provider and its credential: runs may start */
   ready: boolean
   usage: AiUsage
