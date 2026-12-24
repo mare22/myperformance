@@ -13,18 +13,18 @@ use App\Models\StrengthSet;
 use App\Models\UserExercise;
 
 /**
- * GET /strength/exercises/{id}: one movement (a book entry, and every entry wrapping the same
- * catalogue row), its history and its records.
+ * One movement (a book entry, and every entry wrapping the same catalogue row), its history and
+ * its records, as the coach reads them (StrengthTool, view exercise).
  *
  * - `sessions`: rows of the actual sets per session, newest first, a page at a time (`limit`
  *   1-50, default 10, `offset`). Never one blended number: 4 x 5 one week and 3 x 12 the next are
  *   two facts and each row says its whole.
  * - `series`: over the whole history, oldest first, one point per session: `top` = the heaviest
- *   working set in the chart's unit (kg when at least half the working sets are weighed, else
+ *   working set in `plot.unit` (kg when at least half the working sets are weighed, else
  *   reps, seconds, metres), `reps` = working repetitions (a per-side set counts both sides),
  *   `volume` = tonnage with `partial` (a weighted movement only; never a headline).
- * - `card`: the movement's max card (the same object as GET /strength/maxes), so the chart's
- *   reference lines (one-rep max, heavy line) and the tile are one number; `maxes` the ones on file.
+ * - `card`: the movement's max card (the same object as in MaxesPayload), so `plot`'s one-rep
+ *   max and heavy line and the card are one number; `maxes` the ones on file.
  * - `records`: the heaviest weight at every rep count (sets and maxes; no formula).
  */
 final class ExerciseHistoryPayload

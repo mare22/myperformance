@@ -187,6 +187,21 @@ test('what is kept survives a reload: a new outbox on the same store finds it', 
   assert.equal(h.store.rows.size, 0)
 })
 
+test('a kept write to a path the server does not have (404) fails for good, and the writes behind it still go', async () => {
+  const h = harness([offline])
+  await h.box.submit({ method: 'POST', url: '/strength/no-such-path', scope: 'strength', body: { client_id: 'cid-old' } })
+  await h.box.enqueue({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: 'cid-s1' } })
+  const sent = []
+  const send = async (e) => (sent.push(e.url), e.url === '/strength/no-such-path' ? { ok: false, status: 404, code: null, retry: false } : { ok: true, status: 201, data: {} })
+  const again = createOutbox({ store: h.store, send, setTimer: () => 0, clearTimer: () => {} })
+  assert.deepEqual(await again.flush(true), { sent: 1, failed: 1, deferred: 0 })
+  assert.deepEqual(sent, ['/strength/no-such-path', '/strength/sessions'])
+  assert.deepEqual(again.state().byScope, { strength: { pending: 0, failed: 1 } })
+  // a second round leaves the failed one alone
+  assert.deepEqual(await again.flush(true), { sent: 0, failed: 0, deferred: 0 })
+  assert.equal(sent.length, 2)
+})
+
 test('listeners hear the pending count per scope', async () => {
   const h = harness([offline])
   const seen = []

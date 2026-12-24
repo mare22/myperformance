@@ -1,6 +1,6 @@
 /**
  * TanStack Query hooks for the strength read API. Keys: ['strength', ...]
- * (`strengthKeys`). A query keyed by a view (search text, a window, a page) keeps the previous
+ * (`strengthKeys`). A query keyed by a view (search text, a page) keeps the previous
  * answer while the next loads; one keyed by an id never does (one session's sets under another's
  * title would be a lie). Parameters may be refs or getters.
  */
@@ -8,16 +8,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { http } from '../http'
-import type {
-  ActivityStrengthPayload,
-  ExerciseHistoryPayload,
-  ExerciseSearchPayload,
-  MaxesPayload,
-  SessionListPayload,
-  SessionPayload,
-  SessionStatus,
-  WeeksPayload,
-} from './types'
+import type { ActivityStrengthPayload, ExerciseSearchPayload, SessionListPayload, SessionPayload, SessionStatus } from './types'
 
 type Query = Record<string, string>
 
@@ -37,16 +28,12 @@ export type RowRef = number | string
 
 export const strengthKeys = {
   search: (q: Query) => ['strength', 'exercises', 'search', q] as const,
-  exercise: (id: RowRef, q: Query) => ['strength', 'exercises', 'detail', String(id), q] as const,
   exercises: () => ['strength', 'exercises'] as const,
   sessions: (q: Query) => ['strength', 'sessions', 'list', q] as const,
   sessionLists: () => ['strength', 'sessions', 'list'] as const,
   session: (id: RowRef) => ['strength', 'sessions', 'detail', String(id)] as const,
   activity: (id: number) => ['strength', 'activity', id] as const,
   activities: () => ['strength', 'activity'] as const,
-  maxes: () => ['strength', 'maxes'] as const,
-  weeks: (q: Query) => ['strength', 'weeks', q] as const,
-  allWeeks: () => ['strength', 'weeks'] as const,
 }
 
 async function get<T>(path: string, params: Query, signal?: AbortSignal): Promise<T> {
@@ -57,13 +44,9 @@ async function get<T>(path: string, params: Query, signal?: AbortSignal): Promis
 // ------------------------------------------------------------------------------- fetchers
 
 const fetchExerciseSearch = (q: Query, signal?: AbortSignal) => get<ExerciseSearchPayload>('/strength/exercises', q, signal)
-const fetchExerciseHistory = (id: RowRef, q: Query, signal?: AbortSignal) =>
-  get<ExerciseHistoryPayload>(`/strength/exercises/${id}`, q, signal)
 const fetchSessions = (q: Query, signal?: AbortSignal) => get<SessionListPayload>('/strength/sessions', q, signal)
 const fetchSession = (id: RowRef, signal?: AbortSignal) => get<SessionPayload>(`/strength/sessions/${id}`, {}, signal)
 const fetchActivityStrength = (id: number, signal?: AbortSignal) => get<ActivityStrengthPayload>(`/strength/activities/${id}`, {}, signal)
-const fetchMaxes = (signal?: AbortSignal) => get<MaxesPayload>('/strength/maxes', {}, signal)
-const fetchWeeks = (q: Query, signal?: AbortSignal) => get<WeeksPayload>('/strength/weeks', q, signal)
 
 // ------------------------------------------------------------------------------- hooks
 
@@ -82,21 +65,6 @@ export function useExerciseSearchQuery(params: MaybeRefOrGetter<SearchParams>, e
     placeholderData: keepPreviousData,
     enabled: () => toValue(enabled),
     staleTime: 60_000,
-  })
-}
-
-export interface HistoryParams {
-  offset?: number
-  limit?: number
-}
-
-/** One movement: rows of its actual sets (paged), the heaviest-set series, its max card. */
-export function useExerciseHistoryQuery(id: MaybeRefOrGetter<RowRef | null | undefined>, params: MaybeRefOrGetter<HistoryParams> = {}) {
-  const key = computed(() => strengthKeys.exercise(toValue(id) ?? 0, toQuery({ ...toValue(params) })))
-  return useQuery({
-    queryKey: key,
-    queryFn: ({ queryKey, signal }) => fetchExerciseHistory(queryKey[3], queryKey[4], signal),
-    enabled: () => !!toValue(id),
   })
 }
 
@@ -134,29 +102,5 @@ export function useActivityStrengthQuery(id: MaybeRefOrGetter<number | null | un
     queryKey: key,
     queryFn: ({ queryKey, signal }) => fetchActivityStrength(queryKey[2], signal),
     enabled: () => (toValue(id) ?? 0) > 0 && toValue(enabled),
-  })
-}
-
-/** The max cards (Statistika -> Snaga, the gym's percentage tables). */
-export function useMaxesQuery() {
-  return useQuery({
-    queryKey: strengthKeys.maxes(),
-    queryFn: ({ signal }) => fetchMaxes(signal),
-  })
-}
-
-export interface WeeksParams {
-  /** 1-104, default 52 */
-  weeks?: number
-  end?: string
-}
-
-/** Statistika -> Snaga: sessions and fractional sets per muscle per week. */
-export function useStrengthWeeksQuery(params: MaybeRefOrGetter<WeeksParams> = {}) {
-  const key = computed(() => strengthKeys.weeks(toQuery({ ...toValue(params) })))
-  return useQuery({
-    queryKey: key,
-    queryFn: ({ queryKey, signal }) => fetchWeeks(queryKey[2], signal),
-    placeholderData: keepPreviousData,
   })
 }

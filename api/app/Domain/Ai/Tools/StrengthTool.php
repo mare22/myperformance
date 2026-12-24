@@ -17,7 +17,7 @@ use App\Models\AiRunToken;
 use App\Models\StrengthSession;
 use App\Models\UserExercise;
 
-/** The gym, read only: the strength API's own payloads. */
+/** The gym, read only: the strength domain's own payloads. */
 final class StrengthTool extends McpTool
 {
     protected string $name = 'strength';

@@ -13,7 +13,6 @@ const TABS: Record<StatsTab, Component> = {
   zone: defineAsyncComponent(() => import('./ZonesTab.vue')),
   efikasnost: defineAsyncComponent(() => import('./EfficiencyTab.vue')),
   ishrana: defineAsyncComponent(() => import('./NutritionTab.vue')),
-  snaga: defineAsyncComponent(() => import('./StrengthTab.vue')),
 }
 </script>
 

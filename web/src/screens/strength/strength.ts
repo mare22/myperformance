@@ -1,12 +1,12 @@
 import { useI18n } from 'vue-i18n'
-import type { LastSet, Metric, Muscle, SetGroup, SetKind, StrengthSet } from '../../api/strength'
+import type { LastSet, Metric, Muscle, SetKind, StrengthSet } from '../../api/strength'
 import type { IconName } from '../../components/ui'
 import { DASH, currentLocale, date, dateLong, num } from '../../lib/format'
 
 /**
  * What the strength screens share: a weight as a lifter writes it (80, 82,5, 1,25 - no trailing
- * zeros), one set or a group of sets in words ("3 × 5 × 80 kg", "8/8 × 20 kg" per side, "8 bez
- * tega", "60 s", "40 m · 48 kg"), the logger's compact "previous" cell ("95 × 5"), which field a
+ * zeros), a movement's sets in words ("3 × 5 × 80 kg", "8/8 × 20 kg" per side, "8 bez tega",
+ * "60 s", "40 m · 48 kg"), the logger's compact "previous" cell ("95 × 5"), which field a
  * movement's metric logs, and the muscle names. Display only: nothing here is a value.
  */
 
@@ -17,7 +17,7 @@ export function liftKg(value: number | null | undefined): string {
   return num(value, digits)
 }
 
-type AnySet = Pick<StrengthSet, 'reps' | 'weight_kg' | 'seconds' | 'distance_m' | 'per_side' | 'kind'> | LastSet | SetGroup
+type AnySet = Pick<StrengthSet, 'reps' | 'weight_kg' | 'seconds' | 'distance_m' | 'per_side' | 'kind'> | LastSet
 
 /** The field a movement's sets are counted in: reps, or seconds for a hold, metres for a carry. */
 export type AmountField = 'reps' | 'seconds' | 'distance_m'
@@ -91,14 +91,6 @@ export function useStrengthWords() {
     return text || DASH
   }
 
-  /** A group of identical sets: "3 × 5 × 80 kg". */
-  function groupText(group: SetGroup): string {
-    const one = setText(group)
-    const kind = kindText(group.kind)
-    const text = group.count > 1 ? `${num(group.count)} × ${one}` : one
-    return kind ? `${text} (${kind})` : text
-  }
-
   /** The kind of a set when it is not an ordinary working set ("zagrevanje"), else null. */
   function kindText(kind: AnySet['kind']): string | null {
     return kind === 'normal' ? null : t(`strength.set.${kind}`)
@@ -149,5 +141,5 @@ export function useStrengthWords() {
     return w.charAt(0).toLocaleUpperCase(currentLocale() === 'sr' ? 'sr-Latn' : 'en-GB') + w.slice(1)
   }
 
-  return { setText, groupText, prevText, setsText, setMark, muscle, muscleLabel }
+  return { prevText, setsText, setMark, muscle, muscleLabel }
 }

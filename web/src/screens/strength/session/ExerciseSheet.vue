@@ -9,8 +9,8 @@ import { REST_CHOICES, restTarget, setRestTarget } from './rest'
 /**
  * One movement's sheet (the dots on its card): how it is measured (kg × reps, bodyweight, a hold
  * in seconds, a carry in metres), per side for every set of it ("2 ×": left then right, kg the
- * total), the rest between its sets (this device), its note, move up or down, its history, remove
- * it (with undo). Saves what changed when it closes with "Sačuvaj".
+ * total), the rest between its sets (this device), its note, move up or down, remove it (with
+ * undo). Saves what changed when it closes with "Sačuvaj".
  */
 const props = defineProps<{ ex: SessionExercise | null; canMoveUp?: boolean; canMoveDown?: boolean }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -42,7 +42,6 @@ watch(
 
 const metrics = computed(() => (['weight_reps', 'reps', 'time', 'distance'] as const).map((m) => ({ value: m, label: t(`strength.exerciseSheet.metric.${m}`) })))
 const rests = computed(() => REST_CHOICES.map((s) => ({ value: s, label: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` })))
-const history = computed(() => (props.ex?.user_exercise_id ? { name: 'strength-exercise', params: { id: String(props.ex.user_exercise_id) } } : undefined))
 
 function save(): void {
   const changes: { metric?: Metric; note?: string | null; perSide?: boolean } = {}
@@ -72,7 +71,6 @@ function save(): void {
         <MpButton variant="secondary" icon="regular-arrow-up" :disabled="!canMoveUp" @click="emit('move', -1); open = false">{{ t('strength.exerciseSheet.up') }}</MpButton>
         <MpButton variant="secondary" icon="regular-arrow-down" :disabled="!canMoveDown" @click="emit('move', 1); open = false">{{ t('strength.exerciseSheet.down') }}</MpButton>
       </div>
-      <MpButton v-if="history" variant="ghost" icon="regular-chart-line-up" icon-end="regular-caret-right" :to="history" block>{{ t('strength.exerciseSheet.history') }}</MpButton>
     </div>
     <template #footer>
       <MpButton variant="ghost" icon="regular-trash" @click="emit('remove'); open = false">{{ t('strength.exerciseSheet.remove') }}</MpButton>

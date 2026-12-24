@@ -9,7 +9,7 @@
  *   row's `version`); a 409 `stale` comes back with `current`. Never send an untouched field: null
  *   clears it on the server.
  * - A session write answers with the whole session (SessionWriteResult): it replaces the cached
- *   session, and the lists, the activity block, maxes, weeks and exercise histories refetch.
+ *   session, and the lists, the activity block and the exercise search refetch.
  * - Rows in a path are ids or client ids (RowRef): a write may follow a create that has not
  *   reached the server yet.
  * - Offline, a write waits in the outbox and the mutation resolves with null (no answer yet):
@@ -22,8 +22,6 @@ import { strengthKeys, type RowRef } from './queries'
 import type {
   ExerciseInput,
   ExercisePatch,
-  MaxInput,
-  MaxWriteResult,
   SessionCreateInput,
   SessionPatch,
   SessionPayload,
@@ -47,8 +45,6 @@ function stampExercise(exercise: ExerciseInput): ExerciseInput {
 const REFETCH: unknown[][] = [
   [...strengthKeys.sessionLists()],
   [...strengthKeys.activities()],
-  [...strengthKeys.maxes()],
-  [...strengthKeys.allWeeks()],
   [...strengthKeys.exercises()],
 ]
 
@@ -67,8 +63,6 @@ function applySession(qc: QueryClient, result: SessionWriteResult | SessionPaylo
 function invalidateDerived(qc: QueryClient): void {
   void qc.invalidateQueries({ queryKey: strengthKeys.sessionLists() })
   void qc.invalidateQueries({ queryKey: strengthKeys.activities() })
-  void qc.invalidateQueries({ queryKey: strengthKeys.maxes() })
-  void qc.invalidateQueries({ queryKey: strengthKeys.allWeeks() })
   void qc.invalidateQueries({ queryKey: strengthKeys.exercises() })
 }
 
@@ -186,19 +180,5 @@ export function useDeleteSetMutation() {
   return useMutation({
     mutationFn: ({ id }: { id: RowRef }) => enqueue<SessionWriteResult>({ module: 'strength', invalidate: REFETCH, method: 'DELETE', url: `/strength/sets/${id}` }),
     onSuccess: (data) => applySession(qc, data),
-  })
-}
-
-// ------------------------------------------------------------------------------- maxes
-
-/** POST /strength/maxes: a tested max (date, kg, reps 1 by default, note). */
-export function useCreateMaxMutation() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (input: MaxInput) => {
-      input.client_id ??= newClientId()
-      return enqueue<MaxWriteResult>({ module: 'strength', invalidate: REFETCH, method: 'POST', url: '/strength/maxes', body: { ...input }, clientId: input.client_id })
-    },
-    onSuccess: () => invalidateDerived(qc),
   })
 }

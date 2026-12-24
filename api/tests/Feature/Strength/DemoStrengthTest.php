@@ -1,5 +1,8 @@
 <?php
 
+use App\Domain\Strength\Payloads\MaxesPayload;
+use App\Domain\Strength\Payloads\WeeksPayload;
+use App\Domain\Training\Payloads\Context;
 use App\Models\StrengthMax;
 use App\Models\StrengthSession;
 use App\Models\StrengthSet;
@@ -50,13 +53,14 @@ it('fills the demo season with gym sessions, a book with Serbian aliases and bot
         ->and(StrengthMax::query()->forUser($user)->count())->toBe(2);
 
     $this->actingAs($user);
-    $cards = collect($this->getJson('/api/v1/strength/maxes')->assertOk()->json('cards'))->keyBy('exercise_id');
+    $ctx = Context::for($user);
+    $cards = collect(MaxesPayload::build($ctx)['cards'])->keyBy('exercise_id');
     expect($cards['Back_Squat']['one_rm']['weight_kg'])->toEqual(110)
         ->and($cards['Back_Squat']['percentages'])->toHaveCount(13)
         ->and($cards['Barbell_Deadlift']['one_rm']['weight_kg'])->toEqual(140)
         ->and($cards['Barbell_Bench_Press_-_Medium_Grip']['one_rm'])->toBeNull()
         ->and($cards['Barbell_Bench_Press_-_Medium_Grip']['percentages'])->toBe([])
         ->and($cards['Barbell_Bench_Press_-_Medium_Grip']['heaviest']['reps'])->toBeGreaterThan(1);
-    expect($this->getJson('/api/v1/strength/weeks')->assertOk()->json('first_logged_week'))->not->toBeNull();
+    expect(WeeksPayload::build($ctx, [])['first_logged_week'])->not->toBeNull();
     expect($this->getJson('/api/v1/strength/exercises?q=cucanj')->json('results.0.exercise_id'))->toBe('Back_Squat');
 });

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Strength\ExerciseController;
 use App\Http\Controllers\Strength\Lookup;
-use App\Http\Controllers\Strength\MaxController;
 use App\Http\Controllers\Strength\SessionController;
 use App\Http\Controllers\Strength\SessionExerciseController;
 use App\Http\Controllers\Strength\StatsController;
@@ -19,7 +18,6 @@ Route::middleware('auth:sanctum')->prefix('strength')->name('api.v1.strength.')-
     $id = Lookup::PATTERN;
 
     Route::get('/exercises', [ExerciseController::class, 'index'])->name('exercises.index');
-    Route::get('/exercises/{exercise}', [ExerciseController::class, 'show'])->where('exercise', $id)->name('exercises.show');
 
     Route::get('/sessions', [SessionController::class, 'index'])->name('sessions.index');
     Route::post('/sessions', [SessionController::class, 'store'])->name('sessions.store');
@@ -36,11 +34,5 @@ Route::middleware('auth:sanctum')->prefix('strength')->name('api.v1.strength.')-
     Route::patch('/sets/{set}', [SessionExerciseController::class, 'updateSet'])->where('set', $id)->name('sets.update');
     Route::delete('/sets/{set}', [SessionExerciseController::class, 'destroySet'])->where('set', $id)->name('sets.destroy');
 
-    Route::get('/maxes', [MaxController::class, 'index'])->name('maxes.index');
-    Route::post('/maxes', [MaxController::class, 'store'])->name('maxes.store');
-    Route::patch('/maxes/{max}', [MaxController::class, 'update'])->where('max', $id)->name('maxes.update');
-    Route::delete('/maxes/{max}', [MaxController::class, 'destroy'])->where('max', $id)->name('maxes.destroy');
-
-    Route::get('/weeks', [StatsController::class, 'weeks'])->name('weeks');
     Route::get('/activities/{activity}', [StatsController::class, 'activity'])->where('activity', '[0-9]{1,18}')->name('activities.show');
 });

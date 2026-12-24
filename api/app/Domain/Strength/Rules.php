@@ -12,7 +12,7 @@ final class Rules
 {
     /**
      * The main lifts a gym board writes percentages for, by catalogue id (the identity), in card
-     * order. A card is shown only when the user has a weighed set or a tested max for one.
+     * order. A lift has a card only when the user has a weighed set or a tested max for it.
      */
     public const KEY_LIFTS = [
         'Back_Squat',

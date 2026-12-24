@@ -8,9 +8,10 @@ import {
   type MovementHit,
   type SessionExercise,
   type SessionPayload,
+  type SessionRow,
 } from '../../../api/strength'
-import { MpButton, MpCard, MpCardNote, MpList, MpRow, MpSkeletonRow } from '../../../components/ui'
-import { duration } from '../../../lib/format'
+import { MpBadge, MpButton, MpCard, MpCardNote, MpList, MpRow, MpSkeletonRow } from '../../../components/ui'
+import { dateWeekday, duration } from '../../../lib/format'
 import { liftDate, liftName, sessionLine } from '../strength'
 import SentenceCard from './SentenceCard.vue'
 
@@ -19,13 +20,15 @@ import SentenceCard from './SentenceCard.vue'
  * exercise is picked (no empty sessions). The fewest taps: "Dodaj vežbu", or repeat one of the
  * last two sessions (its movements come back with that day's sets as the greyed "prošli put"
  * rows), or "Napiši rečenicu" (saved verbatim, waiting to be processed). For a watch activity it
- * names the activity, and offers the day's standalone sessions to tie to it instead.
+ * names the activity, and offers the day's standalone sessions to tie to it instead. Under them
+ * the latest sessions, each a link: the way back to one logged without the watch (the feed lists
+ * watch activities only) or still waiting to be processed.
  */
 const props = defineProps<{
   day: string
   activityId: number | null
   busy?: boolean
-  /** `main`: how to log it; `aside`: repeat a session, the watch activity (the side column from 1024 px) */
+  /** `main`: how to log it; `aside`: repeat a session, the watch activity, the latest sessions (the side column from 1024 px) */
   part: 'main' | 'aside'
 }>()
 const emit = defineEmits<{ add: []; repeat: [payload: SessionPayload, movements: MovementHit[]]; sentence: [text: string]; link: [sessionId: number] }>()
@@ -84,6 +87,17 @@ function repeat(p: SessionPayload): void {
 }
 const repeatTitle = (p: SessionPayload) => p.exercises.map((e) => liftName(e)).join(', ')
 const repeatSub = (p: SessionPayload) => t('strength.new.repeatSub', { date: liftDate(p.session.local_date), n: p.totals.working_sets }, p.totals.working_sets)
+
+// the latest sessions of any status, to open
+const recent = useStrengthSessionsQuery(() => ({ limit: 5 }))
+const recentRows = computed(() => recent.data.value?.sessions ?? [])
+const recentTitle = (r: SessionRow) => sessionLine(r) ?? (r.status === 'parsed' ? t('strength.session.noExercises') : t(`strength.status.${r.status}`))
+function recentSub(r: SessionRow): string {
+  const parts = [r.local_date ? dateWeekday(r.local_date) : null]
+  if (r.working_sets !== null) parts.push(t('strength.count.sets', { n: r.working_sets }, r.working_sets))
+  parts.push(r.activity ? [t('strength.new.recentWatch'), r.activity.moving_time_s ? duration(r.activity.moving_time_s) : null].filter(Boolean).join(' ') : t('strength.new.recentStandalone'))
+  return parts.filter(Boolean).join(' · ')
+}
 </script>
 
 <template>
@@ -131,6 +145,14 @@ const repeatSub = (p: SessionPayload) => t('strength.new.repeatSub', { date: lif
         <MpRow v-for="p in repeats" :key="p.session.id" as="button" :title="repeatTitle(p)" :sub="repeatSub(p)" icon="duotone-barbell" tone="strength" @click="repeat(p)" />
       </MpList>
       <MpCardNote v-else>{{ t('strength.new.repeatEmpty') }}</MpCardNote>
+    </MpCard>
+
+    <MpCard v-if="recentRows.length" :title="t('strength.new.recentTitle')" icon="duotone-list-plus" tone="strength">
+      <MpList variant="plain">
+        <MpRow v-for="r in recentRows" :key="r.id" :title="recentTitle(r)" :sub="recentSub(r)" icon="duotone-barbell" tone="strength" :to="{ name: 'strength-session', params: { id: String(r.id) } }">
+          <template v-if="r.status !== 'parsed'" #trailing><MpBadge tone="strength" variant="outline" size="sm">{{ t(`strength.status.${r.status}`) }}</MpBadge></template>
+        </MpRow>
+      </MpList>
     </MpCard>
   </template>
 </template>

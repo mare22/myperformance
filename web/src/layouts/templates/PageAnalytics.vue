@@ -20,7 +20,7 @@ defineProps<{
   /** `min="360"` cells for the card grid */
   wide?: boolean
   /** cards keep their own height instead of stretching to the row's tallest (cards whose height
-   *  depends on the data, such as max cards with and without a table) */
+   *  depends on the data) */
   alignStart?: boolean
 }>()
 </script>
