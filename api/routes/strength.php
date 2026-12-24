@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Strength\ExerciseController;
 use App\Http\Controllers\Strength\Lookup;
+use App\Http\Controllers\Strength\OverviewController;
 use App\Http\Controllers\Strength\SessionController;
 use App\Http\Controllers\Strength\SessionExerciseController;
 use App\Http\Controllers\Strength\StatsController;
@@ -17,7 +18,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->prefix('strength')->name('api.v1.strength.')->group(function () {
     $id = Lookup::PATTERN;
 
+    Route::get('/overview', [OverviewController::class, 'show'])->name('overview');
+    Route::put('/muscles/pins', [OverviewController::class, 'pins'])->name('muscles.pins');
+
     Route::get('/exercises', [ExerciseController::class, 'index'])->name('exercises.index');
+    Route::get('/exercises/{exercise}/progress', [ExerciseController::class, 'progress'])->where('exercise', $id)->name('exercises.progress');
 
     Route::get('/sessions', [SessionController::class, 'index'])->name('sessions.index');
     Route::post('/sessions', [SessionController::class, 'store'])->name('sessions.store');
