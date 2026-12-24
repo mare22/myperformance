@@ -14,6 +14,8 @@
  *   reached the server yet.
  * - Offline, a write waits in the outbox and the mutation resolves with null (no answer yet):
  *   the screen keeps its own optimistic copy; the outbox refetches REFETCH once it lands.
+ * - The pinned muscles are a setting, not a row: one PUT replaces the whole choice, the cached
+ *   page shows it at once and is put back if the server refuses.
  */
 
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/vue-query'
@@ -22,12 +24,15 @@ import { strengthKeys, type RowRef } from './queries'
 import type {
   ExerciseInput,
   ExercisePatch,
+  Muscle,
+  MuscleBoard,
   SessionCreateInput,
   SessionPatch,
   SessionPayload,
   SessionWriteResult,
   SetInput,
   SetPatch,
+  StrengthOverviewPayload,
 } from './types'
 
 /** Give a create (and its nested rows) client ids, once: the object keeps them for a retry. */
@@ -46,6 +51,7 @@ const REFETCH: unknown[][] = [
   [...strengthKeys.sessionLists()],
   [...strengthKeys.activities()],
   [...strengthKeys.exercises()],
+  [...strengthKeys.overview()],
 ]
 
 /**
@@ -64,6 +70,7 @@ function invalidateDerived(qc: QueryClient): void {
   void qc.invalidateQueries({ queryKey: strengthKeys.sessionLists() })
   void qc.invalidateQueries({ queryKey: strengthKeys.activities() })
   void qc.invalidateQueries({ queryKey: strengthKeys.exercises() })
+  void qc.invalidateQueries({ queryKey: strengthKeys.overview() })
 }
 
 // ------------------------------------------------------------------------------- sessions
@@ -180,5 +187,37 @@ export function useDeleteSetMutation() {
   return useMutation({
     mutationFn: ({ id }: { id: RowRef }) => enqueue<SessionWriteResult>({ module: 'strength', invalidate: REFETCH, method: 'DELETE', url: `/strength/sets/${id}` }),
     onSuccess: (data) => applySession(qc, data),
+  })
+}
+
+// ------------------------------------------------------------------------------- the Strength page
+
+/**
+ * PUT /strength/muscles/pins: the muscles the page shows as rings, the whole choice at once (at
+ * most `bounds.max_pins`, an empty list is a choice). Optimistic: the cached page carries the new
+ * pins before the server answers and gets the old ones back if it refuses. Offline the choice
+ * waits in the outbox (the mutation resolves with null; of several waiting only the last is sent)
+ * and the page refetches when it lands.
+ */
+export function usePinMusclesMutation() {
+  const qc = useQueryClient()
+  const key = strengthKeys.overview()
+  return useMutation({
+    mutationFn: (muscles: Muscle[]) =>
+      enqueue<MuscleBoard>({ module: 'strength', method: 'PUT', url: '/strength/muscles/pins', body: { muscles }, coalesce: 'PUT /strength/muscles/pins', invalidate: [[...key]] }),
+    onMutate: async (muscles) => {
+      await qc.cancelQueries({ queryKey: key })
+      const before = qc.getQueryData<StrengthOverviewPayload>(key)
+      if (before) {
+        qc.setQueryData<StrengthOverviewPayload>(key, { ...before, pins_chosen: true, muscles: before.muscles.map((m) => ({ ...m, pinned: muscles.includes(m.muscle) })) })
+      }
+      return { before }
+    },
+    onError: (_error, _muscles, context) => {
+      if (context?.before) qc.setQueryData(key, context.before)
+    },
+    onSuccess: (board) => {
+      if (board) qc.setQueryData<StrengthOverviewPayload>(key, (page) => (page ? { ...page, ...board } : page))
+    },
   })
 }

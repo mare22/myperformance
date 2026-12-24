@@ -242,6 +242,204 @@ export interface ActivityStrengthPayload {
   can_log: boolean
 }
 
+// ------------------------------------------------------------------------------- the Strength page
+
+/** The groups the page lists the muscles in, in its order (labels live in i18n). */
+export type MuscleGroup = 'legs' | 'core' | 'back' | 'chest_shoulders' | 'arms'
+/** Days since a muscle's last hard set against `bounds.fresh_days` and `bounds.fading_days`. */
+export type MuscleState = 'fresh' | 'fading' | 'stale'
+/** The last `bounds.window_days` days against the ones before them. */
+export type Direction = 'up' | 'level' | 'down'
+/** What a chart's values and an exercise's top set are in. */
+export type LiftUnit = 'kg' | 'reps' | 's' | 'm'
+
+/** A set as the Strength page ships it: what was done, nothing derived. */
+export interface LiftSet {
+  /** the stored weight (the total of both hands); null = none (bodyweight, a band) */
+  weight_kg: number | null
+  /** per side when `per_side` */
+  reps: number | null
+  seconds: number | null
+  distance_m: number | null
+  per_side: boolean
+}
+
+/** Every number a screen draws against: none of them is a constant in the app. */
+export interface StrengthBounds {
+  /** a muscle's ring and meter are full at this many hard sets */
+  full_sets: number
+  /** fresh up to this many days since the last hard set */
+  fresh_days: number
+  /** fading up to this many, stale after */
+  fading_days: number
+  /** how many muscles may be pinned */
+  max_pins: number
+  /** the window a direction, the estimate line, its headline and a new record are read in (days) */
+  window_days: number
+  /** an estimate is made from sets of up to this many repetitions */
+  est_max_reps: number
+  /** a set with a logged RPE is hard at this or more */
+  hard_rpe: number
+  /** a weighed set is hard with at most this many repetitions left */
+  hard_reps_left: number
+  /** a list row says its age in days up to this, a date after */
+  date_after_days: number
+}
+
+/** One of the seventeen muscles, always all of them, in the page's order. */
+export interface MuscleRow {
+  muscle: Muscle
+  group: MuscleGroup
+  pinned: boolean
+  /** the last day with a hard set of an exercise whose primary muscles include it; null = never */
+  last_date: IsoDate | null
+  /** today minus last_date; null = never trained (a dash, not 0) */
+  days: number | null
+  /** hard sets on last_date; null = never trained */
+  hard_sets: number | null
+  state: MuscleState | null
+}
+
+/** The `muscles` block of the page; also what PUT /strength/muscles/pins answers. */
+export interface MuscleBoard {
+  muscles: MuscleRow[]
+  /** false while the pinned ones are the default (the five most trained) */
+  pins_chosen: boolean
+}
+
+/** An exercise as the Strength page names it. */
+export interface LiftExercise {
+  /** the book entry: the id of its screen (`/strength/exercises/{id}/progress`) */
+  user_exercise_id: number
+  /** English: the identity */
+  name: string
+  /** Serbian gloss, display only */
+  name_sr: string | null
+  /** what it is measured in: what most of its recent working sets are */
+  measure: Metric
+  /** its sets are done on each side in turn: reps per side */
+  per_side: boolean
+  /** the weight sits on top of body mass (pull-ups, dips): shown as "+kg", never estimated */
+  added_load: boolean
+  primary_muscles: Muscle[]
+  secondary_muscles: Muscle[]
+}
+
+/** A row of the page's exercise list. */
+export interface OverviewExercise extends LiftExercise {
+  /** the user's own words for it (search) */
+  aliases: string[]
+  last_date: IsoDate
+  /** today minus last_date */
+  days: number
+  /** the top set of its last session; null when that session has only warm-ups */
+  top: LiftSet | null
+  /** null: too few sessions to say (two in each window), or a band exercise */
+  direction: Direction | null
+  /**
+   * The small line: one value per day trained in the last two windows, oldest first: the estimate
+   * (kg) for an estimated exercise, the top set in the exercise's unit otherwise. Null without a
+   * direction.
+   */
+  trend: number[] | null
+  /** belongs in the main list (the rest go under "Ostalo") */
+  regular: boolean
+}
+
+export interface NewRecord {
+  user_exercise_id: number
+  name: string
+  name_sr: string | null
+  local_date: IsoDate
+  set: LiftSet
+}
+
+/** GET /strength/overview: the Strength page. */
+export interface StrengthOverviewPayload extends MuscleBoard {
+  today: IsoDate
+  bounds: StrengthBounds
+  /** the latest session with a set; its exercises, in the order they were done, are rows of `exercises` */
+  last_session: {
+    id: number
+    client_id: string | null
+    local_date: IsoDate
+    time: string | null
+    activity_id: number | null
+    user_exercise_ids: number[]
+  } | null
+  /** records set in the last `bounds.window_days` days, one per exercise, newest first */
+  new_records: NewRecord[]
+  /** every exercise with a logged set, the most recently trained first */
+  exercises: OverviewExercise[]
+}
+
+/** A set of a session on the exercise screen. */
+export interface ProgressSet extends LiftSet {
+  kind: SetKind
+  /** one of the heaviest working sets of the session (tinted); a warm-up never is */
+  top: boolean
+}
+
+export interface ProgressSession {
+  session_id: number
+  client_id: string | null
+  activity_id: number | null
+  local_date: IsoDate
+  /** every set of the exercise in that session, warm-ups included */
+  sets: ProgressSet[]
+  /** the session's top set; null when it has only warm-ups */
+  top: LiftSet | null
+}
+
+export interface LiftRecord {
+  /** the repetition count a weighed record is for; null for any other (most reps, a hold, a carry) */
+  reps: number | null
+  set: LiftSet
+  local_date: IsoDate
+}
+
+export interface ProgressPoint {
+  local_date: IsoDate
+  /** in `chart.unit`; an estimate when `chart.kind` is "estimate" */
+  value: number
+  /** more than `bounds.window_days` days since the point before: the line breaks here */
+  breaks_before: boolean
+  /** the best real set of that day */
+  top: LiftSet
+}
+
+/** GET /strength/exercises/{exercise}/progress: one exercise's screen. */
+export interface ExerciseProgressPayload {
+  today: IsoDate
+  bounds: Pick<StrengthBounds, 'window_days' | 'est_max_reps'>
+  exercise: LiftExercise
+  /** the latest session with it; null = never trained */
+  last: ProgressSession | null
+  /** all time, heaviest first; empty until the second session */
+  records: LiftRecord[]
+  /** the headline "≈ kg" (always marked as an estimate); null for a chart of kind "top" and once the line's last day is over `bounds.window_days` days old */
+  estimate: { kg: number } | null
+  chart: {
+    /** estimate: the rolling best estimated one-rep max; top: each day's top set */
+    kind: 'estimate' | 'top'
+    unit: LiftUnit
+    /** how many days `points` cover */
+    days: number
+    /** the ranges the switch offers (days) and the one it opens on */
+    ranges: number[]
+    default_range: number
+    /** one per day trained, oldest first */
+    points: ProgressPoint[]
+  }
+  /** the sessions before `last`, newest first, a page of them */
+  sessions: ProgressSession[]
+  /** how many sessions there are before `last` */
+  total: number
+  offset: number
+  limit: number
+  has_more: boolean
+}
+
 // ------------------------------------------------------------------------------- write bodies
 
 export interface SetInput {

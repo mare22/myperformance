@@ -15,7 +15,9 @@ import { submitWrite } from '../../lib/useOutbox'
  *   version, and a landed edit moves the waiting ones on to the new version (`versionPath`), so a
  *   device's own successive edits never 409 against each other; a 409 `stale` from another device
  *   is kept as failed with `current`, never resent blindly;
- * - creates never coalesce; a DELETE answered 404 is done.
+ * - creates never coalesce; a DELETE answered 404 is done;
+ * - a PUT replaces a whole choice (the pinned muscles): it names its `coalesce` key, so of the
+ *   choices waiting offline only the last one is sent.
  *
  * `enqueue` resolves with the server's answer when the write went out now, and with null when it
  * waits in the outbox (offline): the screen keeps its own optimistic copy, and the query keys in
@@ -24,7 +26,7 @@ import { submitWrite } from '../../lib/useOutbox'
 export interface OutboxWrite {
   /** which module queued it */
   module: 'strength'
-  method: 'POST' | 'PATCH' | 'DELETE'
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   /** path under /api/v1, e.g. "/strength/sets/42" */
   url: string
   body?: Record<string, unknown>
@@ -32,6 +34,8 @@ export interface OutboxWrite {
   clientId?: string
   /** where the answer carries the edited row's new version ("written.version") */
   versionPath?: string
+  /** a PUT's merge key: waiting PUTs with the same key become one, the later body over the earlier */
+  coalesce?: string
   /** query keys to refetch once it lands */
   invalidate?: unknown[][]
   /** a short description for the "waiting" list */
@@ -50,6 +54,7 @@ async function viaOutbox(write: OutboxWrite): Promise<unknown> {
     label: write.label,
     versionField: 'version',
     versionPath: write.versionPath,
+    coalesce: write.coalesce,
   })
   return result.status === 'sent' ? result.data : null
 }
