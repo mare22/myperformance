@@ -34,7 +34,8 @@ import { provideWizardStep } from './wizardStep'
  * It loads what the steps work on once, on the way in, and hands each step its part; a step
  * tells the shell through `useWizardStep` whether it has something for "Dalje" to save and
  * which of the two buttons it has. "Dalje" saves a changed step and moves on only when the
- * save succeeded; "Preskoči" moves on and saves nothing.
+ * save succeeded, and is off while the step's form cannot be saved as it stands; "Preskoči"
+ * moves on and saves nothing.
  * The screen has no toast stack, and the forms shared with Podešavanja confirm a save with a
  * toast: those are dropped on every move, so none of them turns up on Danas later.
  */
@@ -62,6 +63,8 @@ const open = provideWizardStep()
 const foot = computed(() => open.value?.foot?.value ?? 'both')
 const saving = ref(false)
 const busy = computed(() => saving.value || (open.value?.form?.saving.value ?? false))
+/** what is typed cannot be saved as it stands: the fields say what is wrong and "Dalje" waits for it */
+const blocked = computed(() => open.value?.form?.valid?.value === false)
 
 async function go(to: Stage): Promise<void> {
   clearToasts()
@@ -69,7 +72,7 @@ async function go(to: Stage): Promise<void> {
 }
 async function next(): Promise<void> {
   const current = step.value
-  if (!current || busy.value) return
+  if (!current || busy.value || blocked.value) return
   const form = open.value?.form
   if (form?.dirty.value) {
     saving.value = true
@@ -160,7 +163,7 @@ onBeforeUnmount(clearToasts)
     <StepInfo v-if="STEP_INFO.has(step)" v-model:open="info" :term="t(`onboarding.steps.${step}.title`)" :text="t(`onboarding.steps.${step}.info`)" />
 
     <template #foot>
-      <MpButton v-if="foot !== 'skip'" variant="primary" size="lg" :loading="busy" :disabled="busy" @click="next">{{ t(after(step) === 'done' ? 'onboarding.finish' : 'onboarding.next') }}</MpButton>
+      <MpButton v-if="foot !== 'skip'" variant="primary" size="lg" :loading="busy" :disabled="busy || blocked" @click="next">{{ t(after(step) === 'done' ? 'onboarding.finish' : 'onboarding.next') }}</MpButton>
       <MpButton v-if="foot !== 'next'" variant="ghost" :disabled="busy" @click="skip">{{ t('onboarding.skip') }}</MpButton>
     </template>
     <template #rail-foot>

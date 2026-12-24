@@ -6,8 +6,10 @@ import { inject, onBeforeUnmount, provide, shallowRef, type InjectionKey, type R
  * `form`: the step has fields that "Dalje" saves. The shell calls `save()` only while `dirty`
  * is true and moves on only when it answers true (saved, or nothing to save); on false the step
  * stays open with the errors on its fields. With nothing changed "Dalje" just moves on, and
- * "Preskoči" always moves on and saves nothing. This is the contract of the forms shared with
- * Podešavanja (`useHrZonesForm`, `useGoalForm`), so such a form is passed as it is.
+ * "Preskoči" always moves on and saves nothing. While a form says it is not `valid` (what is
+ * typed cannot be saved as it stands) "Dalje" is off; a form that does not say is asked by
+ * `save()`. This is the contract of the forms shared with Podešavanja (`useHrZonesForm`,
+ * `useGoalForm`), so such a form is passed as it is.
  *
  * `foot`: which of the two buttons the step has. A step that is done by a button of its own
  * (connecting a source or the coach) shows only "Preskoči" until that is done and only "Dalje"
@@ -16,6 +18,7 @@ import { inject, onBeforeUnmount, provide, shallowRef, type InjectionKey, type R
 export interface WizardStepForm {
   dirty: Readonly<Ref<boolean>>
   saving: Readonly<Ref<boolean>>
+  valid?: Readonly<Ref<boolean>>
   save: () => Promise<boolean>
 }
 export type WizardFoot = 'both' | 'next' | 'skip'

@@ -12,6 +12,9 @@ import { STEP_LOOK, STEPS, type StepKey } from './steps'
  * The last screen of the first-run setup: what is set and what was skipped, read from what the
  * server has on file (never from what the steps remember), so it is as true after a reload or
  * for somebody who set things up in Podešavanja. A step whose data did not arrive says nothing.
+ * The heart-rate step is saved once the account has a zone set (`zones.hr.valid_from`; a maximum
+ * without zones is not one) and the goal step once it has a goal (`goal`): the API sends null for
+ * both until something was written, so a step that was skipped reads as skipped.
  * "Otvori aplikaciju" (`leave`): the shell marks the setup done and opens Danas.
  */
 const props = defineProps<{
