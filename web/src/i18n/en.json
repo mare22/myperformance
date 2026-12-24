@@ -1754,7 +1754,89 @@
           }
         }
       },
+      "strengthTab": {
+        "search": "Search exercises",
+        "clear": "Clear",
+        "noMatch": "No such exercise",
+        "muscles": "Muscles",
+        "all": "All",
+        "day": "d",
+        "ring": {
+          "label": "{name}, {age}, hard sets: {n}",
+          "never": "{name}, not trained yet"
+        },
+        "ringName": {
+          "abdominals": "Abs",
+          "abductors": "Abductors",
+          "middle back": "Mid back"
+        },
+        "noMuscle": "No exercises for this muscle",
+        "primary": "Primary muscle",
+        "secondary": "Secondary muscle",
+        "gym": "Gym",
+        "openSession": "Open the session",
+        "newRecords": "New records",
+        "exercises": "Exercises",
+        "other": "Other",
+        "age": {
+          "today": "today",
+          "yesterday": "yesterday",
+          "days": "{n} day ago | {n} days ago"
+        },
+        "direction": {
+          "up": "rising",
+          "level": "level",
+          "down": "falling"
+        },
+        "reps": "rep | reps",
+        "empty": "No strength sessions yet",
+        "sheet": {
+          "pins": "{n} of {max} on the page",
+          "star": "{name} on the page",
+          "heads": {
+            "name": "Muscle",
+            "sets": "Hard sets",
+            "days": "Ago"
+          },
+          "info": {
+            "def": "The number in a ring is the days since the muscle's last hard set, and the arc how many there were that day.",
+            "how": "Only exercises where it is a primary muscle count.",
+            "bands": "Bounds",
+            "hard": "Hard set",
+            "hardValue": "RPE {rpe}+ or up to {n} reps in reserve",
+            "full": "Full ring",
+            "fullValue": "{n} hard set | {n} hard sets",
+            "fresh": "Fresh",
+            "fading": "Fading",
+            "upTo": "up to {v}"
+          }
+        },
+        "groups": {
+          "legs": "Legs",
+          "core": "Core",
+          "back": "Back and neck",
+          "chest_shoulders": "Chest and shoulders",
+          "arms": "Arms"
+        },
+        "lastSession": "Last session",
+        "setsLabel": "Sets",
+        "sets": "{n} set | {n} sets",
+        "record": "Record",
+        "records": "Records",
+        "estimate": "Estimated max",
+        "topSet": "Best set",
+        "estimateInfo": {
+          "label": "How the estimate is computed",
+          "def": "An estimate of the most weight for one rep, from sets of up to {reps} reps.",
+          "how": "The line is the best estimate of the last {days} days, and the gold dot the heaviest set really lifted."
+        },
+        "earlier": "Earlier sessions",
+        "older": "Older sessions",
+        "never": "Not trained yet",
+        "notFound": "Exercise not found"
+      },
       "wider": "Show a longer window",
+      "strength": "Strength",
       "nutrition": "Nutrition"
     },
     "records": {
@@ -2008,6 +2090,9 @@
         "reps": "Reps"
       }
     },
+    "exercise": {
+      "title": "Exercise"
+    },
     "activity": {
       "title": "Exercises",
       "log": "Log exercises",
@@ -2173,6 +2258,7 @@
       "notePlaceholder": "e.g. narrow stance, pause at the bottom",
       "up": "Move up",
       "down": "Move down",
+      "history": "Exercise history",
       "remove": "Remove",
       "save": "Save"
     },
