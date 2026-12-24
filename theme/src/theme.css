@@ -37,6 +37,7 @@
 @import "./components/kpi.css";           /* KPI tile, KPI grid, big number */
 @import "./components/lists.css";         /* list rows, data table -> cards */
 @import "./components/sport.css";         /* ring, zone bar, strips, calendar, medals, feed card, strength table, meal card, plan card */
+@import "./components/strength.css";      /* muscle rings and list, record cards, set tiles, set bars */
 @import "./components/chat.css";          /* coach chat */
 @import "./components/auth.css";          /* login, 2FA code input */
 @import "./components/wizard.css";        /* a run of steps on its own screen (first-run setup) */

@@ -245,6 +245,22 @@
   .mp-section__action:active { background: var(--surface-3); }
   .mp-section[data-size="sm"] { min-height: 36px; padding: 4px 0 0; }
   .mp-section[data-size="sm"] .mp-section__title { font-size: var(--text-body); font-weight: 600; }
+  /* rule: a label, then a hairline to the end of the row; a link after the line is quiet (the
+     row is a divider, the link a way to more of the same: "Mišići ─── Svi ›"). The row stays as
+     low as its label; the link keeps its 44 px target by reaching above and below the row.
+       <div class="mp-section" data-variant="rule">
+         <div class="mp-section__text"><span class="mp-section__eyebrow">Mišići</span></div>
+         <a class="mp-section__action" href="#">Svi <svg class="mp-icon">caret-right</svg></a>
+       </div> */
+  .mp-section[data-variant="rule"] { gap: 12px; min-height: 20px; padding: 0; }
+  .mp-section[data-variant="rule"] > .mp-section__text { flex: 0 1 auto; }
+  .mp-section[data-variant="rule"]::after { content: ""; order: 1; flex: 1 1 24px; height: 1px; background: var(--border-1); }
+  .mp-section[data-variant="rule"] > :not(.mp-section__text) { order: 2; }
+  /* the label is cut with an ellipsis, so its line is tall enough to keep the marks above capitals ("Š", "Ć") inside the clip */
+  .mp-section[data-variant="rule"] .mp-section__eyebrow { line-height: 1.7; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-section[data-variant="rule"] .mp-section__action { margin-block: -12px; margin-inline-end: -4px; padding: 0 0 0 8px; color: var(--text-1); }
+  .mp-section[data-variant="rule"] .mp-section__action > .mp-icon { width: 16px; height: 16px; color: var(--text-2); }
+  .mp-section[data-variant="rule"] .mp-section__action:hover { color: var(--text-1); }
 
   /* ---- The "i" button -------------------------------------------------- */
   /* Inline beside a title: a 24 px ring; the tap target is extended to 44 px. */
