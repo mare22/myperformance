@@ -24,6 +24,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property WeekStart $week_start
  * @property Carbon|null $two_factor_confirmed_at
  * @property Carbon|null $temporary_password_expires_at
+ * @property Carbon|null $onboarded_at
  * @property bool $morning_push_enabled
  * @property string $morning_push_time HH:MM, local
  * @property Carbon|null $morning_push_sent_on
@@ -102,6 +103,7 @@ class User extends Authenticatable
             'week_start' => WeekStart::class,
             'two_factor_confirmed_at' => 'datetime',
             'temporary_password_expires_at' => 'datetime',
+            'onboarded_at' => 'datetime',
             'morning_push_enabled' => 'boolean',
             'morning_push_sent_on' => 'date',
         ];
@@ -117,6 +119,22 @@ class User extends Authenticatable
     public function temporaryPasswordExpired(): bool
     {
         return $this->temporary_password_expires_at !== null && $this->temporary_password_expires_at->isPast();
+    }
+
+    /**
+     * The first-run setup was finished or skipped; until then the app opens on it.
+     *
+     * New code is served before its migration has run, so a row can come without the column: that
+     * account was in use before the setup existed, and counts as through it. A model made in this
+     * request that never named the column is a new account, which is not.
+     */
+    public function isOnboarded(): bool
+    {
+        if (! array_key_exists('onboarded_at', $this->attributes)) {
+            return $this->exists && ! $this->wasRecentlyCreated;
+        }
+
+        return $this->onboarded_at !== null;
     }
 
     /** A secret alone is not enough: 2FA counts once the user confirmed it with a code. */

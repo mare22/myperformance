@@ -10,6 +10,7 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/vue-query'
 import { toApiError } from '../errors'
 import { http } from '../http'
+import { writeAnswer } from '../writeAnswer'
 import { newClientId } from '../../lib/outbox'
 import { aiKeys } from './queries'
 import type {
@@ -41,7 +42,7 @@ export function useUpdateAiSettingsMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (patch: AiSettingsPatch) => (await http.put<AiSettingsPayload>('/ai/settings', patch)).data,
-    onSuccess: (data) => qc.setQueryData(aiKeys.settings(), data),
+    onSuccess: (data) => writeAnswer(qc, aiKeys.settings(), data),
   })
 }
 
@@ -50,7 +51,7 @@ export function useSetAiSecretMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (secret: string) => (await http.put<AiSettingsPayload>('/ai/settings/secret', { secret })).data,
-    onSuccess: (data) => qc.setQueryData(aiKeys.settings(), data),
+    onSuccess: (data) => writeAnswer(qc, aiKeys.settings(), data),
   })
 }
 
@@ -58,7 +59,7 @@ export function useForgetAiSecretMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async () => (await http.delete<AiSettingsPayload>('/ai/settings/secret')).data,
-    onSuccess: (data) => qc.setQueryData(aiKeys.settings(), data),
+    onSuccess: (data) => writeAnswer(qc, aiKeys.settings(), data),
   })
 }
 

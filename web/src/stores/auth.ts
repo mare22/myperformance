@@ -124,6 +124,13 @@ export const useAuthStore = defineStore('auth', () => {
     return next
   }
 
+  /** The first-run setup is over: from now on the app opens on Danas. */
+  async function completeOnboarding(): Promise<User> {
+    const next = await api.completeOnboarding()
+    setUser(next)
+    return next
+  }
+
   function markTwoFactorEnabled(): void {
     if (user.value) user.value = { ...user.value, two_factor_enabled: true }
   }
@@ -152,6 +159,7 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     forget,
     updateProfile,
+    completeOnboarding,
     markTwoFactorEnabled,
     markTwoFactorDisabled,
     markPasswordChanged,

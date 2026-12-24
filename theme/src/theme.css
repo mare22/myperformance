@@ -39,6 +39,7 @@
 @import "./components/sport.css";         /* ring, zone bar, strips, calendar, medals, feed card, strength table, meal card, plan card */
 @import "./components/chat.css";          /* coach chat */
 @import "./components/auth.css";          /* login, 2FA code input */
+@import "./components/wizard.css";        /* a run of steps on its own screen (first-run setup) */
 @import "./components/charts.css";        /* chart frame, legend, tooltip, micro-viz (CSS/SVG) */
 @import "./components/brand.css";         /* logo, wordmark, app icon */
 @import "./components/brand-showcase.css"; /* .mp-hero + sc-brand-* specimens (SHOWCASE ONLY, not in app.css) */

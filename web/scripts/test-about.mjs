@@ -3,7 +3,7 @@
 // Splitting and joining never change a text, and an edit touches only its own section.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { aboutBytes, aboutPreview, aboutSection, applySection, draftOf, joinAbout, locateSection, removeSection, splitAbout } from '../src/lib/about.ts'
+import { aboutBytes, aboutPreview, aboutSection, applySection, draftOf, joinAbout, locateSection, readFields, removeSection, splitAbout, writeFields } from '../src/lib/about.ts'
 
 const TEXT = 'Uvodni red bez naslova.\n\n## Ko sam\nSintetički trkač, 38 godina.\n\n\n## Ciljevi\n\n- polumaraton ispod 1:40\n- bez povreda\n### Podnaslov ostaje u odeljku\ntekst\n\n##Nije naslov\n## Kako da mi pišeš\nKratko.'
 
@@ -110,4 +110,35 @@ test('a draft finds its section again in a text saved elsewhere: moved, among na
   const intro = draftOf(TEXT, 0)
   assert.equal(locateSection(TEXT, intro), 0)
   assert.equal(locateSection('## Ko sam\nx', intro), null)
+})
+
+// ---- a form of a few fields, each standing for one section ----
+const FIELDS = [
+  { key: 'goals', headings: ['Ciljevi', 'Goals'] },
+  { key: 'limits', headings: ['Povrede i ograničenja', 'Injuries and limits', 'Ograničenja i povrede'] },
+  { key: 'other', headings: ['Još nešto', 'Anything else'] },
+]
+
+test('fields read the section under any of their headings, in either language, whatever its case', () => {
+  assert.deepEqual(readFields(TEXT, FIELDS), { goals: '- polumaraton ispod 1:40\n- bez povreda\n### Podnaslov ostaje u odeljku\ntekst\n\n##Nije naslov', limits: '', other: '' })
+  assert.deepEqual(readFields('## goals\nSub 1:35.\n\n## OGRANIČENJA  I povrede\nDesno koleno.', FIELDS), { goals: 'Sub 1:35.', limits: 'Desno koleno.', other: '' })
+  assert.deepEqual(readFields('', FIELDS), { goals: '', limits: '', other: '' })
+})
+
+test('fields written into an empty text become sections under their first heading, and an empty field adds none', () => {
+  assert.equal(writeFields('', FIELDS, { goals: 'Polumaraton ispod 1:35.', limits: '', other: '\nTreniram ujutru. \n' }), '## Ciljevi\n\nPolumaraton ispod 1:35.\n\n## Još nešto\n\nTreniram ujutru.')
+  assert.equal(writeFields('', FIELDS, { goals: '', limits: ' \n', other: '' }), '')
+})
+
+test('a field keeps the place and the heading of the section it was read from; the other sections stay byte for byte', () => {
+  const out = writeFields(TEXT, FIELDS, { goals: 'Maraton u proleće.', limits: 'Desno koleno.', other: '' })
+  assert.equal(out, 'Uvodni red bez naslova.\n\n## Ko sam\nSintetički trkač, 38 godina.\n\n\n## Ciljevi\n\nMaraton u proleće.\n\n## Kako da mi pišeš\nKratko.\n\n## Povrede i ograničenja\n\nDesno koleno.')
+  // the heading already on file is kept, in the language it was written in
+  assert.equal(writeFields('## Goals\nold\n\n## Gear\nShoes.', FIELDS, { goals: 'new', limits: '', other: '' }), '## Goals\n\nnew\n\n## Gear\nShoes.')
+})
+
+test('a field that was not changed leaves its section exactly as written; an emptied one removes it', () => {
+  const same = readFields(TEXT, FIELDS)
+  assert.equal(writeFields(TEXT, FIELDS, same), TEXT)
+  assert.equal(writeFields('## Ciljevi\n\n\nx\n\n\n## Ko sam\ny', FIELDS, { goals: '', limits: '', other: '' }), '## Ko sam\ny')
 })

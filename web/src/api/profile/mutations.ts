@@ -8,6 +8,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import axios from 'axios'
 import { http } from '../http'
+import { writeAnswer } from '../writeAnswer'
 import { profileKeys } from './queries'
 import type {
   AboutPayload,
@@ -25,8 +26,8 @@ export function usePutAboutMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (body: { text: string; version: number }) => (await http.put<AboutPayload>('/profile/about', body)).data,
-    onSuccess: (data) => {
-      qc.setQueryData(profileKeys.about(), data)
+    onSuccess: async (data) => {
+      await writeAnswer(qc, profileKeys.about(), data)
       // the text lives on the profile's row: its `updated_at`, which an anchors save names, moved
       void qc.invalidateQueries({ queryKey: profileKeys.training() })
     },
@@ -44,8 +45,8 @@ export function staleAbout(error: unknown): AboutPayload | null {
  * computed from the old one is read again (training figures and zones, the plan's workout zones,
  * the nutrition goal's estimate, the strength maxes' bodyweight ratio).
  */
-function profileWritten(qc: ReturnType<typeof useQueryClient>, data: TrainingProfilePayload): void {
-  qc.setQueryData(profileKeys.training(), data)
+async function profileWritten(qc: ReturnType<typeof useQueryClient>, data: TrainingProfilePayload): Promise<void> {
+  await writeAnswer(qc, profileKeys.training(), data)
   void qc.invalidateQueries({ queryKey: profileKeys.nutritionGoal() })
   for (const root of ['training', 'plan', 'nutrition', 'strength']) void qc.invalidateQueries({ queryKey: [root] })
 }
@@ -84,8 +85,8 @@ export function usePutNutritionGoalMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (body: NutritionGoalPatch) => (await http.put<NutritionGoalPayload>('/profile/nutrition-goal', body)).data,
-    onSuccess: (data) => {
-      qc.setQueryData(profileKeys.nutritionGoal(), data)
+    onSuccess: async (data) => {
+      await writeAnswer(qc, profileKeys.nutritionGoal(), data)
       // the diary, the meal plan and the nutrition statistics all carry the day's goal
       void qc.invalidateQueries({ queryKey: ['nutrition'] })
     },

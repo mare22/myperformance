@@ -120,8 +120,11 @@ missing.
 
 Then open <http://localhost:8095>, or the address you gave (the app accepts a sign-in only
 there), and sign in with your e-mail address and password. If you pressed Enter at the password
-prompt, the one made for you is in `secrets/first-password.txt`. The app starts empty:
-[load a demo season](#try-it-with-demo-data) or [connect your data](#connect-your-data).
+prompt, the one made for you is in `secrets/first-password.txt`. The first sign-in opens a short
+setup: about you, heart-rate zones, a nutrition goal, where your activities come from, the AI
+coach, and what the coach should know. Every step can be skipped, and all of it is in Settings
+afterwards. The app starts empty: [load a demo season](#try-it-with-demo-data) or
+[connect your data](#connect-your-data).
 
 `./mp setup --help` lists the options.
 
@@ -145,6 +148,9 @@ new one. The coach does not answer a demo account. To remove it:
 ```
 
 ## Connect your data
+
+The setup at the first sign-in asks for each of these; here is what stands behind them and where
+they are afterwards.
 
 ### Strava
 

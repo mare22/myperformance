@@ -8,6 +8,7 @@ import { MpButton, MpCard, MpEmpty, MpLoading, MpPage } from '../../components/u
 import { PageTopbar } from '../../layouts/templates'
 import { toast } from '../../lib/toast'
 import { postedStates as posted, stravaError } from './strava'
+import { setStravaReturn, stravaReturn } from './stravaConnect'
 
 /**
  * `/settings/strava/callback?code=&state=&scope=` (or `?error=access_denied&state=`): where
@@ -15,6 +16,8 @@ import { postedStates as posted, stravaError } from './strava'
  * query exactly once - the server consumes the state either way, so a second post could only be a
  * `state_mismatch` - then leaves for Podešavanja -> Strava with the code gone from the address bar.
  * A refusal stays here, in words, with "Pokušaj ponovo" (a new connect) and the way back.
+ * A connection the first-run setup started goes back to its step instead, connected or refused
+ * (the refusal's code rides along as `?strava=`, and the step says it in words).
  */
 const { t, te } = useI18n()
 const route = useRoute()
@@ -26,21 +29,38 @@ const failure = ref<string | null>(null)
 const final = ref(false)
 const FINAL = ['not_configured', 'strava_account_in_use']
 
+/** Back to the first-run setup's step; `refused` = the code of what went wrong. */
+async function backToSetup(refused?: string): Promise<void> {
+  setStravaReturn(null)
+  await router.replace({ name: 'onboarding', params: { step: 'source' }, query: refused ? { strava: refused } : {} })
+}
+
 onMounted(async () => {
+  const fromSetup = stravaReturn() === 'onboarding'
   const callback = stravaCallbackQuery(route.query)
   if (!callback) {
-    failure.value = t('stravaSettings.callback.missing')
+    if (fromSetup) await backToSetup('other')
+    else failure.value = t('stravaSettings.callback.missing')
     return
   }
   if (posted.has(callback.state)) return
   posted.add(callback.state)
   try {
     await complete.mutateAsync(callback)
+    if (fromSetup) {
+      await backToSetup()
+      return
+    }
     toast({ title: t('stravaSettings.callback.done'), text: t('stravaSettings.callback.doneText'), tone: 'ok' })
     await router.replace({ name: 'settings-strava' })
   } catch (error) {
+    const api = toApiError(error)
+    if (fromSetup) {
+      await backToSetup(api.status === null ? 'network' : (api.code ?? 'other'))
+      return
+    }
     failure.value = stravaError(error, t, te)
-    final.value = FINAL.includes(toApiError(error).code ?? '')
+    final.value = FINAL.includes(api.code ?? '')
     // the code is spent: drop it from the address bar so a reload does not post it again
     await router.replace({ name: 'settings-strava-callback', query: {} })
   }

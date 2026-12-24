@@ -1,0 +1,299 @@
+<!-- Wizard: a run of steps on its own screen (the first-run setup). Six phone frames (cover, a step with fields, a step with options and a command, the same step while its request runs, a step done by its own button, the end) + the wide layout. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Koraci</span>
+  <h2>Jedno pitanje po ekranu, izlaz uvek na istom mestu</h2>
+  <p>Čarobnjak živi van okvira aplikacije. Korak je naslov i polja: objašnjenje je iza „i“, nikad pasus na ekranu. Dole je jedno glavno dugme i tiho „Preskoči“; gore strelica nazad, „Korak 2 od 6“ i po jedna crtica za svaki korak.</p>
+</div>
+
+<div class="sc-sub">
+  <h3>Telefon</h3>
+  <p><span class="sc-kbd">.mp-wizard</span> · <span class="sc-kbd">__head</span> (<span class="sc-kbd">__back</span>, <span class="sc-kbd">__count</span>, <span class="sc-kbd">__progress &gt; i[data-state="done"]</span>) · <span class="sc-kbd">__body</span> (<span class="sc-kbd">__heading</span> = <span class="sc-kbd">__title</span> + <span class="sc-kbd">.mp-info</span>) · <span class="sc-kbd">__foot</span>. <span class="sc-kbd">data-variant="cover"</span>: aurora, <span class="sc-kbd">__brand</span>, <span class="sc-kbd">__intro</span> i <span class="sc-kbd">__list</span> u kartici. U koraku: <span class="sc-kbd">__stack</span>, <span class="sc-kbd">__fields</span>, <span class="sc-kbd">__pair</span>, <span class="sc-kbd">__command</span>.</p>
+</div>
+<div class="sc-phones">
+  <figure data-fill>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-wizard" data-variant="cover" style="min-height: 742px">
+          <div class="mp-wizard__frame">
+            <div class="mp-wizard__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <div class="mp-wizard__brand"><span class="mp-logo" data-size="md"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span><div class="mp-segmented" role="group" aria-label="Jezik"><button class="mp-segmented__item" type="button" aria-pressed="true">SR</button><button class="mp-segmented__item" type="button" aria-pressed="false">EN</button></div></div>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__intro"><span class="mp-eyebrow" data-tone="accent">Prvo pokretanje</span></div>
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">Podesimo aplikaciju za tebe</h1></div>
+              <div class="mp-card"><div class="mp-card__body"><ul class="mp-wizard__list">
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="accent" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-user-circle"/></svg></span><span class="mp-row__main"><span class="mp-row__title">O tebi</span></span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="hr" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Zone pulsa</span></span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="kcal" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fork-knife"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Cilj ishrane</span></span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="ok" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-pulse"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Treninzi</span></span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="coach" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span><span class="mp-row__main"><span class="mp-row__title">AI trener</span></span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="coach" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-notebook"/></svg></span><span class="mp-row__main"><span class="mp-row__title">O meni</span></span></div>
+                </li>
+              </ul></div></div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="button"><span class="mp-btn__label">Počni</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-arrow-right"/></svg></button>
+              <button class="mp-btn" data-variant="ghost" type="button"><span class="mp-btn__label">Preskoči sve</span></button>
+            </footer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Početak · šta sledi, jezik, „Počni“ i „Preskoči sve“</figcaption>
+  </figure>
+
+  <figure data-fill>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-wizard" style="min-height: 742px">
+          <div class="mp-wizard__frame">
+            <div class="mp-wizard__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-wizard__head">
+              <a class="mp-wizard__back" href="#sec-wizard" aria-label="Nazad"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></a>
+              <span class="mp-wizard__count">Korak 1 od 6</span>
+              <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i></i><i></i><i></i><i></i><i></i></span>
+            </header>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">O tebi</h1><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div>
+              <div class="mp-card"><div class="mp-card__body"><div class="mp-wizard__fields">
+                <div class="mp-field"><label class="mp-field__label" for="wz-p-ime">Ime</label><input class="mp-input" id="wz-p-ime" type="text" value="Nikola"></div>
+                <div class="mp-field"><span class="mp-field__label" id="wz-p-pol">Pol</span><div class="mp-segmented" role="group" aria-label="Pol" data-block><button class="mp-segmented__item" type="button" aria-pressed="true">Muško</button><button class="mp-segmented__item" type="button" aria-pressed="false">Žensko</button><button class="mp-segmented__item" type="button" aria-pressed="false">Drugo</button></div></div>
+                <div class="mp-field"><div class="mp-field__head"><label class="mp-field__label" for="wz-p-dat">Datum rođenja</label><span class="mp-field__aside">34 god.</span></div><input class="mp-input mp-num" id="wz-p-dat" type="date" value="1992-04-18"></div>
+                <div class="mp-wizard__pair">
+                  <div class="mp-field"><label class="mp-field__label" for="wz-p-vis">Visina</label><div class="mp-input-group"><input class="mp-input mp-num" id="wz-p-vis" type="text" inputmode="decimal" value="181"><span class="mp-input-group__trailing">cm</span></div></div>
+                  <div class="mp-field"><label class="mp-field__label" for="wz-p-tez">Težina</label><div class="mp-input-group"><input class="mp-input mp-num" id="wz-p-tez" type="text" inputmode="decimal" value="72,5"><span class="mp-input-group__trailing">kg</span></div></div>
+                </div>
+              </div></div></div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="button"><span class="mp-btn__label">Dalje</span></button>
+              <button class="mp-btn" data-variant="ghost" type="button"><span class="mp-btn__label">Preskoči</span></button>
+            </footer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Korak · naslov sa „i“, polja u kartici, dva dugmeta dole</figcaption>
+  </figure>
+
+  <figure data-fill>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-wizard" style="min-height: 742px">
+          <div class="mp-wizard__frame">
+            <div class="mp-wizard__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-wizard__head">
+              <a class="mp-wizard__back" href="#sec-wizard" aria-label="Nazad"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></a>
+              <span class="mp-wizard__count">Korak 5 od 6</span>
+              <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i></i></span>
+            </header>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">AI trener</h1><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div>
+              <div class="mp-wizard__stack">
+                <label class="mp-option"><input type="radio" name="wz-ai" checked><span class="mp-option__main"><span class="mp-option__title">Claude pretplata</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+                <label class="mp-option"><input type="radio" name="wz-ai"><span class="mp-option__main"><span class="mp-option__title">API ključ</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+              </div>
+              <div class="mp-card"><div class="mp-card__body"><div class="mp-wizard__fields">
+                <div class="mp-wizard__command"><span class="mp-wizard__command-label" id="wz-cmd">U terminalu pokreni</span><code aria-labelledby="wz-cmd">claude setup-token</code></div>
+                <div class="mp-field"><div class="mp-field__head"><label class="mp-field__label" for="wz-tok">Token</label><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div><input class="mp-input" id="wz-tok" type="password" value="sk-ant-oat-primer" aria-invalid="true" aria-describedby="wz-tok-err"><span class="mp-field__error" id="wz-tok-err"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning-circle"/></svg>Claude nije prihvatio token.</span></div>
+                <button class="mp-btn" data-variant="primary" data-size="lg" type="button"><span class="mp-btn__label">Poveži</span></button>
+              </div></div></div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="ghost" type="button"><span class="mp-btn__label">Preskoči</span></button>
+            </footer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Korak sa izborom · opcije, komanda za terminal, greška na polju</figcaption>
+  </figure>
+
+  <figure data-fill>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-wizard" style="min-height: 742px">
+          <div class="mp-wizard__frame">
+            <div class="mp-wizard__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-wizard__head">
+              <a class="mp-wizard__back" href="#sec-wizard" aria-disabled="true" aria-label="Nazad"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></a>
+              <span class="mp-wizard__count">Korak 5 od 6</span>
+              <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i></i></span>
+            </header>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">AI trener</h1><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div>
+              <div class="mp-wizard__stack">
+                <label class="mp-option"><input type="radio" name="wz-ai-t" disabled checked><span class="mp-option__main"><span class="mp-option__title">Claude pretplata</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+                <label class="mp-option"><input type="radio" name="wz-ai-t" disabled><span class="mp-option__main"><span class="mp-option__title">API ključ</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+              </div>
+              <div class="mp-card"><div class="mp-card__body"><div class="mp-wizard__fields">
+                <div class="mp-wizard__command"><span class="mp-wizard__command-label" id="wz-cmd-t">U terminalu pokreni</span><code aria-labelledby="wz-cmd-t">claude setup-token</code></div>
+                <div class="mp-field"><div class="mp-field__head"><label class="mp-field__label" for="wz-tok-t">Token</label><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div><input class="mp-input" id="wz-tok-t" type="password" value="sk-ant-oat-primer"></div>
+                <button class="mp-btn" data-variant="primary" data-size="lg" data-state="loading" aria-busy="true" type="button" disabled><span class="mp-spinner" aria-hidden="true"></span><span class="mp-btn__label">Proveravam…</span></button>
+              </div></div></div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="ghost" type="button" disabled><span class="mp-btn__label">Preskoči</span></button>
+            </footer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Zahtev koraka je u toku · strelica (<span class="sc-kbd">aria-disabled</span>) i „Preskoči“ čekaju</figcaption>
+  </figure>
+
+  <figure data-fill>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-wizard" style="min-height: 742px">
+          <div class="mp-wizard__frame">
+            <div class="mp-wizard__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-wizard__head">
+              <a class="mp-wizard__back" href="#sec-wizard" aria-label="Nazad"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></a>
+              <span class="mp-wizard__count">Korak 4 od 6</span>
+              <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i></i><i></i></span>
+            </header>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">Odakle stižu treninzi?</h1></div>
+              <div class="mp-wizard__stack">
+                <label class="mp-option"><input type="radio" name="wz-src" checked><span class="mp-option__main"><span class="mp-option__title">Garmin</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+                <label class="mp-option"><input type="radio" name="wz-src"><span class="mp-option__main"><span class="mp-option__title">Strava</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+              </div>
+              <div class="mp-alert" data-tone="ok" role="status">
+                <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-check-circle"/></svg>
+                <div class="mp-alert__main"><span class="mp-alert__title">Garmin je povezan</span></div>
+                <button class="mp-btn" data-variant="ghost" type="button"><span class="mp-btn__label">Promeni</span></button>
+              </div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="button"><span class="mp-btn__label">Dalje</span></button>
+            </footer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Korak koji se završava svojim dugmetom · potvrda sa „Promeni“, dole samo „Dalje“</figcaption>
+  </figure>
+
+  <figure data-fill>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-wizard" data-variant="cover" style="min-height: 742px">
+          <div class="mp-wizard__frame">
+            <div class="mp-wizard__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <div class="mp-wizard__brand"><span class="mp-logo" data-size="md"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span></div>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__intro"><span class="mp-wizard__check"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></div>
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">Možeš da počneš</h1></div>
+              <div class="mp-card"><div class="mp-card__body"><ul class="mp-wizard__list">
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="accent" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-user-circle"/></svg></span><span class="mp-row__main"><span class="mp-row__title">O tebi</span></span><span class="mp-status" data-size="sm" data-tone="ok">Sačuvano</span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="hr" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Zone pulsa</span></span><span class="mp-status" data-size="sm" data-tone="ok">Sačuvano</span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="kcal" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fork-knife"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Cilj ishrane</span></span><span class="mp-status" data-size="sm" data-tone="ok">Sačuvano</span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="ok" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-pulse"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Treninzi</span><span class="mp-row__sub">Stiglo 12 od 418</span></span><span class="mp-status" data-size="sm" data-tone="info">Uvoz traje</span></div>
+                  <div class="mp-progress" data-variant="bare" data-size="sm" data-tone="info" style="--mp-progress: 0.03"><span class="mp-progress__track"><span class="mp-progress__fill"></span></span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="coach" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span><span class="mp-row__main"><span class="mp-row__title">AI trener</span></span><span class="mp-status" data-size="sm" data-tone="ok">Povezan</span></div>
+                </li>
+                <li>
+                  <div class="mp-row"><span class="mp-icon-tile" data-tone="coach" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-notebook"/></svg></span><span class="mp-row__main"><span class="mp-row__title">O meni</span></span><span class="mp-status" data-size="sm">Preskočeno</span></div>
+                </li>
+              </ul></div></div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="button"><span class="mp-btn__label">Otvori aplikaciju</span></button>
+            </footer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Kraj · šta je podešeno, šta traje i šta je preskočeno</figcaption>
+  </figure>
+</div>
+
+<div class="sc-sub">
+  <h3>Širok ekran · koraci u traci levo, korak u koloni od 640 px</h3>
+  <p>Od 1.024 px sopstvene širine (<span class="sc-kbd">@container mp-wizard</span>) glava ustupa mesto traci: <span class="sc-kbd">__rail</span> sa <span class="sc-kbd">__steps &gt; li &gt; a.mp-wizard__step[aria-current="step"]</span> i <span class="sc-kbd">__rail-foot</span>. Polja se uparuju (<span class="sc-kbd">__fields[data-cols="2"]</span>), a dva dugmeta staju u red ispod kartice.</p>
+  <p class="sc-scrollhint"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-arrows-horizontal"/></svg>Desktop ekran je širok 1.200 px - pomeri ga levo-desno.</p>
+  <div class="sc-desktop">
+    <div class="sc-desktop__screen">
+      <main class="mp-wizard" style="min-height: 720px">
+        <div class="mp-wizard__frame">
+          <aside class="mp-wizard__rail">
+            <span class="mp-logo" data-size="md"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+            <nav class="mp-wizard__nav" aria-label="Prvo pokretanje">
+              <span class="mp-eyebrow" data-tone="accent">Prvo pokretanje</span>
+              <ol class="mp-wizard__steps">
+                <li><a class="mp-wizard__step" href="#sec-wizard" aria-current="step"><span class="mp-wizard__step-num">1</span>O tebi</a></li>
+                <li><a class="mp-wizard__step" href="#sec-wizard"><span class="mp-wizard__step-num">2</span>Zone pulsa</a></li>
+                <li><a class="mp-wizard__step" href="#sec-wizard"><span class="mp-wizard__step-num">3</span>Cilj ishrane</a></li>
+                <li><a class="mp-wizard__step" href="#sec-wizard"><span class="mp-wizard__step-num">4</span>Treninzi</a></li>
+                <li><a class="mp-wizard__step" href="#sec-wizard"><span class="mp-wizard__step-num">5</span>AI trener</a></li>
+                <li><a class="mp-wizard__step" href="#sec-wizard"><span class="mp-wizard__step-num">6</span>O meni</a></li>
+              </ol>
+            </nav>
+            <div class="mp-wizard__rail-foot"><button class="mp-btn" data-variant="ghost" type="button"><span class="mp-btn__label">Preskoči sve</span></button></div>
+          </aside>
+          <div class="mp-wizard__main">
+            <header class="mp-wizard__head">
+              <a class="mp-wizard__back" href="#sec-wizard" aria-label="Nazad"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></a>
+              <span class="mp-wizard__count">Korak 1 od 6</span>
+              <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i></i><i></i><i></i><i></i><i></i></span>
+            </header>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">O tebi</h1><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div>
+              <div class="mp-card"><div class="mp-card__body"><div class="mp-wizard__fields" data-cols="2">
+                <div class="mp-field"><label class="mp-field__label" for="wz-d-ime">Ime</label><input class="mp-input" id="wz-d-ime" type="text" value="Nikola"></div>
+                <div class="mp-field"><span class="mp-field__label" id="wz-d-pol">Pol</span><div class="mp-segmented" role="group" aria-label="Pol" data-block><button class="mp-segmented__item" type="button" aria-pressed="true">Muško</button><button class="mp-segmented__item" type="button" aria-pressed="false">Žensko</button><button class="mp-segmented__item" type="button" aria-pressed="false">Drugo</button></div></div>
+                <div class="mp-field"><div class="mp-field__head"><label class="mp-field__label" for="wz-d-dat">Datum rođenja</label><span class="mp-field__aside">34 god.</span></div><input class="mp-input mp-num" id="wz-d-dat" type="date" value="1992-04-18"></div>
+                <div class="mp-wizard__pair">
+                  <div class="mp-field"><label class="mp-field__label" for="wz-d-vis">Visina</label><div class="mp-input-group"><input class="mp-input mp-num" id="wz-d-vis" type="text" inputmode="decimal" value="181"><span class="mp-input-group__trailing">cm</span></div></div>
+                  <div class="mp-field"><label class="mp-field__label" for="wz-d-tez">Težina</label><div class="mp-input-group"><input class="mp-input mp-num" id="wz-d-tez" type="text" inputmode="decimal" value="72,5"><span class="mp-input-group__trailing">kg</span></div></div>
+                </div>
+              </div></div></div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="button"><span class="mp-btn__label">Dalje</span></button>
+              <button class="mp-btn" data-variant="ghost" type="button"><span class="mp-btn__label">Preskoči</span></button>
+            </footer>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>

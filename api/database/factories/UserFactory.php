@@ -12,7 +12,8 @@ use Laravel\Fortify\RecoveryCode;
 
 /**
  * Synthetic users only. The default user has two-factor off (what a freshly created account
- * looks like); withTwoFactor() gives one that turned it on.
+ * looks like); withTwoFactor() gives one that turned it on. It has been through the first-run
+ * setup, like an account in use; firstRun() gives one that has not.
  *
  * @extends Factory<User>
  */
@@ -40,7 +41,14 @@ class UserFactory extends Factory
             // where the factories' activities happen, so a test's days are its user's days
             'timezone' => ActivityFactory::TIMEZONE,
             'week_start' => 'monday',
+            'onboarded_at' => now(),
         ];
+    }
+
+    /** An account that has not been through the first-run setup yet: the app opens on it. */
+    public function firstRun(): static
+    {
+        return $this->state(fn () => ['onboarded_at' => null]);
     }
 
     /**

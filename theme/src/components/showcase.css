@@ -73,6 +73,9 @@
   .sc-phones { display: flex; flex-wrap: wrap; gap: 32px 28px; justify-content: center; align-items: flex-start; }
   .sc-phones > figure { margin: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; max-width: 100%; }
   .sc-phones > figure > figcaption { font-size: var(--text-caption); color: var(--text-3); text-align: center; max-width: 36ch; }
+  /* a screen that lays itself out by its own width (a container query) gives its frame no width to shrink to: the figure sets it */
+  .sc-phones > figure[data-fill] { width: min(100%, 408px); align-items: stretch; }
+  .sc-phones > figure[data-fill] > figcaption { align-self: center; }
   /* a desktop screen at its real width; narrower viewports scroll it sideways inside this box */
   .sc-desktop { overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--border-2); border-radius: var(--radius-lg); background: var(--surface-0); box-shadow: var(--shadow-3); scrollbar-width: thin; }
   .sc-desktop__screen { width: 1200px; min-height: 720px; --sidebar-h: auto; }

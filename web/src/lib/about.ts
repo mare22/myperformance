@@ -163,3 +163,53 @@ export function locateSection(text: string, draft: Pick<SectionDraft, 'index' | 
   }
   return null
 }
+
+/**
+ * A form of a few plain fields over the text, each standing for one section: `headings` are the
+ * names the section may have (the same field in each language, and older names for it); the
+ * first is the one a new section is written under.
+ */
+export interface AboutField {
+  key: string
+  headings: string[]
+}
+
+/** A heading as it is compared: case and spacing aside. */
+function headingKey(heading: string): string {
+  return heading.replace(/\s+/g, ' ').trim().toLocaleLowerCase()
+}
+
+/** Where the field's section is: the first one under any of its headings, or -1. */
+function fieldIndex(sections: AboutSection[], field: AboutField): number {
+  const names = new Set(field.headings.map(headingKey))
+  return sections.findIndex((s) => s.heading !== null && names.has(headingKey(s.heading)))
+}
+
+/** What the text holds for each field: the body of its section, '' when it has none. */
+export function readFields(text: string, fields: AboutField[]): Record<string, string> {
+  const sections = splitAbout(text)
+  return Object.fromEntries(fields.map((field) => [field.key, sections[fieldIndex(sections, field)]?.body ?? '']))
+}
+
+/**
+ * The text with the fields written into it. A field that holds what its section already says
+ * is left alone, so the section stays byte for byte; a changed one replaces its section's body
+ * (keeping the heading it has and its place); one with no section yet is added at the end under
+ * the field's first heading; one that was emptied takes its section away, and an empty field
+ * without a section adds none. Sections that belong to no field are never touched.
+ */
+export function writeFields(text: string, fields: AboutField[], values: Record<string, string>): string {
+  const sections = splitAbout(text)
+  let changed = false
+  for (const field of fields) {
+    const index = fieldIndex(sections, field)
+    const now = sections[index]
+    const made = aboutSection(now?.heading ?? field.headings[0] ?? field.key, values[field.key] ?? '')
+    if (made.body === (now?.body ?? '')) continue
+    changed = true
+    if (now && made.body === '') sections.splice(index, 1)
+    else if (now) sections[index] = made
+    else sections.push(made)
+  }
+  return changed ? joinAbout(sections).trim() : text
+}

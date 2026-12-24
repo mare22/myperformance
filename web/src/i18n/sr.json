@@ -5495,5 +5495,107 @@
       "disconnected": "Veza je prekinuta tokom sinhronizacije.",
       "account_disabled": "Nalog je isključen."
     }
+  },
+  "onboarding": {
+    "title": "Prvo pokretanje",
+    "count": "Korak {n} od {total}",
+    "next": "Dalje",
+    "finish": "Završi",
+    "skip": "Preskoči",
+    "skipAll": "Preskoči sve",
+    "info": "Objašnjenje",
+    "welcome": {
+      "title": "Podesimo aplikaciju za tebe",
+      "start": "Počni"
+    },
+    "steps": {
+      "profile": {
+        "name": "O tebi",
+        "title": "O tebi",
+        "info": "Iz ovoga računamo dnevne kalorije i zone pulsa."
+      },
+      "zones": {
+        "name": "Zone pulsa",
+        "title": "Zone pulsa"
+      },
+      "goal": {
+        "name": "Cilj ishrane",
+        "title": "Cilj ishrane"
+      },
+      "source": {
+        "name": "Treninzi",
+        "title": "Odakle stižu treninzi?"
+      },
+      "coach": {
+        "name": "AI trener",
+        "title": "AI trener",
+        "info": "Trener čita tvoje podatke i predlaže izmene plana koje ti prihvataš ili odbiješ. Ono što pročita šalje se Claudeu (Anthropic)."
+      },
+      "about": {
+        "name": "O meni",
+        "title": "Šta trener treba da zna?"
+      }
+    },
+    "profile": {
+      "name": "Ime",
+      "age": "{n} god."
+    },
+    "source": {
+      "choose": "Izvor treninga",
+      "openGarmin": "Otvori Garmin Connect",
+      "key": "Lični API ključ",
+      "keyPlaceholder": "Nalepi ključ",
+      "keyInfo": "U Garmin Connectu napravi lični API ključ i nalepi ga ovde. Čuva se šifrovan. Stižu samo treninzi.",
+      "keyRefused": "Garmin nije prihvatio ključ.",
+      "validDays": "Važi dana",
+      "connectGarmin": "Poveži Garmin",
+      "garminConnected": "Garmin je povezan",
+      "change": "Promeni",
+      "stravaCommand": "Na serveru prvo pokreni",
+      "stravaNotReady": "Strava još nije podešena.",
+      "recheck": "Proveri ponovo",
+      "connectStrava": "Poveži Strava nalog",
+      "stravaConnected": "Strava je povezana"
+    },
+    "coach": {
+      "choose": "Čiji nalog pokreće trenera",
+      "subscription": "Claude pretplata",
+      "apiKey": "API ključ",
+      "command": "U terminalu pokreni",
+      "token": "Token",
+      "tokenInfo": "Treba ti Claude Code (claude.com/claude-code). Komanda ispiše token: nalepi ga ovde. Trener troši limit tvoje pretplate.",
+      "tokenRefused": "Claude nije prihvatio token.",
+      "keyInfo": "Napravi ga na console.anthropic.com, pod API Keys. Plaćaš po potrošnji.",
+      "keyRefused": "Claude nije prihvatio ključ.",
+      "connect": "Poveži",
+      "connected": "Trener je povezan",
+      "change": "Promeni"
+    },
+    "about": {
+      "goals": {
+        "label": "Ciljevi",
+        "placeholder": "npr. polumaraton ispod 1:35"
+      },
+      "limits": {
+        "label": "Povrede i ograničenja",
+        "placeholder": "npr. desno koleno posle dugih spustova"
+      },
+      "other": {
+        "label": "Još nešto",
+        "placeholder": "npr. treniram ujutru, četiri puta nedeljno"
+      },
+      "tooLong": "Tekst je predugačak. Skrati ga.",
+      "stale": "Tekst je u međuvremenu izmenjen na drugom uređaju. Pokušaj ponovo."
+    },
+    "done": {
+      "title": "Možeš da počneš",
+      "open": "Otvori aplikaciju",
+      "saved": "Sačuvano",
+      "skipped": "Preskočeno",
+      "sourceConnected": "Povezano",
+      "coachConnected": "Povezan",
+      "importing": "Uvoz traje",
+      "arrived": "Stiglo {done} od {total}"
+    }
   }
 }

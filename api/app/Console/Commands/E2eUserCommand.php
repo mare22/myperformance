@@ -19,11 +19,14 @@ use Throwable;
  * Throwaway accounts for the browser checks. `./mp shots` needs one that is ready to sign in, with
  * two-factor confirmed and a permanent password, so a script signs in with the password and a TOTP
  * it computes. `./mp e2e` needs one as it is before its first sign-in (--setup): a temporary
- * password and no two-factor, so the check walks the setup itself. The password and the TOTP
- * secret go to files (mode 600), never to the terminal.
+ * password and no two-factor, so the check walks the setup itself. Both have been through the
+ * first-run setup, so a check lands on the screen it asked for; --first-run makes one that has
+ * not, for the check of that setup. The password and the TOTP secret go to files (mode 600),
+ * never to the terminal.
  *
  *   php artisan mp:e2e-user create e2e-shots-x-1@example.com --password-file=/e2e/password.txt --totp-file=/e2e/totp.txt
  *   php artisan mp:e2e-user create e2e-1@example.com --setup --password-file=/e2e/password.txt
+ *   php artisan mp:e2e-user create e2e-2@example.com --setup --first-run --password-file=/e2e/first-run.txt
  *   php artisan mp:e2e-user delete e2e-shots-x-1@example.com
  *   php artisan mp:e2e-user prune --older-than=120        throwaways left by a killed run
  *
@@ -41,6 +44,7 @@ class E2eUserCommand extends Command
         {action : create, delete or prune}
         {email? : The throwaway\'s address (e2e-...@example.com)}
         {--setup : create: an account before its first sign-in (a temporary password, no two-factor)}
+        {--first-run : create: an account that has not been through the first-run setup (the app opens on it)}
         {--name= : create: display name (default "Nikola Primer")}
         {--locale=sr : create: sr or en}
         {--password-file= : create: where the password is written (mode 600, never overwritten)}
@@ -122,6 +126,7 @@ class E2eUserCommand extends Command
             // where the synthetic season happens, so its days are the account's days
             'timezone' => DemoSeason::TZ,
             'week_start' => 'monday',
+            'onboarded_at' => $this->option('first-run') ? null : now(),
         ]);
         if ($secret !== null) {
             $user->forceFill([

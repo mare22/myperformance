@@ -13,6 +13,10 @@ import { useAuthStore } from '../stores/auth'
  * Signed out -> /login; signed in with a temporary password -> /setup-password. The API enforces
  * the same rules (401, 403 "password_change_required"); this only spares the user a screen that
  * cannot load. Two-factor is the user's choice: nothing sends anyone to its setup.
+ * An account that has not been through the first-run setup (`onboarded: false`) is sent to
+ * /onboarding from every screen of the app, until the setup is finished or skipped there. The
+ * Strava callback stays reachable (the setup connects Strava and Strava answers there), and so
+ * do the sign-in steps' own rules below. Only the screen is steered: the API gates nothing on it.
  */
 export type Access = 'guest' | 'challenge' | 'setup' | 'password' | 'user'
 
@@ -49,7 +53,11 @@ export function installAuthGuards(router: Router): void {
       return withRedirect('setup-password', target)
     }
 
-    if (access === 'user') return true
+    if (access === 'user') {
+      // strictly false: an answer without the field never holds anybody in the setup
+      const firstRun = user.onboarded === false && to.name !== 'onboarding' && to.name !== 'settings-strava-callback'
+      return firstRun ? { name: 'onboarding' } : true
+    }
     // the setup is for an account without two-factor; with it on there is nothing to set up
     if (access === 'setup' && !user.two_factor_enabled) return true
     return safeRedirect(to.query.redirect)

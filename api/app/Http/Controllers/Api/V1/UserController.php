@@ -47,6 +47,25 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
+    /**
+     * POST /api/v1/user/onboarding - the first-run setup is over (finished or skipped). The first
+     * call stamps the moment; any later one changes nothing. Nothing is gated on it: the stamp
+     * only tells the app to open on Danas from now on. An account that is through it already is
+     * answered without a write, so this also works while the column's migration has yet to run.
+     */
+    public function completeOnboarding(Request $request): UserResource
+    {
+        $user = $this->user($request);
+
+        if (! $user->isOnboarded()) {
+            // only where it is still null, so two calls at once cannot move the moment
+            User::query()->whereKey($user->getKey())->whereNull('onboarded_at')->update(['onboarded_at' => now()]);
+            $user->refresh();
+        }
+
+        return new UserResource($user);
+    }
+
     private function user(Request $request): User
     {
         /** @var User */

@@ -3,7 +3,8 @@ import type { Locale } from '../i18n'
 
 /**
  * Sanctum SPA auth + Fortify, all JSON under /api/v1 (the CSRF cookie under /sanctum).
- * Login and the two-factor challenge are Fortify's; GET/PATCH /user is the app's own.
+ * Login and the two-factor challenge are Fortify's; GET/PATCH /user and POST /user/onboarding
+ * are the app's own.
  */
 
 export type WeekStart = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday'
@@ -22,6 +23,11 @@ export interface User {
    * until then the API answers 403 "password_change_required".
    */
   password_change_required: boolean
+  /**
+   * The first-run setup has been finished or skipped. While it is false the app opens on that
+   * setup (`/onboarding`) instead of on Danas; the API itself gates nothing on it.
+   */
+  onboarded: boolean
 }
 
 export type ProfilePatch = Partial<Pick<User, 'name' | 'locale' | 'timezone' | 'week_start'>>
@@ -54,6 +60,12 @@ export async function fetchUser(): Promise<User> {
 
 export async function updateUser(patch: ProfilePatch): Promise<User> {
   const { data } = await http.patch<{ data: User }>('/user', patch)
+  return data.data
+}
+
+/** The first-run setup is over (finished or skipped); safe to call again. */
+export async function completeOnboarding(): Promise<User> {
+  const { data } = await http.post<{ data: User }>('/user/onboarding')
   return data.data
 }
 

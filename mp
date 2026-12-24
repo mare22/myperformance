@@ -61,8 +61,8 @@
 #                           --unsynced N (the last N days unsynced: the plan's unknown state)
 #                           --act <module.mjs> (taps, opens sheets and shoots again on each route)
 #   ./mp preview-clean [name]  delete a preview build and its shots (all of them without a name)
-#   ./mp e2e [args]         Playwright against the stack's address with a throwaway account,
-#                           always deleted
+#   ./mp e2e [args]         Playwright against the stack's address with three throwaway accounts
+#                           (two of them new to the first-run setup), always deleted
 #   ./mp ai-smoke [scenario...|all|security|discover|up|down] [--mcp mock|laravel] [--keep] [--json]
 #                           a real run of the AI worker (the pinned Claude Code CLI in the agent
 #                           image) against the scripted mock of the Messages API: prints the events
@@ -801,8 +801,10 @@ demo_seed() {
 }
 
 # The Playwright check (web/e2e) needs an account without two-factor, and turns 2FA on for it, so
-# each run makes a new one: its password goes to a 700 temp folder (never printed), and the
-# account and the folder are deleted on exit, whatever happened.
+# each run makes a new one, and two more that have not been through the first-run setup (the
+# check of that setup skips out of it with one and walks it to the end with the other, and either
+# way finishes it): their passwords go to a 700 temp folder (never printed), and the accounts and
+# the folder are deleted on exit, whatever happened.
 # shots and e2e sign in a throwaway account and delete it afterwards. The first account of an
 # install is never deleted (mp:e2e-user), so a throwaway must not become it.
 needs_account() {
@@ -816,15 +818,23 @@ e2e() {
   needs_account e2e
   web_deps
   playwright_browser
-  local dir email
+  local dir email first save
   dir="$(mktemp -d)"
   chmod 700 "$dir"
   email="e2e-$(date +%s)-$RANDOM@example.com"
+  # two more throwaways, which have not been through the first-run setup: one for each walk of
+  # web/e2e/onboarding.spec.ts (out of the setup at once, and through it to the end)
+  first="e2e-first-$(date +%s)-$RANDOM@example.com"
+  save="e2e-first-save-$(date +%s)-$RANDOM@example.com"
   # shellcheck disable=SC2064
-  trap "dc exec -T app php artisan mp:e2e-user delete '$email' >/dev/null 2>&1 || true; rm -rf '$dir'" EXIT
+  trap "dc exec -T app php artisan mp:e2e-user delete '$email' >/dev/null 2>&1 || true; dc exec -T app php artisan mp:e2e-user delete '$first' >/dev/null 2>&1 || true; dc exec -T app php artisan mp:e2e-user delete '$save' >/dev/null 2>&1 || true; rm -rf '$dir'" EXIT
   dc run --rm --no-deps -T -v "$dir:/e2e" app php artisan mp:e2e-user create "$email" --setup --password-file=/e2e/password.txt
+  dc run --rm --no-deps -T -v "$dir:/e2e" app php artisan mp:e2e-user create "$first" --setup --first-run --password-file=/e2e/first-run.txt
+  dc run --rm --no-deps -T -v "$dir:/e2e" app php artisan mp:e2e-user create "$save" --setup --first-run --password-file=/e2e/first-run-save.txt
   # failure artifacts can hold typed passwords: they stay in the temp folder and go with it
-  smoke_lock s env E2E_BASE_URL="$MP_URL" E2E_EMAIL="$email" E2E_PASSWORD_FILE="$dir/password.txt" E2E_OUTPUT_DIR="$dir/results" \
+  smoke_lock s env E2E_BASE_URL="$MP_URL" E2E_EMAIL="$email" E2E_PASSWORD_FILE="$dir/password.txt" \
+    E2E_FIRST_RUN_EMAIL="$first" E2E_FIRST_RUN_PASSWORD_FILE="$dir/first-run.txt" \
+    E2E_FIRST_RUN_SAVE_EMAIL="$save" E2E_FIRST_RUN_SAVE_PASSWORD_FILE="$dir/first-run-save.txt" E2E_OUTPUT_DIR="$dir/results" \
     npm --prefix web run e2e -- "$@"
 }
 
