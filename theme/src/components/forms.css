@@ -687,6 +687,7 @@
     border-radius: 50%;
     background: var(--tone);
   }
+  .mp-datepicker__day[data-dot][data-tone="strength"]::before { border-radius: 1px; }
   .mp-datepicker__day[aria-selected="true"][data-dot]::before { background: var(--text-on-accent); }
   .mp-datepicker__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-1); }
 

@@ -182,7 +182,7 @@
   --metric-recovery: #2DD4BF;    /* sleep, HRV, resting HR          - moon-stars */
   --metric-kcal: #FBBF24;        /* energy in / out                 - fire */
   --metric-weight: #E879F9;      /* body weight                     - scales */
-  --metric-strength: #A78BFA;    /* tonnage, sets, 1RM              - barbell */
+  --metric-strength: #FFB4A2;    /* sets, records, estimated max    - barbell */
 
   /* Macros - one colour each, everywhere */
   --macro-protein: #F97316;
