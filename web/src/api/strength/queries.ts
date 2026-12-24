@@ -8,7 +8,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { http } from '../http'
-import type { ActivityStrengthPayload, ExerciseSearchPayload, SessionListPayload, SessionPayload, SessionStatus } from './types'
+import type {
+  ActivityStrengthPayload,
+  ExerciseProgressPayload,
+  ExerciseSearchPayload,
+  SessionListPayload,
+  SessionPayload,
+  SessionStatus,
+  StrengthOverviewPayload,
+} from './types'
 
 type Query = Record<string, string>
 
@@ -34,6 +42,9 @@ export const strengthKeys = {
   session: (id: RowRef) => ['strength', 'sessions', 'detail', String(id)] as const,
   activity: (id: number) => ['strength', 'activity', id] as const,
   activities: () => ['strength', 'activity'] as const,
+  overview: () => ['strength', 'overview'] as const,
+  /** under `exercises()`, so a strength write refetches the open exercise screen too */
+  progress: (id: RowRef, q: Query) => ['strength', 'exercises', 'progress', String(id), q] as const,
 }
 
 async function get<T>(path: string, params: Query, signal?: AbortSignal): Promise<T> {
@@ -47,6 +58,8 @@ const fetchExerciseSearch = (q: Query, signal?: AbortSignal) => get<ExerciseSear
 const fetchSessions = (q: Query, signal?: AbortSignal) => get<SessionListPayload>('/strength/sessions', q, signal)
 const fetchSession = (id: RowRef, signal?: AbortSignal) => get<SessionPayload>(`/strength/sessions/${id}`, {}, signal)
 const fetchActivityStrength = (id: number, signal?: AbortSignal) => get<ActivityStrengthPayload>(`/strength/activities/${id}`, {}, signal)
+const fetchOverview = (signal?: AbortSignal) => get<StrengthOverviewPayload>('/strength/overview', {}, signal)
+const fetchProgress = (id: RowRef, q: Query, signal?: AbortSignal) => get<ExerciseProgressPayload>(`/strength/exercises/${id}/progress`, q, signal)
 
 // ------------------------------------------------------------------------------- hooks
 
@@ -102,5 +115,36 @@ export function useActivityStrengthQuery(id: MaybeRefOrGetter<number | null | un
     queryKey: key,
     queryFn: ({ queryKey, signal }) => fetchActivityStrength(queryKey[2], signal),
     enabled: () => (toValue(id) ?? 0) > 0 && toValue(enabled),
+  })
+}
+
+/** The Strength page: muscles, the last session, new records and every exercise with a set. */
+export function useStrengthOverviewQuery(enabled: MaybeRefOrGetter<boolean> = true) {
+  return useQuery({
+    queryKey: strengthKeys.overview(),
+    queryFn: ({ signal }) => fetchOverview(signal),
+    enabled: () => toValue(enabled),
+  })
+}
+
+export interface ProgressParams {
+  /** earlier sessions to skip (default 0) */
+  offset?: number
+  /** earlier sessions to send (default 10, at most 50): raise it to load older ones */
+  limit?: number
+}
+
+/**
+ * One exercise's screen, by its book entry's id (`user_exercise_id`). While more of the same
+ * exercise's earlier sessions load the screen keeps what it shows; another exercise never shows
+ * under this one's name.
+ */
+export function useExerciseProgressQuery(id: MaybeRefOrGetter<RowRef | null | undefined>, params: MaybeRefOrGetter<ProgressParams> = {}) {
+  const key = computed(() => strengthKeys.progress(toValue(id) ?? 0, toQuery({ ...toValue(params) })))
+  return useQuery({
+    queryKey: key,
+    queryFn: ({ queryKey, signal }) => fetchProgress(queryKey[3], queryKey[4], signal),
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[3] === key.value[3] ? previous : undefined),
+    enabled: () => !!toValue(id),
   })
 }

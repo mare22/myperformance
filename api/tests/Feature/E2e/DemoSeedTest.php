@@ -1,5 +1,8 @@
 <?php
 
+use App\Domain\Strength\Payloads\OverviewPayload;
+use App\Domain\Strength\Payloads\ProgressPayload;
+use App\Domain\Training\Payloads\Context;
 use App\Models\Activity;
 use App\Models\ActivityMetric;
 use App\Models\ActivityStream;
@@ -11,9 +14,11 @@ use App\Models\DailyLoad;
 use App\Models\HrZone;
 use App\Models\Lap;
 use App\Models\Race;
+use App\Models\Scopes\UserScope;
 use App\Models\SessionRpe;
 use App\Models\TrainingPlan;
 use App\Models\User;
+use App\Models\UserExercise;
 use App\Models\WellnessCheckin;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoRoute;
@@ -115,8 +120,23 @@ it('imports and derives a believable season for the throwaway', function () {
         ->and($races[1]->local_date->format('Y-m-d'))->toBeGreaterThan('2026-11-13');
     expect(TrainingPlan::forUser($user)->count())->toBe(1);
 
+    // the gym half feeds the Strength page: exercises in every measure, a last session, muscles
+    // with a state and muscles never trained, a bench press of ten sets, a front squat done once
+    $page = UserScope::actingAs($user, fn () => OverviewPayload::build(Context::for($user)));
+    $rows = collect($page['exercises'])->keyBy('name');
+    expect($rows->pluck('measure')->unique()->sort()->values()->all())->toBe(['distance', 'reps', 'time', 'weight_reps'])
+        ->and($page['last_session'])->not->toBeNull()
+        ->and($page['muscles'])->toHaveCount(17)
+        ->and(collect($page['muscles'])->whereNotNull('state')->count())->toBeGreaterThan(3)
+        ->and(collect($page['muscles'])->firstWhere('muscle', 'neck')['days'])->toBeNull();
+    $screen = fn (string $name) => UserScope::actingAs($user, fn () => ProgressPayload::build(
+        Context::for($user), UserExercise::query()->findOrFail($rows[$name]['user_exercise_id']), []));
+    expect($screen('Barbell Bench Press - Medium Grip')['last']['sets'])->toHaveCount(10)
+        ->and($screen('Front Squat (Clean Grip)')['total'])->toBe(0);
+
     // nothing for anyone else
-    expect(Activity::forUser($other)->count())->toBe(0);
+    expect(Activity::forUser($other)->count())->toBe(0)
+        ->and(UserScope::actingAs($other, fn () => OverviewPayload::build(Context::for($other)))['exercises'])->toBe([]);
 });
 
 it('writes the same season for the same seed and day', function () {

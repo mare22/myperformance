@@ -28,6 +28,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property bool $morning_push_enabled
  * @property string $morning_push_time HH:MM, local
  * @property Carbon|null $morning_push_sent_on
+ * @property list<string>|null $strength_pins the muscles pinned on the Strength page; null = not chosen yet
  */
 class User extends Authenticatable
 {
@@ -106,6 +107,7 @@ class User extends Authenticatable
             'onboarded_at' => 'datetime',
             'morning_push_enabled' => 'boolean',
             'morning_push_sent_on' => 'date',
+            'strength_pins' => 'array',
         ];
     }
 
