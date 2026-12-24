@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useForgetAiSecretMutation, useUpdateAiSettingsMutation, type AiSettingsPayload } from '../../api/ai'
 import { toApiError } from '../../api/errors'
@@ -7,6 +7,7 @@ import { MpAlert, MpButton, MpCard, MpField, MpInput, MpOption, MpWizardCommand,
 import { describeCommonError } from '../auth/describeError'
 import { useAiCredential } from '../settings/aiCredential'
 import StepInfo from './StepInfo.vue'
+import { unprovedCredential } from './unproved'
 import { useWizardStep, type WizardFoot } from './wizardStep'
 
 /**
@@ -16,7 +17,9 @@ import { useWizardStep, type WizardFoot } from './wizardStep'
  * the kind of account is stored (only now: a new kind wipes the credential on file), then the
  * credential, then "Test veze" runs and is followed to its end. The coach is connected when the
  * test answered. A credential Claude refused is forgotten again, so the account never holds one
- * that is known not to work; any other failure keeps it and says why.
+ * that is known not to work; any other failure keeps it and says why. The shell's ways out wait
+ * while this runs, and a step that is left all the same (the browser's back) takes an unproved
+ * credential with it. One that is on file unproved is not a connected coach: the form stays open.
  * The step is done by its own button, so it has "Preskoči" until the coach is connected and
  * "Dalje" after.
  */
@@ -26,6 +29,8 @@ const { t } = useI18n()
 const update = useUpdateAiSettingsMutation()
 const forget = useForgetAiSecretMutation()
 const credential = useAiCredential()
+const unproved = unprovedCredential(() => forget.mutateAsync())
+onBeforeUnmount(unproved.leave)
 
 const kind = ref<Kind>(props.settings.provider === 'api_key' ? 'api_key' : 'subscription')
 const secret = ref('')
@@ -36,8 +41,10 @@ const busy = computed(() => phase.value !== 'idle')
 const changing = ref(false)
 const info = ref(false)
 
-/** a credential is on file and nothing said it does not work */
-const ready = computed(() => props.settings.ready && !busy.value && error.value === '')
+/** the test answered just now (the settings say so too once they are read again) */
+const answered = ref(false)
+/** Claude has answered on the credential on file, and nothing here said otherwise since */
+const ready = computed(() => props.settings.ready && (answered.value || props.settings.secret.proved) && !busy.value && error.value === '')
 const connected = computed(() => ready.value && props.settings.provider === kind.value && !changing.value)
 
 function pick(value: string | number | null | undefined): void {
@@ -51,6 +58,7 @@ function pick(value: string | number | null | undefined): void {
 async function connect(): Promise<void> {
   if (busy.value || secret.value.trim() === '') return
   error.value = ''
+  answered.value = false
   phase.value = 'saving'
   try {
     if (props.settings.provider !== kind.value) await update.mutateAsync({ provider: kind.value })
@@ -59,14 +67,17 @@ async function connect(): Promise<void> {
     phase.value = 'idle'
     return
   }
+  if (unproved.left()) return
   if (!(await credential.saveSecret(secret.value))) {
     error.value = credential.secretError.value || t('common.error')
     phase.value = 'idle'
     return
   }
+  if (!unproved.stored()) return
   phase.value = 'testing'
   const refused = await credential.runTest()
   if (refused) {
+    unproved.settled()
     error.value = refused
     phase.value = 'idle'
   }
@@ -74,7 +85,9 @@ async function connect(): Promise<void> {
 
 watch(credential.testState, async (state) => {
   if (phase.value !== 'testing' || (state !== 'ok' && state !== 'failed')) return
+  unproved.settled()
   if (state === 'ok') {
+    answered.value = true
     secret.value = ''
     changing.value = false
   } else if (credential.testRun.data.value?.error?.kind === 'auth_failed') {
@@ -91,7 +104,7 @@ watch(credential.testState, async (state) => {
   phase.value = 'idle'
 })
 
-useWizardStep({ foot: computed<WizardFoot>(() => (ready.value ? 'next' : 'skip')) })
+useWizardStep({ foot: computed<WizardFoot>(() => (ready.value ? 'next' : 'skip')), busy })
 </script>
 
 <template>

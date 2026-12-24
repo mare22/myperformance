@@ -14,6 +14,10 @@ import { inject, onBeforeUnmount, provide, shallowRef, type InjectionKey, type R
  * `foot`: which of the two buttons the step has. A step that is done by a button of its own
  * (connecting a source or the coach) shows only "Preskoči" until that is done and only "Dalje"
  * after; every other step shows both.
+ *
+ * `busy`: a request of the step's own button is under way. Every way out the shell draws waits for
+ * it, as for a save of the form. The browser's own back does not: a step whose request must not
+ * outlive it cleans up when it is torn down.
  */
 export interface WizardStepForm {
   dirty: Readonly<Ref<boolean>>
@@ -25,6 +29,7 @@ export type WizardFoot = 'both' | 'next' | 'skip'
 export interface WizardStep {
   form?: WizardStepForm
   foot?: Readonly<Ref<WizardFoot>>
+  busy?: Readonly<Ref<boolean>>
 }
 
 const KEY: InjectionKey<ShallowRef<WizardStep | null>> = Symbol('wizard-step')

@@ -53,6 +53,9 @@
        </div>
      </main>
 
+   While something of the step is under way its links wait: aria-disabled="true" on
+   .mp-wizard__back and .mp-wizard__step.
+
    Inside a step: .mp-wizard__stack (options, close together), .mp-wizard__fields (a card's fields;
    data-cols="2" pairs them when the wizard is wide), .mp-wizard__pair (two short fields side by
    side), .mp-wizard__command (a line to run in a terminal).
@@ -110,6 +113,7 @@
   .mp-wizard__back > .mp-icon { width: 22px; height: 22px; vertical-align: 0; }
   .mp-wizard__back:hover { background: var(--surface-2); }
   .mp-wizard__back:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+  .mp-wizard__back[aria-disabled="true"] { color: var(--text-disabled); background: transparent; cursor: not-allowed; }
   .mp-wizard__count {
     grid-column: 2;
     text-align: center;
@@ -311,6 +315,9 @@
     }
     .mp-wizard__step[aria-current="step"], a.mp-wizard__step[aria-current="step"]:hover { background: var(--accent-soft); color: var(--text-1); }
     .mp-wizard__step[aria-current="step"] > .mp-wizard__step-num { background: var(--accent); box-shadow: none; color: var(--text-on-accent); }
+    /* something of the step is under way: the rail waits (the open step stays marked) */
+    .mp-wizard__step[aria-disabled="true"], a.mp-wizard__step[aria-disabled="true"]:hover { cursor: not-allowed; }
+    .mp-wizard__step[aria-disabled="true"]:not([aria-current="step"]), a.mp-wizard__step[aria-disabled="true"]:not([aria-current="step"]):hover { background: transparent; color: var(--text-disabled); }
     .mp-wizard__rail-foot { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
     .mp-wizard__rail-foot > .mp-btn { margin-inline-start: -16px; }
 

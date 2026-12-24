@@ -6,7 +6,7 @@ import type { AboutPayload, NutritionGoalPayload, TrainingProfilePayload } from 
 import type { SourcesStatus } from '../../api/sources'
 import { MpAlert, MpButton, MpCard, MpSkeleton, MpWizard, MpWizardList } from '../../components/ui'
 import { num } from '../../lib/format'
-import { STEP_LOOK, STEPS, type StepKey } from './steps'
+import { coachState, STEP_LOOK, STEPS, type StepKey } from './steps'
 
 /**
  * The last screen of the first-run setup: what is set and what was skipped, read from what the
@@ -15,6 +15,7 @@ import { STEP_LOOK, STEPS, type StepKey } from './steps'
  * The heart-rate step is saved once the account has a zone set (`zones.hr.valid_from`; a maximum
  * without zones is not one) and the goal step once it has a goal (`goal`): the API sends null for
  * both until something was written, so a step that was skipped reads as skipped.
+ * The coach is connected only on a credential Claude has answered on; one merely on file is saved.
  * "Otvori aplikaciju" (`leave`): the shell marks the setup done and opens Danas.
  */
 const props = defineProps<{
@@ -34,6 +35,11 @@ type Status = { label: string; tone?: 'ok' | 'info' }
 type Outcome = { status?: Status; sub?: string; progress?: number | null }
 
 const saved = (yes: boolean): Outcome => ({ status: yes ? { label: t('onboarding.done.saved'), tone: 'ok' } : { label: t('onboarding.done.skipped') } })
+
+function coachOutcome(ai: AiSettingsPayload): Outcome {
+  const state = coachState(ai)
+  return state === 'connected' ? { status: { label: t('onboarding.done.coachConnected'), tone: 'ok' } } : saved(state === 'saved')
+}
 
 /** The connected source: connected, or still bringing the history in (how much of it is here). */
 function sourceOutcome(sources: SourcesStatus): Outcome {
@@ -57,7 +63,7 @@ const outcomes = computed<Record<StepKey, Outcome>>(() => {
     zones: props.profile ? saved(props.profile.zones.hr.valid_from !== null) : {},
     goal: props.goal ? saved(props.goal.goal !== null) : {},
     source: props.sources ? sourceOutcome(props.sources) : {},
-    coach: props.ai ? { status: props.ai.ready ? { label: t('onboarding.done.coachConnected'), tone: 'ok' } : { label: t('onboarding.done.skipped') } } : {},
+    coach: props.ai ? coachOutcome(props.ai) : {},
     about: props.about ? saved(props.about.text.trim() !== '') : {},
   }
 })

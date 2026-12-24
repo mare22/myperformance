@@ -1,4 +1,4 @@
-<!-- Wizard: a run of steps on its own screen (the first-run setup). Five phone frames (cover, a step with fields, a step with options and a command, a step done by its own button, the end) + the wide layout. -->
+<!-- Wizard: a run of steps on its own screen (the first-run setup). Six phone frames (cover, a step with fields, a step with options and a command, the same step while its request runs, a step done by its own button, the end) + the wide layout. -->
 <div class="sc-section__head">
   <span class="mp-eyebrow" data-tone="accent">Koraci</span>
   <h2>Jedno pitanje po ekranu, izlaz uvek na istom mestu</h2>
@@ -126,6 +126,42 @@
       </div>
     </div>
     <figcaption>Korak sa izborom · opcije, komanda za terminal, greška na polju</figcaption>
+  </figure>
+
+  <figure data-fill>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-wizard" style="min-height: 742px">
+          <div class="mp-wizard__frame">
+            <div class="mp-wizard__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-wizard__head">
+              <a class="mp-wizard__back" href="#sec-wizard" aria-disabled="true" aria-label="Nazad"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></a>
+              <span class="mp-wizard__count">Korak 5 od 6</span>
+              <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i data-state="done"></i><i></i></span>
+            </header>
+            <div class="mp-wizard__body">
+              <div class="mp-wizard__heading"><h1 class="mp-wizard__title">AI trener</h1><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div>
+              <div class="mp-wizard__stack">
+                <label class="mp-option"><input type="radio" name="wz-ai-t" disabled checked><span class="mp-option__main"><span class="mp-option__title">Claude pretplata</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+                <label class="mp-option"><input type="radio" name="wz-ai-t" disabled><span class="mp-option__main"><span class="mp-option__title">API ključ</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+              </div>
+              <div class="mp-card"><div class="mp-card__body"><div class="mp-wizard__fields">
+                <div class="mp-wizard__command"><span class="mp-wizard__command-label" id="wz-cmd-t">U terminalu pokreni</span><code aria-labelledby="wz-cmd-t">claude setup-token</code></div>
+                <div class="mp-field"><div class="mp-field__head"><label class="mp-field__label" for="wz-tok-t">Token</label><button class="mp-info" type="button" aria-label="Objašnjenje" aria-expanded="false">i</button></div><input class="mp-input" id="wz-tok-t" type="password" value="sk-ant-oat-primer"></div>
+                <button class="mp-btn" data-variant="primary" data-size="lg" data-state="loading" aria-busy="true" type="button" disabled><span class="mp-spinner" aria-hidden="true"></span><span class="mp-btn__label">Proveravam…</span></button>
+              </div></div></div>
+            </div>
+            <footer class="mp-wizard__foot">
+              <button class="mp-btn" data-variant="ghost" type="button" disabled><span class="mp-btn__label">Preskoči</span></button>
+            </footer>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Zahtev koraka je u toku · strelica (<span class="sc-kbd">aria-disabled</span>) i „Preskoči“ čekaju</figcaption>
   </figure>
 
   <figure data-fill>

@@ -35,7 +35,8 @@ import { provideWizardStep } from './wizardStep'
  * tells the shell through `useWizardStep` whether it has something for "Dalje" to save and
  * which of the two buttons it has. "Dalje" saves a changed step and moves on only when the
  * save succeeded, and is off while the step's form cannot be saved as it stands; "Preskoči"
- * moves on and saves nothing.
+ * moves on and saves nothing. While a request of the step is under way both wait, and so do the
+ * arrow and the rail.
  * The screen has no toast stack, and the forms shared with Podešavanja confirm a save with a
  * toast: those are dropped on every move, so none of them turns up on Danas later.
  */
@@ -63,6 +64,8 @@ const open = provideWizardStep()
 const foot = computed(() => open.value?.foot?.value ?? 'both')
 const saving = ref(false)
 const busy = computed(() => saving.value || (open.value?.form?.saving.value ?? false))
+/** a request of the step is under way, from "Dalje" or from a button of its own: every way out waits for it */
+const held = computed(() => busy.value || (open.value?.busy?.value ?? false))
 /** what is typed cannot be saved as it stands: the fields say what is wrong and "Dalje" waits for it */
 const blocked = computed(() => open.value?.form?.valid?.value === false)
 
@@ -72,7 +75,7 @@ async function go(to: Stage): Promise<void> {
 }
 async function next(): Promise<void> {
   const current = step.value
-  if (!current || busy.value || blocked.value) return
+  if (!current || held.value || blocked.value) return
   const form = open.value?.form
   if (form?.dirty.value) {
     saving.value = true
@@ -85,7 +88,7 @@ async function next(): Promise<void> {
   await go(after(current))
 }
 function skip(): void {
-  if (step.value && !busy.value) void go(after(step.value))
+  if (step.value && !held.value) void go(after(step.value))
 }
 
 // ------------------------------------------------------------------ out of the setup, into the app
@@ -137,6 +140,7 @@ onBeforeUnmount(clearToasts)
     :back-to="stageRoute(before(step))"
     :back-label="t('ui.back')"
     :focus-key="step"
+    :locked="held"
   >
     <template v-if="STEP_INFO.has(step)" #title-end><MpInfo :label="t('onboarding.info')" :expanded="info" @click="info = true" /></template>
 
@@ -163,11 +167,11 @@ onBeforeUnmount(clearToasts)
     <StepInfo v-if="STEP_INFO.has(step)" v-model:open="info" :term="t(`onboarding.steps.${step}.title`)" :text="t(`onboarding.steps.${step}.info`)" />
 
     <template #foot>
-      <MpButton v-if="foot !== 'skip'" variant="primary" size="lg" :loading="busy" :disabled="busy || blocked" @click="next">{{ t(after(step) === 'done' ? 'onboarding.finish' : 'onboarding.next') }}</MpButton>
-      <MpButton v-if="foot !== 'next'" variant="ghost" :disabled="busy" @click="skip">{{ t('onboarding.skip') }}</MpButton>
+      <MpButton v-if="foot !== 'skip'" variant="primary" size="lg" :loading="busy" :disabled="held || blocked" @click="next">{{ t(after(step) === 'done' ? 'onboarding.finish' : 'onboarding.next') }}</MpButton>
+      <MpButton v-if="foot !== 'next'" variant="ghost" :disabled="held" @click="skip">{{ t('onboarding.skip') }}</MpButton>
     </template>
     <template #rail-foot>
-      <MpButton variant="ghost" :loading="leaving" :disabled="leaving" @click="leave">{{ t('onboarding.skipAll') }}</MpButton>
+      <MpButton variant="ghost" :loading="leaving" :disabled="leaving || held" @click="leave">{{ t('onboarding.skipAll') }}</MpButton>
     </template>
   </MpWizard>
 </template>

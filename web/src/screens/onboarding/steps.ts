@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router'
+import type { AiSettingsPayload } from '../../api/ai'
 import type { IconName, Tone } from '../../components/ui'
 
 /**
@@ -22,6 +23,15 @@ export const STEP_LOOK: Record<StepKey, { icon: IconName; tone: Tone }> = {
 
 /** The steps whose title has an "i" (`onboarding.steps.<key>.info`). */
 export const STEP_INFO: ReadonlySet<StepKey> = new Set<StepKey>(['profile', 'coach'])
+
+/**
+ * How far the coach is: connected once Claude answered on the credential, only saved while a
+ * credential is on file that nothing has proved (its test failed for another reason, or never ran).
+ */
+export function coachState(ai: Pick<AiSettingsPayload, 'ready' | 'secret'>): 'connected' | 'saved' | 'skipped' {
+  if (!ai.ready) return 'skipped'
+  return ai.secret.proved ? 'connected' : 'saved'
+}
 
 export function isStep(value: unknown): value is StepKey {
   return typeof value === 'string' && (STEPS as readonly string[]).includes(value)

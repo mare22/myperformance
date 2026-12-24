@@ -79,7 +79,11 @@ onMounted(() => {
   void router.replace({ name: 'onboarding', params: { step: 'source' } })
 })
 
-useWizardStep({ foot: computed<WizardFoot>(() => (live.value ? 'next' : 'skip')) })
+useWizardStep({
+  foot: computed<WizardFoot>(() => (live.value ? 'next' : 'skip')),
+  // not while the browser is on its way to Strava: if it never gets there, "Preskoči" is the way on
+  busy: computed(() => key.saving.value || toStrava.pending.value),
+})
 </script>
 
 <template>

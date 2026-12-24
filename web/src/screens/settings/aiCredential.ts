@@ -36,15 +36,18 @@ export function useAiCredential() {
   }
 
   const testRun = useRunQuery(testRunId, 2000)
-  // a test is a run like any other: when it ends, this month's usage has it
+  // a test is a run like any other: when it ends, this month's usage has it, and the credential
+  // is proved or not
   watch(
     () => testRun.data.value?.active,
-    (active, was) => {
-      if (was && active === false) void qc.invalidateQueries({ queryKey: aiKeys.settings() })
+    (active) => {
+      if (active === false) void qc.invalidateQueries({ queryKey: aiKeys.settings() })
     },
   )
   const testState = computed<'idle' | 'running' | 'ok' | 'failed'>(() => {
     if (test.isPending.value) return 'running'
+    // the run cannot be read: how it went is not known here, and waiting on would never end
+    if (testRunId.value && testRun.isError.value) return 'failed'
     const run = testRun.data.value
     if (!testRunId.value || !run) return testRunId.value ? 'running' : 'idle'
     if (run.active) return 'running'

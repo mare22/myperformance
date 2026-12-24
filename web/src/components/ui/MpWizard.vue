@@ -13,6 +13,8 @@ import MpLogo from './MpLogo.vue'
  * `rail-foot` at its bottom. `variant="cover"` is the screen before the first step and after
  * the last: the brand in a row (slot `brand-end`), above the title an `eyebrow` or the `check`
  * of a finished run, no head, no rail.
+ * `locked`: something of the step is under way, so its links (the way back and the rail's steps)
+ * are off until it ends; the buttons in the slots are the caller's to turn off.
  * The title takes the focus whenever `focusKey` changes, so a step that opens is announced.
  */
 const props = defineProps<{
@@ -28,9 +30,15 @@ const props = defineProps<{
   backTo?: RouteLocationRaw
   backLabel?: string
   focusKey?: string
+  locked?: boolean
 }>()
 
 const heading = ref<HTMLElement | null>(null)
+
+/** before the link's own handler, which follows no click that was prevented */
+function hold(event: MouseEvent): void {
+  if (props.locked) event.preventDefault()
+}
 
 function focusTitle(): void {
   void nextTick(() => heading.value?.focus({ preventScroll: true }))
@@ -44,11 +52,11 @@ watch(() => props.focusKey, focusTitle)
     <div class="mp-wizard__frame">
       <aside v-if="variant !== 'cover' && steps?.length" class="mp-wizard__rail">
         <MpLogo size="md" />
-        <nav class="mp-wizard__nav" :aria-label="stepsLabel">
+        <nav class="mp-wizard__nav" :aria-label="stepsLabel" @click.capture="hold">
           <span v-if="stepsLabel" class="mp-eyebrow" data-tone="accent">{{ stepsLabel }}</span>
           <ol class="mp-wizard__steps">
             <li v-for="(step, index) in steps" :key="step.key">
-              <RouterLink class="mp-wizard__step" :to="step.to" aria-current-value="step"><span class="mp-wizard__step-num">{{ index + 1 }}</span>{{ step.label }}</RouterLink>
+              <RouterLink class="mp-wizard__step" :to="step.to" :aria-disabled="locked ? 'true' : undefined" aria-current-value="step"><span class="mp-wizard__step-num">{{ index + 1 }}</span>{{ step.label }}</RouterLink>
             </li>
           </ol>
         </nav>
@@ -56,8 +64,8 @@ watch(() => props.focusKey, focusTitle)
       </aside>
       <div class="mp-wizard__main">
         <div v-if="variant === 'cover'" class="mp-wizard__brand"><MpLogo size="md" /><slot name="brand-end" /></div>
-        <header v-else class="mp-wizard__head">
-          <RouterLink v-if="backTo" class="mp-wizard__back" :to="backTo" :aria-label="backLabel"><MpIcon name="regular-caret-left" /></RouterLink>
+        <header v-else class="mp-wizard__head" @click.capture="hold">
+          <RouterLink v-if="backTo" class="mp-wizard__back" :to="backTo" :aria-label="backLabel" :aria-disabled="locked ? 'true' : undefined"><MpIcon name="regular-caret-left" /></RouterLink>
           <span v-if="count" class="mp-wizard__count">{{ count }}</span>
           <span v-if="total" class="mp-wizard__progress" aria-hidden="true"><i v-for="n in total" :key="n" :data-state="n <= (done ?? 0) ? 'done' : undefined" /></span>
         </header>
