@@ -1,0 +1,258 @@
+/* ==========================================================================
+   STRENGTH PAGE
+   The parts of the page that reads a lifter's history: the row of muscle rings (.mp-muscles), the list of every muscle with a star to pin it (.mp-musclelist), record cards in gold (.mp-record, .mp-records), the sets of one session as tiles (.mp-settiles) and as small bars (.mp-setbars).
+   The ring itself is .mp-ring[data-variant="muscle"] (sport.css), an exercise in a list .mp-row[data-variant="lift"] and an earlier session .mp-row[data-variant="session"] (lists.css), the small trend line .mp-spark[data-variant="trend"] (charts.css).
+   Only var(--...) tokens and Tailwind utilities - no colour literals.
+   Everything goes inside @layer components { }.
+
+   Colour here always means something: the tone (data-tone="strength") is the work itself, gold
+   is a record, and a muscle's ring or meter fades from the tone to grey as the work gets old
+   (data-fade="fresh|fading|stale"). Each of those has a second cue: a number of days, a medal,
+   the height of a bar.
+   ========================================================================== */
+@layer components {
+
+  /* =====================================================================
+     MUSCLES - a row of small rings with a name under each (the ones pinned to the page)
+     <div class="mp-muscles" data-tone="strength" role="group" aria-label="Mišići">
+       <button type="button" class="mp-muscles__item" aria-pressed="false" aria-label="Kvadriceps, pre 2 dana, teških serija: 8">
+         <span class="mp-ring" data-variant="muscle" data-fade="fresh" style="--mp-progress: 1" aria-hidden="true">...</span>
+         <span class="mp-muscles__label">Kvadriceps</span>
+       </button> ...
+     </div>
+     A cell is the whole tap target (a button, or a link with aria-current); the chosen one is a
+     raised plate with its name in the first tier. Names stay on one line and are cut with an
+     ellipsis, so the cell's aria-label carries the whole reading.
+     ===================================================================== */
+  .mp-muscles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
+  .mp-muscles__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: var(--control-h);
+    padding: 8px 0 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-2);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  }
+  .mp-muscles__item:hover { background: var(--surface-2); }
+  .mp-muscles__item:active { background: var(--surface-3); }
+  .mp-muscles__item:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-md); }
+  .mp-muscles__item:is([aria-pressed="true"], [aria-current="true"]) { background: var(--surface-3); border-color: var(--border-3); color: var(--text-1); }
+  .mp-muscles__label { max-width: 100%; padding: 0 2px; font-size: var(--text-eyebrow); font-weight: 500; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-muscles__item:is([aria-pressed="true"], [aria-current="true"]) > .mp-muscles__label { font-weight: 600; }
+
+  /* =====================================================================
+     MUSCLE LIST - every muscle in its group: a star, the name, how hard and how long ago
+     <div class="mp-musclelist" data-tone="strength">
+       <p class="mp-musclelist__pins"><svg class="mp-icon">fill-star</svg>5 od 5 na početnoj</p>
+       <div class="mp-musclelist__cols" aria-hidden="true"><span></span><span>Mišić</span><span>Teške serije</span><span>Pre</span></div>
+       <div class="mp-section" data-variant="rule">...Noge...</div>
+       <ul class="mp-musclelist__group" aria-label="Noge">
+         <li class="mp-musclelist__row" data-fade="fresh">
+           <button type="button" class="mp-musclelist__star" aria-pressed="true" aria-label="Kvadriceps na početnoj"><svg class="mp-icon">fill-star</svg></button>
+           <button type="button" class="mp-musclelist__name"><span>Kvadriceps</span></button>
+           <span class="mp-musclelist__sets"><span class="mp-musclelist__meter" style="--mp-progress: 1"></span><span class="mp-musclelist__num mp-num">8</span></span>
+           <span class="mp-musclelist__days mp-num">2<span class="mp-num__unit">d</span></span>
+         </li>
+       </ul>
+     </div>
+     The star is a 44 px target whose glyph sits on the row's left edge: filled in the accent when
+     the muscle is pinned (aria-pressed), an outline when not, faint while no more can be pinned
+     (aria-disabled). A muscle never trained (data-state="empty") keeps its row: a quieter name,
+     an empty meter and two dashes.
+     ===================================================================== */
+  .mp-musclelist { --_cols: 40px minmax(0, 1fr) 104px 48px; display: flex; flex-direction: column; min-width: 0; }
+  .mp-musclelist__pins { display: flex; align-items: center; gap: 6px; min-height: 28px; margin: 0; font-size: var(--text-label); color: var(--text-2); }
+  .mp-musclelist__pins > .mp-icon { width: 14px; height: 14px; vertical-align: 0; color: var(--accent); }
+  .mp-musclelist__cols { display: grid; grid-template-columns: var(--_cols); column-gap: 8px; align-items: center; min-height: 28px; }
+  .mp-musclelist__pins + .mp-musclelist__cols { margin-top: 8px; }
+  .mp-musclelist__cols > span { font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: var(--text-eyebrow--letter-spacing); text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+  .mp-musclelist__cols > span:nth-child(n+3) { text-align: end; }
+  .mp-musclelist > .mp-section { margin-top: 12px; }
+  .mp-musclelist__cols + .mp-section { margin-top: 2px; }
+  .mp-musclelist__group { display: flex; flex-direction: column; margin: 2px 0 0; padding: 0; list-style: none; }
+  .mp-musclelist__row { display: grid; grid-template-columns: var(--_cols); column-gap: 8px; align-items: center; min-height: 48px; }
+  .mp-musclelist__row + .mp-musclelist__row { border-top: 1px solid var(--border-1); }
+  .mp-musclelist__star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    margin-inline-start: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-3);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .mp-musclelist__star > .mp-icon { width: 20px; height: 20px; vertical-align: 0; }
+  .mp-musclelist__star:hover { color: var(--text-1); background: var(--surface-2); }
+  .mp-musclelist__star[aria-pressed="true"] { color: var(--accent); }
+  .mp-musclelist__star[aria-pressed="true"]:hover { color: var(--accent-hover); }
+  .mp-musclelist__star:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+  .mp-musclelist__star[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  .mp-musclelist__star[aria-disabled="true"]:hover { color: var(--text-3); background: transparent; }
+  .mp-musclelist__name {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--control-h);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--text-1);
+    text-align: start;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(a, button).mp-musclelist__name { cursor: pointer; }
+  .mp-musclelist__name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-musclelist__name:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-xs); }
+  .mp-musclelist__sets { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .mp-musclelist__meter { flex: none; width: 48px; height: 6px; border-radius: 3px; background: var(--border-1); overflow: hidden; }
+  .mp-musclelist__meter::before { content: ""; display: block; width: calc(max(0, min(1, var(--mp-progress, 0))) * 100%); height: 100%; border-radius: inherit; background: var(--tone); }
+  .mp-musclelist__row[data-fade="fading"] .mp-musclelist__meter::before { background: color-mix(in oklab, var(--tone) 50%, transparent); }
+  .mp-musclelist__row[data-fade="stale"] .mp-musclelist__meter::before { background: var(--text-3); }
+  .mp-musclelist__num { min-width: 18px; text-align: end; font-size: var(--text-body); font-weight: 600; }
+  .mp-musclelist__days { text-align: end; font-size: var(--text-body); font-weight: 600; white-space: nowrap; }
+  .mp-musclelist__days .mp-num__unit { font-size: 0.8em; }
+  .mp-musclelist__row[data-state="empty"] .mp-musclelist__name { color: var(--text-2); }
+
+  /* =====================================================================
+     RECORD - a personal best, always in gold (a record is the gym's medal)
+     the card of a strip (a new record: medal tile and date, the exercise, the set):
+       <a class="mp-record" href="#">
+         <span class="mp-record__top"><span class="mp-icon-tile" data-size="sm" data-tone="gold"><svg class="mp-icon">duotone-medal</svg></span><span class="mp-record__date">21. dec</span></span>
+         <span class="mp-record__name">Čučanj</span>
+         <span class="mp-record__value mp-num">105<span class="mp-num__unit">kg</span><span class="mp-record__note">× 5</span></span>
+       </a>
+     a cell (one exercise's best at a rep count: the count in a pill, the weight, the date):
+       <div class="mp-record" data-variant="cell"><span class="mp-record__pill">× 5</span><span class="mp-record__value mp-num">132,5<span class="mp-num__unit">kg</span></span><span class="mp-record__date">3. nov</span></div>
+     the wide one (an exercise with a single record: a hold, a carry, bodyweight repetitions):
+       <div class="mp-record" data-variant="wide"><span class="mp-icon-tile" data-size="md" data-tone="gold">...</span><span class="mp-record__value mp-num">90<span class="mp-num__unit">s</span></span><span class="mp-record__date">3. okt</span></div>
+     .mp-records lays them out: a strip that scrolls sideways (default), or a grid of cells
+     (data-variant="grid": as many columns as fit, or data-cols="2|4").
+     ===================================================================== */
+  .mp-record {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+    border: 1px solid color-mix(in oklab, var(--medal-gold) 24%, transparent);
+    color: var(--text-1);
+    text-align: start;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  }
+  :is(a, button).mp-record { cursor: pointer; }
+  :is(a, button).mp-record:hover { background: var(--surface-2); border-color: color-mix(in oklab, var(--medal-gold) 40%, transparent); }
+  :is(a, button).mp-record:active { background: var(--surface-3); }
+  .mp-record:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: var(--radius-md); }
+  .mp-record__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .mp-record__date { font-size: var(--text-caption); line-height: 1.3; color: var(--text-2); white-space: nowrap; }
+  .mp-record__name { font-size: var(--text-label); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-record__value { font-size: var(--text-lead); line-height: 1.3; white-space: nowrap; }
+  .mp-record__value .mp-num__unit { font-size: 0.7em; }
+  .mp-record__note { margin-inline-start: 0.4em; font-family: var(--font-sans); font-size: var(--text-caption); font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+  .mp-record__pill {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--radius-full);
+    background: color-mix(in oklab, var(--medal-gold) 14%, transparent);
+    color: var(--medal-gold);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mp-record[data-variant="cell"] { align-items: center; gap: 4px; padding: 10px 4px; text-align: center; }
+  .mp-record[data-variant="cell"] .mp-record__value { line-height: 1.25; }
+  .mp-record[data-variant="cell"] .mp-record__value .mp-num__unit { font-size: 0.65em; }
+  .mp-record[data-variant="wide"] { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+  .mp-record[data-variant="wide"] .mp-record__value { flex: 1 1 auto; min-width: 0; font-size: var(--text-num); line-height: 1.2; }
+  .mp-record[data-variant="wide"] .mp-record__value .mp-num__unit { font-size: 0.55em; }
+  .mp-record[data-variant="wide"] .mp-record__date { font-size: var(--text-label); }
+
+  .mp-records { display: flex; gap: 8px; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .mp-records::-webkit-scrollbar { display: none; }
+  /* two cards share a narrow row, a lone one does not stretch across it, and from three on they keep their width and scroll */
+  .mp-records > .mp-record { flex: 1 0 148px; max-width: 240px; scroll-snap-align: start; }
+  .mp-records[data-variant="grid"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); overflow: visible; }
+  .mp-records[data-variant="grid"][data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-records[data-variant="grid"][data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mp-records[data-variant="grid"] > .mp-record { max-width: none; }
+
+  /* =====================================================================
+     SET TILES - the sets of one session, each a tile: the weight (or time, or count) large,
+     what it was done for under it
+     <div class="mp-settiles" data-cols="4" data-tone="strength" role="list">
+       <div class="mp-settiles__tile" role="listitem"><span class="mp-settiles__value mp-num">120<span class="mp-num__unit">kg</span></span><span class="mp-settiles__sub">× 5</span></div>
+       <div class="mp-settiles__tile" role="listitem" data-state="top">...</div>
+     </div>
+     data-cols (1-5) is set by whoever knows the count, so that the tiles never break a row
+     unevenly: at most five in a row and the rows evened out (5 is one row, 7 is 4 + 3, 10 is
+     5 + 5). The number's size follows the width one tile gets (the block is a size container),
+     so five columns are set smaller than four and a narrow pane smaller than a wide one;
+     data-fit="tight" steps it down once more for long numbers ("142,5"). data-state on a tile:
+     "top" (the heaviest of the session, tinted in the tone) or "warmup" (dashed and quiet: it
+     does not count).
+     ===================================================================== */
+  .mp-settiles { --_cols: 4; --_fit: 1; container-type: inline-size; display: grid; grid-template-columns: repeat(var(--_cols), minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .mp-settiles[data-cols="1"] { --_cols: 1; }
+  .mp-settiles[data-cols="2"] { --_cols: 2; }
+  .mp-settiles[data-cols="3"] { --_cols: 3; }
+  .mp-settiles[data-cols="4"] { --_cols: 4; }
+  .mp-settiles[data-cols="5"] { --_cols: 5; gap: 6px; }
+  .mp-settiles[data-fit="tight"] { --_fit: 0.85; }
+  .mp-settiles__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 2px 10px;
+    border-radius: var(--radius-md);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-1);
+    color: var(--text-1);
+  }
+  /* a quarter of the tile's share of the row, between the caption size and the small number size */
+  .mp-settiles__value { font-size: clamp(var(--text-caption), calc(24.7cqi * var(--_fit) / var(--_cols)), var(--text-num-sm)); line-height: 1.2; white-space: nowrap; }
+  .mp-settiles__value .mp-num__unit { font-size: max(0.55em, 10px); }
+  .mp-settiles__sub { font-size: var(--text-caption); font-weight: 500; line-height: 1.3; color: var(--text-2); white-space: nowrap; }
+  .mp-settiles__tile[data-state="top"] { background: var(--tone-soft); border-color: color-mix(in oklab, var(--tone) 34%, transparent); }
+  .mp-settiles__tile[data-state="warmup"] { background: transparent; border-style: dashed; border-color: var(--border-2); }
+  .mp-settiles__tile[data-state="warmup"] .mp-settiles__value { color: var(--text-2); }
+  .mp-settiles__tile[data-state="warmup"] .mp-settiles__sub { color: var(--text-3); }
+
+  /* =====================================================================
+     SET BARS - one small bar per set of a session, in a history row: taller is heavier
+     (--mp-progress 0-1), and the heaviest (data-top) is the full tone
+     <span class="mp-setbars" data-tone="strength" role="img" aria-label="3 serije">
+       <i style="--mp-progress: .35"></i><i style="--mp-progress: .8"></i><i data-top style="--mp-progress: 1"></i>
+     </span>
+     ===================================================================== */
+  .mp-setbars { display: inline-flex; align-items: flex-end; gap: 3px; height: 24px; min-width: 0; overflow: hidden; vertical-align: middle; }
+  .mp-setbars > i { flex: none; width: 7px; height: calc(6px + 18px * max(0, min(1, var(--mp-progress, 0)))); border-radius: 3px; background: color-mix(in oklab, var(--tone) 38%, transparent); }
+  .mp-setbars > i[data-top] { background: var(--tone); }
+}
