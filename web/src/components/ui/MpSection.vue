@@ -8,7 +8,8 @@ import { useAction } from './useAction'
 /**
  * theme: `.mp-section` (cards.css) - the header above a group of cards: eyebrow (in a tone), title,
  * the "i" (`info`, emits `info`) and an action link (`actionLabel` + `actionTo`) or slot `action`.
- * `size="sm"`: eyebrow only.
+ * `size="sm"`: eyebrow only. `variant="rule"`: the eyebrow, a hairline to the end of the row and the
+ * action as a quiet link after it ("Mišići ─── Svi ›"); it takes an eyebrow, not a title.
  */
 const props = defineProps<{
   eyebrow?: string
@@ -19,6 +20,7 @@ const props = defineProps<{
   actionLabel?: string
   actionTo?: RouteLocationRaw
   size?: 'sm'
+  variant?: 'rule'
   titleTag?: 'h2' | 'h3'
 }>()
 const emit = defineEmits<{ info: [] }>()
@@ -26,7 +28,7 @@ const link = useAction({ get to() { return props.actionTo } }, 'button')
 </script>
 
 <template>
-  <div class="mp-section" :data-size="size">
+  <div class="mp-section" :data-size="size" :data-variant="variant">
     <div class="mp-section__text">
       <span v-if="eyebrow" class="mp-section__eyebrow" :data-tone="eyebrowTone">{{ eyebrow }}</span>
       <component :is="titleTag ?? 'h2'" v-if="title" class="mp-section__title">

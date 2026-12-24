@@ -11,13 +11,15 @@ import type { DeltaProps, Tone } from './types'
  * in the disabled tier), its unit or goal ("/ 2.137 kcal"), a delta pill with its baseline and a
  * status chip, a basis line (`base`: "na osnovu 14 trčanja u 90 dana") and words (slot `words`:
  * over a target is said here, never in red). `info`: the number is a form's answer, so the label is
- * an eyebrow in the tone with the "i" at the end of its line (emits `info`).
+ * an eyebrow in the tone with the "i" at the end of its line (emits `info`). `prefix`: a quiet sign
+ * before the number ("≈": the number is an estimate).
  */
 const props = defineProps<{
   value: string | null
   label?: string
   unit?: string
   goal?: string
+  prefix?: string
   size?: 'sm' | 'lg' | 'xl'
   variant?: 'tone'
   layout?: 'row'
@@ -41,7 +43,7 @@ const missing = computed(() => isMissing(props.value))
     <span v-else-if="label" class="mp-bignum__label">{{ label }}</span>
     <span class="mp-num">
       <span v-if="missing" class="mp-dash">—</span>
-      <template v-else>{{ value }}<span v-if="goal" class="mp-bignum__goal">{{ goal }}</span><span v-else-if="unit" class="mp-num__unit">{{ unit }}</span></template>
+      <template v-else><span v-if="prefix" class="mp-bignum__prefix">{{ prefix }}</span>{{ value }}<span v-if="goal" class="mp-bignum__goal">{{ goal }}</span><span v-else-if="unit" class="mp-num__unit">{{ unit }}</span></template>
     </span>
     <div v-if="(delta && !missing) || status || $slots.row" class="mp-bignum__row">
       <MpDelta v-if="delta && !missing" v-bind="delta" />

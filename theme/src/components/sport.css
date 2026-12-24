@@ -85,6 +85,22 @@
   /* ring + text beside it */
   .mp-ring-row { display: flex; align-items: center; gap: 16px; min-width: 0; }
   .mp-ring-row__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  /* muscle: one of several small rings in a row (.mp-muscles): 52 px with a thin stroke and no
+     glow; inside, how long ago ("19" + a small unit) or the dash of data-state="empty". The arc is
+     how hard the muscle was worked; data-fade says how long ago: fresh is the tone, fading half
+     of it, stale grey. The number inside says the same in days, so the fade is never the only cue.
+       <span class="mp-ring" data-variant="muscle" data-fade="fading" style="--mp-progress: .67" role="img" aria-label="...">
+         <svg viewBox="0 0 100 100">...</svg>
+         <span class="mp-ring__label"><span class="mp-ring__value mp-num">8<span class="mp-num__unit">d</span></span></span>
+       </span> */
+  .mp-ring[data-variant="muscle"] { --_size: 52px; --_stroke: 9.6; }
+  .mp-ring[data-variant="muscle"] .mp-ring__fill { filter: none; }
+  .mp-ring[data-variant="muscle"] .mp-ring__label { max-width: none; }
+  .mp-ring[data-variant="muscle"] .mp-ring__value { font-size: var(--text-body); font-weight: 600; letter-spacing: -0.01em; }
+  .mp-ring[data-variant="muscle"] .mp-ring__value .mp-num__unit { font-size: 0.667em; margin-inline-start: 0.2em; }
+  .mp-ring[data-variant="muscle"][data-fade="fading"] { color: color-mix(in oklab, var(--tone) 50%, transparent); }
+  .mp-ring[data-variant="muscle"][data-fade="stale"] { color: var(--text-3); }
+  .mp-ring[data-variant="muscle"][data-state="empty"] { color: var(--text-disabled); }
 
   /* =====================================================================
      ZONE BAR - 5 segments, each flex-grows by --mp-progress and prints its %
@@ -268,6 +284,8 @@
   .mp-daystrip__num { font-size: var(--text-num-sm); line-height: 1; color: var(--text-1); }
   .mp-daystrip__dots { display: flex; gap: 3px; height: 6px; }
   .mp-daystrip__dots > i { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--tone); }
+  /* a gym day is a square: the mark differs by shape, not only by colour */
+  .mp-daystrip__dots > i[data-tone="strength"] { border-radius: 1px; }
   .mp-daystrip__day[aria-current="date"] .mp-daystrip__name { color: var(--accent); }
   .mp-daystrip__day[aria-current="date"] .mp-daystrip__num { color: var(--accent); }
   .mp-daystrip__day[aria-selected="true"] { background: var(--surface-2); border-color: var(--border-2); }
@@ -317,6 +335,7 @@
   .mp-calendar__num { font-family: var(--font-display); font-size: var(--text-label); font-weight: 600; line-height: 1; }
   .mp-calendar__dots { display: flex; gap: 3px; height: 5px; }
   .mp-calendar__dots > i { width: 5px; height: 5px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-calendar__dots > i[data-tone="strength"] { border-radius: 1px; }
   .mp-calendar__day[aria-current="date"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 14px color-mix(in oklab, var(--accent) 35%, transparent); }
   .mp-calendar__day[aria-current="date"] .mp-calendar__num { color: var(--accent); }
   .mp-calendar__day[aria-selected="true"] { background: var(--surface-3); border-color: var(--border-2); }
@@ -328,6 +347,7 @@
   .mp-calendar__legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 4px; font-size: var(--text-caption); color: var(--text-3); }
   .mp-calendar__legend > span { display: inline-flex; align-items: center; gap: 6px; }
   .mp-calendar__legend > span::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--tone); }
+  .mp-calendar__legend > span[data-tone="strength"]::before { border-radius: 1px; }
   .mp-calendar__legend > span[data-variant="load"]::before { border-radius: 2px; width: 10px; height: 10px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--metric-fatigue) 34%, transparent)); border: 1px solid var(--border-2); }
   @media (min-width: 1024px) {
     .mp-calendar__grid { gap: 4px; }

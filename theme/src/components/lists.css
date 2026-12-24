@@ -152,6 +152,43 @@
   .mp-row[data-size="lg"] { min-height: 72px; padding: 10px 0; }
   .mp-row[data-size="lg"] .mp-row__title { font-size: var(--text-lead); }
 
+  /* lift: an exercise in a list. Three columns that line up down the list: the name (with an
+     optional second line), the small trend line (.mp-row__trend, 56 px, empty when there is no
+     trend to show) and the value block, a number with what it was done for under it. A row that
+     is open beside the list (a wide screen) carries aria-current: a raised plate, no accent bar.
+       <a class="mp-row" data-variant="lift" href="#">
+         <span class="mp-row__main"><span class="mp-row__title">Bench press</span><span class="mp-row__sub">pre 5 dana</span></span>
+         <span class="mp-row__trend"><span class="mp-spark" data-variant="trend" data-tone="better" role="img" aria-label="raste">...</span></span>
+         <span class="mp-row__trailing mp-num">87,5<span class="mp-num__unit">kg</span><span class="mp-row__trailing-sub">× 5</span></span>
+       </a> */
+  /* isolate: the plate and the pressed highlight (z-index -1) stay above the card's own background */
+  .mp-row[data-variant="lift"] { display: grid; grid-template-columns: minmax(0, 1fr) 56px minmax(84px, max-content); column-gap: 10px; isolation: isolate; }
+  .mp-row[data-variant="lift"] .mp-row__sub,
+  .mp-row[data-variant="lift"] .mp-row__trailing-sub { font-size: var(--text-caption); color: var(--text-2); }
+  .mp-row__trend { display: block; width: 56px; min-height: 24px; }
+  .mp-row[data-variant="lift"][aria-current="true"]::before,
+  .mp-row[data-variant="lift"][aria-selected="true"]::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--_bleed, 0px)); border-radius: var(--radius-sm); background: var(--surface-3); pointer-events: none; }
+  .mp-row[data-variant="lift"][aria-current="true"]::after,
+  .mp-row[data-variant="lift"][aria-selected="true"]::after { content: none; }
+  /* the plate has its own edge: no hairline above it or under it */
+  .mp-list > .mp-row[data-variant="lift"]:is([aria-current="true"], [aria-selected="true"]),
+  .mp-list > .mp-row[data-variant="lift"]:is([aria-current="true"], [aria-selected="true"]) + .mp-row,
+  .mp-fold__body > .mp-row[data-variant="lift"]:is([aria-current="true"], [aria-selected="true"]),
+  .mp-fold__body > .mp-row[data-variant="lift"]:is([aria-current="true"], [aria-selected="true"]) + .mp-row { border-top-color: transparent; }
+
+  /* session: one earlier session of an exercise, a low row: the date (.mp-row__when), one bar per
+     set (.mp-setbars) and the best set, its number with what it was done for beside it.
+       <a class="mp-row" data-variant="session" href="#">
+         <span class="mp-row__when">uto 8. dec</span>
+         <span class="mp-setbars" data-tone="strength" role="img" aria-label="3 serije">...</span>
+         <span class="mp-row__trailing mp-num">110<span class="mp-num__unit">kg</span><span class="mp-row__trailing-note">× 5</span></span>
+       </a> */
+  .mp-row[data-variant="session"] { display: grid; grid-template-columns: minmax(84px, max-content) minmax(0, 1fr) max-content; column-gap: 8px; min-height: 48px; padding: 4px 0; isolation: isolate; }
+  .mp-row__when { font-size: var(--text-label); line-height: 1.4; color: var(--text-2); white-space: nowrap; }
+  .mp-row[data-variant="session"] .mp-row__trailing { font-size: var(--text-lead); font-weight: 600; }
+  .mp-row[data-variant="session"] .mp-row__trailing .mp-num__unit { font-size: 0.72em; }
+  .mp-row__trailing-note { margin-inline-start: 0.35em; font-family: var(--font-sans); font-size: var(--text-caption); font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+
   /* a row with a check control at the end (a tappable target of 44 px) */
   .mp-row__check {
     flex: none;
@@ -257,6 +294,11 @@
   .mp-fold__toggle:hover > .mp-icon { color: var(--text-1); }
   .mp-fold[data-state="open"] > .mp-fold__head > .mp-fold__toggle > .mp-icon { rotate: 180deg; }
   .mp-fold__body { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 18px; }
+  /* rows: the fold holds more rows of the list it closes ("Ostalo"): a quiet name, and the rows
+     open flush under it with the list's own hairlines */
+  .mp-fold[data-variant="rows"] .mp-fold__title { color: var(--text-2); }
+  .mp-fold[data-variant="rows"] > .mp-fold__body { gap: 0; padding: 0; }
+  .mp-fold[data-variant="rows"] .mp-row { border-top: 1px solid var(--border-1); }
 
   /* ---- Thread ----------------------------------------------------------------
      What was written about one thing, entry by entry, inside an .mp-list or an .mp-card.

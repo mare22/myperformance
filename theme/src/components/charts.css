@@ -201,6 +201,9 @@
   .mp-range__item:disabled { color: var(--text-disabled); pointer-events: none; }
   .mp-range__item:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
   .mp-range[data-size="sm"] .mp-range__item { min-height: 30px; padding: 0 10px; font-size: var(--text-caption); }
+  /* block: the control is a row of its own, as wide as the card (above a chart, under a headline) */
+  .mp-range[data-block] { display: flex; width: 100%; }
+  .mp-range[data-block] .mp-range__item { padding: 0 6px; }
   @media (pointer: coarse) {
     .mp-range__item { min-height: 40px; }
     .mp-range[data-size="sm"] .mp-range__item { min-height: 38px; }
@@ -268,6 +271,13 @@
   .mp-spark[data-state="empty"] { color: var(--text-disabled); }
   .mp-spark[data-state="empty"] .mp-spark__dot { display: none; }
   .mp-spark[data-state="empty"] .mp-spark__stop { stop-opacity: 0; }
+  /* trend: the small line beside a row's number (56 x 24): a bare line and its last point, no
+     fill and no glow. The tone says where it is going (better / worse / neutral) and so does the
+     line itself; the reading for a screen reader is the aria-label ("raste"). */
+  .mp-spark[data-variant="trend"] { --_h: 24px; --_pad: 3px; width: 56px; padding-inline-start: 3px; }
+  .mp-spark[data-variant="trend"] .mp-spark__area { display: none; }
+  .mp-spark[data-variant="trend"] .mp-spark__line { stroke-width: 1.75px; }
+  .mp-spark[data-variant="trend"] .mp-spark__dot { left: calc(3px + var(--x, 1) * (100% - var(--_pad) - 3px)); width: 5px; height: 5px; border: 0; box-shadow: none; }
 
   /* ---- Bar rows (CSS) --------------------------------------------------------
      <div class="mp-bars" data-tone="volume">
