@@ -30,7 +30,7 @@ const rows = computed(() => {
   const zones = form.zones.value
   const ends = form.ends.value
   const count = form.count.value
-  const floor = profile.value.zones.hr.zones[0]?.lo ?? 0
+  const floor = form.floor.value
   return Array.from({ length: count }, (_, i) => {
     const onFile = form.onFileText(i)
     const name = onFile.name ?? `Z${i + 1}`

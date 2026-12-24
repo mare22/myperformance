@@ -14,21 +14,28 @@ import {
   type ZoneWriteMode,
 } from '../../api/profile'
 import { num } from '../../lib/format'
-import { barShares, beats, endErrors, endsOf, sameBounds, within, zonesFromEnds, zonesFromMax, type HrBounds } from '../../lib/hrZones'
+import {
+  barShares,
+  beats,
+  editableZones,
+  endErrors,
+  endsOf,
+  followProfile,
+  openHrForm,
+  sameBounds,
+  turnSwitch,
+  within,
+  zonesFromEnds,
+  zonesFromMax,
+  type HrBounds,
+  type HrFormState,
+} from '../../lib/hrZones'
 import { toast } from '../../lib/toast'
 import { errorText } from './profileForm'
 
 /** The heart rates saved beside the maximum by the same button (the card's "Još opcija"). */
 export type MoreHeartRate = 'resting_hr' | 'lthr'
 const MORE: MoreHeartRate[] = ['resting_hr', 'lthr']
-
-/** What a profile puts in the form before the athlete touches anything. */
-interface Loaded {
-  max: string
-  manual: boolean
-  ends: string[] | null
-  more: Record<MoreHeartRate, string>
-}
 
 const text = (value: number | null): string => (value === null ? '' : String(value))
 
@@ -51,7 +58,9 @@ const text = (value: number | null): string => (value === null ? '' : String(val
  *    save is either a new set from today (`mode` "new") or a correction of that one ("replace").
  *
  * A field the athlete has not touched follows the profile when it changes under the form (a save
- * of another card, a 409 that brought newer values); a touched one keeps what was typed.
+ * of another card, a 409 that brought newer values); a touched one keeps what was typed. While a
+ * save is under way the form stands still: between its two writes the profile holds the new
+ * maximum with the old zones, which is not a state to show.
  * `more`: also edit the resting and the threshold heart rate, saved by the same `save`.
  */
 export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, options: { more?: boolean } = {}) {
@@ -65,8 +74,9 @@ export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, opt
   const manual = ref(false)
   /** the last beat of every zone but the top one, as typed; null until the switch was first turned on */
   const ends = ref<string[] | null>(null)
-  /** the ends are the athlete's own numbers (typed, or a set on file that is not the computed one), not a copy of the computed zones */
+  // what the screen does not show of the form's state (HrFormState)
   let own = false
+  let lent = false
   const mode = ref<ZoneWriteMode>('new')
   const more = reactive<Record<MoreHeartRate, string>>({ resting_hr: '', lthr: '' })
   /** what the server said about a field, until that field is typed in again */
@@ -80,36 +90,36 @@ export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, opt
   const sets = computed(() => profile.value.zones.hr)
   const limits = computed(() => profile.value.limits)
   const onFile = computed(() => sets.value.zones)
+  /** the set on file when it can be edited by hand */
+  const editable = computed(() => editableZones(profile.value))
 
-  function initial(p: TrainingProfilePayload): Loaded {
-    const set = p.zones.hr.zones
-    const fromMax = p.anchors.max_hr === null ? null : zonesFromMax(p.anchors.max_hr, p.zones.hr.scheme.shares)
-    const typed = set.length > 0 && !(fromMax && sameBounds(set, fromMax))
-    return {
-      max: p.anchors.max_hr !== null ? String(p.anchors.max_hr) : set.length === 0 && p.max_hr_estimate ? String(p.max_hr_estimate.bpm) : '',
-      manual: typed,
-      ends: typed ? endsOf(set) : null,
-      more: { resting_hr: text(p.anchors.resting_hr), lthr: text(p.anchors.lthr) },
-    }
+  const state = (): HrFormState => ({ max: max.value, lent, manual: manual.value, ends: ends.value, own })
+  function show(next: HrFormState): void {
+    max.value = next.max
+    manual.value = next.manual
+    ends.value = next.ends
+    own = next.own
+    // after `max`: a change of the field clears it
+    lent = next.lent
   }
+  // whatever is typed over the estimate is the athlete's number, the same one typed again included
+  watch(max, () => (lent = false), { flush: 'sync' })
 
-  let loaded: Loaded | null = null
-  watch(
-    profile,
-    (p) => {
-      const next = initial(p)
-      if (loaded === null || max.value.trim() === loaded.max) max.value = next.max
-      for (const field of MORE) if (loaded === null || more[field].trim() === loaded.more[field]) more[field] = next.more[field]
-      const untouched = loaded !== null && manual.value === loaded.manual && (ends.value ?? []).join() === (loaded.ends ?? []).join()
-      if (loaded === null || untouched) {
-        manual.value = next.manual
-        ends.value = next.ends
-        own = next.manual
-      }
-      loaded = next
-    },
-    { immediate: true },
-  )
+  /** what the last profile put in the form, to tell a touched field from an untouched one */
+  let loaded = openHrForm(profile.value)
+  let loadedMore: Record<MoreHeartRate, string> = { resting_hr: text(anchors.value.resting_hr), lthr: text(anchors.value.lthr) }
+  show(loaded)
+  Object.assign(more, loadedMore)
+  function follow(p: TrainingProfilePayload): void {
+    show(followProfile(state(), loaded, p))
+    loaded = openHrForm(p)
+    const next = { resting_hr: text(p.anchors.resting_hr), lthr: text(p.anchors.lthr) }
+    for (const field of MORE) if (more[field].trim() === loadedMore[field]) more[field] = next[field]
+    loadedMore = next
+  }
+  watch(profile, (p) => {
+    if (!saving.value) follow(p)
+  })
   watch(max, () => (refused.max_hr = undefined))
   watch(more, () => {
     for (const field of MORE) refused[field] = undefined
@@ -122,20 +132,20 @@ export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, opt
   /** typed, and not a number the profile takes; with the switch on the field is closed, so such a number is left out of the save, not held against it */
   const maxWrong = computed(() => maxValue.value !== null && !maxOk.value)
   const maxChanged = computed(() => !(manual.value && maxWrong.value) && maxValue.value !== anchors.value.max_hr)
-  /** the field still shows the estimate from the age, which nobody has saved */
+  /** the field shows the estimate from the age, which nobody has saved: a save would write it */
   const estimated = computed(() => {
     const estimate = profile.value.max_hr_estimate
-    return !manual.value && anchors.value.max_hr === null && estimate !== null && maxValue.value === estimate.bpm
+    return anchors.value.max_hr === null && estimate !== null && maxValue.value === estimate.bpm
   })
   /** the zones the number in the field gives; null while it is missing or outside the limits */
   const computedZones = computed(() => (maxOk.value ? zonesFromMax(maxValue.value as number, sets.value.scheme.shares) : null))
 
   // ------------------------------------------------------------------ zones typed by hand
   /** where the lowest zone starts: as on file, 0 for a set that is new */
-  const floor = computed(() => onFile.value[0]?.lo ?? 0)
+  const floor = computed(() => editable.value[0]?.lo ?? 0)
   const blank = computed(() => (ends.value ?? []).every((end) => end.trim() === ''))
-  /** nothing on file and nothing typed yet: the switch alone asks for nothing */
-  const nothingTyped = computed(() => onFile.value.length === 0 && blank.value)
+  /** nothing on file to edit and nothing typed yet: the switch alone asks for nothing */
+  const nothingTyped = computed(() => editable.value.length === 0 && blank.value)
   const endRange = computed<Range>(() => [Math.max(floor.value, limits.value.zone_bpm[0]), limits.value.zone_bpm[1] - 1])
   const endProblems = computed(() => (manual.value && ends.value && !nothingTyped.value ? endErrors(ends.value, floor.value, limits.value.zone_bpm) : []))
   const typedZones = computed(() => (manual.value && ends.value && !nothingTyped.value && endProblems.value.every((e) => e === null) ? zonesFromEnds(ends.value, floor.value) : null))
@@ -151,18 +161,7 @@ export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, opt
   })
 
   function setManual(on: boolean): void {
-    if (on === manual.value) return
-    if (on) {
-      // what was typed before comes back; otherwise the fields start from the zones on screen
-      if (!own) {
-        const from = computedZones.value ?? (onFile.value.length ? onFile.value : null)
-        ends.value = from ? endsOf(from) : Array.from({ length: sets.value.scheme.shares.length }, () => '')
-      }
-    } else if (max.value.trim() === '' && anchors.value.max_hr === null && profile.value.max_hr_estimate) {
-      // nothing to compute from: start from the estimate, as an account without zones does
-      max.value = String(profile.value.max_hr_estimate.bpm)
-    }
-    manual.value = on
+    show(turnSwitch(state(), on, profile.value))
   }
   function setEnd(i: number, value: string): void {
     if (!ends.value) return
@@ -256,7 +255,10 @@ export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, opt
       // a field that was saved now shows what is on file ("0186" typed, "186" stored), so nothing reads as changed
       if (Object.keys(patch).length > 0) {
         const answer = written(await putAnchors.mutateAsync({ ...patch, updated_at: anchors.value.updated_at }))
-        if ('max_hr' in patch) max.value = text(answer.anchors.max_hr)
+        if ('max_hr' in patch) {
+          max.value = text(answer.anchors.max_hr)
+          lent = false
+        }
         for (const field of moreFields) if (field in patch) more[field] = text(answer.anchors[field])
       }
       if (set) {
@@ -291,6 +293,8 @@ export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, opt
       return false
     } finally {
       saving.value = false
+      // the profiles that arrived meanwhile, once, as the save left them
+      follow(profile.value)
     }
   }
 
@@ -302,6 +306,7 @@ export function useHrZonesForm(profile: ComputedRef<TrainingProfilePayload>, opt
     ends: computed(() => ends.value ?? []),
     setEnd,
     endInvalid,
+    floor,
     count,
     zones,
     bar,

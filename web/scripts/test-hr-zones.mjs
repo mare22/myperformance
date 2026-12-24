@@ -1,10 +1,11 @@
 // Unit tests of the heart-rate zones form's arithmetic (src/lib/hrZones.ts), node's own test runner:
 //   node --test scripts/test-hr-zones.mjs      (from web/; Node 22.18+ strips the types itself)
 // Zones follow a maximum heart rate by the shares the API sends, or are typed as the last beat of
-// each zone; on the wire the upper bound is exclusive.
+// each zone; on the wire the upper bound is exclusive. Then what the form starts from, how it
+// follows a profile that changes under it, and what its switch does.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { barShares, beats, endErrors, endsOf, sameBounds, within, zonesFromEnds, zonesFromMax } from '../src/lib/hrZones.ts'
+import { barShares, beats, endErrors, endsOf, followProfile, openHrForm, sameBounds, turnSwitch, within, zonesFromEnds, zonesFromMax } from '../src/lib/hrZones.ts'
 
 // what GET /api/v1/profile/training sends as zones.hr.scheme.shares
 const SHARES = [0.59, 0.78, 0.87, 0.97]
@@ -102,4 +103,93 @@ test('the bar draws zones by their span, the lowest at a fixed width and the top
   // nothing to draw: equal parts
   assert.deepEqual(barShares(null, 185), [0.2, 0.2, 0.2, 0.2, 0.2])
   assert.deepEqual(barShares(null, null, 3), [1 / 3, 1 / 3, 1 / 3])
+})
+
+// what the form reads of GET /api/v1/profile/training
+const profile = ({ max = null, estimate = null, zones = [] } = {}) => ({
+  anchors: { max_hr: max },
+  max_hr_estimate: estimate === null ? null : { bpm: estimate },
+  zones: { hr: { zones, scheme: { shares: SHARES } } },
+  limits: { max_hr: [100, 250], zone_count: [3, 5] },
+})
+const byHand = set(0, 130, 150, 163, 176)
+
+test('the form opens on the maximum on file, with the switch on only for a set that maximum does not give', () => {
+  const of186 = zonesFromMax(186, SHARES)
+  assert.deepEqual(openHrForm(profile({ max: 186, zones: of186 })), { max: '186', lent: false, manual: false, ends: null, own: false })
+  assert.deepEqual(openHrForm(profile({ max: 186, zones: byHand })), { max: '186', lent: false, manual: true, ends: ['129', '149', '162', '175'], own: true })
+  assert.equal(openHrForm(profile({ max: 186 })).manual, false)
+  // the estimate only where there is neither a maximum nor a set
+  assert.equal(openHrForm(profile({ estimate: 186 })).max, '186')
+  assert.equal(openHrForm(profile({ estimate: 186, zones: byHand })).max, '')
+  assert.equal(openHrForm(profile({ estimate: 186, max: 190 })).max, '190')
+  assert.equal(openHrForm(profile()).max, '')
+})
+
+test('a set with more zones than a save takes is not offered for editing', () => {
+  const seven = profile({ max: 186, zones: set(0, 100, 120, 140, 150, 160, 170) })
+  const form = openHrForm(seven)
+  assert.equal(form.manual, false)
+  assert.equal(turnSwitch(form, true, seven).ends.length, 4)
+  const noMax = { ...seven, anchors: { max_hr: null } }
+  assert.deepEqual(turnSwitch(openHrForm(noMax), true, noMax).ends, ['', '', '', ''])
+})
+
+test('a new maximum on file before its zones leaves the switch off, so the zones can still be saved', () => {
+  const before = profile({ max: 186, zones: zonesFromMax(186, SHARES) })
+  // the first of the two writes went through: the new maximum, the old zones
+  const between = profile({ max: 192, zones: zonesFromMax(186, SHARES) })
+  const after = profile({ max: 192, zones: zonesFromMax(192, SHARES) })
+  const typed = { ...openHrForm(before), max: '192' }
+
+  const half = followProfile(typed, openHrForm(before), between)
+  assert.deepEqual(half, { ...typed, manual: false, ends: null })
+  // read again, and after the zones went through as well
+  assert.deepEqual(followProfile(half, openHrForm(between), profile({ max: 192, zones: zonesFromMax(186, SHARES) })), half)
+  assert.deepEqual(followProfile(half, openHrForm(between), after), half)
+
+  // a 409 with another maximum: the typed one stays, with its zones
+  const elsewhere = profile({ max: 188, zones: zonesFromMax(186, SHARES) })
+  assert.deepEqual(followProfile(typed, openHrForm(before), elsewhere), typed)
+})
+
+test('an untouched form follows the profile, and so does the switch once the maximum was cleared', () => {
+  const before = profile({ max: 186, zones: zonesFromMax(186, SHARES) })
+  const other = profile({ max: 190, zones: byHand })
+  assert.deepEqual(followProfile(openHrForm(before), openHrForm(before), other), openHrForm(other))
+  // no maximum left to compute from: the zones on file are the ones to show
+  const cleared = profile({ zones: zonesFromMax(186, SHARES) })
+  const form = followProfile({ ...openHrForm(before), max: '' }, openHrForm(before), cleared)
+  assert.equal(form.max, '')
+  assert.equal(form.manual, true)
+  // ends typed by hand stay
+  const typed = { ...openHrForm(other), ends: ['131', '149', '162', '175'] }
+  assert.deepEqual(followProfile(typed, openHrForm(other), profile({ max: 190, zones: set(0, 120, 140, 160, 180) })), typed)
+})
+
+test('the switch lends the estimate while it is off and takes it back, unless it was typed over', () => {
+  const p = profile({ estimate: 186, zones: byHand })
+  const opened = openHrForm(p)
+  const off = turnSwitch(opened, false, p)
+  assert.equal(off.max, '186')
+  assert.equal(off.lent, true)
+  assert.deepEqual(turnSwitch(off, true, p), opened)
+  // typed: the form clears `lent`, and the number stays
+  assert.equal(turnSwitch({ ...off, max: '188', lent: false }, true, p).max, '188')
+  // a maximum that reached the profile meanwhile replaces the estimate
+  assert.equal(followProfile(off, opened, profile({ max: 190, zones: byHand })).max, '190')
+  // the estimate an account without zones starts on is not the switch's: it stays, marked, and a save writes it
+  const fresh = profile({ estimate: 186 })
+  const on = turnSwitch(openHrForm(fresh), true, fresh)
+  assert.equal(on.max, '186')
+  assert.deepEqual(on.ends, endsOf(zonesFromMax(186, SHARES)))
+})
+
+test('the switch brings back typed ends, and otherwise starts from the zones on screen', () => {
+  const p = profile({ max: 186, zones: zonesFromMax(186, SHARES) })
+  const on = turnSwitch({ ...openHrForm(p), max: '192' }, true, p)
+  assert.deepEqual(on.ends, endsOf(zonesFromMax(192, SHARES)))
+  const typed = { ...on, ends: ['115', '149', '166', '185'], own: true }
+  assert.deepEqual(turnSwitch(turnSwitch(typed, false, p), true, p), typed)
+  assert.equal(turnSwitch(typed, true, p), typed)
 })
