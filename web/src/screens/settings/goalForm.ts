@@ -49,6 +49,15 @@ const SERVER: Partial<Record<NutritionGoalField, GoalField>> = {
   fat_pct: 'fatPct',
   carb_pct: 'carbPct',
 }
+/** The stored number a typed field shows; the own number is worked out from the base, so it has none. */
+const STORED = {
+  base: 'base_kcal',
+  protein: 'protein_g_per_kg',
+  fat: 'fat_g_per_kg',
+  proteinPct: 'protein_pct',
+  fatPct: 'fat_pct',
+  carbPct: 'carb_pct',
+} as const satisfies Partial<Record<GoalField, NutritionGoalField>>
 
 /** These three say one thing together, so they follow the goal on file together or not at all. */
 const WANT = ['kind', 'pace', 'own'] as const
@@ -71,7 +80,7 @@ function onFile(p: NutritionGoalPayload) {
   }
 }
 
-/** A stored number as the text of its field: every decimal it has, so an untouched field reads back as the same number. */
+/** A stored number as the text of its field, rounded for reading: an untouched field is never read back from it (`typed`). */
 const numberText = (value: number | null): string => decimalInput(value, 2)
 
 /** A payload as the state of a form nobody has touched. */
@@ -146,8 +155,9 @@ export function useGoalForm(payload: ComputedRef<NutritionGoalPayload>, options:
   const limits = computed(() => payload.value.limits)
   const file = computed(() => onFile(payload.value))
 
-  /** What was typed: null when empty, NaN when it cannot be read. */
-  const typed = (field: GoalField): number | null => parseDecimal(state[field])
+  /** The number in a field: null when empty, NaN when it cannot be read. An untouched field is the number on file, with the decimals its text does not show. */
+  const typed = (field: GoalField): number | null =>
+    field in STORED && state[field] === loaded.value[field] ? file.value[STORED[field as keyof typeof STORED]] : parseDecimal(state[field])
   const within = (value: number | null, range: Range, whole: boolean): value is number =>
     value !== null && !Number.isNaN(value) && (!whole || Number.isInteger(value)) && value >= range[0] && value <= range[1]
 
