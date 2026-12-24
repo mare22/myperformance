@@ -14,7 +14,6 @@ defineProps<{
   columns: TableColumn<R>[]
   rows: R[]
   rowKey: (row: R) => string | number
-  caption?: string
   collapse?: boolean
   density?: 'compact'
   rowState?: (row: R) => 'selected' | 'dim' | 'today' | undefined
@@ -35,7 +34,6 @@ function toggleSort(key: string): void {
 <template>
   <div class="mp-table" :data-collapse="flag(collapse)" :data-density="density">
     <table>
-      <caption v-if="caption">{{ caption }}</caption>
       <thead>
         <tr>
           <th
