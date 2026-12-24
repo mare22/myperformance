@@ -11,6 +11,7 @@ import { provideField } from './field'
  * here. `error` replaces the hint and marks the control invalid. `info` puts the "i" at the end of
  * the label's line (it emits `info`; the explanation is the screen's sheet) and slot `badge` a small
  * MpBadge beside the label, saying what kind of value the field holds ("procena").
+ * `aside` is a value read off the field ("34 god."), at the end of that line too.
  */
 const props = defineProps<{
   label: string
@@ -25,6 +26,7 @@ const props = defineProps<{
   /** the "i" button's accessible name ("Šta je maksimalni puls"); emits `info` */
   info?: string
   infoOpen?: boolean
+  aside?: string
 }>()
 const emit = defineEmits<{ info: [] }>()
 
@@ -43,11 +45,12 @@ provideField({
 
 <template>
   <div class="mp-field">
-    <div v-if="info || $slots.badge" class="mp-field__head">
+    <div v-if="info || aside || $slots.badge" class="mp-field__head">
       <component :is="labelTag ?? 'label'" :id="`${id}-label`" class="mp-field__label" :for="labelTag === 'span' ? undefined : id">
         {{ label }}<template v-if="optional">&nbsp;<span class="mp-field__optional">({{ t('ui.optional') }})</span></template>
       </component>
       <slot name="badge" />
+      <span v-if="aside" class="mp-field__aside">{{ aside }}</span>
       <MpInfo v-if="info" :label="info" :expanded="infoOpen" @click="emit('info')" />
     </div>
     <component :is="labelTag ?? 'label'" v-else :id="`${id}-label`" class="mp-field__label" :for="labelTag === 'span' ? undefined : id">

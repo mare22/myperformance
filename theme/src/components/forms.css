@@ -31,6 +31,11 @@
     line-height: 1.3;
   }
   .mp-field__optional { font-weight: 500; color: var(--text-3); }
+  /* a value read off the field ("34 god."), at the far end of the label's line */
+  .mp-field__aside { margin-inline-start: auto; font-size: var(--text-label); font-weight: 500; line-height: 1.3; color: var(--text-2); white-space: nowrap; }
+  .mp-field__aside + .mp-info { margin-inline-start: 0; }
+  /* with no "i" and no badge on it the line is as tall as a bare label, so the field lines up with its neighbours in a row */
+  .mp-field__head:not(:has(> .mp-info, > .mp-badge)) { min-height: 0; }
   .mp-field__hint { font-size: var(--text-caption); color: var(--text-3); line-height: 1.4; }
   .mp-field__error {
     display: flex;

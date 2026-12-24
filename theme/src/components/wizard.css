@@ -1,0 +1,347 @@
+/* ==========================================================================
+   WIZARD
+   A run of steps on its own screen, outside the app's shell: one question per step, the way out
+   always in the same place. Narrow: a head (back, "Korak 2 od 6", one segment per step), the
+   step's title and fields, and a foot held at the bottom of the screen with the one primary
+   action over a quiet one. From 1024 px of its own width: a rail that lists the steps on the
+   left and the step in a centred column, its two actions in a row under the fields.
+   data-variant="cover" is the screen before the first step and after the last: the aurora, the
+   brand in a row, no head and no rail.
+   The wide layout follows the wizard's own width (a container query), so a framed demo of a
+   phone stays a phone at any viewport.
+   Only var(--...) tokens - no colour literals.
+
+   Anatomy
+     <main class="mp-wizard">
+       <div class="mp-wizard__frame">
+         <aside class="mp-wizard__rail">
+           <span class="mp-logo">…</span>
+           <nav class="mp-wizard__nav" aria-label="Koraci">
+             <span class="mp-eyebrow" data-tone="accent">Prvo pokretanje</span>
+             <ol class="mp-wizard__steps">
+               <li><a class="mp-wizard__step" aria-current="step"><span class="mp-wizard__step-num">1</span>O tebi</a></li>
+             </ol>
+           </nav>
+           <div class="mp-wizard__rail-foot">a quiet button</div>
+         </aside>
+         <div class="mp-wizard__main">
+           <header class="mp-wizard__head">
+             <a class="mp-wizard__back" aria-label="Nazad">icon</a>
+             <span class="mp-wizard__count">Korak 1 od 6</span>
+             <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i></i>…</span>
+           </header>
+           <div class="mp-wizard__body">
+             <div class="mp-wizard__heading"><h1 class="mp-wizard__title">O tebi</h1><button class="mp-info">i</button></div>
+             …cards and fields…
+           </div>
+           <footer class="mp-wizard__foot">primary .mp-btn, then a ghost .mp-btn</footer>
+         </div>
+       </div>
+     </main>
+
+     <main class="mp-wizard" data-variant="cover">
+       <div class="mp-wizard__frame">
+         <div class="mp-wizard__main">
+           <div class="mp-wizard__brand"><span class="mp-logo">…</span> a language switch</div>
+           <div class="mp-wizard__body">
+             <div class="mp-wizard__intro"><span class="mp-eyebrow" data-tone="accent">Prvo pokretanje</span></div>
+             <div class="mp-wizard__heading"><h1 class="mp-wizard__title">Podesimo aplikaciju za tebe</h1></div>
+             <div class="mp-card"><div class="mp-card__body"><ul class="mp-wizard__list"><li><div class="mp-row">…</div></li></ul></div></div>
+           </div>
+           <footer class="mp-wizard__foot">…</footer>
+         </div>
+       </div>
+     </main>
+
+   Inside a step: .mp-wizard__stack (options, close together), .mp-wizard__fields (a card's fields;
+   data-cols="2" pairs them when the wizard is wide), .mp-wizard__pair (two short fields side by
+   side), .mp-wizard__command (a line to run in a terminal).
+   ========================================================================== */
+@layer components {
+
+  .mp-wizard {
+    container: mp-wizard / inline-size;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--surface-0);
+    color: var(--text-1);
+  }
+  .mp-wizard__frame {
+    position: relative;
+    isolation: isolate;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .mp-wizard__rail { display: none; }
+  .mp-wizard__main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  /* ---- Head: back, the count, one segment per step ----------------------- */
+  .mp-wizard__head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: var(--control-h) minmax(0, 1fr) var(--control-h);
+    align-items: center;
+    row-gap: 6px;
+    min-height: var(--control-h);
+    padding: calc(6px + var(--safe-t)) 6px 0;
+    background: var(--surface-0);
+  }
+  .mp-wizard__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    border-radius: var(--radius-full);
+    color: var(--text-1);
+    transition: background-color var(--dur-1) var(--ease-out);
+  }
+  .mp-wizard__back > .mp-icon { width: 22px; height: 22px; vertical-align: 0; }
+  .mp-wizard__back:hover { background: var(--surface-2); }
+  .mp-wizard__back:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-full); }
+  .mp-wizard__count {
+    grid-column: 2;
+    text-align: center;
+    font-size: var(--text-label);
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .mp-wizard__progress { grid-column: 1 / -1; display: flex; gap: 4px; padding: 0 10px; }
+  .mp-wizard__progress > i {
+    flex: 1 1 0;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--surface-3);
+    transition: background-color var(--dur-2) var(--ease-out);
+  }
+  .mp-wizard__progress > i[data-state="done"] { background: var(--accent); }
+
+  /* ---- Body: the title, then the step's own cards ------------------------ */
+  .mp-wizard__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px var(--page-gutter) 16px;
+  }
+  .mp-wizard__body > * { min-width: 0; }
+  .mp-wizard__heading { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .mp-wizard__title {
+    min-width: 0;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    letter-spacing: var(--text-heading--letter-spacing);
+    font-weight: 700;
+    color: var(--text-1);
+    overflow-wrap: anywhere;
+  }
+  /* the title takes the focus when a step opens (a screen reader then reads it); it is not a control, so it draws no ring */
+  .mp-wizard__title:focus, .mp-wizard__title:focus-visible { outline: none; box-shadow: none; }
+  /* a step done by a button of its own says so in one line, level with the way back in ("Promeni") */
+  .mp-wizard__body > .mp-alert:has(> .mp-btn) { align-items: center; }
+  .mp-wizard__body > .mp-alert:has(> .mp-btn) > .mp-icon { margin-top: 0; }
+  /* a few options, close together */
+  .mp-wizard__stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  /* the fields of a step's card */
+  .mp-wizard__fields { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .mp-wizard__fields > .mp-btn { width: 100%; }
+  /* two short fields side by side at any width (height and weight) */
+  .mp-wizard__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+  /* a command to run in a terminal: where to run it, then the line itself */
+  .mp-wizard__command { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .mp-wizard__command-label { font-size: var(--text-label); font-weight: 600; line-height: 1.3; color: var(--text-2); }
+  .mp-wizard__command > code {
+    display: block;
+    min-width: 0;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-inset);
+    box-shadow: inset 0 0 0 1px var(--border-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text-1);
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
+  }
+
+  /* ---- Foot: the primary action over a quiet one, held at the bottom ------ */
+  .mp-wizard__foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px var(--page-gutter) calc(16px + var(--safe-b));
+    background: var(--surface-0);
+    border-top: 1px solid var(--border-1);
+  }
+  .mp-wizard__foot > .mp-btn { width: 100%; }
+
+  /* ---- Cover: the screen before the first step and after the last -------- */
+  .mp-wizard[data-variant="cover"] > .mp-wizard__frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--gradient-aurora);
+    pointer-events: none;
+  }
+  .mp-wizard__brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--control-h);
+    padding: calc(12px + var(--safe-t)) var(--page-gutter) 0;
+  }
+  .mp-wizard[data-variant="cover"] .mp-wizard__body { padding-top: 24px; }
+  /* nothing scrolls under the cover's foot: it ends the column, at the bottom of a short screen */
+  .mp-wizard[data-variant="cover"] .mp-wizard__foot { position: static; background: transparent; border-top: 0; }
+  .mp-wizard__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+  .mp-wizard__intro + .mp-wizard__heading { margin-top: -6px; }
+  /* the mark of a finished run */
+  .mp-wizard__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 6px;
+    border-radius: var(--radius-full);
+    background: color-mix(in oklab, var(--status-ok) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--status-ok) 50%, transparent);
+    color: var(--status-ok);
+  }
+  .mp-wizard__check > .mp-icon { width: 26px; height: 26px; vertical-align: 0; }
+  /* the steps as a list in a card: an icon tile, the name, and what became of it */
+  .mp-wizard__list { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .mp-wizard__list > li { min-width: 0; }
+  .mp-wizard__list > li + li { border-top: 1px solid var(--border-1); }
+  /* a step still under way (an import): a thin bar under its text, clear of the tile */
+  .mp-wizard__list > li > .mp-progress { width: auto; max-width: 172px; margin: -6px 0 12px 52px; }
+
+  /* ---- Wide: the rail and a centred column ------------------------------- */
+  @container mp-wizard (min-width: 1024px) {
+    .mp-wizard:not([data-variant="cover"]) > .mp-wizard__frame {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      align-items: start;
+    }
+    .mp-wizard:not([data-variant="cover"]) > .mp-wizard__frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--gradient-aurora);
+      pointer-events: none;
+    }
+    /* the rail's surface runs the whole height of a long step; its content stays on screen */
+    .mp-wizard:not([data-variant="cover"]) > .mp-wizard__frame::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: -1;
+      box-sizing: border-box;
+      width: 320px;
+      background: var(--surface-inset);
+      border-right: 1px solid var(--border-1);
+      pointer-events: none;
+    }
+    .mp-wizard__rail {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      box-sizing: border-box;
+      height: var(--sidebar-h, 100dvh);   /* --sidebar-h only for a framed demo */
+      align-self: stretch;
+      padding: 28px 24px;
+      overflow-y: auto;
+    }
+    .mp-wizard__nav { display: flex; flex-direction: column; gap: 12px; }
+    .mp-wizard__steps { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .mp-wizard__step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-sizing: border-box;
+      min-height: 48px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-2);
+      text-decoration: none;
+      transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+    }
+    a.mp-wizard__step:hover { background: var(--surface-2); color: var(--text-1); }
+    .mp-wizard__step:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-sm); }
+    .mp-wizard__step-num {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      box-shadow: inset 0 0 0 1px var(--border-2);
+      font-family: var(--font-display);
+      font-size: var(--text-label);
+      font-weight: 700;
+    }
+    .mp-wizard__step[aria-current="step"], a.mp-wizard__step[aria-current="step"]:hover { background: var(--accent-soft); color: var(--text-1); }
+    .mp-wizard__step[aria-current="step"] > .mp-wizard__step-num { background: var(--accent); box-shadow: none; color: var(--text-on-accent); }
+    .mp-wizard__rail-foot { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .mp-wizard__rail-foot > .mp-btn { margin-inline-start: -16px; }
+
+    .mp-wizard__main { flex: 0 1 auto; width: 100%; max-width: 640px; margin-inline: auto; padding: 72px 0 48px; }
+    .mp-wizard__head { position: static; display: block; min-height: 0; padding: 0; background: transparent; }
+    .mp-wizard__back, .mp-wizard__progress { display: none; }
+    .mp-wizard__count { display: block; text-align: start; }
+    .mp-wizard__body { flex: 0 0 auto; gap: 20px; padding: 8px 0 20px; }
+    .mp-wizard__title { font-size: 2rem; }
+    .mp-wizard__foot {
+      position: static;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0;
+      background: transparent;
+      border-top: 0;
+    }
+    .mp-wizard__foot > .mp-btn { width: auto; }
+    .mp-wizard__foot > .mp-btn[data-variant="primary"] { min-width: 240px; }
+    /* the quiet action keeps the left edge, with the primary one beside it or alone */
+    .mp-wizard__foot > .mp-btn[data-variant="ghost"] { margin-inline: -16px auto; }
+    /* a step whose fields pair up on a wide card (the name beside the sex, the birth date beside the body) */
+    .mp-wizard__fields[data-cols="2"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; align-items: start; }
+
+    /* the cover keeps one narrow column in the middle of the aurora */
+    .mp-wizard[data-variant="cover"] .mp-wizard__main { max-width: 480px; padding: 56px 0 48px; }
+    .mp-wizard[data-variant="cover"] .mp-wizard__brand { padding: 0; }
+    .mp-wizard[data-variant="cover"] .mp-wizard__body { padding: 40px 0 24px; }
+    .mp-wizard[data-variant="cover"] .mp-wizard__foot { flex-direction: column; align-items: stretch; gap: 4px; }
+    .mp-wizard[data-variant="cover"] .mp-wizard__foot > .mp-btn { width: 100%; min-width: 0; margin: 0; }
+  }
+}

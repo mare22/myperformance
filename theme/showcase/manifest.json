@@ -4,7 +4,7 @@
     { "id": "start",      "title": "Početak",     "sections": ["hero"] },
     { "id": "brand",      "title": "Brend",       "sections": ["brand"] },
     { "id": "foundation", "title": "Osnove",      "sections": ["foundations"] },
-    { "id": "components", "title": "Komponente",  "sections": ["actions", "forms", "chips", "feedback", "overlays", "shell", "cards", "kpi", "lists", "sport", "nutrition", "chat", "auth"] },
+    { "id": "components", "title": "Komponente",  "sections": ["actions", "forms", "chips", "feedback", "overlays", "shell", "cards", "kpi", "lists", "sport", "nutrition", "chat", "auth", "wizard"] },
     { "id": "charts",     "title": "Grafikoni",   "sections": ["charts", "microviz"] },
     { "id": "templates",  "title": "Šabloni",     "sections": ["tpl-danas", "tpl-trening", "tpl-aktivnost", "tpl-statistika", "tpl-snaga", "tpl-ishrana", "tpl-trener", "tpl-plan", "tpl-prijava"] }
   ],
@@ -25,6 +25,7 @@
     { "file": "nutrition",   "title": "Ishrana" },
     { "file": "chat",        "title": "Trener" },
     { "file": "auth",        "title": "Prijava" },
+    { "file": "wizard",      "title": "Koraci" },
     { "file": "charts",      "title": "Grafikoni" },
     { "file": "microviz",    "title": "Mikro-vizuali" },
     { "file": "tpl-danas",      "title": "Danas" },
