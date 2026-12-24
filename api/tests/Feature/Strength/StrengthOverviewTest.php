@@ -176,6 +176,34 @@ it('counts no stretch and no cardio for a muscle, and lists them as exercises al
         ->assertJsonPath('chart.kind', 'top')->assertJsonPath('chart.unit', 's')->assertJsonPath('chart.points.0.value', 30);
 });
 
+it('reads the day as the user\'s own, whatever the date is in UTC', function () {
+    // half past midnight in Belgrade on the 17th is still the 16th in UTC
+    $this->travelTo(CarbonImmutable::parse('2026-06-16 22:30:00', 'UTC'));
+    F::log($this->user, '2026-06-17', ['Pullups' => F::sets(3, 10)]);
+    F::log($this->user, '2026-06-16', ['Plank' => [['seconds' => 60]]]);
+
+    $r = $this->getJson('/api/v1/strength/overview')->assertOk();
+    expect($r->json('today'))->toBe('2026-06-17')
+        ->and($r->json('last_session.local_date'))->toBe('2026-06-17')
+        ->and(collect($r->json('exercises'))->pluck('days', 'name')->all())->toBe(['Pullups' => 0, 'Plank' => 1])
+        ->and(collect($r->json('muscles'))->firstWhere('muscle', 'lats'))->toMatchArray(['last_date' => '2026-06-17', 'days' => 0, 'state' => 'fresh'])
+        ->and(collect($r->json('muscles'))->firstWhere('muscle', 'abdominals'))->toMatchArray(['last_date' => '2026-06-16', 'days' => 1]);
+    $this->getJson('/api/v1/strength/exercises/'.F::entry($this->user, 'Pullups').'/progress')->assertOk()
+        ->assertJsonPath('today', '2026-06-17')->assertJsonPath('last.local_date', '2026-06-17');
+
+    // half past ten in the evening in New York on the 16th is already the 17th in UTC
+    $west = F::user(['timezone' => 'America/New_York']);
+    $this->travelTo(CarbonImmutable::parse('2026-06-17 02:30:00', 'UTC'));
+    F::log($west, '2026-06-16', ['Pullups' => F::sets(3, 10)]);
+    freshGuards();
+    $this->actingAs($west);
+
+    $r = $this->getJson('/api/v1/strength/overview')->assertOk();
+    expect($r->json('today'))->toBe('2026-06-16')
+        ->and($r->json('exercises.0'))->toMatchArray(['name' => 'Pullups', 'last_date' => '2026-06-16', 'days' => 0])
+        ->and(collect($r->json('muscles'))->firstWhere('muscle', 'lats'))->toMatchArray(['days' => 0, 'state' => 'fresh']);
+});
+
 it('shows nothing of another user\'s gym', function () {
     F::history($this->user);
     freshGuards();

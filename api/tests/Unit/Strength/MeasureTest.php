@@ -54,6 +54,17 @@ it('measures an exercise by what most of its recent working sets are', function 
     expect(Measure::ofExercise($sessions, false, Lift::TODAY)->key())->toBe('weight_reps');
 });
 
+it('counts the sets of day 84 for the measure and none of day 85', function () {
+    $lifts = Lift::session(10, Lift::times(3, Lift::kg(80.0, 5)));
+
+    // nine unweighed sets on the last day of the two windows outnumber the three weighed ones ...
+    expect(Measure::ofExercise([Lift::session(84, Lift::times(9, Lift::reps(12))), $lifts], false, Lift::TODAY)->key())->toBe('reps')
+        // ... and a day earlier they are not counted at all
+        ->and(Measure::ofExercise([Lift::session(85, Lift::times(9, Lift::reps(12))), $lifts], false, Lift::TODAY)->key())->toBe('weight_reps|estimated')
+        // today is day 1 and counts
+        ->and(Measure::ofExercise([$lifts, Lift::session(1, Lift::times(9, Lift::reps(12)))], false, Lift::TODAY)->key())->toBe('reps');
+});
+
 it('falls back to the last session with a working set when nothing is recent', function () {
     $old = [Lift::session(200, Lift::times(3, Lift::hold(45.0))), Lift::session(150, [Lift::reps(8, kind: 'warmup')])];
 
