@@ -209,10 +209,18 @@ final class Progress
         return Records::of($this->measure, $candidates, $this->addedLoad);
     }
 
-    /** @return array{reps: int|null, set: array<string, mixed>, local_date: string}|null the record of the last WINDOW_DAYS days to announce */
+    /**
+     * The record of the last WINDOW_DAYS days to announce. A record dated on the day of the first
+     * session, or before it (a max on file), beat nothing, so it is in the table and is not news.
+     *
+     * @return array{reps: int|null, set: array<string, mixed>, local_date: string}|null
+     */
     public function newRecord(): ?array
     {
-        return Records::newest($this->records(), $this->today);
+        $first = $this->sessions[0]['local_date'] ?? null;
+        $beaten = array_values(array_filter($this->records(), fn (array $record) => $first !== null && $record['local_date'] > $first));
+
+        return Records::newest($beaten, $this->today);
     }
 
     /** Whether the exercise is drawn as an estimate (and has a headline) or as its top sets. */

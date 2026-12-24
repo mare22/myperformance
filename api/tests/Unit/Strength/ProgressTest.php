@@ -101,6 +101,32 @@ it('has records from the second session on', function () {
         ->and($twice->newRecord()['local_date'])->toBe(Lift::day(5));
 });
 
+it('announces no record that was set on the first day: it beat nothing', function () {
+    // 5 x 100 the first time, 5 x 90 a week later: the 100 is in the table and is not news
+    $fell = progress([Lift::session(12, Lift::kg(100.0, 5)), Lift::session(5, Lift::kg(90.0, 5))]);
+    expect(array_map(fn (array $r) => [$r['set']['weight_kg'], $r['local_date']], $fell->records()))->toBe([[100.0, Lift::day(12)]])
+        ->and($fell->newRecord())->toBeNull();
+
+    // two sessions on the first day are still the first day
+    $sameDay = progress([['session_id' => 1] + Lift::session(12, Lift::kg(100.0, 5)), ['session_id' => 2] + Lift::session(12, Lift::kg(102.5, 5))]);
+    expect($sameDay->records())->toHaveCount(1)
+        ->and($sameDay->newRecord())->toBeNull();
+
+    // a max on file from before the first session beat nothing either; one set after it did
+    $tested = progress([Lift::session(12, Lift::kg(100.0, 5)), Lift::session(5, Lift::kg(100.0, 5))], [[20, 120.0, 1]]);
+    expect(array_column($tested->records(), 'reps'))->toBe([1, 5])
+        ->and($tested->newRecord())->toBeNull();
+    $later = progress([Lift::session(12, Lift::kg(100.0, 5)), Lift::session(5, Lift::kg(100.0, 5))], [[3, 120.0, 1]]);
+    expect($later->newRecord()['set']['weight_kg'])->toBe(120.0)
+        ->and($later->newRecord()['local_date'])->toBe(Lift::day(3));
+
+    // the day after the first is news, and only what was beaten since: 5 x 102.5, not the old 12 x 80
+    $rose = progress([Lift::session(12, [Lift::kg(100.0, 5), Lift::kg(80.0, 12)]), Lift::session(11, Lift::kg(102.5, 5))]);
+    expect(array_column($rose->records(), 'reps'))->toBe([5, 12])
+        ->and($rose->newRecord()['set']['weight_kg'])->toBe(102.5)
+        ->and($rose->newRecord()['local_date'])->toBe(Lift::day(11));
+});
+
 it('counts a max on file as a set of its day, never as a session', function () {
     $sessions = [Lift::session(60, Lift::kg(100.0, 5)), Lift::session(50, Lift::kg(100.0, 5)), Lift::session(10, Lift::kg(100.0, 5))];
     $p = progress($sessions, [[20, 130.0, 1], [10, 105.0, 3]]);
