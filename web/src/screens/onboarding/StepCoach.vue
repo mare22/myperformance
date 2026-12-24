@@ -18,8 +18,9 @@ import { useWizardStep, type WizardFoot } from './wizardStep'
  * credential, then "Test veze" runs and is followed to its end. The coach is connected when the
  * test answered. A credential Claude refused is forgotten again, so the account never holds one
  * that is known not to work; any other failure keeps it and says why. The shell's ways out wait
- * while this runs, and a step that is left all the same (the browser's back) takes an unproved
- * credential with it. One that is on file unproved is not a connected coach: the form stays open.
+ * only while the credential is being stored. The test can take long (it waits for the worker), so
+ * the step can be left while it runs, and a step that is left then takes the unproved credential
+ * with it. One that is on file unproved is not a connected coach: the form stays open.
  * The step is done by its own button, so it has "Preskoči" until the coach is connected and
  * "Dalje" after.
  */
@@ -104,7 +105,7 @@ watch(credential.testState, async (state) => {
   phase.value = 'idle'
 })
 
-useWizardStep({ foot: computed<WizardFoot>(() => (ready.value ? 'next' : 'skip')), busy })
+useWizardStep({ foot: computed<WizardFoot>(() => (ready.value ? 'next' : 'skip')), busy: computed(() => phase.value === 'saving') })
 </script>
 
 <template>
