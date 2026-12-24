@@ -276,3 +276,51 @@ export interface WorkoutTarget {
   main: string
   small?: string | null
 }
+
+/** How old a muscle's last work is: the tone, half of it, grey. The API decides which (its `state`). */
+export type MuscleFade = 'fresh' | 'fading' | 'stale'
+
+/** One cell of `MpMuscles`: a ring and a name. */
+export interface MuscleRing {
+  key: string
+  name: string
+  /** the arc, 0-1 (how hard the muscle worked); null = never trained, the dash */
+  value: number | null
+  /** the days since, already formatted */
+  display?: string
+  fade?: MuscleFade
+  /** the whole reading for assistive technology ("Kvadriceps, pre 2 dana, 8 teških serija") */
+  label: string
+}
+
+/** One row of `MpMuscleList`. `sets` and `days` are formatted; null = never trained, a dash each. */
+export interface MuscleRow {
+  key: string
+  name: string
+  pinned: boolean
+  sets: string | null
+  days: string | null
+  /** the meter, 0-1 */
+  progress?: number | null
+  fade?: MuscleFade
+  /** the star's accessible name ("Kvadriceps na početnoj") */
+  starLabel: string
+  /** the whole reading of the row, said for its name button */
+  label?: string
+}
+
+/** A group of `MpMuscleList` ("Noge") with its rows. */
+export interface MuscleGroup {
+  key: string
+  title: string
+  rows: ReadonlyArray<MuscleRow>
+}
+
+/** One tile of `MpSetTiles`: the value formatted (null = the dash), what it was done for under it. */
+export interface SetTile {
+  value: string | null
+  unit?: string
+  sub?: string
+  /** `top`: the heaviest set of the session; `warmup`: a set that does not count */
+  state?: 'top' | 'warmup'
+}

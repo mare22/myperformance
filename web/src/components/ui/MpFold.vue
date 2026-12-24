@@ -9,6 +9,8 @@ import { bool } from './types'
  * what it is set to (`value`, already in words). A tap opens its fields (the slot) in place, so they
  * are saved with the rest of the card; the value gives way to the "i" (`info`, emits `info`).
  * v-model:open, so a field inside that has an error can be shown.
+ * `variant="rows"`: the fold closes the rest of a list of rows (the "Ostalo" of the exercise list):
+ * a quiet title, and the slot is rows that continue the list's hairlines.
  */
 defineProps<{
   title: string
@@ -16,6 +18,7 @@ defineProps<{
   /** the "i" button's accessible name; emits `info` */
   info?: string
   infoOpen?: boolean
+  variant?: 'rows'
 }>()
 const emit = defineEmits<{ info: [] }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -23,7 +26,7 @@ const bodyId = `fold-${useId()}`
 </script>
 
 <template>
-  <div class="mp-fold" :data-state="open ? 'open' : undefined">
+  <div class="mp-fold" :data-variant="variant" :data-state="open ? 'open' : undefined">
     <div class="mp-fold__head">
       <button type="button" class="mp-fold__toggle" :aria-expanded="bool(open)" :aria-controls="open ? bodyId : undefined" @click="open = !open">
         <span class="mp-fold__title">{{ title }}</span>

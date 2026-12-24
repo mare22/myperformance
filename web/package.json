@@ -26,6 +26,7 @@
     "test:dose": "node --test scripts/test-dose.mjs",
     "test:goal": "node --test scripts/test-goal.mjs",
     "test:onboarding": "node --test scripts/test-onboarding.mjs",
+    "test:strength-layout": "node --test scripts/test-strength-layout.mjs",
     "preview:build": "node scripts/preview.mjs build",
     "preview:shoot": "node scripts/preview.mjs shoot"
   },
