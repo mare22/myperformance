@@ -16,12 +16,15 @@ import { submitWrite } from '../../lib/useOutbox'
  *   device's own successive edits never 409 against each other; a 409 `stale` from another device
  *   is kept as failed with `current`, never resent blindly;
  * - creates never coalesce; a DELETE answered 404 is done;
- * - a PUT replaces a whole choice (the pinned muscles): it names its `coalesce` key, so of the
- *   choices waiting offline only the last one is sent.
+ * - a PUT that replaces a whole choice (the pinned muscles) names its `coalesce` key and says
+ *   `replaces`: the choices that wait merge into the last one, and one that was on its way when a
+ *   newer one was made is dropped rather than tried again, so an older choice is never sent after
+ *   a newer one.
  *
  * `enqueue` resolves with the server's answer when the write went out now, and with null when it
- * waits in the outbox (offline): the screen keeps its own optimistic copy, and the query keys in
- * `invalidate` refetch once the write lands. A refusal (422, 409...) rejects (OutboxRejected).
+ * waits in the outbox (offline) or was dropped for a newer one: the screen keeps its own
+ * optimistic copy, and the query keys in `invalidate` refetch once the write lands. A refusal
+ * (422, 409...) rejects (OutboxRejected).
  */
 export interface OutboxWrite {
   /** which module queued it */
@@ -36,6 +39,8 @@ export interface OutboxWrite {
   versionPath?: string
   /** a PUT's merge key: waiting PUTs with the same key become one, the later body over the earlier */
   coalesce?: string
+  /** the PUT replaces the whole value its `coalesce` key names: an older one is never sent after a newer one */
+  replaces?: boolean
   /** query keys to refetch once it lands */
   invalidate?: unknown[][]
   /** a short description for the "waiting" list */
@@ -55,6 +60,7 @@ async function viaOutbox(write: OutboxWrite): Promise<unknown> {
     versionField: 'version',
     versionPath: write.versionPath,
     coalesce: write.coalesce,
+    replaces: write.replaces,
   })
   return result.status === 'sent' ? result.data : null
 }

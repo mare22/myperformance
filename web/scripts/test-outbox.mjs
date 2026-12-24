@@ -124,6 +124,87 @@ test('field-by-field PUTs that name their key (a check-in day) merge like PATCHe
   assert.deepEqual(h.sent.at(-3), { method: 'PUT', url, body: { mood: 4, fatigue: 3, version: 1 } })
 })
 
+// A write that replaces a whole value (the pinned muscles): the scripted `send` holds the first one
+// on its way until the test lets it end, so that newer choices are made meanwhile.
+const pins = (...muscles) => ({ method: 'PUT', url: '/strength/muscles/pins', scope: 'strength', coalesce: 'PUT /strength/muscles/pins', replaces: true, body: { muscles } })
+const until = async (cond) => {
+  while (!cond()) await new Promise((r) => setImmediate(r))
+}
+function held(outcome) {
+  let end
+  const waiting = new Promise((r) => (end = r))
+  return { send: () => waiting.then(() => outcome), end }
+}
+
+test('whole replaces that wait merge into the last one', async () => {
+  const h = harness([offline])
+  assert.equal((await h.box.submit(pins('chest'))).status, 'queued')
+  await h.box.enqueue(pins('chest', 'lats'))
+  await h.box.enqueue(pins('lats'))
+  assert.equal(h.box.state().pending, 1)
+  h.advance(10_000)
+  assert.deepEqual(await h.box.flush(), { sent: 1, failed: 0, deferred: 0 })
+  assert.deepEqual(h.sent.map((s) => s.body.muscles), [['chest'], ['lats']])
+})
+
+test('a whole replace made while an older one is on its way is the last one sent: the older one is dropped, never tried again', async () => {
+  const first = held(offline)
+  const h = harness([first.send])
+  const a = h.box.submit(pins('chest'))
+  await until(() => h.sent.length === 1)
+  // two more choices while the first is on its way: they cannot merge into it, so they wait as one
+  const b = h.box.submit(pins('chest', 'lats'))
+  const c = h.box.submit(pins('chest', 'lats', 'biceps'))
+  await until(() => h.box.state().pending === 2)
+  first.end()
+  assert.equal((await a).status, 'dropped')
+  assert.equal((await b).status, 'queued')
+  assert.equal((await c).status, 'queued')
+  // only the newest choice is kept, in the store too
+  assert.deepEqual(h.box.entries().map((e) => e.body.muscles), [['chest', 'lats', 'biceps']])
+  assert.equal(h.store.rows.size, 1)
+  assert.deepEqual(await h.box.flush(), { sent: 1, failed: 0, deferred: 0 })
+  // however long the outbox goes on, the first choice never follows the last
+  h.advance(600_000)
+  assert.deepEqual(await h.box.flush(true), { sent: 0, failed: 0, deferred: 0 })
+  assert.deepEqual(h.sent.map((s) => s.body.muscles), [['chest'], ['chest', 'lats', 'biceps']])
+  assert.equal(h.store.rows.size, 0)
+})
+
+test('a whole replace that lands while a newer one waits is followed by the newer one', async () => {
+  const first = held({ ok: true, status: 200, data: { pins: 'first' } })
+  const h = harness([first.send, { ok: true, status: 200, data: { pins: 'second' } }])
+  const a = h.box.submit(pins('chest'))
+  await until(() => h.sent.length === 1)
+  const b = h.box.submit(pins('lats'))
+  await until(() => h.box.state().pending === 2)
+  first.end()
+  assert.deepEqual((await a).data, { pins: 'first' })
+  assert.deepEqual((await b).data, { pins: 'second' })
+  assert.deepEqual(h.sent.map((s) => s.body.muscles), [['chest'], ['lats']])
+  assert.equal(h.store.rows.size, 0)
+})
+
+test('a field-by-field PUT is not a whole replace: one on its way that fails is tried again, after the later one', async () => {
+  const first = held(offline)
+  const h = harness([first.send])
+  const url = '/wellness/checkin/2026-06-17'
+  const checkin = (body) => ({ method: 'PUT', url, scope: 'checkin', coalesce: `PUT ${url}`, body })
+  const a = h.box.submit(checkin({ mood: 4 }))
+  await until(() => h.sent.length === 1)
+  const b = h.box.submit(checkin({ fatigue: 3 }))
+  await until(() => h.box.state().pending === 2)
+  first.end()
+  assert.equal((await a).status, 'queued')
+  assert.equal((await b).status, 'queued')
+  assert.equal(h.box.state().pending, 2)
+  assert.deepEqual(await h.box.flush(), { sent: 1, failed: 0, deferred: 0 })
+  h.advance(10_000)
+  assert.deepEqual(await h.box.flush(), { sent: 1, failed: 0, deferred: 0 })
+  // its fields are its own: dropping it would lose the mood
+  assert.deepEqual(h.sent.map((s) => s.body), [{ mood: 4 }, { fatigue: 3 }, { mood: 4 }])
+})
+
 test('a DELETE drops the edits waiting for the same row, and a 404 on it counts as done', async () => {
   const h = harness([offline, { ok: false, status: 404, code: null, retry: false }])
   const url = '/nutrition/meals/12'

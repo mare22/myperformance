@@ -13,6 +13,10 @@
  *   against), so a stale edit still answers 409 instead of silently overwriting. A PUT that merges
  *   field by field (the check-in of a day, a session's rating) coalesces the same way when it
  *   names its `coalesce` key; any other PUT never merges.
+ * - A write that replaces a whole value (`replaces`, with its `coalesce` key: a list chosen as
+ *   one) is never sent after a newer one of the same value: the ones waiting merge into the
+ *   newest, and one that was on its way when a newer one was made is dropped instead of being
+ *   tried again, because by then it would overwrite the newer choice with the older.
  * - A DELETE drops the PATCHes (and PUTs) waiting for the same resource (they would only find it gone), and
  *   a DELETE that answers 404 counts as done (it is gone already).
  * - Entries go out in the order they were made, one at a time; a network error, a 5xx, a 429, a
@@ -44,6 +48,12 @@ export interface OutboxRequest {
    * (one resource); false never merges. POST and DELETE are never merged.
    */
   coalesce?: string | false
+  /**
+   * The write replaces a whole value, the one its `coalesce` key names (a list chosen as one: the
+   * pinned muscles), so a newer one makes an older one pointless. An older one that could not be
+   * delivered is then dropped, never sent after the newer one (see the rules above).
+   */
+  replaces?: boolean
   /** TanStack query keys to refetch once the write lands (the app instance does it) */
   invalidate?: unknown[][]
   /** a short human description for the "waiting" list ("Ovsene pahuljice, 60 g") */
@@ -108,7 +118,10 @@ export interface OutboxState {
   byScope: Record<string, { pending: number; failed: number }>
 }
 
-/** What a caller of submit() gets: sent now (with the answer), kept for later, or dropped (a DELETE of the same row came after it). */
+/**
+ * What a caller of submit() gets: sent now (with the answer), kept for later, or dropped (a DELETE
+ * of the same row came after it, or a newer write that replaces the same whole value).
+ */
 export type SubmitResult =
   | { status: 'sent'; data: unknown; entry: OutboxEntry }
   | { status: 'queued'; entry: OutboxEntry }
@@ -272,6 +285,16 @@ export function createOutbox(options: OutboxOptions): Outbox {
     return r.coalesce ?? `${r.method} ${r.url}`
   }
 
+  /**
+   * Whether a newer write that replaces the same whole value is waiting behind this one: sending
+   * this one again would then put the older choice over the newer.
+   */
+  function superseded(entry: OutboxEntry): boolean {
+    const key = entry.replaces ? coalesceKey(entry) : null
+    if (key === null) return false
+    return list.some((e) => e.id !== entry.id && e.state === 'pending' && mine(e) && e.replaces === true && coalesceKey(e) === key && e.createdAt > entry.createdAt)
+  }
+
   async function enqueue(request: OutboxRequest): Promise<OutboxEntry> {
     await load()
     if (request.owner === undefined && options.currentOwner) {
@@ -375,6 +398,15 @@ export function createOutbox(options: OutboxOptions): Outbox {
             continue
           }
           const error: OutboxError = { status: result.status, code: result.code, ...(result.data === undefined || result.retry ? {} : { data: result.data }) }
+          if (result.retry && superseded(current)) {
+            // a newer choice of the same whole value was made while this one was on its way: the
+            // newer one is the one to deliver, and this one must never follow it
+            list = list.filter((e) => e.id !== entry.id)
+            await options.store.delete(entry.id)
+            settle(entry.id, { status: 'dropped', entry: current })
+            notify()
+            break
+          }
           if (result.retry) {
             const next: OutboxEntry = { ...current, attempts: current.attempts + 1, nextAt: now() + backoff(current.attempts + 1), lastError: error }
             list = list.map((e) => (e.id === entry.id ? next : e))
