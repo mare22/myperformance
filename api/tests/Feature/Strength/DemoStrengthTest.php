@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\File;
 | The demo season's gym half (Database\Seeders\DemoStrength via mp:demo-seed): manual sessions on
 | the synthetic WeightTraining activities with every shape of set (bodyweight null kg, seconds,
 | distance, per side), an exercise book with Serbian aliases, a pending sentence, a standalone
-| session, and tested singles for squat and deadlift but not bench (both max-card variants).
+| session, and tested singles for squat and deadlift but not bench (both max-card variants). And
+| the Strength page has every state to show: a rising, a level and a falling exercise, one done
+| once, a session of ten sets, new records, muscles fresh, fading, stale and never trained.
 */
 
 uses(RefreshDatabase::class);
@@ -63,4 +65,59 @@ it('fills the demo season with gym sessions, a book with Serbian aliases and bot
         ->and($cards['Barbell_Bench_Press_-_Medium_Grip']['heaviest']['reps'])->toBeGreaterThan(1);
     expect(WeeksPayload::build($ctx, [])['first_logged_week'])->not->toBeNull();
     expect($this->getJson('/api/v1/strength/exercises?q=cucanj')->json('results.0.exercise_id'))->toBe('Back_Squat');
+
+    // the Strength page: every measure, and a line that rises, holds, falls or is not there
+    $page = $this->getJson('/api/v1/strength/overview')->assertOk()->json();
+    $rows = collect($page['exercises'])->keyBy('name');
+    expect($rows['Back Squat'])->toMatchArray(['measure' => 'weight_reps', 'added_load' => false, 'direction' => 'up', 'regular' => true])
+        ->and($rows['Barbell Deadlift']['direction'])->toBe('up')
+        ->and($rows['Barbell Bench Press - Medium Grip']['direction'])->toBe('up')
+        ->and($rows['Standing Military Press'])->toMatchArray(['direction' => 'down', 'regular' => true])
+        ->and($rows["Farmer's Walk"])->toMatchArray(['measure' => 'distance', 'direction' => 'level'])
+        ->and($rows['Plank'])->toMatchArray(['measure' => 'time', 'direction' => 'up'])
+        ->and($rows['Pullups'])->toMatchArray(['measure' => 'reps', 'added_load' => true])
+        ->and($rows['Weighted Pull Ups'])->toMatchArray(['measure' => 'weight_reps', 'added_load' => true, 'direction' => 'up'])
+        ->and($rows['Bulgarian Split Squat']['per_side'])->toBeTrue()
+        // done once: no direction, no line, not a regular
+        ->and($rows['Front Squat (Clean Grip)'])->toMatchArray(['direction' => null, 'trend' => null, 'regular' => false]);
+    $squatTrend = $rows['Back Squat']['trend'];
+    $pressTrend = $rows['Standing Military Press']['trend'];
+    expect(end($squatTrend))->toBeGreaterThan($squatTrend[0])
+        ->and(end($pressTrend))->toBeLessThan($pressTrend[0]);
+
+    // the last session is the one at home, and the lifts that climbed set records in the last six weeks
+    expect($page['last_session'])->toMatchArray(['activity_id' => null, 'time' => '07:15'])
+        ->and($page['last_session']['user_exercise_ids'])->toHaveCount(3)
+        ->and(array_column($page['new_records'], 'name'))->toContain('Back Squat', 'Barbell Deadlift', 'Barbell Bench Press - Medium Grip')
+        ->and(array_column($page['new_records'], 'name'))->not->toContain('Standing Military Press', 'Front Squat (Clean Grip)');
+
+    // muscles in every state, and some never trained: a dash, not a zero
+    $muscles = collect($page['muscles'])->keyBy('muscle');
+    expect($muscles->pluck('state')->unique()->filter()->sort()->values()->all())->toBe(['fading', 'fresh', 'stale'])
+        ->and($muscles['lats']['state'])->toBe('fresh')
+        ->and($muscles['neck'])->toMatchArray(['last_date' => null, 'days' => null, 'hard_sets' => null, 'state' => null])
+        ->and($muscles['glutes']['state'])->toBeNull()
+        ->and($muscles->where('pinned', true))->toHaveCount(5);
+
+    // the exercise screens: an estimate beside what was lifted, ten sets, a hold, a first time
+    $progress = fn (string $name) => $this->getJson('/api/v1/strength/exercises/'.$rows[$name]['user_exercise_id'].'/progress')->assertOk()->json();
+    $squat = $progress('Back Squat');
+    expect($squat['chart']['kind'])->toBe('estimate')
+        ->and($squat['estimate']['kg'])->toBeGreaterThan(90)->toBeLessThan(115)
+        // the tested single is a record and a point of the line, and no session
+        ->and($squat['records'][0])->toMatchArray(['reps' => 1, 'set' => ['weight_kg' => 110, 'reps' => 1, 'seconds' => null, 'distance_m' => null, 'per_side' => false]])
+        ->and(collect($squat['chart']['points'])->firstWhere('value', 110)['top']['reps'])->toBe(1)
+        ->and(collect($squat['last']['sets'])->where('kind', 'warmup')->where('top', true)->all())->toBe([]);
+    $bench = $progress('Barbell Bench Press - Medium Grip');
+    expect($bench['last']['sets'])->toHaveCount(10)
+        ->and(array_column($bench['last']['sets'], 'top'))->toBe([false, false, false, false, false, false, false, false, false, true])
+        ->and($bench['last']['top']['weight_kg'])->toEqual($bench['last']['sets'][9]['weight_kg']);
+    $plank = $progress('Plank');
+    expect($plank['chart'])->toMatchArray(['kind' => 'top', 'unit' => 's'])
+        ->and($plank['estimate'])->toBeNull()
+        ->and($plank['records'])->toHaveCount(1);
+    $front = $progress('Front Squat (Clean Grip)');
+    expect($front['sessions'])->toBe([])
+        ->and($front['records'])->toBe([])
+        ->and($front['last']['sets'])->toHaveCount(3);
 });

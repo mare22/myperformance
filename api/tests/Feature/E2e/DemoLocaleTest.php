@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Strength\Payloads\OverviewPayload;
+use App\Domain\Training\Payloads\Context;
 use App\Models\Activity;
 use App\Models\Food;
 use App\Models\HrZone;
@@ -111,6 +113,30 @@ it('writes the same numbers for an English and a Serbian account', function () {
     }
     // and the words did change
     expect(Activity::forUser($en)->pluck('name')->all())->not->toBe(Activity::forUser($sr)->pluck('name')->all());
+
+    // the Strength page reads the same in both: every figure of every row, whatever the words
+    $page = function (User $user): array {
+        $overview = UserScope::actingAs($user, fn () => OverviewPayload::build(Context::for($user)));
+        $figures = fn (array $row) => array_diff_key($row, array_flip(['user_exercise_id', 'aliases']));
+
+        return [
+            'muscles' => $overview['muscles'],
+            'exercises' => array_map($figures, $overview['exercises']),
+            'new_records' => array_map($figures, $overview['new_records']),
+            'last_session' => array_intersect_key($overview['last_session'], array_flip(['local_date', 'time'])),
+            'aliases' => array_column($overview['exercises'], 'aliases', 'name'),
+        ];
+    };
+    [$a, $b] = [$page($sr), $page($en)];
+    expect($b['exercises'])->toBe($a['exercises'])
+        ->and(count($a['exercises']))->toBeGreaterThan(8)
+        ->and($b['muscles'])->toBe($a['muscles'])
+        ->and($b['new_records'])->toBe($a['new_records'])
+        ->and($a['new_records'])->not->toBe([])
+        ->and($b['last_session'])->toBe($a['last_session'])
+        // the user's own words for an exercise are in their language
+        ->and($a['aliases']['Back Squat'])->toBe(['čučanj', 'čučanj sa šipkom'])
+        ->and($b['aliases']['Back Squat'])->toBe(['squat', 'barbell squat']);
 });
 
 it('writes an English account\'s season in English', function () {

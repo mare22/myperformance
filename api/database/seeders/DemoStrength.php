@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Domain\Strength\LibraryWriter;
 use App\Domain\Strength\SessionWriter;
+use App\Domain\Training\Payloads\Dates;
 use App\Models\Activity;
 use App\Models\Exercise;
 use App\Models\Scopes\UserScope;
@@ -23,12 +24,18 @@ use Random\Randomizer;
  * - An exercise book with aliases in the account's language ("čučanj", "mrtvo", "zgibovi",
  *   "bugarski"...; "squat", "deads", "pull-ups"...).
  * - Every gym activity but the last gets a manual session, alternating two days: A = back squat
- *   (warm-ups, then 3 x 5 climbing from 70 to 95 kg), strict press, bodyweight pull-ups (null kg),
- *   a plank in seconds, and a front squat every third A day; B = deadlift (90 to 125 kg), bench
- *   press (55 to 70 kg, never a single), weighted pull-ups, a Bulgarian split squat done per side
- *   ("2 x": reps per leg, the dumbbells' total weight) and a farmer's carry over a distance.
- * - Tested singles for the back squat and the deadlift, none for the bench press: one max card
- *   with a percentage table, one with the heaviest set and no table.
+ *   (warm-ups, then 3 x 5 climbing from 70 to 95 kg), strict press, bodyweight pull-ups (null kg)
+ *   and a plank in seconds; B = deadlift (90 to 125 kg), bench press (55 to 70 kg, never a
+ *   single), weighted pull-ups, a Bulgarian split squat done per side ("2 x": reps per leg, the
+ *   dumbbells' total weight) and a farmer's carry over a distance.
+ * - So that the Strength page has every state to show: the lifts climb all season (a rising line
+ *   and records of the last weeks), while the strict press has slipped, a tenth under its best in
+ *   every session of the last PRESS_SLIP_DAYS days (a falling line); the carry never changes (a
+ *   level one); the front squat is done once, in the last A day; the last B day's bench press is
+ *   a ladder of ten sets; and a Romanian deadlift belongs to the first months only, so the
+ *   hamstrings were last trained long ago while the neck, the calves and others never were.
+ * - Tested singles for the back squat and the deadlift, some fourteen weeks back, none for the
+ *   bench press: one max card with a percentage table, one with the heaviest set and no table.
  * - The last gym activity carries a typed sentence still waiting to be processed (pending), and
  *   one standalone home session sits on a recent day without a gym activity.
  *
@@ -49,7 +56,24 @@ final class DemoStrength
         'Plank' => ['Plank', null, 'time', 'trup', 'body only', ['abdominals'], [], ['daska']],
         'Bulgarian_Split_Squat' => ['Bulgarian Split Squat', 'bugarski čučanj', 'weight_reps', 'cucanj', 'dumbbell', ['quadriceps'], ['glutes', 'hamstrings'], ['bugarski', 'bugarski čučanj']],
         'Farmers_Walk' => ['Farmer\'s Walk', 'farmerski hod', 'distance', 'ostalo', 'other', ['forearms'], ['abdominals', 'glutes', 'traps'], ['farmer', 'farmerski hod']],
+        'Romanian_Deadlift' => ['Romanian Deadlift', 'rumunsko mrtvo dizanje', 'weight_reps', 'kuk', 'barbell', ['hamstrings'], ['calves', 'glutes', 'lower back'], ['rumunsko mrtvo']],
     ];
+
+    /**
+     * The strict press has been a tenth under its best for this many days: long enough for the
+     * rolling best of its chart (six weeks) to have come down, short enough for the best to be
+     * inside the twelve weeks the Strength page compares.
+     */
+    private const PRESS_SLIP_DAYS = 70;
+
+    /** The Romanian deadlift was dropped this many days ago. */
+    private const DROPPED_DAYS = 100;
+
+    /** The singles were tested on the first gym day at most this many days back: before the windows the page compares. */
+    private const TEST_DAYS = 98;
+
+    /** Sets of the bench press ladder, 2.5 kg apart, the last one the day's weight. */
+    private const LADDER_SETS = 10;
 
     /** The gym half's words in English (DemoText): aliases, notes, the typed sentence. */
     private const EN = [
@@ -69,6 +93,7 @@ final class DemoStrength
         'bugarski čučanj' => 'split squat',
         'farmer' => 'farmer',
         'farmerski hod' => 'farmer\'s carry',
+        'rumunsko mrtvo' => 'rdl',
         "čučanj 3x5 92,5\nvojnički 3x5 45\nzgibovi 3x8\nplank 3x60 s" => "squat 3x5 92.5\nohp 3x5 45\npull-ups 3x8\nplank 3x60 s",
         'kod kuće' => 'at home',
         'bez tega' => 'bodyweight',
@@ -79,6 +104,9 @@ final class DemoStrength
     private Randomizer $rng;
 
     private DemoText $text;
+
+    /** The heaviest strict press before it slipped; null until one is done. */
+    private ?float $pressBest = null;
 
     public function __construct(int $seed, private readonly CarbonImmutable $today)
     {
@@ -103,13 +131,16 @@ final class DemoStrength
                 ->orderBy('local_date')->orderBy('start_local')->get();
             $n = $gyms->count();
             $sessions = $sets = 0;
-            $aDays = 0;
+            // the last session with sets is index n - 2; days alternate, A on the even ones
+            $lastA = $n - 2 - ($n % 2);
+            $lastB = $n - 3 + ($n % 2);
             foreach ($gyms as $i => $gym) {
                 if ($i === $n - 1) {
                     break;
                 }
                 $p = $n > 2 ? $i / ($n - 2) : 1.0;
-                $exercises = $i % 2 === 0 ? $this->dayA($p, $aDays++ % 3 === 2) : $this->dayB($p);
+                $age = Dates::diff($gym->local_date->format('Y-m-d'), $today);
+                $exercises = $i % 2 === 0 ? $this->dayA($p, $age, $i === $lastA) : $this->dayB($p, $age, $i === $lastB);
                 [$session] = $writer->createSession(['activity_id' => $gym->getKey(), 'exercises' => $exercises]);
                 $sessions++;
                 $sets += array_sum(array_map(fn ($e) => count($e['sets']), $exercises));
@@ -146,7 +177,8 @@ final class DemoStrength
 
             $maxes = 0;
             if ($n > 4) {
-                $testDay = $gyms[(int) floor(($n - 1) * 0.6)]->local_date->format('Y-m-d');
+                $testDay = $gyms->map(fn (Activity $a) => $a->local_date->format('Y-m-d'))
+                    ->first(fn (string $day) => Dates::diff($day, $today) <= self::TEST_DAYS);
                 $library->createMax(['exercise' => 'Back_Squat', 'local_date' => $testDay, 'weight_kg' => 110, 'note' => $this->t('test')]);
                 $library->createMax(['exercise' => 'Barbell_Deadlift', 'local_date' => $testDay, 'weight_kg' => 140, 'note' => $this->t('test')]);
                 $maxes = 2;
@@ -157,11 +189,19 @@ final class DemoStrength
         });
     }
 
-    /** @return list<array<string, mixed>> */
-    private function dayA(float $p, bool $front): array
+    /**
+     * @param  int  $age  days before today
+     * @param  bool  $front  the one day with a front squat
+     * @return list<array<string, mixed>>
+     */
+    private function dayA(float $p, int $age, bool $front): array
     {
         $squat = $this->kg(70 + 25 * $p);
-        $press = $this->kg(35 + 10 * $p);
+        if ($age >= self::PRESS_SLIP_DAYS || $this->pressBest === null) {
+            $press = $this->pressBest = $this->kg(35 + 10 * $p);
+        } else {
+            $press = $this->kg($this->pressBest * 0.9);
+        }
         $out = [
             ['exercise' => 'Back_Squat', 'sets' => [
                 ['reps' => 5, 'weight_kg' => $this->kg($squat * 0.5), 'kind' => 'warmup'],
@@ -179,22 +219,35 @@ final class DemoStrength
         return $out;
     }
 
-    /** @return list<array<string, mixed>> */
-    private function dayB(float $p): array
+    /**
+     * @param  int  $age  days before today
+     * @param  bool  $ladder  the one day whose bench press is a ladder of ten sets
+     * @return list<array<string, mixed>>
+     */
+    private function dayB(float $p, int $age, bool $ladder): array
     {
         $dead = $this->kg(90 + 35 * $p);
-
-        return [
+        $bench = $this->kg(55 + 15 * $p);
+        $benchSets = $this->work(3, 5, $bench);
+        if ($ladder) {
+            $benchSets = array_map(fn (int $step) => ['reps' => 5, 'weight_kg' => $bench - 2.5 * $step], range(self::LADDER_SETS - 1, 0));
+        }
+        $out = [
             ['exercise' => 'Barbell_Deadlift', 'sets' => [
                 ['reps' => 5, 'weight_kg' => $this->kg($dead * 0.6), 'kind' => 'warmup'],
                 ...$this->work(3, 5, $dead),
             ]],
-            ['exercise' => 'Barbell_Bench_Press_-_Medium_Grip', 'sets' => $this->work(3, 5, $this->kg(55 + 15 * $p))],
+            ['exercise' => 'Barbell_Bench_Press_-_Medium_Grip', 'sets' => $benchSets],
             ['exercise' => 'Weighted_Pull_Ups', 'sets' => $this->work(3, 5, $this->kg(5 + 7.5 * $p))],
             ['exercise' => 'Bulgarian_Split_Squat', 'note' => $this->t('bučice, ukupno'), 'sets' => array_fill(0, 3,
                 ['reps' => 8, 'weight_kg' => (float) (16 + 2 * (int) round(4 * $p)), 'per_side' => true])],
             ['exercise' => 'Farmers_Walk', 'sets' => array_fill(0, 2, ['distance_m' => 40, 'weight_kg' => 48.0])],
         ];
+        if ($age >= self::DROPPED_DAYS) {
+            $out[] = ['exercise' => 'Romanian_Deadlift', 'sets' => array_fill(0, 3, ['reps' => 8, 'weight_kg' => $this->kg(50 + 20 * $p)])];
+        }
+
+        return $out;
     }
 
     /**
