@@ -150,7 +150,10 @@ export function useGoalForm(payload: ComputedRef<NutritionGoalPayload>, options:
     for (const key of Object.keys(marks) as GoalField[]) delete marks[key]
   }
   watch(payload, (p) => fill(p, false))
-  watch(state, () => clear(refused))
+  watch(state, () => {
+    clear(refused)
+    if (failure.value === 'invalid') failure.value = null
+  })
 
   const limits = computed(() => payload.value.limits)
   const file = computed(() => onFile(payload.value))

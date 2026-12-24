@@ -28,17 +28,20 @@ const ROWS = Object.keys(FIELDS) as Row[]
 const open = reactive<Record<Row, boolean>>({ macros: false, training: false, base: false, until: false })
 const info = ref<Row | null>(null)
 
-/** Closing a row leaves its fields: what is missing in them is said, instead of a button that is off for no visible reason. */
+/** Closing a row leaves its fields: what is missing in them is said. */
 function toggle(row: Row, on: boolean): void {
   open[row] = on
   if (!on) FIELDS[row].forEach(form.leave)
 }
-// a row with an error in it is never left closed on it
-watch(
-  () => ROWS.filter((row) => FIELDS[row].some((field) => errors.value[field]) || (row === 'macros' && form.macroError.value !== undefined)),
-  (rows) => rows.forEach((row) => (open[row] = true)),
-  { flush: 'post' },
-)
+const faulty = (): Row[] => ROWS.filter((row) => FIELDS[row].some((field) => errors.value[field]) || (row === 'macros' && form.macroError.value !== undefined))
+const show = (rows: Row[]): void => rows.forEach((row) => (open[row] = true))
+// a row opens on an error in it, also on one that is already on file when the card is drawn
+watch(faulty, show, { immediate: true, flush: 'post' })
+
+/** The button stays on while something is wrong: pressing it says what, and opens a row that was closed on its error. */
+async function submit(): Promise<void> {
+  if (!(await form.save())) show(faulty())
+}
 
 const TITLES: Record<Row, string> = {
   macros: 'profileSettings.goal.macros.label',
@@ -68,7 +71,7 @@ const amount = (value: number | null) => (value === null ? null : t('profileSett
 
 <template>
   <MpCard :title="t('profileSettings.goal.title')" icon="duotone-fork-knife" tone="kcal" title-tag="h2">
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="form.save">
+    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <MpAlert v-if="form.failure.value === 'stale'" tone="info" variant="compact" :text="t('profileSettings.goal.stale')" />
       <GoalFields :form="form" />
 
@@ -123,7 +126,7 @@ const amount = (value: number | null) => (value === null ? null : t('profileSett
       <MpAlert v-if="form.failure.value === 'failed'" tone="watch" variant="compact" :text="t('profileSettings.failed')" />
       <MpAlert v-if="form.failure.value === 'invalid'" tone="watch" variant="compact" :text="t('profileSettings.invalid')" />
       <div>
-        <MpButton type="submit" :variant="form.dirty.value ? 'primary' : 'secondary'" :loading="form.saving.value" :disabled="form.saving.value || !form.dirty.value || !form.valid.value">
+        <MpButton type="submit" :variant="form.dirty.value ? 'primary' : 'secondary'" :loading="form.saving.value" :disabled="form.saving.value || !form.dirty.value">
           {{ form.saving.value ? t('profileSettings.saving') : t('profileSettings.save') }}
         </MpButton>
       </div>
