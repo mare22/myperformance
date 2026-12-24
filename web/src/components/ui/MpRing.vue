@@ -11,8 +11,8 @@ import type { MuscleFade, Tone } from './types'
  * track - the part that is not known yet. `plan` 0-1 draws the meal plan's hairline across the track
  * (where the plan sits against the goal; not drawn at 0 or from 1 on, where it would read as the arc's start).
  * `variant="muscle"`: the 52 px ring of a muscle - the arc is how hard it worked, `display` + `unit`
- * the days since ("8" + "d"), `fade` how old that is (fresh = the tone, fading = half of it, stale =
- * grey); `value` null is a muscle never trained. `decorative` hides the ring from assistive
+ * the days since ("8" + "d", in a smaller type from three digits on), `fade` how old that is (fresh =
+ * the tone, fading = half of it, stale = grey); `value` null is a muscle never trained. `decorative` hides the ring from assistive
  * technology when the element around it carries the reading (a cell of MpMuscles).
  */
 const props = defineProps<{
@@ -46,7 +46,7 @@ const planAt = computed(() => (typeof props.plan === 'number' && props.plan > 0.
     :data-fade="empty ? undefined : fade"
     :data-state="empty ? 'empty' : over ? 'over' : (value ?? 0) <= 0 ? 'zero' : undefined"
     :data-floor="floor && !empty ? '' : undefined"
-    :data-fit="(display ?? '').length >= 5 ? 'tight' : undefined"
+    :data-fit="(display ?? '').length >= (variant === 'muscle' ? 3 : 5) ? 'tight' : undefined"
     :style="{ '--mp-progress': empty ? 0 : over ? 1 : Math.min(1, Math.max(0, value ?? 0)), '--mp-plan': planAt ?? undefined }"
     :role="decorative ? undefined : 'img'"
     :aria-label="decorative ? undefined : label"

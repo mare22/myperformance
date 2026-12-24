@@ -98,6 +98,8 @@
   .mp-ring[data-variant="muscle"] .mp-ring__label { max-width: none; }
   .mp-ring[data-variant="muscle"] .mp-ring__value { font-size: var(--text-body); font-weight: 600; letter-spacing: -0.01em; }
   .mp-ring[data-variant="muscle"] .mp-ring__value .mp-num__unit { font-size: 0.667em; margin-inline-start: 0.2em; }
+  /* three digits ("109 d": a muscle left alone for months) take a smaller type, so that the unit stays inside the ring */
+  .mp-ring[data-variant="muscle"][data-fit="tight"] .mp-ring__value { font-size: var(--text-caption); }
   .mp-ring[data-variant="muscle"][data-fade="fading"] { color: color-mix(in oklab, var(--tone) 50%, transparent); }
   .mp-ring[data-variant="muscle"][data-fade="stale"] { color: var(--text-3); }
   .mp-ring[data-variant="muscle"][data-state="empty"] { color: var(--text-disabled); }

@@ -7,7 +7,8 @@ import { useAction } from './useAction'
 
 /**
  * theme: `.mp-section` (cards.css) - the header above a group of cards: eyebrow (in a tone), title,
- * the "i" (`info`, emits `info`) and an action link (`actionLabel` + `actionTo`) or slot `action`.
+ * the "i" (`info`, emits `info`) and an action (`actionLabel`: a link with `actionTo`, a button that
+ * emits `action` without it) or slot `action`.
  * `size="sm"`: eyebrow only. `variant="rule"`: the eyebrow, a hairline to the end of the row and the
  * action as a quiet link after it ("Mišići ─── Svi ›"); it takes an eyebrow, not a title.
  */
@@ -23,8 +24,13 @@ const props = defineProps<{
   variant?: 'rule'
   titleTag?: 'h2' | 'h3'
 }>()
-const emit = defineEmits<{ info: [] }>()
+const emit = defineEmits<{ info: []; action: [] }>()
 const link = useAction({ get to() { return props.actionTo } }, 'button')
+
+function act(event: MouseEvent): void {
+  if (link.isLink.value) link.navigate(event)
+  else emit('action')
+}
 </script>
 
 <template>
@@ -37,7 +43,7 @@ const link = useAction({ get to() { return props.actionTo } }, 'button')
       </component>
     </div>
     <slot name="action">
-      <component :is="link.tag.value" v-if="actionLabel" class="mp-section__action" :href="link.href.value" :type="link.isLink.value ? undefined : 'button'" @click="link.navigate">
+      <component :is="link.tag.value" v-if="actionLabel" class="mp-section__action" :href="link.href.value" :type="link.isLink.value ? undefined : 'button'" @click="act">
         {{ actionLabel }} <MpIcon name="regular-caret-right" />
       </component>
     </slot>

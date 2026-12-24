@@ -3,13 +3,14 @@ import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MpButton from './MpButton.vue'
 import MpIconTile from './MpIconTile.vue'
+import MpInfo from './MpInfo.vue'
 import type { IconName } from './icons'
 import type { Tone } from './types'
 import { useOverlay } from './useOverlay'
 
 /**
  * theme: `.mp-sheet` (overlays.css) - every secondary flow on phone: logging, the "i" explanation, "još opcija". Bottom sheet on phone, a centred 520 px dialog from 1024 px. `variant`: `info` (holds MpInfoSheet) or `menu` (MpMenuItem rows); `size="full"`.
- * v-model:open. Slots: default (the body, scrolls), `footer` (buttons stretch; `footerAlign="end"`
+ * v-model:open. `info` puts the "i" beside the title (its accessible name; emits `info`). Slots: default (the body, scrolls), `footer` (buttons stretch; `footerAlign="end"`
  * keeps them natural, `footerStack` stacks them), `header` (replaces the title row).
  */
 const props = defineProps<{
@@ -17,12 +18,15 @@ const props = defineProps<{
   subtitle?: string
   icon?: IconName
   tone?: Tone
+  info?: string
+  infoOpen?: boolean
   variant?: 'info' | 'menu'
   size?: 'full'
   footerAlign?: 'end'
   footerStack?: boolean
 }>()
 const open = defineModel<boolean>('open', { default: false })
+const emit = defineEmits<{ info: [] }>()
 const { t } = useI18n()
 const titleId = `sheet-${useId()}`
 const panel = ref<HTMLElement | null>(null)
@@ -49,6 +53,7 @@ useOverlay(open, panel, () => (open.value = false), () => !confirm.value)
           <header class="mp-sheet__header">
             <MpIconTile v-if="icon" :icon="icon" :tone="tone" :size="confirm ? 'lg' : 'sm'" />
             <h3 :id="titleId" class="mp-sheet__title">{{ title }}<span v-if="subtitle" class="mp-sheet__subtitle">{{ subtitle }}</span></h3>
+            <MpInfo v-if="info" :label="info" :expanded="infoOpen" @click="emit('info')" />
             <MpButton v-if="!confirm" variant="ghost" icon="regular-x" :label="t('ui.close')" @click="open = false" />
           </header>
         </slot>
