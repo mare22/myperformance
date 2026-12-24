@@ -9,8 +9,10 @@ namespace App\Domain\Strength;
  * the records per set and the percentages of a max. A set is an array with reps,
  * weight_kg, seconds, distance_m (each nullable), per_side (bool) and kind.
  *
- * - **No estimated 1RM, anywhere.** The heaviest set is a typed fact; a one-rep max is a single on
- *   file. Nothing here models one from a set of more repetitions.
+ * - **An estimated one-rep max exists for one purpose.** `estimate()` is the marked ("≈") progress
+ *   line of the Strength page's exercise screen and the direction read from it (Progress). It is
+ *   never stored, never a record, never a card's one-rep max and never the base of a percentage:
+ *   the heaviest set and a tested single stay typed facts, and a one-rep max is a single on file.
  * - **A missing weight is not a zero.** An unweighed set of a weight-and-reps movement adds nothing
  *   to the tonnage and makes it partial; a reps, time or distance movement has no weight to miss,
  *   so it adds nothing and does not make it partial. A session with no weight-and-reps movement
@@ -208,6 +210,20 @@ final class SetMath
         $value = $set[['kg' => 'weight_kg', 'reps' => 'reps', 's' => 'seconds', 'm' => 'distance_m'][$unit]] ?? null;
 
         return $value === null ? null : (float) $value;
+    }
+
+    /**
+     * The estimated one-rep max of a weighed set, kg x 36 / (37 - reps): a single is its own
+     * weight. Null past Rules::EST_MAX_REPS repetitions (and without a repetition), where the
+     * formula is not trusted. Unrounded: compare these as they are, round only to show.
+     */
+    public static function estimate(float $kg, int $reps): ?float
+    {
+        if ($reps < 1 || $reps > Rules::EST_MAX_REPS) {
+            return null;
+        }
+
+        return $kg * 36.0 / (37.0 - $reps);
     }
 
     /** The nearest multiple of $step, halves up (never banker's rounding). */

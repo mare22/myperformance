@@ -22,7 +22,8 @@ use App\Models\StrengthSet;
  *   newer date.
  * - **No single, no one-rep max.** `one_rm` is then null, the card carries only the heaviest set
  *   and its reps ("5 x 70 kg") with the caveat `no_single`, and `percentages` is empty: a table
- *   off a five-rep set would be an estimated 1RM, which is refused everywhere.
+ *   off a five-rep set would rest on an estimated one-rep max, and a card holds only what was
+ *   lifted (the estimate is the Strength page's progress line and nothing else, SetMath::estimate).
  * - `heaviest` is the heaviest set ever; `heaviest_differs` when it is not the single, and the
  *   caveat `heavier_set` when it is heavier than the single (the max is at least that, the
  *   percentages run low).
