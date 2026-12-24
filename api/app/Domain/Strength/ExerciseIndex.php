@@ -48,7 +48,7 @@ final class ExerciseIndex
     private function build(): void
     {
         $catalogue = DB::table('exercises')
-            ->get(['id', 'slug', 'name_en', 'name_sr', 'aliases', 'metric', 'pattern', 'equipment', 'primary_muscles', 'secondary_muscles']);
+            ->get(['id', 'slug', 'name_en', 'name_sr', 'aliases', 'metric', 'pattern', 'category', 'equipment', 'primary_muscles', 'secondary_muscles']);
         $rows = [];
         foreach ($catalogue as $row) {
             $rows[(int) $row->id] = $row;
@@ -92,6 +92,7 @@ final class ExerciseIndex
                 'aliases' => array_values(array_unique([...$own, ...$catAliases])),
                 'metric' => $entry->metric?->value ?? ($cat?->metric ?? 'weight_reps'),
                 'pattern' => $entry->pattern ?? $cat?->pattern,
+                'category' => $cat?->category,
                 'equipment' => $entry->equipment ?? $cat?->equipment,
                 'primary' => $entry->primary_muscles ?? ($cat !== null ? (json_decode((string) $cat->primary_muscles, true) ?: []) : []),
                 'secondary' => $entry->secondary_muscles ?? ($cat !== null ? (json_decode((string) $cat->secondary_muscles, true) ?: []) : []),
@@ -133,6 +134,7 @@ final class ExerciseIndex
                 'aliases' => array_values(json_decode((string) $cat->aliases, true) ?: []),
                 'metric' => (string) ($cat->metric ?? 'weight_reps'),
                 'pattern' => $cat->pattern,
+                'category' => $cat->category,
                 'equipment' => $cat->equipment,
                 'primary' => json_decode((string) $cat->primary_muscles, true) ?: [],
                 'secondary' => json_decode((string) $cat->secondary_muscles, true) ?: [],

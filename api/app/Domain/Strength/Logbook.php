@@ -122,6 +122,7 @@ final class Logbook
             Rules::addedLoad($equipment, $movement['slug'] ?? null),
             $equipment === Rules::BAND_EQUIPMENT,
             $this->today,
+            Rules::trainsMuscles($movement['pattern'] ?? null, $movement['category'] ?? null),
         );
     }
 

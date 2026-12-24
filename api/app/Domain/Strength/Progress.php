@@ -50,6 +50,7 @@ final class Progress
      * @param  list<array<string, mixed>>  $sessions  {session_id, client_id, activity_id, local_date, time, sets: [{reps, weight_kg, seconds, distance_m, per_side, kind, rpe}]}
      * @param  list<array{local_date: string, weight_kg: float, reps: int}>  $maxes
      * @param  string  $metric  the movement's own metric: its measure while it has no working set
+     * @param  bool  $trains  whether its sets can count for its muscles at all (Rules::trainsMuscles)
      */
     public function __construct(
         array $sessions,
@@ -58,6 +59,7 @@ final class Progress
         public readonly bool $addedLoad,
         public readonly bool $band,
         public readonly string $today,
+        public readonly bool $trains = true,
     ) {
         $sessions = array_values(array_filter($sessions, fn (array $s) => $s['local_date'] <= $today && $s['sets'] !== []));
         usort($sessions, fn (array $a, array $b) => self::order($a) <=> self::order($b));
@@ -123,7 +125,7 @@ final class Progress
     /** @return list<int> hard sets per session, in the order of sessions() */
     public function hardSets(): array
     {
-        return HardSets::count($this->sessions, $this->addedLoad, $this->band);
+        return HardSets::count($this->sessions, $this->addedLoad, $this->band, $this->trains);
     }
 
     /** Regular: REGULAR_SESSIONS sessions in the last HISTORY_DAYS days, or REGULAR_RECENT_SESSIONS in the last REGULAR_RECENT_DAYS. */

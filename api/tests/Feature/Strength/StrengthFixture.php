@@ -55,6 +55,30 @@ final class StrengthFixture
         return $out;
     }
 
+    /**
+     * Two more catalogue rows, as the catalogue files them: a stretch (its own pattern) and a
+     * rower (cardio by category, under a leg pattern like the lifts).
+     *
+     * @return array<string, Exercise>
+     */
+    public static function stretchAndCardio(): array
+    {
+        $rows = [
+            ['Hamstring_Stretch', 'Hamstring Stretch', 'time', 'istezanje', 'stretching', null, ['hamstrings'], []],
+            ['Rowing_Stationary', 'Rowing, Stationary', 'distance', 'noge', 'cardio', 'machine', ['quadriceps'], ['hamstrings', 'lower back']],
+        ];
+        $out = [];
+        foreach ($rows as [$slug, $name, $metric, $pattern, $category, $equipment, $primary, $secondary]) {
+            $out[$slug] = Exercise::query()->firstOrCreate(['slug' => $slug], [
+                'name_en' => $name, 'name_sr' => null, 'aliases' => [], 'category' => $category, 'equipment' => $equipment,
+                'metric' => $metric, 'pattern' => $pattern, 'primary_muscles' => $primary, 'secondary_muscles' => $secondary,
+                'source' => 'synthetic',
+            ]);
+        }
+
+        return $out;
+    }
+
     /** A gym activity (WeightTraining by default) on a day, at a wall-clock time. */
     public static function gym(User $user, string $date, string $time = '18:00', array $attributes = []): Activity
     {

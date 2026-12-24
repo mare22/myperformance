@@ -8,8 +8,9 @@ use App\Domain\Training\Payloads\Dates;
 
 /**
  * Which sets of one exercise were hard ("teška serija"): near the limit, so they count for the
- * muscle they train. Pure: one exercise's sessions in, a flag per set out. The first rule that
- * fits a set decides:
+ * muscle they train. Pure: one exercise's sessions in, a flag per set out. An exercise that
+ * trains no muscle that way (Rules::trainsMuscles: a stretch, cardio) has no hard set at all. For
+ * any other, the first rule that fits a set decides:
  *
  * 1. A warm-up: never.
  * 2. An RPE on the set: hard at Rules::HARD_RPE or more.
@@ -26,6 +27,8 @@ use App\Domain\Training\Payloads\Dates;
  * 8. A carry: hard at HARD_CARRY_KG_PCT of the heaviest carry in HISTORY_DAYS; an unweighed one
  *    at HARD_SHARE_PCT of the farthest unweighed one.
  *
+ * A hold of no seconds and a carry over no metres were not done: never hard.
+ *
  * Every look back ends on the session's date and includes that session, so the first session of
  * an exercise is judged against itself. A per-side set is one set. The capacity is a filter: it
  * is never shown and is no estimate of a maximum.
@@ -36,10 +39,14 @@ final class HardSets
 
     /**
      * @param  list<array{local_date: string, sets: list<array<string, mixed>>}>  $sessions  one exercise's sessions, oldest first
+     * @param  bool  $trains  whether the exercise can give a hard set at all (Rules::trainsMuscles)
      * @return list<list<bool>> per session, one flag per set
      */
-    public static function mark(array $sessions, bool $addedLoad, bool $band): array
+    public static function mark(array $sessions, bool $addedLoad, bool $band, bool $trains = true): array
     {
+        if (! $trains) {
+            return array_map(fn (array $session) => array_fill(0, count($session['sets']), false), $sessions);
+        }
         $facts = array_map(fn (array $session) => self::facts($session['sets']), $sessions);
         $out = [];
         foreach ($sessions as $i => $session) {
@@ -59,9 +66,9 @@ final class HardSets
      * @param  list<array{local_date: string, sets: list<array<string, mixed>>}>  $sessions
      * @return list<int> hard sets per session
      */
-    public static function count(array $sessions, bool $addedLoad, bool $band): array
+    public static function count(array $sessions, bool $addedLoad, bool $band, bool $trains = true): array
     {
-        return array_map(fn (array $flags) => count(array_filter($flags)), self::mark($sessions, $addedLoad, $band));
+        return array_map(fn (array $flags) => count(array_filter($flags)), self::mark($sessions, $addedLoad, $band, $trains));
     }
 
     /**
@@ -97,6 +104,9 @@ final class HardSets
 
                 return $band || (int) $set['reps'] >= (int) $long['reps'] * $share - self::EPS;
             case 'time':
+                if ((float) $set['seconds'] <= 0.0) {
+                    return false;
+                }
                 $longest = 0.0;
                 foreach ($long['holds'] as [$k, $seconds]) {
                     $longest = $k >= $kg - self::EPS ? max($longest, $seconds) : $longest;
@@ -104,6 +114,10 @@ final class HardSets
 
                 return (float) $set['seconds'] >= $longest * $share - self::EPS;
             case 'distance':
+                if ((float) $set['distance_m'] <= 0.0) {
+                    return false;
+                }
+
                 return $measure->loaded
                     ? $kg >= (float) $long['carry_kg'] * Rules::HARD_CARRY_KG_PCT / 100 - self::EPS
                     : (float) $set['distance_m'] >= (float) $long['carry_m'] * $share - self::EPS;

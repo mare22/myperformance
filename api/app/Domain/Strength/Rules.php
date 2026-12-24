@@ -228,6 +228,17 @@ final class Rules
     /** An unweighed set of an exercise with this equipment is a band set: its resistance is not on file, so it has no direction. */
     public const BAND_EQUIPMENT = 'bands';
 
+    /**
+     * An exercise that takes no muscle near its limit gives none a hard set, however long it was
+     * held or however far it went. A stretch is one by its pattern (the catalogue's, which a book
+     * entry carries too). Cardio has no pattern of its own: the catalogue files a treadmill, a
+     * bike or a rower under the leg patterns beside the lifts, and tells them apart only by its
+     * category. Both stay exercises like any other everywhere else. Judgement.
+     */
+    public const NO_HARD_SET_PATTERNS = ['istezanje'];
+
+    public const NO_HARD_SET_CATEGORIES = ['cardio'];
+
     /** The five patterns the weekly ledger has a row for. */
     public const LEDGER_PATTERNS = ['cucanj', 'kuk', 'potisak', 'vuca', 'trup'];
 
@@ -254,6 +265,12 @@ final class Rules
     public static function percentSteps(): array
     {
         return range(self::PERCENT_MIN, self::PERCENT_MAX, self::PERCENT_STEP);
+    }
+
+    /** Whether an exercise's sets can count for its muscles at all (HardSets): not a stretch, not cardio. */
+    public static function trainsMuscles(?string $pattern, ?string $category): bool
+    {
+        return ! in_array($pattern, self::NO_HARD_SET_PATTERNS, true) && ! in_array($category, self::NO_HARD_SET_CATEGORIES, true);
     }
 
     /** Whether a movement of the exercise index is an added-load exercise (see ADDED_LOAD). */

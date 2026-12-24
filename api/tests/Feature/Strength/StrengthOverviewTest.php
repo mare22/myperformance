@@ -144,6 +144,38 @@ it('reads a session logged today and ignores one without sets', function () {
         ->and(collect($r->json('muscles'))->firstWhere('muscle', 'lats'))->toMatchArray(['days' => 0, 'hard_sets' => 3, 'state' => 'fresh']);
 });
 
+it('counts no stretch and no cardio for a muscle, and lists them as exercises all the same', function () {
+    F::history($this->user);
+    F::stretchAndCardio();
+    $before = collect($this->getJson('/api/v1/strength/overview')->assertOk()->json('muscles'))->keyBy('muscle');
+    F::log($this->user, F::TODAY, [
+        'Hamstring_Stretch' => [['seconds' => 30], ['seconds' => 30], ['seconds' => 30]],
+        'Rowing_Stationary' => [['distance_m' => 2000]],
+    ], ['time' => '07:00']);
+
+    $r = $this->getJson('/api/v1/strength/overview')->assertOk();
+    $muscles = collect($r->json('muscles'))->keyBy('muscle');
+
+    // three long holds for the hamstrings and two kilometres for the quadriceps: no hard set
+    expect($muscles['hamstrings'])->toBe(['muscle' => 'hamstrings', 'group' => 'legs', 'pinned' => false, 'last_date' => null, 'days' => null, 'hard_sets' => null, 'state' => null])
+        // the quadriceps keep yesterday's squat, and nobody's default pins move
+        ->and($muscles['quadriceps'])->toMatchArray(['last_date' => F::ago(1), 'days' => 1, 'hard_sets' => 3, 'state' => 'fresh'])
+        ->and($muscles->all())->toBe($before->all());
+
+    // both are exercises like any other: in the last session and in the list, with their top set
+    $rows = collect($r->json('exercises'));
+    expect($r->json('last_session.user_exercise_ids'))->toBe([F::entry($this->user, 'Hamstring_Stretch'), F::entry($this->user, 'Rowing_Stationary')])
+        ->and($rows->pluck('name')->take(2)->all())->toBe(['Hamstring Stretch', 'Rowing, Stationary'])
+        ->and($rows[0])->toMatchArray(['measure' => 'time', 'days' => 0, 'primary_muscles' => ['hamstrings'],
+            'top' => ['weight_kg' => null, 'reps' => null, 'seconds' => 30, 'distance_m' => null, 'per_side' => false]])
+        ->and($rows[1])->toMatchArray(['measure' => 'distance', 'days' => 0, 'primary_muscles' => ['quadriceps'],
+            'top' => ['weight_kg' => null, 'reps' => null, 'seconds' => null, 'distance_m' => 2000, 'per_side' => false]]);
+
+    // and each has its own screen
+    $this->getJson('/api/v1/strength/exercises/'.F::entry($this->user, 'Hamstring_Stretch').'/progress')->assertOk()
+        ->assertJsonPath('chart.kind', 'top')->assertJsonPath('chart.unit', 's')->assertJsonPath('chart.points.0.value', 30);
+});
+
 it('shows nothing of another user\'s gym', function () {
     F::history($this->user);
     freshGuards();
