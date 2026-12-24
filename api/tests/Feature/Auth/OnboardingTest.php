@@ -88,6 +88,27 @@ it('is a named, throttled route', function () {
         ->and($route->gatherMiddleware())->toContain('auth:sanctum', 'throttle:30,1,user-onboarding');
 });
 
+it('counts an account as through the setup while the column has yet to arrive', function () {
+    // an install being updated serves the new code before the migration has run
+    $id = User::factory()->firstRun()->create()->id;
+    (require base_path(ONBOARDING_MIGRATION))->down();
+    $user = User::query()->findOrFail($id);
+
+    $this->actingAs($user)->getJson('/api/v1/user')->assertOk()->assertJsonPath('data.onboarded', true);
+    $this->postJson('/api/v1/user/onboarding')->assertOk()->assertJsonPath('data.onboarded', true);
+});
+
+it('never takes an account made in this request for one that is through the setup', function () {
+    $user = new User;
+    expect($user->isOnboarded())->toBeFalse();
+
+    // saved without naming the column and not read back
+    $user->forceFill(['name' => 'Synthetic', 'email' => 'fresh@example.test', 'password' => 'a synthetic chosen password'])->save();
+    expect($user->getAttributes())->not->toHaveKey('onboarded_at')
+        ->and($user->isOnboarded())->toBeFalse()
+        ->and($user->fresh()->isOnboarded())->toBeFalse();
+});
+
 it('marks every account that exists when the column arrives, and leaves later ones for the setup', function () {
     $migration = require base_path(ONBOARDING_MIGRATION);
     $migration->down();

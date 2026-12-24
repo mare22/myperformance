@@ -121,9 +121,19 @@ class User extends Authenticatable
         return $this->temporary_password_expires_at !== null && $this->temporary_password_expires_at->isPast();
     }
 
-    /** The first-run setup was finished or skipped; until then the app opens on it. */
+    /**
+     * The first-run setup was finished or skipped; until then the app opens on it.
+     *
+     * New code is served before its migration has run, so a row can come without the column: that
+     * account was in use before the setup existed, and counts as through it. A model made in this
+     * request that never named the column is a new account, which is not.
+     */
     public function isOnboarded(): bool
     {
+        if (! array_key_exists('onboarded_at', $this->attributes)) {
+            return $this->exists && ! $this->wasRecentlyCreated;
+        }
+
         return $this->onboarded_at !== null;
     }
 
