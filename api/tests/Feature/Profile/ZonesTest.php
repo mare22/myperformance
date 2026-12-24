@@ -205,19 +205,32 @@ it('saves a new label over the same bounds without deriving anything again, and 
 });
 
 it('records where the bounds in force came from: the suggestion\'s basis when they are the suggestion, else explicit', function () {
-    AthleteProfile::factory()->for($this->user)->create(['max_hr' => 190, 'resting_hr' => 50, 'lthr' => 172, 'threshold_pace_s_per_km' => 270.0,
+    AthleteProfile::factory()->for($this->user)->create(['max_hr' => 185, 'resting_hr' => 50, 'lthr' => 172, 'threshold_pace_s_per_km' => 270.0,
         'hr_basis' => null, 'pace_basis' => null]);
     $this->actingAs($this->user);
     $suggested = $this->getJson('/api/v1/profile/training')->assertOk()->json('zones');
 
-    $this->putJson('/api/v1/profile/zones/hr', ['mode' => 'new', 'zones' => $suggested['hr']['suggestion']['zones']])->assertOk()
-        ->assertJsonPath('anchors.hr_basis', 'threshold_hr');
+    // the bounds computed from the maximum heart rate, saved as they are
+    $out = $this->putJson('/api/v1/profile/zones/hr', ['mode' => 'new', 'zones' => $suggested['hr']['suggestion']['zones']])->assertOk()
+        ->assertJsonPath('anchors.hr_basis', 'max_hr')->json();
+    expect(zonesStored($this->user, 'hr')[F::TODAY])->toBe([[0, 109], [109, 144], [144, 161], [161, 179], [179, null]])
+        ->and($out['zones']['hr']['zones'])->toBe($suggested['hr']['suggestion']['zones']);
     $this->putJson('/api/v1/profile/zones/pace', ['mode' => 'new', 'zones' => $suggested['pace']['suggestion']['zones']])->assertOk()
-        ->assertJsonPath('anchors.pace_basis', 'threshold_speed')->assertJsonPath('anchors.hr_basis', 'threshold_hr');
+        ->assertJsonPath('anchors.pace_basis', 'threshold_speed')->assertJsonPath('anchors.hr_basis', 'max_hr');
 
+    // one bound moved by hand: the set is the athlete's own
     $edited = $suggested['hr']['suggestion']['zones'];
-    $edited[1]['hi'] = $edited[2]['lo'] = 156;
+    $edited[1]['hi'] = $edited[2]['lo'] = 146;
     $this->putJson('/api/v1/profile/zones/hr', ['mode' => 'new', 'zones' => $edited])->assertOk()->assertJsonPath('anchors.hr_basis', 'explicit');
+    // and moved back, it is the computed one again
+    $this->putJson('/api/v1/profile/zones/hr', ['mode' => 'new', 'zones' => $suggested['hr']['suggestion']['zones']])->assertOk()->assertJsonPath('anchors.hr_basis', 'max_hr');
+});
+
+it('calls a set explicit when no maximum heart rate is on file to compute one from', function () {
+    AthleteProfile::factory()->for($this->user)->create(['max_hr' => null, 'lthr' => 172, 'hr_basis' => null]);
+
+    $this->actingAs($this->user)->putJson('/api/v1/profile/zones/hr', ['mode' => 'new', 'zones' => zonesHr([0, 146, 155, 163, 172])])->assertOk()
+        ->assertJsonPath('anchors.hr_basis', 'explicit')->assertJsonPath('zones.hr.suggestion', null);
 });
 
 it('refuses bounds that are not ascending, contiguous and open at the ends', function (string $kind, callable $zones, string $field, string ...$codes) {

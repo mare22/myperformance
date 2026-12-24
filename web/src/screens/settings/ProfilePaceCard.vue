@@ -35,6 +35,6 @@ const form = useAnchorsForm(computed(() => props.profile), ['threshold_pace_s_pe
       </div>
     </form>
     <MpDivider />
-    <ProfileZones :profile="profile" kind="pace" />
+    <ProfileZones :profile="profile" />
   </MpCard>
 </template>

@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toApiError } from '../../api/errors'
-import { useDeleteZonesMutation, usePutZonesMutation, type HrZonePut, type PaceZonePut, type TrainingProfilePayload, type ZoneWriteMode } from '../../api/profile'
-import type { HrZoneBound, PaceZoneBound } from '../../api/training'
+import { usePutZonesMutation, type PaceZonePut, type TrainingProfilePayload, type ZoneWriteMode } from '../../api/profile'
+import type { PaceZoneBound } from '../../api/training'
 import {
   MpAlert,
   MpButton,
@@ -16,7 +16,6 @@ import {
   MpInput,
   MpInputGroup,
   MpList,
-  MpModal,
   MpRow,
   MpSegmented,
   MpSheet,
@@ -25,26 +24,25 @@ import { dateLong, num, pace } from '../../lib/format'
 import { toast } from '../../lib/toast'
 import { applySuggestion, boundErrors, draftFromZones, resizeDraft, sameBounds, zonesFromDraft, type ZoneDraft, type ZoneLike } from '../../lib/zones'
 import { zoneBoundText, zoneTone } from '../training/shared'
+import ProfileZoneSets from './ProfileZoneSets.vue'
 
 /**
- * Profil i zone: one kind's zone sets (heart rate under Puls, pace under Tempo). The set in
- * force is listed as the Zone tab prints it; "Izmeni zone" opens the editor: the bounds between
- * neighbouring zones (where each zone above the lowest starts), the number of zones, the server's
- * suggestion from the thresholds on file ("Popuni iz pragova": it fills the fields and saves
- * nothing) and, when a set exists, whether the bounds hold from today or correct the set in
- * force. Older sets are listed by date and can be deleted while another set remains.
+ * Profil i zone -> Tempo: the pace zone sets. The set in force is listed as the Zone tab prints
+ * it; "Izmeni zone" opens the editor: the bounds between neighbouring zones (where each zone
+ * above the slowest starts), the number of zones, the server's suggestion from the threshold pace
+ * on file ("Popuni iz pragova": it fills the fields and saves nothing) and, when a set exists,
+ * whether the bounds hold from today or correct the set in force. Older sets are listed by date
+ * and can be deleted while another set remains. (Heart-rate zones are edited in place, in
+ * HrZonesFields.)
  */
-const props = defineProps<{ profile: TrainingProfilePayload; kind: 'hr' | 'pace' }>()
+const props = defineProps<{ profile: TrainingProfilePayload }>()
 const { t } = useI18n()
 const put = usePutZonesMutation()
-const del = useDeleteZonesMutation()
 
-const sets = computed(() => props.profile.zones[props.kind])
-const zones = computed<Array<HrZoneBound | PaceZoneBound>>(() => sets.value.zones)
-const unit = computed(() => (props.kind === 'hr' ? t('screens.feed.units.hr') : '/km'))
-const range = computed(() => (props.kind === 'hr' ? props.profile.limits.zone_bpm : props.profile.limits.zone_pace_s_per_km))
-// a heart-rate bound is where a zone above the lowest starts: at least 1
-const boundRange = computed<[number, number]>(() => [Math.max(range.value[0], props.kind === 'hr' ? 1 : range.value[0]), range.value[1]])
+const sets = computed(() => props.profile.zones.pace)
+const zones = computed<PaceZoneBound[]>(() => sets.value.zones)
+const unit = '/km'
+const range = computed(() => props.profile.limits.zone_pace_s_per_km)
 
 const title = (z: { name: string; label: string | null }) => (z.label ? `${z.name} · ${z.label}` : z.name)
 const rows = computed(() => zones.value.map((z) => ({ key: z.zone_index, title: title(z), bound: zoneBoundText(z) ?? '', tone: zoneTone(z.zone_index) })))
@@ -64,7 +62,7 @@ const open = computed({
   },
 })
 function edit(): void {
-  const next = draftFromZones(props.kind, zones.value as ZoneLike[], props.profile.limits.zone_count[1])
+  const next = draftFromZones(zones.value as ZoneLike[], props.profile.limits.zone_count[1])
   draft.value = next
   opened.value = { ...next, bounds: [...next.bounds] }
   mode.value = 'new'
@@ -88,7 +86,7 @@ const suggestion = computed(() => sets.value.suggestion)
 const suggestionText = computed(() => {
   const s = suggestion.value
   if (!s) return sets.value.suggestion_reason ? t(`profileSettings.zones.sheet.noSuggestion.${sets.value.suggestion_reason}`) : ''
-  return t(`profileSettings.zones.sheet.basis.${s.basis}`, { value: props.kind === 'hr' ? num(s.anchor) : pace(s.anchor) })
+  return t(`profileSettings.zones.sheet.basis.${s.basis}`, { value: pace(s.anchor) })
 })
 function fill(): void {
   if (!draft.value || !suggestion.value) return
@@ -97,14 +95,13 @@ function fill(): void {
   failure.value = null
 }
 
-const errors = computed(() => (draft.value ? boundErrors(draft.value, boundRange.value) : []))
+const errors = computed(() => (draft.value ? boundErrors(draft.value, range.value) : []))
 const valid = computed(() => errors.value.every((e) => e === null))
 function errorText(i: number): string | undefined {
   const code = errors.value[i]
   if (!shown.value || !code) return undefined
   if (code === 'required') return t('profileSettings.zones.sheet.errors.required')
-  const values = props.kind === 'hr' ? { min: num(boundRange.value[0]), max: num(boundRange.value[1]) } : { min: pace(boundRange.value[0]), max: pace(boundRange.value[1]) }
-  return t(`profileSettings.zones.sheet.errors.${code}.${props.kind}`, values)
+  return t(`profileSettings.zones.sheet.errors.${code}.pace`, { min: pace(range.value[0]), max: pace(range.value[1]) })
 }
 
 /** The zones the draft stands for, as the list above prints a stored set; a bound that cannot be read leaves its zones without a range. */
@@ -113,9 +110,9 @@ const preview = computed(() => {
   if (!d) return []
   const built = valid.value ? zonesFromDraft(d) : null
   return Array.from({ length: d.bounds.length + 1 }, (_, i) => {
-    const name = d.names[i] ?? `${props.kind === 'hr' ? 'Z' : 'P'}${i + 1}`
+    const name = d.names[i] ?? `P${i + 1}`
     const zone = built?.[i]
-    const bound = zone ? zoneBoundText({ ...zone, zone_index: i, name, label: null, unit: props.kind === 'hr' ? 'bpm' : 's_per_km' } as HrZoneBound | PaceZoneBound) : undefined
+    const bound = zone ? zoneBoundText({ ...zone, zone_index: i, name, label: null, unit: 's_per_km' } as PaceZoneBound) : undefined
     return { key: i, name, title: title({ name, label: d.labels[i] ?? null }), bound: bound ?? null, tone: zoneTone(i) }
   })
 })
@@ -132,42 +129,16 @@ async function save(): Promise<void> {
   if (!valid.value) return
   const built = zonesFromDraft(d)
   try {
-    const saved = await put.mutateAsync(
-      props.kind === 'hr' ? { kind: 'hr', mode: mode.value, zones: built as HrZonePut[] } : { kind: 'pace', mode: mode.value, zones: built as PaceZonePut[] },
-    )
+    const saved = await put.mutateAsync({ kind: 'pace', mode: mode.value, zones: built as PaceZonePut[] })
     draft.value = null
-    rederived(t('profileSettings.zones.sheet.saved'), saved)
+    const n = saved.rederive?.activities ?? 0
+    toast({
+      title: t('profileSettings.zones.sheet.saved'),
+      text: n > 0 ? (saved.rederive?.queued ? t('profileSettings.rederive', { n: num(n) }, n) : t('profileSettings.rederiveLater')) : undefined,
+      tone: 'ok',
+    })
   } catch (error) {
     failure.value = toApiError(error).status === 422 ? 'invalid' : 'failed'
-  }
-}
-
-function rederived(titleText: string, saved: TrainingProfilePayload): void {
-  const n = saved.rederive?.activities ?? 0
-  toast({
-    title: titleText,
-    text: n > 0 ? (saved.rederive?.queued ? t('profileSettings.rederive', { n: num(n) }, n) : t('profileSettings.rederiveLater')) : undefined,
-    tone: 'ok',
-  })
-}
-
-// ------------------------------------------------------------------ deleting a set
-const removing = ref<string | null>(null)
-const removeOpen = computed({
-  get: () => removing.value !== null,
-  set: (value) => {
-    if (!value && !del.isPending.value) removing.value = null
-  },
-})
-async function remove(): Promise<void> {
-  const validFrom = removing.value
-  if (!validFrom || del.isPending.value) return
-  try {
-    rederived(t('profileSettings.zones.remove.done'), await del.mutateAsync({ kind: props.kind, validFrom }))
-  } catch {
-    toast({ title: t('profileSettings.zones.remove.failed'), tone: 'watch' })
-  } finally {
-    removing.value = null
   }
 }
 </script>
@@ -175,36 +146,23 @@ async function remove(): Promise<void> {
 <template>
   <div class="flex flex-col gap-3 min-w-0">
     <template v-if="rows.length">
-      <MpList variant="plain" :title="t(`profileSettings.zones.title.${kind}`)" :count="sets.valid_from ? t('profileSettings.zones.validFrom', { date: dateLong(sets.valid_from) }) : undefined">
+      <MpList variant="plain" :title="t('profileSettings.zones.title.pace')" :count="sets.valid_from ? t('profileSettings.zones.validFrom', { date: dateLong(sets.valid_from) }) : undefined">
         <MpRow v-for="r in rows" :key="r.key" size="sm" :dot="r.tone" :title="r.title" :trailing="r.bound" :trailing-unit="unit" />
       </MpList>
       <div>
         <MpButton variant="secondary" icon="regular-pencil-line" @click="edit">{{ t('profileSettings.zones.edit') }}</MpButton>
       </div>
     </template>
-    <MpEmpty v-else size="sm" variant="dashed" :title="t(`profileSettings.zones.empty.${kind}.title`)" :text="t(`profileSettings.zones.empty.${kind}.text`)">
+    <MpEmpty v-else size="sm" variant="dashed" :title="t('profileSettings.zones.empty.pace.title')" :text="t('profileSettings.zones.empty.pace.text')">
       <template #actions>
         <MpButton variant="secondary" icon="regular-plus" @click="edit">{{ t('profileSettings.zones.add') }}</MpButton>
       </template>
     </MpEmpty>
 
-    <!-- every set by date; any of them can go while another remains -->
-    <MpList v-if="sets.sets.length > 1" variant="plain" :title="t('profileSettings.zones.sets')" :count="num(sets.sets.length)">
-      <MpRow
-        v-for="from in [...sets.sets].reverse()"
-        :key="from"
-        size="sm"
-        :title="t('profileSettings.zones.setFrom', { date: dateLong(from) })"
-        :sub="from === sets.valid_from ? t('profileSettings.zones.current') : undefined"
-      >
-        <template #trailing>
-          <MpButton variant="ghost" size="sm" icon="regular-trash" :label="t('profileSettings.zones.removeLabel', { date: dateLong(from) })" @click="removing = from" />
-        </template>
-      </MpRow>
-    </MpList>
+    <ProfileZoneSets :profile="profile" kind="pace" />
 
-    <MpSheet v-model:open="open" :title="t(`profileSettings.zones.title.${kind}`)" :icon="kind === 'hr' ? 'duotone-heartbeat' : 'duotone-gauge'" :tone="kind === 'hr' ? 'hr' : 'pace'" footer-align="end">
-      <form v-if="draft" :id="`zones-form-${kind}`" class="flex flex-col gap-4" novalidate @submit.prevent="save">
+    <MpSheet v-model:open="open" :title="t('profileSettings.zones.title.pace')" icon="duotone-gauge" tone="pace" footer-align="end">
+      <form v-if="draft" id="zones-form-pace" class="flex flex-col gap-4" novalidate @submit.prevent="save">
         <MpAlert v-if="failure === 'failed'" tone="watch" variant="compact" :text="t('profileSettings.failed')" />
         <MpAlert v-if="failure === 'invalid'" tone="watch" variant="compact" :text="t('profileSettings.zones.sheet.invalid')" />
 
@@ -221,13 +179,13 @@ async function remove(): Promise<void> {
         <MpFieldRow>
           <MpField
             v-for="(_, i) in draft.bounds"
-            :id="`zones-${kind}-${i}`"
+            :id="`zones-pace-${i}`"
             :key="i"
             :label="t('profileSettings.zones.sheet.startsAt', { zone: preview[i + 1]?.name ?? '' })"
             :error="errorText(i)"
           >
             <MpInputGroup :unit="unit" :tone="preview[i + 1]?.tone">
-              <MpInput v-model="draft.bounds[i]" num :inputmode="kind === 'hr' ? 'numeric' : 'text'" :placeholder="kind === 'pace' ? '5:15' : undefined" autocomplete="off" enterkeyhint="next" />
+              <MpInput v-model="draft.bounds[i]" num inputmode="text" placeholder="5:15" autocomplete="off" enterkeyhint="next" />
             </MpInputGroup>
           </MpField>
         </MpFieldRow>
@@ -237,11 +195,11 @@ async function remove(): Promise<void> {
         </MpList>
 
         <MpCheckList v-if="hasChoice" role="radiogroup" :aria-label="t('profileSettings.zones.sheet.mode.label')">
-          <MpCheck v-model="mode" type="radio" :name="`zones-mode-${kind}`" value="new" layout="row" :label="t('profileSettings.zones.sheet.mode.new')" :hint="t('profileSettings.zones.sheet.mode.newHint')" />
+          <MpCheck v-model="mode" type="radio" name="zones-mode-pace" value="new" layout="row" :label="t('profileSettings.zones.sheet.mode.new')" :hint="t('profileSettings.zones.sheet.mode.newHint')" />
           <MpCheck
             v-model="mode"
             type="radio"
-            :name="`zones-mode-${kind}`"
+            name="zones-mode-pace"
             value="replace"
             layout="row"
             :label="t('profileSettings.zones.sheet.mode.replace')"
@@ -252,25 +210,10 @@ async function remove(): Promise<void> {
       </form>
       <template #footer>
         <MpButton :disabled="put.isPending.value" @click="open = false">{{ t('profileSettings.cancel') }}</MpButton>
-        <MpButton type="submit" :form="`zones-form-${kind}`" variant="primary" :loading="put.isPending.value" :disabled="put.isPending.value || (!dirty && sets.valid_from !== null)">
+        <MpButton type="submit" form="zones-form-pace" variant="primary" :loading="put.isPending.value" :disabled="put.isPending.value || (!dirty && sets.valid_from !== null)">
           {{ put.isPending.value ? t('profileSettings.saving') : t('profileSettings.save') }}
         </MpButton>
       </template>
     </MpSheet>
-
-    <MpModal
-      v-model:open="removeOpen"
-      variant="confirm"
-      size="sm"
-      icon="duotone-trash"
-      tone="danger"
-      :title="t('profileSettings.zones.remove.title', { date: removing ? dateLong(removing) : '' })"
-    >
-      <p>{{ t(removing === sets.sets[0] ? 'profileSettings.zones.remove.textEarliest' : 'profileSettings.zones.remove.text') }}</p>
-      <template #footer>
-        <MpButton :disabled="del.isPending.value" @click="removeOpen = false">{{ t('profileSettings.cancel') }}</MpButton>
-        <MpButton variant="danger" :loading="del.isPending.value" @click="remove">{{ t('profileSettings.zones.remove.confirm') }}</MpButton>
-      </template>
-    </MpModal>
   </div>
 </template>

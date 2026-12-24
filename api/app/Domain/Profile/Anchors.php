@@ -75,7 +75,8 @@ final class Anchors
      *
      * A birth date also sets the birth year to its year, and clearing the date clears the year.
      * Heart rates must be in order where both sides are known after the write (checkHeartRates),
-     * and a changed threshold has the basis of the zone set in force judged again (rebase).
+     * and a changed maximum heart rate or threshold pace has the basis of the zone set in force
+     * judged again (rebase).
      *
      * @param  array<string, mixed>  $body
      * @param  callable(): array<string, mixed>  $current
@@ -178,14 +179,15 @@ final class Anchors
     }
 
     /**
-     * The thresholds a zone suggestion is computed from. When one changes, what `hr_basis` /
-     * `pace_basis` say about the set in force is judged again against the new suggestion: the
-     * bounds either still are exactly what the thresholds give, or they are `explicit`.
+     * The anchor a zone suggestion is computed from: the maximum heart rate, the threshold pace.
+     * When one changes, what `hr_basis` / `pace_basis` say about the set in force is judged again
+     * against the new suggestion: the bounds either still are exactly what the anchor gives, or
+     * they are `explicit`.
      */
     private static function rebase(Context $ctx, AthleteProfile $row): void
     {
-        foreach (['hr' => ['lthr', 'max_hr'], 'pace' => ['threshold_pace_s_per_km']] as $kind => $thresholds) {
-            if ($row->isDirty($thresholds) && ($basis = Zones::basisInForce($ctx, $kind, $row)) !== null) {
+        foreach (['hr' => 'max_hr', 'pace' => 'threshold_pace_s_per_km'] as $kind => $anchor) {
+            if ($row->isDirty($anchor) && ($basis = Zones::basisInForce($ctx, $kind, $row)) !== null) {
                 $row->setAttribute("{$kind}_basis", $basis);
             }
         }

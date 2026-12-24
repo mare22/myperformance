@@ -302,12 +302,67 @@
       "loggedLink": "Morning check-in"
     },
     "heart": {
-      "title": "Heart rate",
+      "title": "Heart rate and zones",
       "max": "Maximum heart rate",
+      "estimate": "estimate",
+      "manual": "Edit zones by hand",
+      "zones": "Zones",
+      "labels": {
+        "z1": "Recovery",
+        "z2": "Aerobic",
+        "z3": "Tempo",
+        "z4": "Threshold",
+        "z5": "VO2max"
+      },
+      "upTo": "up to {n}",
+      "upToPrefix": "up to",
+      "from": "from {n}",
+      "endLabel": "{zone}, upper limit",
+      "mode": {
+        "label": "Valid from",
+        "new": "From today",
+        "replace": "Correction"
+      },
+      "more": "More options",
       "resting": "Resting heart rate",
       "threshold": "Threshold heart rate",
-      "thresholdHint": "The highest heart rate you can hold for about an hour.",
-      "note": "The load and effort of every session are computed from these numbers."
+      "info": {
+        "max": {
+          "label": "What the maximum heart rate is",
+          "def": "The highest heart rate you reach at full effort. The zones are computed from it. If you know your maximum from a race or a test, enter it.",
+          "estimateLabel": "Estimate from your age",
+          "estimate": "{base} − age ({age}) = {bpm} bpm"
+        },
+        "zones": {
+          "label": "What the zones mean",
+          "def": "The zones are computed as shares of the maximum heart rate, unless you enter them by hand.",
+          "line": "{zone}: {text}",
+          "z1": "very easy",
+          "z2": "easy, you can talk",
+          "z3": "moderate",
+          "z4": "hard, under control",
+          "z5": "very hard, short",
+          "under": "under {n}"
+        },
+        "mode": {
+          "label": "What this choice changes",
+          "new": "From today: sessions so far keep the old zones.",
+          "replace": "Correction: the zones valid from {date} are changed, and sessions since then are recomputed."
+        },
+        "resting": {
+          "label": "What the resting heart rate changes",
+          "def": "Your heart rate at rest, best measured in the morning before getting up. It changes the training load computed from heart rate."
+        },
+        "threshold": {
+          "label": "What the threshold heart rate changes",
+          "def": "The highest heart rate you can hold for about an hour. It changes the training load computed from heart rate (hrTSS). The zones are not computed from it."
+        }
+      },
+      "errors": {
+        "between": "Enter a number between {min} and {max}.",
+        "ends": "Enter whole numbers between {min} and {max}.",
+        "order": "Every zone must end above the one before it."
+      }
     },
     "pace": {
       "title": "Pace",
@@ -323,10 +378,6 @@
       },
       "validFrom": "valid from {date}",
       "empty": {
-        "hr": {
-          "title": "No heart-rate zones entered",
-          "text": "Without them there is no time in zones and no heart-rate bands on the charts."
-        },
         "pace": {
           "title": "No pace zones entered",
           "text": "Without them there is no time in pace zones."
@@ -353,12 +404,9 @@
         "suggest": "Fill from thresholds",
         "suggested": "Filled from the suggestion. Nothing is saved until you confirm.",
         "basis": {
-          "threshold_hr": "Suggested from the threshold heart rate ({value} bpm), after Friel: Z2 from 85%, Z3 from 90%, Z4 from 95%, Z5 from 100% of threshold.",
-          "max_hr": "Suggested from the maximum heart rate ({value} bpm): 10% bands, Z2 from 60% up to Z5 from 90%. With a threshold heart rate the suggestion is more accurate.",
           "threshold_speed": "Suggested from the threshold pace ({value} /km), after Friel: P2 from 129%, P3 from 114%, P4 from 106% of threshold pace, P5 faster than threshold."
         },
         "noSuggestion": {
-          "no_threshold_or_max_hr": "For a suggestion, first enter and save the threshold or the maximum heart rate.",
           "no_threshold_pace": "For a suggestion, first enter and save the threshold pace.",
           "threshold_pace_too_slow": "The threshold pace is so slow that a suggestion would not fit the allowed bounds. Enter the bounds by hand."
         },
@@ -373,15 +421,12 @@
         "errors": {
           "required": "Enter the bound.",
           "unreadable": {
-            "hr": "Enter a whole number of beats.",
             "pace": "Enter the pace as min:s, for example 5:15."
           },
           "range": {
-            "hr": "The bound is between {min} and {max} bpm.",
             "pace": "The bound is between {min} and {max} /km."
           },
           "order": {
-            "hr": "It must be higher than the bound before it.",
             "pace": "It must be faster than the bound before it."
           }
         },

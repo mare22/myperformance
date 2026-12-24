@@ -12,10 +12,12 @@ import ProfilePaceCard from './ProfilePaceCard.vue'
 /**
  * Podešavanja -> Profil i zone (`/settings/profile`; GET /api/v1/profile/training and
  * /profile/nutrition-goal): the numbers the training analytics and the nutrition goal are
- * computed from, each card saved on its own. Osnovno (sex, date of birth, height, weight), Puls
- * (maximum, resting and threshold heart rate, with the heart-rate zones), Tempo (threshold pace,
- * the grade-adjusted switch, with the pace zones) and Cilj ishrane. Every field may be empty and
- * stays empty: nothing is filled in for the athlete.
+ * computed from, each card saved on its own. Osnovno (sex, date of birth, height, weight), Puls i
+ * zone (the maximum heart rate and the zones that follow it or are typed by hand; resting and
+ * threshold heart rate under "Još opcija"), Tempo (threshold pace, the grade-adjusted switch,
+ * with the pace zones) and Cilj ishrane. Every field may be empty and stays empty: the one number
+ * offered is the estimate of the maximum heart rate from the age, marked as an estimate and
+ * written only by a save.
  */
 const { t } = useI18n()
 const query = useTrainingProfileQuery()
@@ -32,7 +34,7 @@ const profile = computed(() => query.data.value)
     <MpEmpty v-else-if="!profile" variant="card" tone="hr" icon="duotone-wifi-slash" :title="t('profileSettings.error.title')" :text="t('profileSettings.error.text')">
       <template #actions><MpButton variant="secondary" icon="regular-arrow-clockwise" @click="query.refetch()">{{ t('common.retry') }}</MpButton></template>
     </MpEmpty>
-    <!-- two columns from 1024 px; on a phone the columns dissolve and the cards run Osnovno, Puls, Tempo, Cilj ishrane -->
+    <!-- two columns from 1024 px; on a phone the columns dissolve and the cards run Osnovno, Puls i zone, Tempo, Cilj ishrane -->
     <div v-else class="grid gap-3 lg:gap-4 lg:grid-cols-2 items-start">
       <div class="contents lg:flex lg:flex-col lg:gap-4 min-w-0">
         <ProfileBasicsCard class="order-1 lg:order-none" :profile="profile" />

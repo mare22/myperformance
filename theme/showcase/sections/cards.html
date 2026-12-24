@@ -275,3 +275,58 @@
     </div>
   </div>
 </div>
+
+<!-- ============ DISCLOSURE ============ -->
+<div class="sc-sub">
+  <h3>Još opcija</h3>
+  <p><span class="sc-kbd">.mp-disclosure</span> je jedan red kartice koji otvara polja koja malo ko menja. Otvara se na mestu, pa se čuva istim dugmetom kao i ostatak kartice. To je <span class="sc-kbd">&lt;details&gt;</span>: radi i sa tastature.</p>
+  <div class="sc-grid" data-min="320">
+    <div class="sc-specimen">
+      <div class="mp-card" data-tone="hr">
+        <header class="mp-card__header"><span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span><h3 class="mp-card__title">Puls i zone</h3></header>
+        <div class="mp-card__body">
+          <details class="mp-disclosure">
+            <summary class="mp-disclosure__summary">Još opcija<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-down"/></svg></summary>
+            <div class="mp-disclosure__body"></div>
+          </details>
+          <div><button class="mp-btn" data-variant="primary" type="button">Sačuvaj</button></div>
+        </div>
+      </div>
+      <p class="sc-note">sklopljeno</p>
+    </div>
+    <div class="sc-specimen">
+      <div class="mp-card" data-tone="hr">
+        <header class="mp-card__header"><span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span><h3 class="mp-card__title">Puls i zone</h3></header>
+        <div class="mp-card__body">
+          <details class="mp-disclosure" open>
+            <summary class="mp-disclosure__summary">Još opcija<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-down"/></svg></summary>
+            <div class="mp-disclosure__body">
+              <div class="mp-field">
+                <div class="mp-field__head">
+                  <label class="mp-field__label" for="c-disc-rest">Puls u mirovanju</label>
+                  <button class="mp-info" type="button" aria-label="Šta menja puls u mirovanju" aria-expanded="false">i</button>
+                </div>
+                <div class="mp-input-group" data-tone="hr">
+                  <input class="mp-input mp-num" id="c-disc-rest" type="text" inputmode="numeric" value="50">
+                  <span class="mp-input-group__trailing"><span class="mp-input-group__unit">otk/min</span></span>
+                </div>
+              </div>
+              <div class="mp-field">
+                <div class="mp-field__head">
+                  <label class="mp-field__label" for="c-disc-lthr">Puls na pragu</label>
+                  <button class="mp-info" type="button" aria-label="Šta menja puls na pragu" aria-expanded="false">i</button>
+                </div>
+                <div class="mp-input-group" data-tone="hr">
+                  <input class="mp-input mp-num" id="c-disc-lthr" type="text" inputmode="numeric" value="172">
+                  <span class="mp-input-group__trailing"><span class="mp-input-group__unit">otk/min</span></span>
+                </div>
+              </div>
+            </div>
+          </details>
+          <div><button class="mp-btn" data-variant="primary" type="button">Sačuvaj</button></div>
+        </div>
+      </div>
+      <p class="sc-note">otvoreno · polja se čuvaju sa ostatkom kartice</p>
+    </div>
+  </div>
+</div>

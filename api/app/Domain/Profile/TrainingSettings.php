@@ -13,8 +13,9 @@ use App\Models\WellnessCheckin;
 /**
  * GET /api/v1/profile/training: what Podešavanja -> Profil i zone edits. The anchors as they
  * are on file (null where nothing is), the heart-rate and pace zone sets in force today with
- * every set's date and a suggestion from the thresholds, the limits the writes enforce, and
- * the last weight the athlete logged.
+ * every set's date and a suggestion from the anchors, the limits the writes enforce, the last
+ * weight the athlete logged, and an estimate of the maximum heart rate from the athlete's age
+ * (`max_hr_estimate`: something to offer while none is on file, never a value of the profile).
  *
  * The profile weight is the one the calculations use (the energy estimate and the macro goals
  * per kilogram in Nutrition\Goals, the bodyweight ratio of the strength maxes, the coach's
@@ -34,6 +35,7 @@ final class TrainingSettings
             'timezone' => $ctx->timezone,
             'anchors' => Anchors::view($profile),
             'logged_weight' => self::loggedWeight($ctx),
+            'max_hr_estimate' => ZoneSuggestion::maxHrEstimate($profile, $ctx->today),
             'zones' => [
                 'hr' => Zones::view($ctx, 'hr', $sets, $profile),
                 'pace' => Zones::view($ctx, 'pace', $sets, $profile),

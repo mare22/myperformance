@@ -1,6 +1,6 @@
 /* ==========================================================================
    CARDS
-   Card family (.mp-card: default|hero|inset|tone|glass|interactive), THE card header (.mp-card__header: icon tile + title + window label + chevron/action), card body/footer, section header (.mp-section: eyebrow + title + info button + action), info button (.mp-info) and info sheet content (.mp-info-sheet), divider.
+   Card family (.mp-card: default|hero|inset|tone|glass|interactive), THE card header (.mp-card__header: icon tile + title + window label + chevron/action), card body/footer, section header (.mp-section: eyebrow + title + info button + action), info button (.mp-info) and info sheet content (.mp-info-sheet), divider, disclosure (.mp-disclosure: one line that unfolds the fields few people change).
    Only var(--...) tokens and Tailwind utilities - no colour literals.
    Everything goes inside @layer components { }.
 
@@ -358,4 +358,37 @@
   .mp-divider:empty::before, .mp-divider:empty::after { display: none; }
   .mp-divider[data-variant="dashed"]:empty { background: none; border-top: 1px dashed var(--border-3); height: 0; }
   .mp-divider[data-variant="inset"] { margin-inline: calc(-1 * var(--card-pad)); width: auto; }
+
+  /* ---- Disclosure -------------------------------------------------------- */
+  /* "Još opcija": what few people change stays folded under one line of the card and opens in
+     place, so it is saved with the rest. The browser's own <details>: Enter and Space work.
+       <details class="mp-disclosure">
+         <summary class="mp-disclosure__summary">Još opcija<svg class="mp-icon"><use href="#ph-regular-caret-down"/></svg></summary>
+         <div class="mp-disclosure__body">fields</div>
+       </details> */
+  .mp-disclosure { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--border-1); }
+  .mp-disclosure__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: var(--control-h);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-size: var(--text-eyebrow);
+    line-height: var(--text-eyebrow--line-height);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-2);
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .mp-disclosure__summary::-webkit-details-marker { display: none; }
+  .mp-disclosure__summary > .mp-icon { flex: none; width: 18px; height: 18px; vertical-align: 0; color: var(--text-3); transition: rotate var(--dur-2) var(--ease-out); }
+  .mp-disclosure[open] > .mp-disclosure__summary > .mp-icon { rotate: 180deg; }
+  .mp-disclosure__summary:hover { color: var(--text-1); }
+  .mp-disclosure__summary:focus-visible { outline: none; border-radius: var(--radius-xs); box-shadow: var(--ring-focus); }
+  .mp-disclosure__body { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; }
 }
