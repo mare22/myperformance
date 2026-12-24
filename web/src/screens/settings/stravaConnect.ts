@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toApiError } from '../../api/errors'
 import { useStartStravaConnect } from '../../api/strava'
+import { onPageRestored } from '../../lib/pageRestored'
 import { stravaError } from './strava'
 
 /**
@@ -43,6 +44,8 @@ export function useStravaConnect(returnTo: StravaReturn | null = null) {
   const code = ref<string | null>(null)
   /** the browser is on its way to Strava: the button stays busy until the page is gone */
   const leaving = ref(false)
+  // Back on Strava's page may bring this one back as it was left, with the button still busy
+  onPageRestored(() => (leaving.value = false))
 
   /** False when the server refused (the reason is in `error`); otherwise the page is leaving. */
   async function connect(replace = false): Promise<boolean> {
