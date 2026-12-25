@@ -189,7 +189,8 @@ final class Progress
      * exercise had once that session was done, those set in it, the heaviest, then the one with
      * the most repetitions (seconds, metres). What came later takes nothing away: a record beaten
      * since was still one that day. A first time beats nothing, so there is none in the first
-     * session with such sets.
+     * session with such sets, and none for a set that only drops the added weight
+     * (`onlyUnloaded`).
      *
      * @param  array<string, mixed>  $session  {session_id, local_date, time}
      * @param  list<array<string, mixed>>  $sets  the sets of it to choose from, in order
@@ -203,16 +204,45 @@ final class Progress
             return null;
         }
         $own = array_map(fn (array $set, int $i) => ['index' => $i] + $set, $sets, array_keys($sets));
-        $done = [...$before, ...self::candidates([['sets' => $own] + $session]), ...$this->maxesUpTo($session['local_date'])];
+        $maxes = $this->maxesUpTo($session['local_date']);
+        $done = [...$before, ...self::candidates([['sets' => $own] + $session]), ...$maxes];
         $best = null;
         foreach (Records::of($measure, $done, $this->addedLoad) as ['set' => $set]) {
+            if (! isset($set['index']) || $this->onlyUnloaded($set, [...$before, ...$maxes], $measure->perSide)) {
+                continue;
+            }
             $rank = [(float) ($set['weight_kg'] ?? 0.0), (float) ($set['distance_m'] ?? $set['seconds'] ?? $set['reps'] ?? 0.0)];
-            if (isset($set['index']) && ($best === null || $rank > $best[0])) {
+            if ($best === null || $rank > $best[0]) {
                 $best = [$rank, $set['index']];
             }
         }
 
         return $best[1] ?? null;
+    }
+
+    /**
+     * Whether a set of an added-load exercise is the first with the body alone and no step
+     * forward either: a set with weight on it had as many repetitions before.
+     *
+     * @param  array<string, mixed>  $set
+     * @param  list<array{set: array<string, mixed>, local_date: string}>  $before
+     */
+    private function onlyUnloaded(array $set, array $before, bool $perSide): bool
+    {
+        $unloaded = Measure::of('reps', $perSide);
+        $loaded = Measure::of('weight_reps', $perSide);
+        if (! $this->addedLoad || ! $unloaded->holds($set)) {
+            return false;
+        }
+        $beaten = false;
+        foreach ($before as ['set' => $earlier]) {
+            if ($unloaded->holds($earlier)) {
+                return false;
+            }
+            $beaten = $beaten || ($loaded->holds($earlier) && (int) $earlier['reps'] >= (int) $set['reps']);
+        }
+
+        return $beaten;
     }
 
     /**

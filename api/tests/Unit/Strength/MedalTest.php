@@ -93,6 +93,25 @@ it('reads an added-load exercise in both its series, the weighed set first', fun
     expect(medal($unloaded, 20, 'reps', addedLoad: true))->toBe(1);
 });
 
+it('gives none for the first sets with the body alone after weighed ones of as many repetitions', function () {
+    $sets = fn (array ...$days) => array_map(fn (int $i, array $sets) => Lift::session(40 - 10 * $i, $sets), array_keys($days), $days);
+    // only the added weight is gone
+    expect(medal($sets(Lift::kg(10.0, 8), Lift::reps(5)), 30, 'reps', addedLoad: true))->toBeNull()
+        ->and(medal($sets(Lift::kg(10.0, 8), Lift::reps(8)), 30, 'reps', addedLoad: true))->toBeNull()
+        // more repetitions than any set before, weighed or not
+        ->and(medal($sets(Lift::kg(10.0, 8), [Lift::reps(9), Lift::reps(12)]), 30, 'reps', addedLoad: true))->toBe(1)
+        // from the second time on they are held against each other
+        ->and(medal($sets(Lift::kg(10.0, 8), Lift::reps(5), Lift::reps(6)), 20, 'reps', addedLoad: true))->toBe(0)
+        // a warm-up with the body alone is no such first time
+        ->and(medal($sets([Lift::reps(3, kind: 'warmup'), Lift::kg(10.0, 8)], Lift::reps(5)), 30, 'reps', addedLoad: true))->toBeNull()
+        // a side at a time is another series, and so is what was done before in it
+        ->and(medal($sets([Lift::kg(10.0, 8), Lift::kg(5.0, 4, perSide: true)], Lift::reps(5, perSide: true)), 30, 'reps', perSide: true, addedLoad: true))->toBe(0)
+        // the weighed set of the day still has its own
+        ->and(medal($sets(Lift::kg(10.0, 8), [Lift::reps(5), Lift::kg(12.5, 5)]), 30, addedLoad: true))->toBe(1)
+        // a weighed set on file counts like one done
+        ->and(medal($sets(Lift::kg(10.0, 4), Lift::reps(5)), 30, 'reps', addedLoad: true, maxes: [['local_date' => Lift::day(35), 'weight_kg' => 5.0, 'reps' => 6]]))->toBeNull();
+});
+
 it('gives none for the first sets of another kind: per side after both together, a weight after none on file', function () {
     $sessions = [
         Lift::session(30, Lift::kg(40.0, 10)),
