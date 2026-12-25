@@ -4,9 +4,9 @@
     { "id": "start",      "title": "Početak",     "sections": ["hero"] },
     { "id": "brand",      "title": "Brend",       "sections": ["brand"] },
     { "id": "foundation", "title": "Osnove",      "sections": ["foundations"] },
-    { "id": "components", "title": "Komponente",  "sections": ["actions", "forms", "chips", "feedback", "overlays", "shell", "cards", "kpi", "lists", "sport", "strength", "nutrition", "chat", "auth", "wizard"] },
+    { "id": "components", "title": "Komponente",  "sections": ["actions", "forms", "chips", "feedback", "overlays", "shell", "cards", "kpi", "lists", "sport", "strength", "exercise", "nutrition", "chat", "auth", "wizard"] },
     { "id": "charts",     "title": "Grafikoni",   "sections": ["charts", "microviz"] },
-    { "id": "templates",  "title": "Šabloni",     "sections": ["tpl-danas", "tpl-trening", "tpl-aktivnost", "tpl-statistika", "tpl-snaga", "tpl-ishrana", "tpl-trener", "tpl-plan", "tpl-prijava"] }
+    { "id": "templates",  "title": "Šabloni",     "sections": ["tpl-danas", "tpl-trening", "tpl-aktivnost", "tpl-teretana", "tpl-statistika", "tpl-snaga", "tpl-ishrana", "tpl-trener", "tpl-plan", "tpl-prijava"] }
   ],
   "sections": [
     { "file": "hero",        "title": "Početak" },
@@ -23,6 +23,7 @@
     { "file": "lists",       "title": "Liste i tabele" },
     { "file": "sport",       "title": "Trening" },
     { "file": "strength",    "title": "Snaga" },
+    { "file": "exercise",    "title": "Vežba" },
     { "file": "nutrition",   "title": "Ishrana" },
     { "file": "chat",        "title": "Trener" },
     { "file": "auth",        "title": "Prijava" },
@@ -32,6 +33,7 @@
     { "file": "tpl-danas",      "title": "Danas" },
     { "file": "tpl-trening",    "title": "Trening" },
     { "file": "tpl-aktivnost",  "title": "Aktivnost" },
+    { "file": "tpl-teretana",   "title": "Teretana" },
     { "file": "tpl-statistika", "title": "Statistika" },
     { "file": "tpl-snaga",      "title": "Snaga" },
     { "file": "tpl-ishrana",    "title": "Ishrana" },

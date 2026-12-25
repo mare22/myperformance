@@ -270,6 +270,14 @@
   .mp-actionbar__status[data-tone] > .mp-icon { color: var(--tone); }
   .mp-actionbar > .mp-btn { flex: none; }
   .mp-actionbar[data-block] > .mp-btn { flex: 1 1 0; }
+  /* pair: the foot of an editor that takes the whole phone screen (no tab bar under it): two equal
+     buttons in the 60 px a tab bar has. While something is typed it rides on the keyboard (the app
+     sets data-keyboard and --keyboard-inset on the root). The status is said, not drawn. */
+  .mp-actionbar[data-variant="pair"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; box-sizing: border-box; margin-inline: calc(-1 * var(--page-gutter)); padding: 7px var(--page-gutter) calc(8px + var(--safe-b)); border-top-color: var(--border-1); }
+  .mp-shell__main .mp-actionbar[data-variant="pair"] { bottom: 0; padding-bottom: calc(8px + var(--safe-b)); }
+  .mp-actionbar[data-variant="pair"] > .mp-actionbar__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mp-actionbar[data-variant="pair"] > .mp-btn { padding-inline: 10px; }
+  :root[data-keyboard="open"] .mp-actionbar[data-variant="pair"] { bottom: var(--keyboard-inset, 0px); padding-bottom: 8px; }
   @media (min-width: 1024px) {
     .mp-actionbar { margin-inline: 0; padding-inline: 0; border-top-color: transparent; }
     .mp-shell__main .mp-actionbar { bottom: 0; padding-bottom: calc(10px + var(--safe-b)); }

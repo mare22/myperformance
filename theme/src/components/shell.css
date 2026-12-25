@@ -36,6 +36,11 @@
   /* a screen with a FAB (a sibling of the main column or inside it) keeps its last row reachable:
      room for the 56 px button and 16 px around it */
   .mp-shell:has(.mp-fab) .mp-shell__main { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 16px + 56px + 16px); }
+  /* an editor that takes the whole phone screen brings its own bar (.mp-actionbar[data-variant="pair"],
+     last in the page): it stands where the tab bar was, at the foot of the screen however short the page */
+  .mp-shell:has(.mp-actionbar[data-variant="pair"]) > .mp-tabbar { display: none; }
+  .mp-shell:has(.mp-actionbar[data-variant="pair"]) .mp-shell__main { padding-bottom: 0; }
+  .mp-shell:has(.mp-actionbar[data-variant="pair"]) .mp-page { flex: 1 0 auto; }
   @media (min-width: 1024px) {
     .mp-shell { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
     .mp-shell__main { padding-bottom: 48px; }
@@ -123,6 +128,10 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* Edit variant: a screen that is being edited leaves with a word ("Cancel", a ghost button in the
+     lead) instead of the arrow; the title stays in the middle of the screen whatever the word */
+  .mp-topbar[data-variant="edit"] { grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(44px, 1fr); }
+  .mp-topbar[data-variant="edit"] .mp-topbar__lead > .mp-btn { --_px: 8px; }
   /* Greeting variant (Danas): date eyebrow + big name + avatar on the right */
   .mp-topbar[data-variant="greeting"] {
     position: static;
