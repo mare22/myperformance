@@ -19,9 +19,18 @@ namespace App\Domain\Strength;
  * | --- | --- | --- |
  * | weight, estimated | an estimate UP_PCT over B's, or more kg at B's reps or more | an estimate DOWN_PCT under B's, and DOWN_PCT less kg at every repetition count the sessions' top sets share |
  * | weight, not estimated | B's kg or more with REPS_UP more reps, or more kg with at most REPS_SLACK fewer | B's kg or less with REPS_SLACK fewer reps, or KG_DOWN_PCT less kg without more reps |
- * | reps | REPS_UP more | REPS_SLACK or REPS_DOWN_PCT fewer, the larger |
- * | time, at B's kg or more | TIME_UP_S or TIME_UP_PCT longer, the larger | TIME_DOWN_S or TIME_DOWN_PCT shorter, the larger |
- * | distance | more kg over B's metres, or CARRY_PCT more metres at B's kg | less kg and no farther, or CARRY_PCT fewer metres at B's kg |
+ * | reps | REPS_UP more | REPS_SLACK or REPS_DOWN_PCT fewer, the larger; so has the typical best |
+ * | time, at B's kg or more | TIME_UP_S or TIME_UP_PCT longer, the larger | TIME_DOWN_S or TIME_DOWN_PCT shorter, the larger; so has the typical best |
+ * | distance, with a weight | more kg over B's metres, or CARRY_PCT more metres at B's kg | less kg and no farther, or CARRY_PCT fewer metres at B's kg |
+ * | distance, without one | CARRY_PCT more metres | CARRY_PCT fewer metres; so has the typical best |
+ *
+ * Repetitions, a hold and an unweighed carry need the typical best as a second witness of "down",
+ * because one odd set must not decide: a day's total written as a single set, or one test of the
+ * maximum, is a B no ordinary set comes near, and would turn every ordinary week of the next
+ * window into a fall. The typical best is the median of a window's sessions' bests
+ * (HardSets::typical), and from the window before to the last one it has to fall by the same
+ * margin as the best. When it has not, the answer is level. "Up" asks for no second witness: one
+ * better set is a rise.
  *
  * The estimated "down" compares only each session's top set, and only at a repetition count both
  * windows have: a block of heavy triples after a block of fives estimates lower and is not a loss,
@@ -195,7 +204,9 @@ final class Direction
         if ($is >= $was + Rules::REPS_UP) {
             return self::UP;
         }
-        $down = $is <= $was - max(Rules::REPS_SLACK, $was * Rules::REPS_DOWN_PCT / 100) + self::EPS;
+        $reps = fn (array $set): float => $measure->rank($set)[0];
+        $fell = fn (float $was, float $is): bool => $is <= $was - max(Rules::REPS_SLACK, $was * Rules::REPS_DOWN_PCT / 100) + self::EPS;
+        $down = $fell($was, $is) && $fell(self::typical($before, $reps), self::typical($now, $reps));
 
         return $down ? self::fall(count($now)) : self::LEVEL;
     }
@@ -226,7 +237,10 @@ final class Direction
         if ($longest >= $seconds + max(Rules::TIME_UP_S, $seconds * Rules::TIME_UP_PCT / 100) - self::EPS) {
             return self::UP;
         }
-        $down = $longest <= $seconds - max(Rules::TIME_DOWN_S, $seconds * Rules::TIME_DOWN_PCT / 100) + self::EPS;
+        // a hold with less weight than the best one before has no say in a session's longest
+        $held = fn (array $set): float => $measure->rank($set)[0] >= $kg - self::EPS ? $measure->rank($set)[1] : 0.0;
+        $fell = fn (float $was, float $is): bool => $is <= $was - max(Rules::TIME_DOWN_S, $was * Rules::TIME_DOWN_PCT / 100) + self::EPS;
+        $down = $fell($seconds, $longest) && $fell(self::typical($before, $held), self::typical($now, $held));
 
         return $down ? self::fall(count($now)) : self::LEVEL;
     }
@@ -250,8 +264,13 @@ final class Direction
             }
         }
         [$k, $m] = $measure->rank(self::best($measure, $nowSets));
-        $down = ($k < $kg - self::EPS && $m <= $metres + self::EPS)
-            || (abs($k - $kg) <= self::EPS && $m <= $metres * (1 - Rules::CARRY_PCT / 100) + self::EPS);
+        $fell = fn (float $was, float $is): bool => $is <= $was * (1 - Rules::CARRY_PCT / 100) + self::EPS;
+        if ($measure->loaded) {
+            $down = ($k < $kg - self::EPS && $m <= $metres + self::EPS) || (abs($k - $kg) <= self::EPS && $fell($metres, $m));
+        } else {
+            $far = fn (array $set): float => $measure->rank($set)[1];
+            $down = $fell($metres, $m) && $fell(self::typical($before, $far), self::typical($now, $far));
+        }
 
         return $down ? self::fall(count($now)) : self::LEVEL;
     }
@@ -270,6 +289,21 @@ final class Direction
         }
 
         return $best;
+    }
+
+    /**
+     * The typical best of a window: the median of its sessions' bests, a session's best being the
+     * most any of its sets has. A session where that is nothing (no hold at the weight compared, a
+     * carry over no metres) has no say.
+     *
+     * @param  list<non-empty-list<array<string, mixed>>>  $sessions
+     * @param  callable(array<string, mixed>): float  $value
+     */
+    private static function typical(array $sessions, callable $value): float
+    {
+        $bests = array_map(fn (array $sets): float => max(array_map($value, $sets)), $sessions);
+
+        return HardSets::typical(array_values(array_filter($bests, fn (float $best) => $best > 0.0)));
     }
 
     /** @param  array<string, mixed>  $set */

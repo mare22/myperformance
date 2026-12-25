@@ -176,6 +176,91 @@ it('reads a carry by its kilograms and metres', function () {
         ->and(Direction::of($plain, Lift::window(2, Lift::carry(100.0)), Lift::window(3, Lift::carry(90.0))))->toBe('down');
 });
 
+/** Unweighed sessions of one set each, by the set's value: repetitions, seconds or metres. */
+function bests(string $metric, array $before, array $now): ?string
+{
+    $sessions = fn (array $values) => array_map(fn (int $value) => [match ($metric) {
+        'reps' => Lift::reps($value),
+        'time' => Lift::hold((float) $value),
+        'distance' => Lift::carry((float) $value),
+    }], $values);
+
+    return Direction::of(Measure::of($metric), $sessions($before), $sessions($now));
+}
+
+it('does not call ordinary sessions a fall because of one odd set before them', function () {
+    // a day's total written as one set: the typical best is 6 before and 5.5 now
+    expect(bests('reps', [6, 5, 7, 6, 80], [5, 5, 8, 6]))->toBe('level')
+        // one test of the maximum: 12.5, then 12
+        ->and(bests('reps', [15, 10, 10, 30], [12, 15, 10]))->toBe('level')
+        // one long hold and one long carry
+        ->and(bests('time', [30, 30, 120], [30, 30, 30]))->toBe('level')
+        ->and(bests('distance', [100, 100, 1000], [100, 100, 100]))->toBe('level')
+        // it is no fall with two sessions either, so it is level there too and not "too few to say"
+        ->and(bests('reps', [6, 5, 7, 6, 80], [5, 6]))->toBe('level');
+});
+
+it('still calls it down when the typical best fell as well', function () {
+    expect(bests('reps', [10, 11, 10], [7, 8, 7]))->toBe('down')
+        ->and(bests('time', [60, 60, 62], [45, 48, 45]))->toBe('down')
+        ->and(bests('distance', [100, 100, 105], [80, 85, 80]))->toBe('down')
+        // an odd set before does not hide a real fall: 10 then 7
+        ->and(bests('reps', [10, 11, 10, 9, 80], [7, 8, 7]))->toBe('down')
+        // and a fall seen in two sessions is still no answer
+        ->and(bests('reps', [10, 11, 10], [7, 8]))->toBeNull();
+});
+
+it('does not call it down on the typical best alone', function () {
+    // two weak sessions of three, and one as good as ever
+    expect(bests('reps', [12, 12, 12], [12, 8, 8]))->toBe('level')
+        ->and(bests('time', [60, 60, 60], [60, 40, 40]))->toBe('level')
+        ->and(bests('distance', [100, 100, 100], [100, 60, 60]))->toBe('level');
+});
+
+it('asks the typical best for the same margin as the best', function () {
+    // the best falls by enough in every line; the typical best by just enough, then by just too little
+    expect(bests('reps', [10, 10, 12], [8, 8, 10]))->toBe('down')               // two fewer
+        ->and(bests('reps', [10, 10, 12], [9, 9, 10]))->toBe('level')
+        ->and(bests('reps', [30, 30, 40], [27, 27, 30]))->toBe('down')          // 10 % of thirty is three
+        ->and(bests('reps', [30, 30, 40], [28, 28, 30]))->toBe('level')
+        ->and(bests('time', [60, 60, 80], [50, 50, 60]))->toBe('down')          // ten seconds
+        ->and(bests('time', [60, 60, 80], [51, 51, 60]))->toBe('level')
+        ->and(bests('time', [120, 120, 150], [108, 108, 120]))->toBe('down')    // 10 % of two minutes is twelve
+        ->and(bests('time', [120, 120, 150], [109, 109, 120]))->toBe('level')
+        ->and(bests('distance', [100, 100, 150], [90, 90, 100]))->toBe('down')  // 10 %
+        ->and(bests('distance', [100, 100, 150], [91, 91, 100]))->toBe('level');
+});
+
+it('takes the mean of the middle two of an even number of sessions', function () {
+    // 10 and 12 are typically 11: nine is two fewer, 9.5 is not
+    expect(bests('reps', [10, 12], [9, 9, 9]))->toBe('down')
+        ->and(bests('reps', [10, 12], [9, 9, 10, 10]))->toBe('level')
+        // so with a single ordinary session beside it an odd set is half of the typical best
+        ->and(bests('reps', [6, 80], [5, 5, 8]))->toBe('down');
+});
+
+it('still says up for one better set, odd or not', function () {
+    expect(bests('reps', [6, 5, 7, 6], [80, 5, 5, 8]))->toBe('up')
+        ->and(bests('reps', [6, 6, 7], [6, 8, 6]))->toBe('up')
+        ->and(bests('time', [30, 30, 30], [30, 120, 30]))->toBe('up')
+        ->and(bests('distance', [100, 100, 100], [100, 1000, 100]))->toBe('up');
+});
+
+it('gives a session no say in the typical best without a hold at the weight compared, or with nothing done', function () {
+    $hold = Measure::of('time');
+    $light = [Lift::hold(20.0)];
+
+    // the best before is 60 s at 10 kg: the short holds without a weight do not make it typically 20 s
+    expect(Direction::of($hold, [[Lift::hold(60.0, 10.0)], $light, $light], Lift::window(3, Lift::hold(50.0, 10.0))))->toBe('down')
+        // and the long ones without a weight do not make the last window typically 90 s
+        ->and(Direction::of($hold, Lift::window(2, Lift::hold(60.0, 10.0)), [[Lift::hold(50.0, 10.0)], [Lift::hold(90.0)], [Lift::hold(90.0)]]))->toBe('down')
+        // one odd hold at the weight itself is an odd one like any other
+        ->and(Direction::of($hold, [...Lift::window(2, Lift::hold(30.0, 10.0)), [Lift::hold(120.0, 10.0)]], Lift::window(3, Lift::hold(30.0, 10.0))))->toBe('level')
+        // no seconds and no metres are not a session's best
+        ->and(bests('time', [60, 0, 0], [50, 50, 50]))->toBe('down')
+        ->and(bests('distance', [100, 0, 0], [90, 90, 90]))->toBe('down');
+});
+
 it('joins the loaded and the unloaded series of an added-load exercise', function () {
     expect(Direction::either('up', 'down'))->toBe('up')
         ->and(Direction::either('down', 'up'))->toBe('up')
