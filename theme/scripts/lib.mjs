@@ -69,6 +69,20 @@ export function brandSprite() {
   return existsSync(file) ? readFileSync(file, 'utf8').trim() : '';
 }
 
+/**
+ * Fill every <span class="mp-muscleart" data-muscle="chest"></span> of a partial with its picture
+ * from src/muscles.json, the data the app's MpMuscleArt draws ("none" = nothing lit).
+ */
+export function fillMuscleArt(html) {
+  const art = JSON.parse(readFileSync(join(ROOT, 'src/muscles.json'), 'utf8'));
+  return html.replace(/<span class="mp-muscleart"([^>]*) data-muscle="([^"]*)"><\/span>/g, (_, attrs, name) => {
+    const tile = art[name];
+    if (!tile) throw new Error(`[muscles] no picture of "${name}" in src/muscles.json`);
+    const paths = ['body', 'hair', 'lit'].filter(k => tile[k]).map(k => `<path class="mp-muscleart__${k}" d="${tile[k]}"/>`).join('');
+    return `<span class="mp-muscleart"${attrs} aria-hidden="true"><svg viewBox="${tile.box}" preserveAspectRatio="xMidYMid slice">${paths}</svg></span>`;
+  });
+}
+
 /** Every file in src/charts/*.js, sorted, concatenated (classic scripts, no modules). */
 export function chartScripts() {
   const dir = join(ROOT, 'src/charts');

@@ -12,7 +12,7 @@
 // synchronously or inserts it later.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, buildCss, tempDir, inlineFontUrls, buildSprite, brandSprite, chartScripts } from './lib.mjs';
+import { ROOT, buildCss, tempDir, inlineFontUrls, buildSprite, brandSprite, chartScripts, fillMuscleArt } from './lib.mjs';
 
 const ECHARTS_CDN = 'https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js';
 
@@ -32,7 +32,7 @@ for (const g of manifest.groups) {
     let html = readFileSync(path, 'utf8');
     // a partial's own brand sprite is dropped (brandSprite() is inlined once)
     html = html.replace(/<!-- brand-sprite -->[\s\S]*?<!-- \/brand-sprite -->\n?/g, '');
-    sections.push(`<section id="sec-${file}" class="sc-section" data-group="${g.id}">\n${html}\n</section>`);
+    sections.push(`<section id="sec-${file}" class="sc-section" data-group="${g.id}">\n${fillMuscleArt(html)}\n</section>`);
     links.push(`<a href="#sec-${file}">${meta.title}</a>`);
   }
   if (links.length) navGroups.push(`<span class="sc-nav__group"><span class="sc-nav__group-name">${g.title}</span>${links.join('')}</span>`);
