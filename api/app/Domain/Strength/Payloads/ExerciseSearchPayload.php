@@ -10,9 +10,9 @@ use App\Models\StrengthSession;
 use App\Models\StrengthSet;
 
 /**
- * GET /strength/exercises?q=&limit= (the logger's picker) and the exact resolution of a typed name
- * (the coach's strength tool). See ExerciseIndex for the matching rules. A result that the
- * user has trained carries `last`: the sets of the latest session with it, to prefill the logger.
+ * The coach's strength tool: the search of the user's exercise book and the catalogue (`q`,
+ * `limit`) and the exact resolution of a typed name. See ExerciseIndex for the matching rules. A
+ * result that the user has trained carries `last`: the sets of the latest session with it.
  */
 final class ExerciseSearchPayload
 {

@@ -12,7 +12,7 @@ use RuntimeException;
  * An anticipated refusal of a strength write, rendered as JSON: `{message, code, ...}` with the
  * status. 422 for input (`code: "invalid"` plus `errors: {field: [code]}`, every message an
  * i18n-able code, never English prose), 409 for state (`stale` with the row as it is now,
- * `activity_taken`, `not_manual`, `not_parsed`, `sentence_locked`). `message`
+ * `activity_taken`, `not_manual`, `sentence_locked`). `message`
  * is English for logs and agents; screens translate `code`.
  */
 final class StrengthError extends RuntimeException

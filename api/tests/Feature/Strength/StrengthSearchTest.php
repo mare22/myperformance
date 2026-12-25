@@ -10,10 +10,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Strength\StrengthFixture as F;
 
 /*
-| The exercise picker: the catalogue and the user's book, by English name, Serbian gloss and
-| alias, diacritics folded both ways; the user's trained movements first, each with its last
-| session's sets for prefilling. Exact resolution: book first, then the catalogue, never the gloss,
-| two candidates means neither.
+| The search of movements the coach's strength tool answers: the catalogue and the user's book, by
+| English name, Serbian gloss and alias, diacritics folded both ways; the user's trained movements
+| first, each with its last session's sets. Exact resolution: book first, then the catalogue,
+| never the gloss, two candidates means neither.
 */
 
 uses(RefreshDatabase::class);
@@ -25,27 +25,28 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
+/** The search as its reader receives it. */
+function movements(?string $q = null): array
+{
+    return F::wire(ExerciseSearchPayload::search(Context::for(test()->user), $q === null ? [] : ['q' => $q]))['results'];
+}
+
 it('finds a movement by its Serbian gloss or alias with or without diacritics', function () {
     F::book($this->user, $this->cat['Back_Squat'], ['čučanj', 'cucke']);
     foreach (['cucanj', 'čučanj', 'CUČANJ', 'zadnji cuc', 'cucke'] as $q) {
-        $hit = $this->getJson('/api/v1/strength/exercises?q='.urlencode($q))->assertOk()->json('results.0');
-        expect($hit['exercise_id'])->toBe('Back_Squat', $q);
+        expect(movements($q)[0]['exercise_id'])->toBe('Back_Squat', $q);
     }
-    $byGloss = collect($this->getJson('/api/v1/strength/exercises?q=bugarski')->json('results'))->pluck('exercise_id');
+    $byGloss = collect(movements('bugarski'))->pluck('exercise_id');
     expect($byGloss)->toContain('Bulgarian_Split_Squat');
-    $hit = $this->getJson('/api/v1/strength/exercises?q=farmer')->json('results.0');
+    $hit = movements('farmer')[0];
     expect($hit['exercise_id'])->toBe('Farmers_Walk')->and($hit['matched']['field'])->toBe('name');
 });
 
 it('ranks the user\'s trained movements first and carries their last sets', function () {
-    $this->postJson('/api/v1/strength/sessions', ['local_date' => '2026-06-10', 'exercises' => [
-        ['exercise' => 'Goblet_Squat', 'sets' => [['reps' => 10, 'weight_kg' => 20]]],
-    ]])->assertCreated();
-    $this->postJson('/api/v1/strength/sessions', ['local_date' => '2026-06-14', 'exercises' => [
-        ['exercise' => 'Goblet_Squat', 'sets' => [['reps' => 12, 'weight_kg' => 24], ['reps' => 12, 'weight_kg' => 24]]],
-    ]])->assertCreated();
+    F::log($this->user, '2026-06-10', ['Goblet_Squat' => [['reps' => 10, 'weight_kg' => 20]]]);
+    F::log($this->user, '2026-06-14', ['Goblet_Squat' => [['reps' => 12, 'weight_kg' => 24], ['reps' => 12, 'weight_kg' => 24]]]);
 
-    $results = $this->getJson('/api/v1/strength/exercises?q=squat')->assertOk()->json('results');
+    $results = movements('squat');
     expect($results[0]['exercise_id'])->toBe('Goblet_Squat')
         ->and($results[0]['sessions'])->toBe(2)
         ->and($results[0]['last']['local_date'])->toBe('2026-06-14')
@@ -54,7 +55,7 @@ it('ranks the user\'s trained movements first and carries their last sets', func
     $none = collect($results)->firstWhere('exercise_id', 'Back_Squat');
     expect($none['last'])->toBeNull()->and($none['in_book'])->toBeFalse();
 
-    $recent = $this->getJson('/api/v1/strength/exercises')->assertOk()->json('results');
+    $recent = movements();
     expect(collect($recent)->pluck('exercise_id')->all())->toBe(['Goblet_Squat']);
 });
 

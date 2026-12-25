@@ -18,21 +18,18 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Every write of the manual set logger, for the signed-in user.
+ * The writes of a gym session, for the signed-in user.
  *
+ * - **A session is a sentence or sets.** A typed sentence is stored verbatim as a pending session
+ *   (source app) and waits for Obradi, which answers its lines with exercises and sets
+ *   (`applyParse`). A session created with exercises (source manual, status parsed) is its sets:
+ *   they are the record, and its sentence is composed from them (Sentence).
  * - **Creates are idempotent.** A create names a client-made `client_id` (uuid); the same id again
  *   returns the row it made the first time (`created: false`, HTTP 200), so an offline outbox may
  *   repeat it safely. A race on the same id ends the same way (the unique key decides).
- * - **Edits merge field by field**: a key that is absent is left alone, `null` clears it.
- * - **Stale edits are refused.** A row carries `version`, raised on every change of a field a
+ * - **Edits merge field by field**: a key that is absent is left alone.
+ * - **Stale edits are refused.** A session carries `version`, raised on every change of a field a
  *   client sets; an edit naming an older version is a 409 `stale` with the row as it is now.
- *   Server-made fields (a manual session's sentence, a line's text, positions) never raise it.
- * - **Manual sessions** (source manual, status parsed) are written set by set: their exercises
- *   and sets are the record, and the sentence is recomposed from them on every change
- *   (Sentence). A typed sentence is stored verbatim as a pending session (source app) and waits
- *   for Obradi; its exercises cannot be written by hand (409 `not_parsed`). A parsed
- *   session that is not manual (a parsed sentence) takes set corrections: the sentence stays as
- *   written and the session is marked `corrected_by_athlete`, the line's basis "athlete".
  * - **One activity is one session**: linking a second session to an activity is a 409
  *   `activity_taken`. A standalone session links itself to the day's gym activity when exactly
  *   one fits (StrengthLinker).
@@ -96,10 +93,12 @@ final class SessionWriter
     /* ---- sessions ------------------------------------------------------------------------- */
 
     /**
-     * POST /strength/sessions.
+     * A new session: a sentence that waits to be processed, or exercises with their sets. On a
+     * gym activity (`activity_id`) it takes the activity's day and time; without one it needs its
+     * `local_date`. POST /strength/sessions sends the first kind only, for an activity.
      *
      * @param  array<string, mixed>  $input
-     * @return array{0: StrengthSession, 1: bool}
+     * @return array{0: StrengthSession, 1: bool} the session, and whether this call made it
      */
     public function createSession(array $input): array
     {
@@ -184,15 +183,17 @@ final class SessionWriter
         return [$session->refresh(), true];
     }
 
-    /** @param  array<string, mixed>  $input */
+    /**
+     * PATCH /strength/sessions/{session}: the sentence of a session that waits to be processed,
+     * or the gym activity a session without one is tied to (it takes the activity's day).
+     *
+     * @param  array<string, mixed>  $input
+     */
     public function updateSession(StrengthSession $session, array $input): StrengthSession
     {
         $in = StrengthError::validate($input, [
             'version' => ['nullable', 'integer'],
-            'local_date' => ['sometimes', 'required', 'date_format:Y-m-d'],
-            'time' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
-            'note' => ['nullable', 'string', 'max:'.Rules::NOTE_MAX],
-            'activity_id' => ['nullable', 'integer', 'min:1'],
+            'activity_id' => ['sometimes', 'required', 'integer', 'min:1'],
             'sentence' => ['sometimes', 'required', 'string', 'max:'.Rules::SENTENCE_MAX],
         ]);
 
@@ -200,30 +201,14 @@ final class SessionWriter
             $session = $this->lock($session);
             $this->fresh($session, $in, fn (StrengthSession $s) => self::sessionVersion($s));
 
-            if (array_key_exists('activity_id', $in)) {
-                if ($in['activity_id'] === null) {
-                    $session->activity_id = null;
-                } elseif ((int) $in['activity_id'] !== (int) $session->activity_id) {
-                    $activity = $this->gymActivity((int) $in['activity_id']);
-                    $session->activity_id = $activity->getKey();
-                    $session->local_date = $activity->local_date->format('Y-m-d');
-                }
-            }
-            if (array_key_exists('local_date', $in) && $in['local_date'] !== $session->local_date?->format('Y-m-d')) {
-                if ($session->activity_id !== null) {
-                    throw StrengthError::field('local_date', 'linked_date', "A session linked to an activity has the activity's date.");
-                }
-                $session->local_date = $in['local_date'];
-            }
-            if (array_key_exists('time', $in)) {
-                $session->time = $in['time'] === null ? null : substr((string) $in['time'], 0, 5);
-            }
-            if (array_key_exists('note', $in)) {
-                $session->note = self::text($in['note']);
+            if (array_key_exists('activity_id', $in) && (int) $in['activity_id'] !== (int) $session->activity_id) {
+                $activity = $this->gymActivity((int) $in['activity_id']);
+                $session->activity_id = $activity->getKey();
+                $session->local_date = $activity->local_date->format('Y-m-d');
             }
             if (array_key_exists('sentence', $in)) {
                 if ($session->status === ParseStatus::Parsed) {
-                    throw StrengthError::conflict('sentence_locked', 'A parsed or manual session keeps its sentence; edit its sets.');
+                    throw StrengthError::conflict('sentence_locked', 'A session that has its sets keeps its sentence.');
                 }
                 $session->sentence = trim((string) $in['sentence']);
             }
@@ -237,263 +222,6 @@ final class SessionWriter
             }
 
             return $session->refresh();
-        });
-    }
-
-    public function deleteSession(StrengthSession $session): void
-    {
-        DB::transaction(function () use ($session): void {
-            $session = $this->lock($session);
-            if ($session->photos()->exists()) {
-                throw StrengthError::conflict('has_photos', 'A session with photos cannot be deleted while it has them.');
-            }
-            $session->delete();
-        });
-    }
-
-    /* ---- exercises (lines) ---------------------------------------------------------------- */
-
-    /**
-     * @param  array<string, mixed>  $input
-     * @return array{0: StrengthSessionExercise, 1: bool}
-     */
-    public function addExercise(StrengthSession $session, array $input): array
-    {
-        $rules = self::exerciseRules();
-        foreach (self::setRules('sets.*.') as $k => $r) {
-            $rules[$k] = $r;
-        }
-        $in = StrengthError::validate($input, $rules);
-        if (($in['client_id'] ?? null) !== null && ($found = $this->byClientId(StrengthSessionExercise::class, $in['client_id'])) !== null) {
-            return [$found, false];
-        }
-
-        try {
-            $line = DB::transaction(function () use ($session, $in): StrengthSessionExercise {
-                $session = $this->lock($session);
-                $this->manualOnly($session);
-                $count = $session->exercises()->count();
-                if ($count >= Rules::MAX_EXERCISES) {
-                    throw StrengthError::field('exercise', 'too_many_exercises', 'A session holds at most '.Rules::MAX_EXERCISES.' exercises.');
-                }
-                $at = min((int) ($in['position'] ?? $count), $count);
-                $session->exercises()->where('position', '>=', $at)->increment('position');
-                $line = $this->insertExercise($session, $in, $at);
-                $this->recompose($session);
-
-                return $line;
-            });
-        } catch (QueryException $e) {
-            if ($this->isUnique($e) && ($found = $this->byClientId(StrengthSessionExercise::class, $in['client_id'] ?? null)) !== null) {
-                return [$found, false];
-            }
-            throw $e;
-        }
-
-        return [$line->refresh(), true];
-    }
-
-    /** @param  array<string, mixed>  $input */
-    public function updateExercise(StrengthSessionExercise $line, array $input): StrengthSessionExercise
-    {
-        $in = StrengthError::validate($input, [
-            'version' => ['nullable', 'integer'],
-            'user_exercise_id' => ['nullable', 'integer', 'min:1'],
-            'exercise' => ['nullable', 'string', 'max:128'],
-            'name' => ['nullable', 'string', 'max:120'],
-            'metric' => ['nullable', 'in:'.implode(',', SetMath::METRICS)],
-            'note' => ['nullable', 'string', 'max:'.Rules::NOTE_MAX],
-        ]);
-
-        return DB::transaction(function () use ($line, $in): StrengthSessionExercise {
-            $session = $this->lock($line->session()->firstOrFail());
-            $this->parsedOnly($session);
-            $line = StrengthSessionExercise::query()->whereKey($line->getKey())->lockForUpdate()->firstOrFail();
-            $this->fresh($line, $in, fn (StrengthSessionExercise $l) => $this->exerciseShape($l));
-
-            if (($in['user_exercise_id'] ?? null) !== null || ($in['exercise'] ?? null) !== null || ($in['name'] ?? null) !== null) {
-                $movement = $this->movement($in);
-                $line->user_exercise_id = $movement['user_exercise_id'];
-                $line->name = $movement['name'];
-                if (! array_key_exists('metric', $in)) {
-                    $line->metric = $movement['metric'];
-                }
-            }
-            if (array_key_exists('metric', $in)) {
-                $line->metric = $in['metric'];
-            }
-            if (array_key_exists('note', $in)) {
-                $line->note = self::text($in['note']);
-            }
-            $changed = $line->isDirty();
-            if ($changed && ! $this->isManual($session)) {
-                $line->basis = 'athlete';
-            }
-            $this->bump($line);
-            if ($line->wasChanged('user_exercise_id')) {
-                $line->sets()->update(['user_exercise_id' => $line->user_exercise_id]);
-            }
-            if ($changed) {
-                $this->afterChange($session);
-            }
-
-            return $line->refresh();
-        });
-    }
-
-    public function deleteExercise(StrengthSessionExercise $line): StrengthSession
-    {
-        return DB::transaction(function () use ($line): StrengthSession {
-            $session = $this->lock($line->session()->firstOrFail());
-            $this->manualOnly($session);
-            $line->delete();
-            $this->recompose($session);
-
-            return $session;
-        });
-    }
-
-    /**
-     * POST /strength/sessions/{id}/order: the session's exercises in their new order (ids or
-     * client ids, every one exactly once).
-     *
-     * @param  array<string, mixed>  $input
-     */
-    public function reorderExercises(StrengthSession $session, array $input): StrengthSession
-    {
-        $in = StrengthError::validate($input, ['exercises' => ['required', 'array'], 'exercises.*' => ['required']]);
-
-        return DB::transaction(function () use ($session, $in): StrengthSession {
-            $session = $this->lock($session);
-            $this->manualOnly($session);
-            $rows = $session->exercises()->get();
-            $order = $this->permutation($rows->all(), $in['exercises'], 'exercises');
-            foreach ($order as $position => $row) {
-                if ((int) $row->position !== $position) {
-                    $row->position = $position;
-                    $row->save();
-                }
-            }
-            $this->recompose($session);
-
-            return $session;
-        });
-    }
-
-    /* ---- sets ----------------------------------------------------------------------------- */
-
-    /**
-     * @param  array<string, mixed>  $input
-     * @return array{0: StrengthSet, 1: bool}
-     */
-    public function addSet(StrengthSessionExercise $line, array $input): array
-    {
-        $in = StrengthError::validate($input, self::setRules());
-        if (($in['client_id'] ?? null) !== null && ($found = $this->byClientId(StrengthSet::class, $in['client_id'])) !== null) {
-            return [$found, false];
-        }
-        self::notEmpty($in);
-
-        try {
-            $set = DB::transaction(function () use ($line, $in): StrengthSet {
-                $session = $this->lock($line->session()->firstOrFail());
-                $this->parsedOnly($session);
-                $count = $line->sets()->count();
-                if ($count >= Rules::MAX_SETS) {
-                    throw StrengthError::field('sets', 'too_many_sets', 'An exercise holds at most '.Rules::MAX_SETS.' sets.');
-                }
-                $at = min((int) ($in['position'] ?? $count), $count);
-                $line->sets()->where('set_index', '>=', $at)->increment('set_index');
-                $set = $this->insertSet($session, $line, $in, $at);
-                if (! $this->isManual($session) && $line->basis?->value !== 'athlete') {
-                    $line->basis = 'athlete';
-                    $line->save();
-                }
-                $this->afterChange($session);
-
-                return $set;
-            });
-        } catch (QueryException $e) {
-            if ($this->isUnique($e) && ($found = $this->byClientId(StrengthSet::class, $in['client_id'] ?? null)) !== null) {
-                return [$found, false];
-            }
-            throw $e;
-        }
-
-        return [$set->refresh(), true];
-    }
-
-    /** @param  array<string, mixed>  $input */
-    public function updateSet(StrengthSet $set, array $input): StrengthSet
-    {
-        $rules = self::setRules();
-        unset($rules['client_id'], $rules['position']);
-        $in = StrengthError::validate($input, ['version' => ['nullable', 'integer']] + $rules);
-
-        return DB::transaction(function () use ($set, $in): StrengthSet {
-            $session = $this->lock($set->session()->firstOrFail());
-            $this->parsedOnly($session);
-            $set = StrengthSet::query()->whereKey($set->getKey())->lockForUpdate()->firstOrFail();
-            $this->fresh($set, $in, fn (StrengthSet $s) => self::setShape($s));
-            foreach (['reps', 'weight_kg', 'seconds', 'distance_m', 'rpe'] as $field) {
-                if (array_key_exists($field, $in)) {
-                    $set->{$field} = $in[$field];
-                }
-            }
-            if (array_key_exists('per_side', $in)) {
-                $set->per_side = (bool) $in['per_side'];
-            }
-            if (array_key_exists('kind', $in)) {
-                $set->kind = $in['kind'] ?? 'normal';
-            }
-            self::notEmpty($set->only(['reps', 'weight_kg', 'seconds', 'distance_m']));
-            $changed = $set->isDirty();
-            $this->bump($set);
-            if ($changed) {
-                if (! $this->isManual($session)) {
-                    StrengthSessionExercise::query()->whereKey($set->strength_session_exercise_id)->update(['basis' => 'athlete']);
-                }
-                $this->afterChange($session);
-            }
-
-            return $set->refresh();
-        });
-    }
-
-    public function deleteSet(StrengthSet $set): StrengthSession
-    {
-        return DB::transaction(function () use ($set): StrengthSession {
-            $session = $this->lock($set->session()->firstOrFail());
-            $this->parsedOnly($session);
-            $lineId = $set->strength_session_exercise_id;
-            $set->delete();
-            if (! $this->isManual($session)) {
-                StrengthSessionExercise::query()->whereKey($lineId)->update(['basis' => 'athlete']);
-            }
-            $this->afterChange($session);
-
-            return $session;
-        });
-    }
-
-    /** @param  array<string, mixed>  $input */
-    public function reorderSets(StrengthSessionExercise $line, array $input): StrengthSession
-    {
-        $in = StrengthError::validate($input, ['sets' => ['required', 'array'], 'sets.*' => ['required']]);
-
-        return DB::transaction(function () use ($line, $in): StrengthSession {
-            $session = $this->lock($line->session()->firstOrFail());
-            $this->parsedOnly($session);
-            $order = $this->permutation($line->sets()->get()->all(), $in['sets'], 'sets');
-            foreach ($order as $index => $row) {
-                if ((int) $row->set_index !== $index) {
-                    $row->set_index = $index;
-                    $row->save();
-                }
-            }
-            $this->afterChange($session);
-
-            return $session;
         });
     }
 
@@ -756,21 +484,6 @@ final class SessionWriter
         return $this->movements()->forWrite($in);
     }
 
-    /** After a change of exercises or sets: recompose a manual session, mark a corrected one. */
-    private function afterChange(StrengthSession $session): void
-    {
-        if ($this->isManual($session)) {
-            $this->recompose($session);
-
-            return;
-        }
-        $this->renumber($session);
-        if (! $session->corrected_by_athlete) {
-            $session->corrected_by_athlete = true;
-            $session->save();
-        }
-    }
-
     /** Positions in order and, for a manual session, the lines and the sentence from the sets. */
     private function recompose(StrengthSession $session): void
     {
@@ -827,21 +540,6 @@ final class SessionWriter
     private function isManual(StrengthSession $session): bool
     {
         return $session->source === EntrySource::Manual;
-    }
-
-    private function parsedOnly(StrengthSession $session): void
-    {
-        if ($session->status !== ParseStatus::Parsed) {
-            throw StrengthError::conflict('not_parsed', 'A sentence waiting to be processed has no sets to edit yet.');
-        }
-    }
-
-    private function manualOnly(StrengthSession $session): void
-    {
-        $this->parsedOnly($session);
-        if (! $this->isManual($session)) {
-            throw StrengthError::conflict('not_manual', 'Exercises are added or removed only in a manual session; a parsed sentence takes set corrections.');
-        }
     }
 
     private function lock(StrengthSession $session): StrengthSession
@@ -919,37 +617,6 @@ final class SessionWriter
         return (string) $e->getCode() === '23505';
     }
 
-    /**
-     * @param  list<Model>  $rows
-     * @param  list<mixed>  $refs
-     * @return list<Model>
-     */
-    private function permutation(array $rows, array $refs, string $field): array
-    {
-        $byKey = [];
-        foreach ($rows as $row) {
-            $byKey['id:'.$row->getKey()] = $row;
-            if ($row->getAttribute('client_id') !== null) {
-                $byKey['c:'.$row->getAttribute('client_id')] = $row;
-            }
-        }
-        $order = [];
-        $seen = [];
-        foreach ($refs as $ref) {
-            $row = is_int($ref) || ctype_digit((string) $ref) ? ($byKey['id:'.$ref] ?? null) : ($byKey['c:'.$ref] ?? null);
-            if ($row === null || isset($seen[$row->getKey()])) {
-                throw StrengthError::field($field, 'order_mismatch', 'The order must name every row exactly once.');
-            }
-            $seen[$row->getKey()] = true;
-            $order[] = $row;
-        }
-        if (count($order) !== count($rows)) {
-            throw StrengthError::field($field, 'order_mismatch', 'The order must name every row exactly once.');
-        }
-
-        return $order;
-    }
-
     /** @param  array<string, mixed>  $set */
     private static function notEmpty(array $set, string $field = 'reps'): void
     {
@@ -968,7 +635,7 @@ final class SessionWriter
         return $text === '' ? null : $text;
     }
 
-    /* ---- shapes used in a 409 ------------------------------------------------------------- */
+    /* ---- shapes --------------------------------------------------------------------------- */
 
     /** @return array<string, mixed> */
     public static function setShape(StrengthSet $s): array
@@ -985,20 +652,6 @@ final class SessionWriter
             'distance_m' => $s->distance_m,
             'per_side' => (bool) $s->per_side,
             'rpe' => $s->rpe,
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    private function exerciseShape(StrengthSessionExercise $l): array
-    {
-        return [
-            'id' => (int) $l->getKey(),
-            'client_id' => $l->client_id,
-            'version' => (int) ($l->version ?? 1),
-            'user_exercise_id' => $l->user_exercise_id,
-            'name' => $l->name,
-            'metric' => $l->metric?->value,
-            'note' => $l->note,
         ];
     }
 

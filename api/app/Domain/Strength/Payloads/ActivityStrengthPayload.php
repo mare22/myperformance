@@ -10,11 +10,11 @@ use App\Models\Activity;
 use App\Models\StrengthSession;
 
 /**
- * GET /strength/activities/{id}: the strength block of an activity (the "Upiši vežbe" entry point
- * on /trening/:id). A gym activity with nothing logged still answers: that is the empty state and
- * the one action it offers (`can_log`), plus the standalone sessions of that day that could be it
- * (`candidates`: link one with PATCH /strength/sessions/{id} {activity_id}). Only a gym sport
- * carries sets (`is_gym`).
+ * GET /strength/activities/{id}: the strength block of an activity (the exercises card on
+ * /trening/:id). A gym activity with nothing logged still answers: that is the empty state and
+ * the one action it offers (`can_log`: its session can be typed, POST /strength/sessions), plus
+ * the standalone sessions of that day that could be it (`candidates`: link one with
+ * PATCH /strength/sessions/{id} {activity_id}). Only a gym sport carries sets (`is_gym`).
  */
 final class ActivityStrengthPayload
 {

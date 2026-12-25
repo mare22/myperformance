@@ -132,7 +132,7 @@ it('says nothing where it cannot know: null, never 0', function () {
 it('reads a session logged today and ignores one without sets', function () {
     F::history($this->user);
     // a session with nothing in it is unknown: it neither counts nor becomes the last session
-    $this->postJson('/api/v1/strength/sessions', ['local_date' => F::TODAY, 'time' => '06:00'])->assertCreated();
+    F::write($this->user, ['local_date' => F::TODAY, 'time' => '06:00']);
     $before = $this->getJson('/api/v1/strength/overview')->assertOk();
     expect($before->json('last_session.local_date'))->toBe(F::ago(1));
 
