@@ -76,13 +76,6 @@
   --radius-xl: 28px;
   --radius-full: 9999px;
 
-  /* ---- Breakpoints ---------------------------------------------------- */
-  --breakpoint-sm: 480px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;   /* sidebar appears, tab bar disappears */
-  --breakpoint-xl: 1240px;
-  --breakpoint-2xl: 1440px;
-
   /* ---- Motion ---------------------------------------------------------- */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -118,6 +111,18 @@
   --color-white: #FFFFFF;
   --color-black: #000000;
   --color-transparent: transparent;
+}
+
+/* ---- Breakpoints --------------------------------------------------------
+   `static`: Tailwind writes a breakpoint into its media queries and would drop the variable, as
+   no rule uses one. Kept as custom properties so that a screen that has to choose its markup in
+   script (a pane beside a list) asks for the same width as the `xl:` utilities around it. */
+@theme static {
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;   /* sidebar appears, tab bar disappears */
+  --breakpoint-xl: 1240px;
+  --breakpoint-2xl: 1440px;
 }
 
 /* ==========================================================================
