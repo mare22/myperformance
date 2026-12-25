@@ -31,8 +31,7 @@ beforeEach(function () {
 
 function logLift(string $date, string $slug, array $sets): array
 {
-    return test()->postJson('/api/v1/strength/sessions', ['local_date' => $date, 'exercises' => [['exercise' => $slug, 'sets' => $sets]]])
-        ->assertCreated()->json();
+    return F::session(test()->user, F::log(test()->user, $date, [$slug => $sets]));
 }
 
 /** A tested max, written the way the demo season writes one. */

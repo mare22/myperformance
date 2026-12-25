@@ -160,32 +160,6 @@ export interface RouteShape {
   end?: [number, number]
 }
 
-/** One set row of `MpSets`. kg null = bodyweight / band (never 0); reps or seconds null = unknown. */
-export interface SetRow {
-  key: string | number
-  /** the set number, or "Z" for a warm-up */
-  n: string
-  /** last time's set, already formatted ("95 × 5"); null = the dash */
-  prev?: string | null
-  kg: number | null
-  /** the fourth column: reps, or seconds / metres for a hold or a carry (MpSets `amountMode`) */
-  reps: number | null
-  state?: 'warmup' | 'done' | 'active' | 'skipped'
-  /** the check is on (default: state 'done'); a logged warm-up is done too */
-  done?: boolean
-  pr?: boolean
-  /** a row not logged yet: last time's values as greyed placeholders (its check saves them) */
-  kgPlaceholder?: string
-  repsPlaceholder?: string
-  /** the check's accessible name (default "Urađeno") */
-  checkLabel?: string
-  /** the number's accessible name when MpSets draws numbers as buttons */
-  numberLabel?: string
-  /** detail view: the values as text ("8/8", "60") instead of the raw numbers */
-  kgText?: string | null
-  repsText?: string | null
-}
-
 /** One item of `MpMeal` (values already formatted; kcal null = the dash). */
 export interface MealItemProps {
   key: string | number

@@ -17,12 +17,12 @@ use App\Models\StrengthSessionExercise;
 use App\Models\StrengthSet;
 
 /**
- * GET /strength/sessions/{id} (and the body of every session write): one gym session as the
- * logger and the detail screen draw it.
+ * One gym session in full: an activity's strength block, the answer of every session write and
+ * the coach's `session` view.
  *
  * The sentence and its exercises with their sets; per exercise the top set, its working sets and
- * tonnage (never a headline, with tonnage_partial) and the previous session of the same movement
- * (the "previous" column); the session's totals; the muscles it worked as two lists (primary,
+ * tonnage (never a headline, with tonnage_partial) and the previous session of the same
+ * movement; the session's totals; the muscles it worked as two lists (primary,
  * secondary minus primary) with fractional working sets per muscle (primary 1.0, secondary 0.5,
  * warm-ups never); the linked activity's duration, heart rate and load (kilograms never feed a
  * load: strength reaches the load curves through heart rate only) or the day's candidates.
@@ -69,13 +69,8 @@ final class SessionPayload
         return [
             'session' => self::header($session) + [
                 'manual' => $manual,
-                'editable' => [
-                    'exercises' => $manual && $parsed,
-                    'sets' => $parsed,
-                    'sentence' => ! $parsed,
-                    'details' => true,
-                    'delete' => true,
-                ],
+                // the sentence can be rewritten until it is processed into sets
+                'editable' => ['sentence' => ! $parsed],
             ],
             'activity' => $activity,
             'link' => [

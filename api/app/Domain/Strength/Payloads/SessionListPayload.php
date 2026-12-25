@@ -12,7 +12,7 @@ use App\Models\Enums\ParseStatus;
 use App\Models\StrengthSession;
 
 /**
- * GET /strength/sessions: the user's gym sessions, newest first, a page at a time
+ * The coach's list of the user's gym sessions (the strength tool), newest first, a page at a time
  * (`limit` 1-100, default 20, `offset`), optionally one `status` (pending|parsed|needs_input) or
  * one day (`date`). A row says what the session came to; a pending sentence has no counts
  * (null: not known yet, never 0). A manual session left without a set is not listed

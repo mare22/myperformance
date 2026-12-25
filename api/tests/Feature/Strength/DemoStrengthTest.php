@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Strength\Payloads\ExerciseSearchPayload;
 use App\Domain\Strength\Payloads\MaxesPayload;
 use App\Domain\Strength\Payloads\WeeksPayload;
 use App\Domain\Training\Payloads\Context;
@@ -64,7 +65,7 @@ it('fills the demo season with gym sessions, a book with Serbian aliases and bot
         ->and($cards['Barbell_Bench_Press_-_Medium_Grip']['percentages'])->toBe([])
         ->and($cards['Barbell_Bench_Press_-_Medium_Grip']['heaviest']['reps'])->toBeGreaterThan(1);
     expect(WeeksPayload::build($ctx, [])['first_logged_week'])->not->toBeNull();
-    expect($this->getJson('/api/v1/strength/exercises?q=cucanj')->json('results.0.exercise_id'))->toBe('Back_Squat');
+    expect(ExerciseSearchPayload::search($ctx, ['q' => 'cucanj'])['results'][0]['exercise_id'])->toBe('Back_Squat');
 
     // the Strength page: every measure, and a line that rises, holds, falls or is not there
     $page = $this->getJson('/api/v1/strength/overview')->assertOk()->json();

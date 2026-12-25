@@ -25,6 +25,9 @@
  *   any other 4xx (422, 409, 403, 404 on a write that is not a DELETE) is a permanent failure: the
  *   entry is kept as `failed` (with the API's code) for the screen to show and discard, and the
  *   round goes on.
+ * - An entry the app no longer makes (`known` says which it does: a browser can hold a write that
+ *   an earlier build of the app kept, for a screen this build does not have) is deleted when the
+ *   store is read: it is never sent, never counted, and nothing waits behind it.
  *
  * This file is the pure core (no Vue, no app imports - unit-tested with `node --test`,
  * scripts/test-outbox.mjs): createOutbox() with a store (idbStore() in the browser, memoryStore()
@@ -157,6 +160,8 @@ export interface OutboxOptions {
   clearTimer?: (handle: unknown) => void
   /** who is signed in now (entries with another owner wait); omit to send every entry */
   currentOwner?: () => string | number | null
+  /** whether the app still makes such a write (the rest are deleted when the store is read); omit to keep every entry */
+  known?: (entry: OutboxEntry) => boolean
 }
 
 export interface FlushReport {
@@ -252,9 +257,12 @@ export function createOutbox(options: OutboxOptions): Outbox {
   }
 
   function load(): Promise<void> {
-    loaded ??= options.store.all().then((rows) => {
-      const known = new Set(list.map((e) => e.id))
-      list = [...list, ...rows.filter((r) => !known.has(r.id))].sort((a, b) => a.createdAt - b.createdAt)
+    loaded ??= options.store.all().then(async (rows) => {
+      const strangers = options.known ? rows.filter((r) => !options.known!(r)) : []
+      // deleted for good where the store allows it; left out of this session's list either way
+      await Promise.all(strangers.map((r) => options.store.delete(r.id).catch(() => undefined)))
+      const skip = new Set([...list, ...strangers].map((e) => e.id))
+      list = [...list, ...rows.filter((r) => !skip.has(r.id))].sort((a, b) => a.createdAt - b.createdAt)
       notify()
     })
     return loaded

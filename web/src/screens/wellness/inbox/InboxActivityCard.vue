@@ -11,11 +11,12 @@ import RpeFields from '../rpe/RpeFields.vue'
 
 /**
  * One session in Za upis: what it was (name, when, the figures the server lists for it, less what
- * the sport cannot have), the Borg scale and a note when it waits for a rating, the way to the gym
- * logger when it waits for its exercises. Save hands the rating to the sheet (which writes it and
- * then the `saved` mark); Preskoči is the sheet's (undoable). The draft lives here, so a skip and
- * its Vrati come back to what was entered; the way to the gym logger, which has no rating, carries
- * it to the next form that rates this session (this card again, or the activity's own).
+ * the sport cannot have), the Borg scale and a note when it waits for a rating, the way to the
+ * activity's screen when it waits for its exercises (they are typed there). Save hands the rating
+ * to the sheet (which writes it and then the `saved` mark); Preskoči is the sheet's (undoable).
+ * The draft lives here, so a skip and its Vrati come back to what was entered; the way to the
+ * activity carries it to the next form that rates this session (the activity's own, or this card
+ * again).
  */
 const props = defineProps<{ item: InboxActivityItem; shown: number; busy?: boolean }>()
 const emit = defineEmits<{ save: [rating: { rpe: number | null; note: string | null }]; skip: []; leave: [] }>()
@@ -57,7 +58,7 @@ const figures = computed(() =>
     .join(' · '),
 )
 
-function toLogger(): void {
+function toActivity(): void {
   if (needsRpe.value) {
     carryRating(a.value.id, {
       ...(rpe.value !== null ? { rpe: rpe.value } : {}),
@@ -78,7 +79,7 @@ function save(): void {
     <RpeFields v-if="needsRpe" v-model:rpe="rpe" v-model:note="note" />
     <template v-if="needsStrength">
       <MpCardNote>{{ item.have.strength_line ? t('wellness.inbox.strengthWaiting', { line: item.have.strength_line }) : t('wellness.inbox.strengthNone') }}</MpCardNote>
-      <MpButton variant="soft" tone="strength" icon="bold-barbell" block :to="{ name: 'strength-new', query: { activity: String(a.id) } }" @click="toLogger">
+      <MpButton variant="soft" tone="strength" icon="bold-barbell" block :to="{ name: 'activity', params: { id: a.id } }" @click="toActivity">
         {{ t('wellness.inbox.logExercises') }}
       </MpButton>
     </template>

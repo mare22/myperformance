@@ -1,6 +1,6 @@
 /* ==========================================================================
    SPORT
-   Ring (.mp-ring, SVG with --mp-progress), zone bar (.mp-zonebar, segments printing their number), week strip (.mp-weekstrip) and day strip (.mp-daystrip), calendar with sport dots (.mp-calendar), PR medals (.mp-medal), activity feed card with route thumbnail (.mp-activity), strength set table with previous column (.mp-sets), meal card (.mp-meal) with macro bars (.mp-macro) and quick add (.mp-quickadd), plan session card (.mp-session), readiness card (.mp-readiness).
+   Ring (.mp-ring, SVG with --mp-progress), zone bar (.mp-zonebar, segments printing their number), week strip (.mp-weekstrip) and day strip (.mp-daystrip), calendar with sport dots (.mp-calendar), PR medals (.mp-medal), activity feed card with route thumbnail (.mp-activity), PR badge (.mp-sets__pr), meal card (.mp-meal) with macro bars (.mp-macro) and quick add (.mp-quickadd), plan session card (.mp-session), readiness card (.mp-readiness).
    Only var(--...) tokens and Tailwind utilities - no colour literals.
    Everything goes inside @layer components { }.
    ========================================================================== */
@@ -542,106 +542,9 @@
   .mp-map[data-overlay="top"]::after { inset: 0 0 auto 0; background: linear-gradient(to bottom, color-mix(in oklab, var(--surface-0) 80%, transparent), transparent); }
 
   /* =====================================================================
-     SETS - the strength set table (Hevy "previous" column)
-     <div class="mp-sets">
-       <header class="mp-sets__head">...exercise name, note, menu...</header>
-       <div class="mp-sets__cols"><span>Ser.</span><span>Prethodno</span><span>kg</span><span>Pon.</span><span></span></div>
-       <div class="mp-sets__row" data-state="done"> <span class="mp-sets__n">1</span> <span class="mp-sets__prev">80 × 8</span>
-         <input class="mp-sets__input" inputmode="decimal" value="82,5"> <input class="mp-sets__input" inputmode="numeric" value="8">
-         <button class="mp-sets__check" aria-pressed="true">check</button></div>
-     </div>
+     PR BADGE - a gold "PR" beside a value or in an activity card's foot
+     <span class="mp-sets__pr"><svg class="mp-icon">trophy</svg>PR</span>
      ===================================================================== */
-  .mp-sets { display: flex; flex-direction: column; gap: 6px; min-width: 0; --_cols: 36px minmax(0, 1fr) 76px 64px 44px; }
-  .mp-sets__head { display: flex; align-items: center; gap: 10px; padding-bottom: 4px; }
-  .mp-sets__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .mp-sets__name { font-size: var(--text-body); font-weight: 700; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mp-sets__note { font-size: var(--text-caption); color: var(--text-3); }
-  .mp-sets__note .mp-mono { color: var(--text-2); }
-  .mp-sets__cols, .mp-sets__row {
-    display: grid;
-    grid-template-columns: var(--_cols);
-    align-items: center;
-    gap: 8px;
-  }
-  .mp-sets__cols { padding: 0 2px; font-size: var(--text-eyebrow); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
-  .mp-sets__cols > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mp-sets__cols > :nth-child(3), .mp-sets__cols > :nth-child(4) { text-align: center; }
-  .mp-sets__row {
-    min-height: 52px;
-    padding: 4px 2px;
-    border-radius: var(--radius-sm);
-    transition: background var(--dur-2) var(--ease-out);
-  }
-  .mp-sets__n {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-full);
-    background: var(--surface-2);
-    font-family: var(--font-display);
-    font-size: var(--text-label);
-    font-weight: 700;
-    color: var(--text-2);
-  }
-  .mp-sets__prev { font-family: var(--font-display); font-size: var(--text-label); font-weight: 500; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mp-sets__prev .mp-dash { color: var(--text-disabled); }
-  .mp-sets__input {
-    width: 100%;
-    height: var(--control-h);
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    background: var(--surface-inset);
-    border: 1px solid var(--border-1);
-    color: var(--text-1);
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-    -moz-appearance: textfield;
-    appearance: textfield;
-    transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
-  }
-  .mp-sets__input::-webkit-outer-spin-button, .mp-sets__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .mp-sets__input:hover { border-color: var(--border-2); }
-  .mp-sets__input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); border-radius: var(--radius-sm); }
-  .mp-sets__input::placeholder { color: var(--text-disabled); font-weight: 500; }
-  .mp-sets__input[aria-invalid="true"] { border-color: var(--worse); }
-  .mp-sets__input:disabled { color: var(--text-3); background: transparent; }
-  /* a read-only value cell (the detail view, not the logging view) */
-  .mp-sets__val { font-family: var(--font-display); font-size: var(--text-body); font-weight: 700; text-align: center; color: var(--text-1); white-space: nowrap; }
-  .mp-sets__val .mp-num__unit { font-size: 0.7em; }
-  .mp-sets__check {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--control-h);
-    height: var(--control-h);
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
-    border: 1px solid var(--border-1);
-    color: var(--text-3);
-    transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
-  }
-  .mp-sets__check > .mp-icon { width: 22px; height: 22px; vertical-align: 0; }
-  .mp-sets__check:hover { background: var(--surface-3); color: var(--text-1); }
-  .mp-sets__check:active { transform: scale(0.94); }
-  .mp-sets__check[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); box-shadow: var(--glow-accent); }
-  .mp-sets__check:focus-visible { box-shadow: var(--ring-focus); }
-  /* row states */
-  .mp-sets__row[data-state="done"] { background: var(--accent-soft); }
-  .mp-sets__row[data-state="done"] .mp-sets__n { background: var(--accent-soft-2); color: var(--accent); }
-  .mp-sets__row[data-state="done"] .mp-sets__input { background: transparent; border-color: transparent; }
-  .mp-sets__row[data-state="warmup"] .mp-sets__n { background: transparent; border: 1px dashed var(--border-3); color: var(--text-3); font-size: var(--text-caption); }
-  .mp-sets__row[data-state="warmup"] .mp-sets__input,
-  .mp-sets__row[data-state="warmup"] .mp-sets__val { color: var(--text-3); font-weight: 500; }
-  .mp-sets__row[data-state="warmup"] .mp-sets__prev { color: var(--text-disabled); }
-  .mp-sets__row[data-state="active"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border-2); }
-  .mp-sets__row[data-state="skipped"] { opacity: 0.5; }
-  .mp-sets__row[data-state="skipped"] .mp-sets__input { text-decoration: line-through; }
-  /* PR badge beside the value */
   .mp-sets__pr {
     display: inline-flex;
     align-items: center;
@@ -659,31 +562,6 @@
     white-space: nowrap;
   }
   .mp-sets__pr > .mp-icon { width: 11px; height: 11px; vertical-align: 0; }
-  .mp-sets__cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
-  .mp-sets__cell > .mp-sets__pr { position: absolute; top: -8px; right: -6px; }
-  /* the set number as a button: opens the set's own sheet (kind, per side, steppers, delete);
-     the paint stays 32 px, the hit area grows to 44 px into the gap */
-  button.mp-sets__n { position: relative; padding: 0; border: 1px solid transparent; cursor: pointer; transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
-  button.mp-sets__n::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; }
-  button.mp-sets__n:hover { background: var(--surface-3); color: var(--text-1); }
-  button.mp-sets__n:focus-visible { outline: none; box-shadow: var(--ring-focus); }
-  .mp-sets__row[data-state="warmup"] button.mp-sets__n:hover { background: var(--surface-2); }
-  /* add a set / add exercise */
-  .mp-sets__add { display: flex; gap: 8px; padding-top: 4px; }
-  .mp-sets__add > .mp-btn { flex: 1; }
-  /* rest timer line */
-  .mp-sets__rest { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: var(--radius-sm); background: var(--surface-inset); font-size: var(--text-label); color: var(--text-2); }
-  .mp-sets__rest > .mp-num { font-size: var(--text-num-sm); color: var(--accent); }
-  .mp-sets__rest-bar { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
-  .mp-sets__rest-bar::before { content: ""; display: block; height: 100%; width: calc(var(--mp-progress, 0) * 100%); background: var(--accent); border-radius: inherit; }
-  /* detail layout (read-only): one line per set, no inputs */
-  .mp-sets[data-variant="detail"] { --_cols: 32px minmax(0, 1fr) 72px 56px; }
-  .mp-sets[data-variant="detail"] .mp-sets__row { min-height: 40px; }
-  /* phone: tighter numeric columns */
-  @media (max-width: 479px) {
-    .mp-sets { --_cols: 32px minmax(0, 1fr) 68px 56px 44px; }
-    .mp-sets__cols, .mp-sets__row { gap: 6px; }
-  }
 
   /* =====================================================================
      MEAL - one slot of the day: heading + kcal, item rows, planned row, add

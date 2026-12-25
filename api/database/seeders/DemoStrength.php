@@ -18,7 +18,7 @@ use Random\Randomizer;
 /**
  * The gym half of the demo season (mp:demo-seed), written after the import has made the season's
  * WeightTraining activities, through the app's own writers (SessionWriter, LibraryWriter), so it
- * is exactly what the manual logger would have stored. Everything is invented: generic gym
+ * is stored exactly as the app stores a session. Everything is invented: generic gym
  * movements and a plausible progression for the fictional runner of DemoSeason.
  *
  * - An exercise book with aliases in the account's language ("čučanj", "mrtvo", "zgibovi",

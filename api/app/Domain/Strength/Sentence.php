@@ -7,8 +7,8 @@ namespace App\Domain\Strength;
 /**
  * The sentence of a manual session. Every session keeps a sentence: a session is
  * what the user wrote, the sets are what it came to. A session
- * logged set by set in the manual logger has no typed sentence, so the server composes one from
- * the sets on every change, one line per movement, in the user's own shorthand:
+ * created from its sets has no typed sentence, so the server composes one from
+ * the sets, one line per movement, in the user's own shorthand:
  *
  *   Back Squat: 1x5 40 kg (zagrevanje), 3x5 80 kg
  *   Pullups: 3x8

@@ -100,7 +100,7 @@ const session = computed(() => {
   const s = props.page.last_session
   if (!s) return null
   const day = dateWeekday(s.local_date)
-  return { when: s.time ? `${day} · ${time(`${s.local_date}T${s.time}:00`)}` : day, to: sessionLink(s.id) }
+  return { when: s.time ? `${day} · ${time(`${s.local_date}T${s.time}:00`)}` : day, to: sessionLink(s) }
 })
 
 const records = computed(() =>
@@ -161,7 +161,7 @@ const found = computed(() => aged(searchExercises(props.page.exercises, query.va
       </template>
 
       <template v-else>
-        <MpCard v-if="session" :title="t('screens.stats.strengthTab.gym')" :subtitle="session.when" icon="duotone-barbell" tone="strength" :action-label="t('screens.stats.strengthTab.openSession')" :action-to="session.to">
+        <MpCard v-if="session" :title="t('screens.stats.strengthTab.gym')" :subtitle="session.when" icon="duotone-barbell" tone="strength" :action-label="session.to ? t('screens.stats.strengthTab.openSession') : undefined" :action-to="session.to">
           <MpList>
             <MpLiftRow v-for="r in lastRows" :key="r.id" v-bind="r.bind" />
           </MpList>

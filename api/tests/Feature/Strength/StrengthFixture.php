@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Strength;
 
+use App\Domain\Strength\Payloads\SessionPayload;
 use App\Domain\Strength\SessionWriter;
+use App\Domain\Training\Payloads\Context;
 use App\Models\Activity;
 use App\Models\Exercise;
 use App\Models\Scopes\UserScope;
@@ -99,8 +101,20 @@ final class StrengthFixture
     }
 
     /**
-     * A logged session on a day (or on a gym activity: `activity_id` in $extra), written the way
-     * the manual logger writes it. `exercises` are [catalogue slug => list of sets].
+     * A session written by the domain writer as the user: a `sentence` that waits to be
+     * processed, or `exercises` with their sets; on a gym activity (`activity_id`) or on a day
+     * (`local_date`).
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public static function write(User $user, array $input): StrengthSession
+    {
+        return UserScope::actingAs($user, fn () => (new SessionWriter($user))->createSession($input)[0]);
+    }
+
+    /**
+     * A session made of its sets on a day (or on a gym activity: `activity_id` in $extra).
+     * `exercises` are [catalogue slug => list of sets].
      *
      * @param  array<string, list<array<string, mixed>>>  $exercises
      * @param  array<string, mixed>  $extra
@@ -111,9 +125,18 @@ final class StrengthFixture
         foreach ($exercises as $slug => $sets) {
             $lines[] = ['exercise' => $slug, 'sets' => $sets];
         }
-        $input = $extra + ['exercises' => $lines] + (isset($extra['activity_id']) ? [] : ['local_date' => $date]);
 
-        return UserScope::actingAs($user, fn () => (new SessionWriter($user))->createSession($input)[0]);
+        return self::write($user, $extra + ['exercises' => $lines] + (isset($extra['activity_id']) ? [] : ['local_date' => $date]));
+    }
+
+    /**
+     * One session in full (SessionPayload), as its reader receives it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function session(User $user, StrengthSession $session): array
+    {
+        return UserScope::actingAs($user, fn () => self::wire(SessionPayload::build(Context::for($user), $session->refresh())));
     }
 
     /**

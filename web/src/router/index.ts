@@ -44,13 +44,6 @@ const routes: RouteRecordRaw[] = [
   },
   // an address under Statistika that names no tab it has opens the first one
   { path: '/statistika/:other(.*)', redirect: { name: 'stats', params: { tab: 'trcanje' } } },
-  // ---- Strength: lives under Trening, no tab bar item of its own ----
-  {
-    path: '/snaga/novi',
-    name: 'strength-new',
-    component: () => import('../screens/strength/StrengthSessionScreen.vue'),
-    meta: { titleKey: 'strength.new.title', tab: 'training' },
-  },
   {
     // one exercise of the Strength tab: the same screen as the tab, which draws it alone on a phone
     // and beside its list on a wide window
@@ -59,14 +52,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../screens/stats/StatsScreen.vue'),
     props: { tab: 'snaga' },
     meta: { titleKey: 'strength.exercise.title', tab: 'training', section: 'stats' },
-  },
-  {
-    // a session by its server id or by the client id it was created with (made offline)
-    path: '/snaga/:id(\\d+|[0-9a-fA-F-]{36})',
-    name: 'strength-session',
-    component: () => import('../screens/strength/StrengthSessionScreen.vue'),
-    props: true,
-    meta: { titleKey: 'strength.session.title', tab: 'training' },
   },
   {
     path: '/rekordi',

@@ -24,53 +24,6 @@ export interface Caveat {
   [extra: string]: unknown
 }
 
-// ------------------------------------------------------------------------------- movements
-
-/** A movement (catalogue + the user's book). `ref` is its identity: "ue:{id}" or "ex:{catalogue id}". */
-export interface Movement {
-  ref: string
-  /** the book entry (null: a catalogue movement the user never used) */
-  user_exercise_id: number | null
-  /** the catalogue id (slug), null for a movement of the user's own */
-  exercise_id: string | null
-  /** English: the identity */
-  name: string
-  /** Serbian gloss, display only */
-  name_sr: string | null
-  aliases: string[]
-  metric: Metric
-  pattern: string | null
-  equipment: string | null
-  primary_muscles: Muscle[]
-  secondary_muscles: Muscle[]
-  in_book: boolean
-  key_lift: boolean
-  sessions: number
-  last_date: IsoDate | null
-  has_tested_max: boolean
-}
-
-export interface LastSet {
-  reps: number | null
-  weight_kg: number | null
-  seconds: number | null
-  distance_m: number | null
-  per_side: boolean
-  kind: SetKind
-}
-
-export interface MovementHit extends Movement {
-  matched: { field: 'name' | 'name_sr' | 'alias' | 'key'; text: string; exact: boolean } | null
-  /** the latest session's sets, for prefilling the logger (null: never trained) */
-  last: { session_id: number; local_date: IsoDate | null; sets: LastSet[] } | null
-}
-
-export interface ExerciseSearchPayload {
-  q: string
-  limit: number
-  results: MovementHit[]
-}
-
 // ------------------------------------------------------------------------------- sessions
 
 export interface StrengthSet {
@@ -124,7 +77,7 @@ export interface SessionExercise {
   /** never a headline; a floor when tonnage_partial */
   tonnage_kg: number | null
   tonnage_partial: boolean
-  /** the latest earlier session of the same movement (the "previous" column) */
+  /** the latest earlier session of the same movement */
   previous: PreviousSets | null
 }
 
@@ -191,8 +144,10 @@ export interface SessionMuscles {
 
 export interface SessionPayload {
   session: SessionHeader & {
+    /** written set by set: its sentence is composed from its sets and is never processed */
     manual: boolean
-    editable: { exercises: boolean; sets: boolean; sentence: boolean; details: boolean; delete: boolean }
+    /** the sentence may still be rewritten: it waits to be processed */
+    editable: { sentence: boolean }
   }
   activity: (StrengthActivity & { max_hr: number | null; load: number | null }) | null
   link: { state: 'linked' | 'unlinked' | 'missing'; candidates: StrengthActivity[] }
@@ -209,36 +164,13 @@ export interface SessionWriteResult extends SessionPayload {
   written: { type: 'session' | 'exercise' | 'set'; id: number; client_id?: string | null; version?: number; created: boolean; deleted?: boolean }
 }
 
-export interface SessionRow extends SessionHeader {
-  activity: StrengthActivity | null
-  /** null: a sentence waiting to be processed (not known, not 0) */
-  exercises: number | null
-  sets: number | null
-  working_sets: number | null
-  tonnage_kg: number | null
-  tonnage_partial: boolean | null
-  names: string[]
-  /** the same movements (up to six) with the Serbian gloss, for display */
-  movements: Array<{ name: string; name_sr: string | null }>
-}
-
-export interface SessionListPayload {
-  total: number
-  offset: number
-  limit: number
-  has_more: boolean
-  unreadable: string[]
-  counts: { pending: number; needs_input: number; parsed: number }
-  sessions: SessionRow[]
-}
-
 export interface ActivityStrengthPayload {
   activity: StrengthActivity
   is_gym: boolean
   session: SessionPayload | null
   /** standalone sessions of that day that could be this activity */
   candidates: Array<SessionHeader & { exercises: number | null; names: string[]; movements: Array<{ name: string; name_sr: string | null }> }>
-  /** a gym activity with no session yet: offer "Upiši vežbe" */
+  /** a gym activity with no session yet: its sentence can be typed */
   can_log: boolean
 }
 
@@ -442,69 +374,18 @@ export interface ExerciseProgressPayload {
 
 // ------------------------------------------------------------------------------- write bodies
 
-export interface SetInput {
-  client_id?: string
-  reps?: number | null
-  weight_kg?: number | null
-  seconds?: number | null
-  distance_m?: number | null
-  per_side?: boolean
-  kind?: SetKind
-  rpe?: number | null
-  /** insert at this index (default: last) */
-  position?: number
-}
-
-/** A line names its movement by one of: user_exercise_id, exercise (catalogue id), name. */
-export interface ExerciseInput {
-  client_id?: string
-  user_exercise_id?: number
-  exercise?: string
-  name?: string
-  metric?: Metric
-  note?: string | null
-  position?: number
-  sets?: SetInput[]
-}
-
+/** POST /strength/sessions: the session of a gym activity, typed as a sentence (stored verbatim, pending). */
 export interface SessionCreateInput {
   client_id?: string
-  activity_id?: number
-  local_date?: IsoDate
-  time?: string | null
-  note?: string | null
-  /** a typed sentence: stored verbatim as pending (no exercises with it) */
-  sentence?: string
-  /** the manual logger: source manual, status parsed */
-  exercises?: ExerciseInput[]
+  activity_id: number
+  sentence: string
 }
 
-/** Only the fields that changed; null clears, absent leaves alone. */
+/** PATCH /strength/sessions/{id}: only the fields that changed. */
 export interface SessionPatch {
   version?: number
-  local_date?: IsoDate
-  time?: string | null
-  note?: string | null
-  activity_id?: number | null
+  /** while the sentence waits to be processed */
   sentence?: string
-}
-
-export interface ExercisePatch {
-  version?: number
-  user_exercise_id?: number
-  exercise?: string
-  name?: string
-  metric?: Metric | null
-  note?: string | null
-}
-
-export interface SetPatch {
-  version?: number
-  reps?: number | null
-  weight_kg?: number | null
-  seconds?: number | null
-  distance_m?: number | null
-  per_side?: boolean
-  kind?: SetKind
-  rpe?: number | null
+  /** tie a session without an activity to this gym activity */
+  activity_id?: number
 }

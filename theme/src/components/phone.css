@@ -112,8 +112,6 @@
   .mp-phone .mp-sheet { position: absolute; inset: auto 0 0 0; margin: 0; width: 100%; height: auto; max-height: calc(100% - 48px); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: inset 0 1px 0 var(--border-2), var(--shadow-sheet); padding-bottom: var(--safe-b); }
   .mp-phone .mp-sheet__handle { display: flex; }
   .mp-phone .mp-sheet__header { padding-top: 4px; }
-  .mp-phone .mp-sets { --_cols: 32px minmax(0, 1fr) 68px 56px 44px; }
-  .mp-phone .mp-sets__cols, .mp-phone .mp-sets__row { gap: 6px; }
   .mp-phone .mp-energy__eq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
   /* On a phone-sized viewport the bezel goes: the frame bleeds over the page gutter and the
      screen is exactly as wide as the device, so what the demo shows is what the app will show. */

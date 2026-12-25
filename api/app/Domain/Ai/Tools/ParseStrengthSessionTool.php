@@ -13,8 +13,8 @@ use App\Models\StrengthSession;
 
 /**
  * Obradi (gym), the write: answer the lines of the run's one session through
- * SessionWriter::applyParse - the same exercise book, resolution and set rules as the manual
- * logger. The session is the token's; the tool takes no session id.
+ * SessionWriter::applyParse - the same exercise book, resolution and set rules as a session
+ * created from its sets. The session is the token's; the tool takes no session id.
  */
 final class ParseStrengthSessionTool extends McpTool
 {

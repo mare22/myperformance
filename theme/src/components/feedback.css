@@ -6,19 +6,9 @@
    .mp-skeleton                  shimmer: data-shape="text|title|num|tile|circle|row|card|chip"
    .mp-spinner                   currentColor ring; data-size="sm|md|lg"
    .mp-progress                  linear, --mp-progress 0-1, tone, label slot, data-size
-   .mp-success                   the one success flash
    Only var(--...) tokens - no colour literals.
    ========================================================================== */
 @keyframes mp-spin { to { transform: rotate(360deg); } }
-@keyframes mp-success-pop {
-  0%   { opacity: 0; transform: translateY(6px) scale(0.92); }
-  60%  { opacity: 1; transform: translateY(0) scale(1.03); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes mp-success-check {
-  from { transform: scale(0) rotate(-20deg); opacity: 0; }
-  to   { transform: none; opacity: 1; }
-}
 @keyframes mp-progress-indeterminate {
   from { transform: translateX(-100%); }
   to   { transform: translateX(300%); }
@@ -281,42 +271,4 @@
   .mp-progress-ring[data-size="sm"] { --_size: 32px; --_stroke: 3px; }
   .mp-progress-ring[data-size="lg"] { --_size: 64px; --_stroke: 6px; }
   .mp-progress-ring > .mp-icon { width: 45%; height: 45%; color: var(--tone); vertical-align: 0; }
-
-  /* ---- Success flash ----------------------------------------------------- */
-  .mp-success {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    box-sizing: border-box;
-    min-height: var(--control-h);
-    padding: 8px 16px 8px 10px;
-    border-radius: var(--radius-full);
-    background: var(--surface-2);
-    color: var(--text-1);
-    font-size: var(--text-body);
-    font-weight: 600;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 40%, transparent), var(--glow-tone), var(--shadow-2);
-    animation: mp-success-pop var(--dur-4) var(--ease-spring) both;
-  }
-  .mp-success__mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--tone);
-    color: var(--text-on-color);
-    animation: mp-success-check var(--dur-3) var(--ease-spring) 120ms both;
-  }
-  .mp-success__mark > .mp-icon { width: 16px; height: 16px; vertical-align: 0; }
-  .mp-success__text { display: flex; flex-direction: column; line-height: 1.2; }
-  .mp-success__sub { font-size: var(--text-caption); font-weight: 500; color: var(--text-2); }
-  .mp-success[data-variant="block"] { display: flex; width: 100%; justify-content: center; border-radius: var(--radius-md); min-height: 56px; }
-  .mp-success[data-variant="hero"] { flex-direction: column; justify-content: center; gap: 12px; padding: 28px 24px; border-radius: var(--radius-lg); text-align: center; }
-  .mp-success[data-variant="hero"] > .mp-success__mark { width: 56px; height: 56px; }
-  .mp-success[data-variant="hero"] > .mp-success__mark > .mp-icon { width: 30px; height: 30px; }
-  .mp-success[data-variant="hero"] > .mp-success__text { align-items: center; font-size: var(--text-title); }
-  .mp-success[data-variant="hero"] .mp-success__sub { font-size: var(--text-label); }
 }
