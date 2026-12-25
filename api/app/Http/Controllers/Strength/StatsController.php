@@ -15,6 +15,6 @@ class StatsController extends Controller
     /** GET /api/v1/strength/activities/{activity} - another user's activity is a 404 */
     public function activity(Request $request, Activity $activity): JsonResponse
     {
-        return response()->json(ActivityStrengthPayload::build(Context::for($request->user()), $activity));
+        return response()->json(ActivityStrengthPayload::build(Context::for($request->user()), $activity, cards: true));
     }
 }

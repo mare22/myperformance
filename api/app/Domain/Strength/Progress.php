@@ -180,21 +180,70 @@ final class Progress
         if (count($this->sessions) < 2) {
             return [];
         }
-        $candidates = [];
-        foreach ($this->sessions as $session) {
-            foreach ($session['sets'] as $set) {
-                if (SetMath::isWorking($set)) {
-                    $candidates[] = ['set' => $set, 'local_date' => $session['local_date']];
-                }
-            }
+
+        return Records::of($this->measure, [...self::candidates($this->sessions), ...$this->maxesUpTo($this->today)], $this->addedLoad);
+    }
+
+    /**
+     * The one set of a session that was a record on its own day: of the records (Records) the
+     * exercise had once that session was done, those set in it, the heaviest, then the one with
+     * the most repetitions (seconds, metres). What came later takes nothing away: a record beaten
+     * since was still one that day. A first time beats nothing, so there is none in the first
+     * session with such sets.
+     *
+     * @param  array<string, mixed>  $session  {session_id, local_date, time}
+     * @param  list<array<string, mixed>>  $sets  the sets of it to choose from, in order
+     * @param  Measure  $measure  the kind of set they are
+     * @return int|null 0-based into $sets
+     */
+    public function medal(array $session, array $sets, Measure $measure): ?int
+    {
+        $before = self::candidates(array_filter($this->sessions, fn (array $s) => self::order($s) < self::order($session)));
+        if (Records::of($measure, $before, $this->addedLoad) === []) {
+            return null;
         }
-        foreach ($this->maxes as $date => $sets) {
-            foreach ($sets as $set) {
-                $candidates[] = ['set' => $set, 'local_date' => $date];
+        $own = array_map(fn (array $set, int $i) => ['index' => $i] + $set, $sets, array_keys($sets));
+        $done = [...$before, ...self::candidates([['sets' => $own] + $session]), ...$this->maxesUpTo($session['local_date'])];
+        $best = null;
+        foreach (Records::of($measure, $done, $this->addedLoad) as ['set' => $set]) {
+            $rank = [(float) ($set['weight_kg'] ?? 0.0), (float) ($set['distance_m'] ?? $set['seconds'] ?? $set['reps'] ?? 0.0)];
+            if (isset($set['index']) && ($best === null || $rank > $best[0])) {
+                $best = [$rank, $set['index']];
             }
         }
 
-        return Records::of($this->measure, $candidates, $this->addedLoad);
+        return $best[1] ?? null;
+    }
+
+    /**
+     * The working sets of some sessions as Records reads them, in order.
+     *
+     * @param  array<array<string, mixed>>  $sessions
+     * @return list<array{set: array<string, mixed>, local_date: string}>
+     */
+    private static function candidates(array $sessions): array
+    {
+        $out = [];
+        foreach ($sessions as $session) {
+            foreach (array_filter($session['sets'], [SetMath::class, 'isWorking']) as $set) {
+                $out[] = ['set' => $set, 'local_date' => $session['local_date']];
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return list<array{set: array<string, mixed>, local_date: string}> the maxes on file up to a date, as sets */
+    private function maxesUpTo(string $date): array
+    {
+        $out = [];
+        foreach ($this->maxes as $day => $sets) {
+            foreach ($day <= $date ? $sets : [] as $set) {
+                $out[] = ['set' => $set, 'local_date' => $day];
+            }
+        }
+
+        return $out;
     }
 
     /**
