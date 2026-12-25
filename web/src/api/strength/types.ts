@@ -142,16 +142,69 @@ export interface SessionMuscles {
   untagged: string[]
 }
 
+/** What an exercise's sets are counted in. */
+export type CardCount = 'reps' | 'time' | 'distance'
+/** What a set done on each side in turn is said by: "reps per leg". */
+export type Limb = 'leg' | 'arm' | 'side'
+
+export interface ExerciseCardSet {
+  /** per side when the card's `per_side` */
+  reps: number | null
+  /** null = none on file (what that means: the card's `load`), never 0 */
+  weight_kg: number | null
+  seconds: number | null
+  distance_m: number | null
+  kind: SetKind
+  rpe: number | null
+  /** the medal: this set was a record on the day of the session; at most one per card */
+  record: boolean
+}
+
+/**
+ * One exercise of a session, whatever the number of lines it was written on: a movement, what its
+ * sets are counted in and whether they are per side. In the order of its first set.
+ */
+export interface ExerciseCard {
+  /** unique in the payload */
+  key: string
+  /** the lines (`SessionExercise.id`) its sets were read from */
+  line_ids: number[]
+  /** null, like the two ids, for a line nobody resolved: its name is what was written */
+  ref: string | null
+  user_exercise_id: number | null
+  exercise_id: string | null
+  name: string
+  name_sr: string | null
+  /** the first primary muscle; null = none on file */
+  muscle: Muscle | null
+  /** null: "per side" makes no sense for it and is not offered */
+  limb: Limb | null
+  count: CardCount
+  per_side: boolean
+  /** the weight sits on top of body mass: shown as "+15" */
+  added_load: boolean
+  /** null = the exercise takes a weight and none is on file: a dash, not "body weight" */
+  load: 'weight' | 'bodyweight' | 'band' | null
+  /** every set, warm-ups too; a per-side set as written, not doubled; null = no set has it */
+  totals: { sets: number; reps: number | null; seconds: number | null; distance_m: number | null }
+  /** the heaviest working set, or without a weight the total of what is counted */
+  headline: { unit: LiftUnit; value: number | null; record: boolean }
+  sets: ExerciseCardSet[]
+}
+
 export interface SessionPayload {
   session: SessionHeader & {
     /** written set by set: its sentence is composed from its sets and is never processed */
     manual: boolean
-    /** the sentence may still be rewritten: it waits to be processed */
-    editable: { sentence: boolean }
+    /** the sentence may be rewritten while it waits to be processed, the exercises once it has been */
+    editable: { sentence: boolean; exercises: boolean }
   }
   activity: (StrengthActivity & { max_hr: number | null; load: number | null }) | null
   link: { state: 'linked' | 'unlinked' | 'missing'; candidates: StrengthActivity[] }
+  /** the lines of the sentence, each with its sets */
   exercises: SessionExercise[]
+  /** the same sets by exercise, as the exercises card draws them */
+  cards: ExerciseCard[]
   totals: SessionTotals
   /** null while no movement is answered (no panel at all) */
   muscles: SessionMuscles | null
@@ -172,6 +225,32 @@ export interface ActivityStrengthPayload {
   candidates: Array<SessionHeader & { exercises: number | null; names: string[]; movements: Array<{ name: string; name_sr: string | null }> }>
   /** a gym activity with no session yet: its sentence can be typed */
   can_log: boolean
+}
+
+/** A row of the exercise picker: how an empty card of it starts. */
+export interface ExerciseOption {
+  /** null = not in the user's book yet: written by its `exercise_id` */
+  user_exercise_id: number | null
+  exercise_id: string | null
+  name: string
+  name_sr: string | null
+  muscle: Muscle | null
+  limb: Limb | null
+  /** as most of its sets were counted, and done, the last time */
+  count: CardCount
+  per_side: boolean
+  added_load: boolean
+  /** of an exercise without a weight on any set */
+  load: 'bodyweight' | 'band' | null
+  /** null = never trained */
+  last_date: IsoDate | null
+}
+
+/** GET /strength/exercises?q=&limit=: without `q` the trained ones, most recent first. */
+export interface ExercisePickerPayload {
+  q: string
+  limit: number
+  exercises: ExerciseOption[]
 }
 
 // ------------------------------------------------------------------------------- the Strength page
@@ -374,11 +453,39 @@ export interface ExerciseProgressPayload {
 
 // ------------------------------------------------------------------------------- write bodies
 
-/** POST /strength/sessions: the session of a gym activity, typed as a sentence (stored verbatim, pending). */
-export interface SessionCreateInput {
-  client_id?: string
-  activity_id: number
-  sentence: string
+/** The exercise of a written item: the book's entry, a catalogue id, or an English name (a new one becomes the user's own). */
+export type ExerciseRef = { user_exercise_id: number } | { exercise: string } | { name: string }
+
+/** An exercise with its sets as a write sends it. */
+export type ExerciseInput = ExerciseRef & {
+  /** the lines of this session it was read from: the first keeps its words of the sentence and its note (PUT only) */
+  line_ids?: number[]
+  count: CardCount
+  per_side: boolean
+  /** a set needs one value; `kind` and `rpe` are lost unless they are sent back */
+  sets: Array<{
+    reps?: number | null
+    weight_kg?: number | null
+    seconds?: number | null
+    distance_m?: number | null
+    kind?: SetKind
+    rpe?: number | null
+  }>
+}
+
+/**
+ * POST /strength/sessions: the session of a gym activity, typed as a sentence (stored verbatim,
+ * pending) or made of its exercises.
+ */
+export type SessionCreateInput = { client_id?: string; activity_id: number } & (
+  | { sentence: string; exercises?: undefined }
+  | { exercises: ExerciseInput[]; sentence?: undefined }
+)
+
+/** PUT /strength/sessions/{id}/exercises: all of them, in order. The same body again is a 200. */
+export interface SessionExercisesInput {
+  version: number
+  exercises: ExerciseInput[]
 }
 
 /** PATCH /strength/sessions/{id}: only the fields that changed. */

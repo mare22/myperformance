@@ -2,6 +2,8 @@
 
 use App\Domain\Ai\Runs\RunStarter;
 use App\Domain\Ai\RunTokens;
+use App\Domain\Strength\SessionWriter;
+use App\Domain\Strength\StrengthError;
 use App\Jobs\Ai\StartAgentRunJob;
 use App\Models\AiJob;
 use App\Models\AiRunToken;
@@ -16,7 +18,7 @@ use Tests\Feature\Ai\McpFixture;
 | Obradi: one waiting meal or gym sentence processed by the AI through the same writers as the
 | manual flows, one run per item and one at a time per user, ending parsed, needs_input (with
 | the question) or failed (with the reason); an answer to the question runs it again with the
-| answer.
+| answer. A gym session the athlete settles by hand or deletes ends its run with nothing to report.
 */
 
 uses(RefreshDatabase::class);
@@ -206,4 +208,82 @@ it('ends a stopped Obradi as stopped, even when the worker\'s answer crossed the
         ->assertJsonPath('run.obradi.outcome', 'failed')
         ->assertJsonPath('run.obradi.reason', 'cancelled');
     expect($meal->refresh()->status->value)->toBe('pending');
+});
+
+/** A gym sentence that waits, and the body that settles it by hand. */
+function gymSentence(string $sentence = 'synthetic 3x5'): StrengthSession
+{
+    return StrengthSession::factory()->for(test()->user)->create(['local_date' => test()->today, 'sentence' => $sentence]);
+}
+
+const BY_HAND = ['version' => 1, 'exercises' => [['name' => 'Synthetic Move', 'count' => 'reps', 'per_side' => false, 'sets' => [['reps' => 5]]]]];
+
+it('ends a run quietly when the athlete writes the sets while it works, and leaves them as they are', function (array $worker) {
+    $session = gymSentence();
+    $next = meal();
+    $run = (int) $this->postJson("/api/v1/ai/obradi/strength/{$session->id}")->assertStatus(202)->json('run.id');
+    $waiting = (int) $this->postJson("/api/v1/ai/obradi/meals/{$next->id}")->assertStatus(202)->json('run.id');
+    $token = F::starts()[0]['mcp']['token'];
+
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", BY_HAND)->assertOk()->assertJsonPath('session.status', 'parsed');
+    expect(F::cancels())->toBe(["/runs/{$run}"]);
+    // its token is gone at once, and the writer would refuse it anyway
+    McpFixture::call($token, 'tools/list')->assertUnauthorized();
+    $this->flushHeaders();
+    expect(fn () => (new SessionWriter($this->user))->applyParse($session, ['items' => [['line' => 'synthetic 3x5', 'name' => 'Other Move', 'metric' => 'reps',
+        'basis' => 'text', 'sets' => [['reps' => 1]]]]]))->toThrow(fn (StrengthError $e) => expect($e->errorCode)->toBe('already_parsed'));
+
+    F::events($run, 1, [F::result($worker)])->assertOk();
+    $this->getJson("/api/v1/ai/runs/{$run}")->assertOk()->assertJsonPath('run.obradi', ['outcome' => 'failed', 'question' => null, 'reason' => 'cancelled']);
+    expect($session->refresh())->status->value->toBe('parsed')->parsed_by->toBe('manual')
+        ->and($session->exercises()->pluck('name')->all())->toBe(['Synthetic Move'])
+        // the queue goes on
+        ->and(AiJob::query()->find($waiting)->status->value)->toBe('running');
+})->with([
+    'the worker stopped it' => [['status' => 'cancelled']],
+    'its answer crossed the stop' => [[]],
+    'it failed meanwhile' => [['status' => 'failed', 'error_kind' => 'rate_limited']],
+]);
+
+it('takes a run that waits out of the queue when the athlete writes the sets or deletes the session', function () {
+    $this->postJson('/api/v1/ai/obradi/meals/'.meal()->id)->assertStatus(202);
+    $written = gymSentence();
+    $deleted = gymSentence('synthetic 4x4');
+    $runs = array_map(fn (StrengthSession $s) => (int) $this->postJson("/api/v1/ai/obradi/strength/{$s->id}")->assertStatus(202)->json('run.id'), [$written, $deleted]);
+
+    $this->putJson("/api/v1/strength/sessions/{$written->id}/exercises", BY_HAND)->assertOk();
+    $this->deleteJson("/api/v1/strength/sessions/{$deleted->id}")->assertNoContent();
+    expect(AiJob::query()->whereKey($runs)->get()->map(fn (AiJob $job) => [$job->status->value, $job->error_kind])->unique()->all())->toBe([['cancelled', null]])
+        ->and(F::starts())->toHaveCount(1)->and(F::cancels())->toBe([]);
+    foreach ($runs as $run) {
+        (new StartAgentRunJob($run))->handle(app(RunStarter::class));
+    }
+    expect(F::starts())->toHaveCount(1);
+});
+
+it('stops a run on a session that is deleted, with nothing left to report', function () {
+    $session = gymSentence();
+    $run = (int) $this->postJson("/api/v1/ai/obradi/strength/{$session->id}")->assertStatus(202)->json('run.id');
+    $token = F::starts()[0]['mcp']['token'];
+    $this->deleteJson("/api/v1/strength/sessions/{$session->id}")->assertNoContent();
+
+    expect(F::cancels())->toBe(["/runs/{$run}"])->and(AiRunToken::query()->count())->toBe(0);
+    McpFixture::call($token, 'tools/list')->assertUnauthorized();
+    $this->flushHeaders();
+    F::events($run, 1, [F::result()])->assertOk();
+    $this->getJson("/api/v1/ai/runs/{$run}")->assertOk()->assertJsonPath('run.status', 'cancelled');
+    expect(StrengthSession::query()->count())->toBe(0);
+});
+
+it('lets a run finish that has parsed the session before the athlete corrects it', function () {
+    $session = gymSentence();
+    $run = (int) $this->postJson("/api/v1/ai/obradi/strength/{$session->id}")->assertStatus(202)->json('run.id');
+    McpFixture::read(F::starts()[0]['mcp']['token'], 'parse_strength_session', ['items' => [['line' => 'synthetic 3x5', 'name' => 'Synthetic Move',
+        'metric' => 'reps', 'basis' => 'text', 'sets' => array_fill(0, 3, ['reps' => 5])]]]);
+    $this->flushHeaders();
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", ['version' => 2] + BY_HAND)->assertOk()->assertJsonPath('cards.0.totals.sets', 1);
+
+    F::events($run, 1, [F::result()])->assertOk();
+    $this->getJson("/api/v1/ai/runs/{$run}")->assertJsonPath('run.status', 'succeeded')->assertJsonPath('run.obradi.outcome', 'parsed');
+    expect(F::cancels())->toBe([])->and($session->refresh()->parsed_by)->toBe('ai');
 });

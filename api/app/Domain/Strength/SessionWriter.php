@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Strength;
 
+use App\Domain\Ai\Obradi;
+use App\Domain\Ai\Runs\RunControl;
+use App\Domain\Strength\Payloads\SessionPayload;
 use App\Models\Activity;
 use App\Models\Enums\EntrySource;
 use App\Models\Enums\ParseStatus;
@@ -27,15 +30,23 @@ use Illuminate\Support\Facades\DB;
  * - **Creates are idempotent.** A create names a client-made `client_id` (uuid); the same id again
  *   returns the row it made the first time (`created: false`, HTTP 200), so an offline outbox may
  *   repeat it safely. A race on the same id ends the same way (the unique key decides).
- * - **Edits merge field by field**: a key that is absent is left alone.
+ * - **Edits merge field by field**: a key that is absent is left alone. The exercises are one
+ *   value: `replaceExercises` takes them all and writes them all, whoever wrote them first.
+ * - **The athlete's sets outrank the coach's.** Sets written by hand on a sentence that waits
+ *   settle it, and a run of the coach on it is stopped; so is one on a session that is deleted.
  * - **Stale edits are refused.** A session carries `version`, raised on every change of a field a
- *   client sets; an edit naming an older version is a 409 `stale` with the row as it is now.
+ *   client sets and on every answer of the coach (`applyParse`), so a screen that still shows the
+ *   waiting sentence cannot replace or delete sets it never saw; an edit naming an older version
+ *   is a 409 `stale` with the row as it is now.
  * - **One activity is one session**: linking a second session to an activity is a 409
  *   `activity_taken`. A standalone session links itself to the day's gym activity when exactly
  *   one fits (StrengthLinker).
  */
 final class SessionWriter
 {
+    /** `parsed_by` of a session whose sets the athlete wrote. */
+    public const BY_HAND = 'manual';
+
     private ?Movements $movements = null;
 
     public function __construct(private readonly User $user) {}
@@ -90,12 +101,50 @@ final class SessionWriter
         ];
     }
 
+    /**
+     * The exercises of a request (PUT .../exercises, POST /strength/sessions), checked and in the
+     * writer's own shape: `exercises[] {line_ids?, user_exercise_id | exercise | name, count
+     * (Cards::COUNTS), per_side, sets[] {reps, weight_kg, seconds, distance_m, kind?, rpe?}}`,
+     * with the metric the count comes to and per_side on every set.
+     *
+     * @param  array<string, mixed>  $input
+     * @return list<array<string, mixed>>
+     */
+    public static function exerciseItems(array $input): array
+    {
+        $rules = [
+            'exercises' => ['required', 'array', 'list', 'max:'.Rules::MAX_EXERCISES],
+            'exercises.*.line_ids' => ['nullable', 'array', 'list'],
+            'exercises.*.line_ids.*' => ['required', 'integer', 'min:1'],
+            'exercises.*.count' => ['required', 'in:'.implode(',', Cards::COUNTS)],
+            'exercises.*.per_side' => ['required', 'boolean'],
+        ];
+        $rules += array_diff_key(self::exerciseRules('exercises.*.'),
+            array_flip(['exercises.*.client_id', 'exercises.*.metric', 'exercises.*.note', 'exercises.*.position']));
+        $rules['exercises.*.sets'] = ['required', 'array', 'list', 'max:'.Rules::MAX_SETS];
+        $rules += array_diff_key(self::setRules('exercises.*.sets.*.'),
+            array_flip(['exercises.*.sets.*.client_id', 'exercises.*.sets.*.per_side', 'exercises.*.sets.*.position']));
+
+        $items = [];
+        foreach (StrengthError::validate($input, $rules)['exercises'] as $i => $item) {
+            foreach ($item['sets'] as $j => $set) {
+                self::notEmpty($set, "exercises.{$i}.sets.{$j}");
+            }
+            $side = filter_var($item['per_side'], FILTER_VALIDATE_BOOLEAN);
+            $items[] = ['metric' => Cards::metric($item['count'], $item['sets']),
+                'sets' => array_map(fn (array $set) => ['per_side' => $side] + $set, $item['sets'])]
+                + array_diff_key($item, ['count' => 1, 'per_side' => 1]);
+        }
+
+        return $items;
+    }
+
     /* ---- sessions ------------------------------------------------------------------------- */
 
     /**
      * A new session: a sentence that waits to be processed, or exercises with their sets. On a
      * gym activity (`activity_id`) it takes the activity's day and time; without one it needs its
-     * `local_date`. POST /strength/sessions sends the first kind only, for an activity.
+     * `local_date`. POST /strength/sessions makes both kinds, for an activity.
      *
      * @param  array<string, mixed>  $input
      * @return array{0: StrengthSession, 1: bool} the session, and whether this call made it
@@ -155,11 +204,15 @@ final class SessionWriter
                     'status' => $pending ? ParseStatus::Pending->value : ParseStatus::Parsed->value,
                     'source' => $pending ? EntrySource::App->value : EntrySource::Manual->value,
                     'parsed_at' => $pending ? null : now(),
-                    'parsed_by' => $pending ? null : 'manual',
+                    'parsed_by' => $pending ? null : self::BY_HAND,
                     'version' => 1,
                 ]);
                 foreach (array_values($exercises) as $i => $exercise) {
-                    $this->insertExercise($session, $exercise, $i);
+                    try {
+                        $this->insertExercise($session, $exercise, $i);
+                    } catch (StrengthError $e) {
+                        throw $e->under("exercises.{$i}");
+                    }
                 }
                 if (! $pending) {
                     $this->recompose($session);
@@ -225,6 +278,100 @@ final class SessionWriter
         });
     }
 
+    /**
+     * PUT /strength/sessions/{session}/exercises: the session's lines and sets become exactly
+     * these, in this order (`exerciseItems`), whoever wrote it: a parse, a hand, an import.
+     *
+     * - `line_ids` names the lines of this session an exercise was read from: it is written on the
+     *   first of them, which keeps its id, the words of the sentence it answered and its note; the
+     *   others go, their sets being in the body.
+     * - A line without sets is on no card (Cards::group), so a screen cannot send it back: one the
+     *   body does not name stays with its note, after the written ones.
+     * - Sets for a sentence that still waits settle it: parsed by hand, its question answered.
+     * - The body the session already holds changes nothing and is never stale: the same write sent
+     *   again after its answer was lost.
+     *
+     * @param  array<string, mixed>  $input  {version, exercises}
+     */
+    public function replaceExercises(StrengthSession $session, array $input): StrengthSession
+    {
+        $in = StrengthError::validate($input, ['version' => ['required', 'integer']]);
+        $items = self::exerciseItems($input);
+
+        $session = DB::transaction(function () use ($session, $in, $items): StrengthSession {
+            $session = $this->lock($session);
+            if ($this->holds($session, $items)) {
+                return $session;
+            }
+            $this->fresh($session, $in, fn (StrengthSession $s) => self::sessionVersion($s));
+
+            $lines = $session->exercises()->withCount('sets')->get()->keyBy('id');
+            $named = [];
+            foreach ($items as $i => $item) {
+                foreach ($item['line_ids'] ?? [] as $j => $id) {
+                    if (! $lines->has((int) $id)) {
+                        throw StrengthError::field("exercises.{$i}.line_ids.{$j}", 'not_found', 'No such line in this session.');
+                    }
+                    $named[] = (int) $id;
+                }
+            }
+            StrengthSet::query()->where('strength_session_id', $session->getKey())->delete();
+            $kept = [];
+            $n = 0;
+            foreach ($items as $i => $item) {
+                /** @var StrengthSessionExercise|null $first */
+                $first = $lines->get((int) ($item['line_ids'][0] ?? 0));
+                // a second exercise from the same line, or one from none, is a new row: `bump` makes it version 1
+                $line = $first === null || isset($kept[$first->getKey()])
+                    ? $session->exercises()->make(['line' => (string) $first?->line, 'note' => $first?->note, 'version' => 0])
+                    : $first;
+                $line->fill($this->movementOf($item, $first, "exercises.{$i}") + ['position' => $i, 'metric' => $item['metric'], 'basis' => 'athlete']);
+                $this->bump($line);
+                $kept[$line->getKey()] = true;
+                foreach ($item['sets'] as $j => $set) {
+                    $this->insertSet($session, $line, $set, $j, $n++);
+                }
+            }
+            foreach ($lines->except($named)->where('sets_count', 0)->values() as $i => $line) {
+                $line->position = count($items) + $i;
+                $line->save();
+                $kept[$line->getKey()] = true;
+            }
+            StrengthSessionExercise::query()->where('strength_session_id', $session->getKey())->whereKeyNot(array_keys($kept))->delete();
+
+            $session->fill(['corrected_by_athlete' => true, 'version' => (int) ($session->version ?? 1) + 1]);
+            if ($session->status !== ParseStatus::Parsed) {
+                $session->fill(['status' => ParseStatus::Parsed->value, 'parsed_at' => now(), 'parsed_by' => self::BY_HAND, 'question' => null, 'unresolved' => null]);
+            }
+            $session->save();
+            $this->recompose($session);
+
+            return $session->refresh();
+        });
+        if ($session->parsed_by === self::BY_HAND) {
+            $this->stopCoach($session);
+        }
+
+        return $session;
+    }
+
+    /**
+     * DELETE /strength/sessions/{session}: the session with its lines and sets. Its activity can be
+     * written again. A photo of it is let go by the sweep (PhotoSweep), like any whose row is gone.
+     *
+     * @param  array<string, mixed>  $input  {version?}
+     */
+    public function deleteSession(StrengthSession $session, array $input): void
+    {
+        $in = StrengthError::validate($input, ['version' => ['nullable', 'integer']]);
+        DB::transaction(function () use ($session, $in): void {
+            $row = $this->lock($session);
+            $this->fresh($row, $in, fn (StrengthSession $s) => self::sessionVersion($s));
+            $row->delete();
+        });
+        $this->stopCoach($session);
+    }
+
     /* ---- processing a typed sentence ----------------------------------------------------- */
 
     /** At most this many lines of a sentence are answered. */
@@ -260,6 +407,7 @@ final class SessionWriter
      * its answer. The session is `parsed` only when every line is answered (an exercise or
      * context) and at least one exercise exists; otherwise `needs_input` with the question, or
      * still `pending`. Never `athlete` as a basis or a book source (that rank is the user's).
+     * Whatever it wrote, a question alone too, raises the session's version.
      *
      * @param  array<string, mixed>  $input
      * @return array{session: StrengthSession, learned: array<string, mixed>}
@@ -389,6 +537,7 @@ final class SessionWriter
             $complete = $answered->isNotEmpty() && collect($lines)->every(fn ($l) => $answered->has($l) || in_array($l, $keptContext, true));
             $session->context = $keptContext === [] ? null : $keptContext;
             $session->unresolved = null;
+            $session->version = (int) ($session->version ?? 1) + 1;
             if ($complete) {
                 $session->fill(['status' => ParseStatus::Parsed->value, 'parsed_at' => now(), 'parsed_by' => $parsedBy, 'question' => null]);
             } elseif ($question !== '') {
@@ -419,6 +568,72 @@ final class SessionWriter
 
     /* ---- internals ------------------------------------------------------------------------ */
 
+    /**
+     * Stop the coach's run on a session the athlete has settled or deleted: one that waits never
+     * starts, one that runs loses its token. What it still tries to write is refused anyway
+     * (`applyParse`: already_parsed); this ends it without a failure to report.
+     */
+    private function stopCoach(StrengthSession $session): void
+    {
+        $run = Obradi::activeFor($session);
+        if ($run !== null) {
+            RunControl::cancel($run);
+        }
+    }
+
+    /**
+     * Whether a session has its sets and they are the ones of these items: the same cards
+     * (Cards::group), however its lines divide them.
+     *
+     * @param  list<array<string, mixed>>  $items
+     */
+    private function holds(StrengthSession $session, array $items): bool
+    {
+        if ($session->status !== ParseStatus::Parsed) {
+            return false;
+        }
+        $index = $this->movements()->index();
+        $sent = array_map(function (array $item) use ($index): array {
+            $movement = match (true) {
+                isset($item['user_exercise_id']) => $index->forBook((int) $item['user_exercise_id']),
+                isset($item['exercise']) => $index->forCatalogueSlug((string) $item['exercise']),
+                default => $index->resolve((string) ($item['name'] ?? ''))['movement'],
+            };
+
+            return ['id' => $item['line_ids'][0] ?? null, 'ref' => $movement['ref'] ?? null, 'name' => $movement['name'] ?? trim((string) ($item['name'] ?? '')),
+                'metric' => $item['metric'], 'sets' => $item['sets']];
+        }, $items);
+        $cards = fn (array $lines) => array_map(fn (array $card) => [$card['key'], $card['line']['name'], array_map(fn (array $set) => [
+            $set['kind'] ?? 'normal',
+            ...array_map(fn (string $field) => isset($set[$field]) ? (float) $set[$field] : null, ['reps', 'weight_kg', 'seconds', 'distance_m', 'rpe']),
+        ], $card['sets'])], Cards::group($lines));
+
+        return $cards($sent) === $cards(SessionPayload::lines([(int) $session->getKey()], $index)[$session->getKey()] ?? []);
+    }
+
+    /**
+     * The movement a written item names, as its line stores it. A line nobody could resolve that
+     * comes back under its own name stays as it is: the name is what was written, not a new
+     * exercise to make (and may well be one the book would refuse).
+     *
+     * @param  array<string, mixed>  $item
+     * @return array{user_exercise_id: int|null, name: string|null}
+     */
+    private function movementOf(array $item, ?StrengthSessionExercise $line, string $path): array
+    {
+        if ($line !== null && $line->user_exercise_id === null && ! isset($item['user_exercise_id']) && ! isset($item['exercise'])
+            && trim((string) ($item['name'] ?? '')) === trim((string) ($line->name ?: $line->line))) {
+            return ['user_exercise_id' => null, 'name' => $line->name];
+        }
+        try {
+            $movement = $this->movement($item);
+        } catch (StrengthError $e) {
+            throw $e->under($path);
+        }
+
+        return ['user_exercise_id' => $movement['user_exercise_id'], 'name' => $movement['name']];
+    }
+
     /** @param  array<string, mixed>  $in */
     private function insertExercise(StrengthSession $session, array $in, int $position): StrengthSessionExercise
     {
@@ -446,8 +661,11 @@ final class SessionWriter
         return $line;
     }
 
-    /** @param  array<string, mixed>  $in */
-    private function insertSet(StrengthSession $session, StrengthSessionExercise $line, array $in, int $index): StrengthSet
+    /**
+     * @param  array<string, mixed>  $in
+     * @param  int  $position  its place in the session, or 0 when `renumber` gives it one
+     */
+    private function insertSet(StrengthSession $session, StrengthSessionExercise $line, array $in, int $index, int $position = 0): StrengthSet
     {
         if (($in['client_id'] ?? null) !== null && $this->byClientId(StrengthSet::class, $in['client_id']) !== null) {
             throw StrengthError::field('client_id', 'duplicate', 'That client_id names another set already.');
@@ -458,7 +676,7 @@ final class SessionWriter
             'client_id' => $in['client_id'] ?? null,
             'strength_session_id' => $session->getKey(),
             'user_exercise_id' => $line->user_exercise_id,
-            'position' => 0,
+            'position' => $position,
             'set_index' => $index,
             'kind' => $in['kind'] ?? 'normal',
             'reps' => $in['reps'] ?? null,

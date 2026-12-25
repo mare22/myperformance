@@ -50,6 +50,20 @@ final class StrengthError extends RuntimeException
     }
 
     /**
+     * The same refusal with its fields named from the root of the body it came in: a field of one
+     * item of a list is `exercises.2.name`, not `name`.
+     */
+    public function under(string $path): self
+    {
+        $errors = [];
+        foreach ($this->extra['errors'] ?? [] as $field => $codes) {
+            $errors["{$path}.{$field}"] = $codes;
+        }
+
+        return new self($this->status, $this->errorCode, $this->getMessage(), ($errors === [] ? [] : ['errors' => $errors]) + $this->extra);
+    }
+
+    /**
      * Validate $data or throw a 422 whose messages are codes.
      *
      * @param  array<string, mixed>  $data
@@ -63,7 +77,24 @@ final class StrengthError extends RuntimeException
             throw new self(422, 'invalid', 'The input is not valid.', ['errors' => $validator->errors()->toArray()]);
         }
 
-        return $validator->validated();
+        return self::inOrder($validator->validated());
+    }
+
+    /**
+     * Lists in the order they were sent. The validator collects its answer rule by rule, so an
+     * item that has no value for the first rule would come after one that has: a set of seconds
+     * after a set of repetitions, whichever was done first.
+     *
+     * @param  array<array-key, mixed>  $data
+     * @return array<array-key, mixed>
+     */
+    private static function inOrder(array $data): array
+    {
+        if (array_filter(array_keys($data), is_string(...)) === []) {
+            ksort($data);
+        }
+
+        return array_map(fn ($value) => is_array($value) ? self::inOrder($value) : $value, $data);
     }
 
     public function render(): JsonResponse

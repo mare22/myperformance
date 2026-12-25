@@ -18,7 +18,8 @@ use App\Models\StrengthSet;
 
 /**
  * One gym session in full: an activity's strength block, the answer of every session write and
- * the coach's `session` view.
+ * the coach's `session` view. The screens get the same with `cards` beside it (`withCards`); the
+ * coach reads the lines the cards are made of and is spared the repetition.
  *
  * The sentence and its exercises with their sets; per exercise the top set, its working sets and
  * tonnage (never a headline, with tonnage_partial) and the previous session of the same
@@ -29,6 +30,15 @@ use App\Models\StrengthSet;
  */
 final class SessionPayload
 {
+    /** @return array<string, mixed> the session for a screen: build() and the exercises card's `cards` */
+    public static function withCards(Context $ctx, StrengthSession $session, ?ExerciseIndex $index = null): array
+    {
+        $index ??= ExerciseIndex::load($ctx->today);
+        $payload = self::build($ctx, $session, $index);
+
+        return $payload + ['cards' => ExerciseCards::build($ctx, $session, $payload['exercises'], $index)];
+    }
+
     /** @return array<string, mixed> */
     public static function build(Context $ctx, StrengthSession $session, ?ExerciseIndex $index = null): array
     {
@@ -69,8 +79,8 @@ final class SessionPayload
         return [
             'session' => self::header($session) + [
                 'manual' => $manual,
-                // the sentence can be rewritten until it is processed into sets
-                'editable' => ['sentence' => ! $parsed],
+                // the sentence can be rewritten until it is processed into sets, the sets from then on
+                'editable' => ['sentence' => ! $parsed, 'exercises' => $parsed],
             ],
             'activity' => $activity,
             'link' => [

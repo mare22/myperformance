@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai;
 
 use App\Domain\Ai\Runs\RunViews;
+use App\Domain\Strength\SessionWriter;
 use App\Jobs\Ai\StartAgentRunJob;
 use App\Models\AiJob;
 use App\Models\Enums\AiJobKind;
@@ -233,6 +234,11 @@ final class Obradi
         $item = $job->subject;
         if ($item === null) {
             return ['outcome' => 'failed', 'question' => null, 'reason' => 'subject_gone'];
+        }
+        if ($item instanceof StrengthSession && $item->parsed_by === SessionWriter::BY_HAND) {
+            // the athlete wrote the sets while the run waited or worked: they are not its answer,
+            // and there is no failure to report either
+            return ['outcome' => 'failed', 'question' => null, 'reason' => 'cancelled'];
         }
         $question = trim((string) $item->getAttribute('question')) ?: null;
         $status = $item->getAttribute('status');

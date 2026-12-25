@@ -22,8 +22,7 @@ final class ExerciseSearchPayload
      */
     public static function search(Context $ctx, array $query): array
     {
-        $q = is_string($query['q'] ?? null) ? mb_substr(trim($query['q']), 0, 80) : '';
-        $limit = max(1, min(50, (int) ($query['limit'] ?? 20) ?: 20));
+        [$q, $limit] = self::asked($query);
         $index = ExerciseIndex::load($ctx->today);
         $hits = $index->search($q, $limit);
         $last = self::lastSets($hits);
@@ -36,6 +35,19 @@ final class ExerciseSearchPayload
                 'last' => $last[$m['ref']] ?? null,
             ], $hits),
         ];
+    }
+
+    /**
+     * What a search asks for: the words (80 characters at most) and 1 to 50 rows, 20 unless said.
+     *
+     * @param  array<string, mixed>  $query
+     * @return array{0: string, 1: int}
+     */
+    public static function asked(array $query): array
+    {
+        $limit = is_numeric($query['limit'] ?? null) ? (int) $query['limit'] : 0;
+
+        return [is_string($query['q'] ?? null) ? mb_substr(trim($query['q']), 0, 80) : '', max(1, min(50, $limit ?: 20))];
     }
 
     /**

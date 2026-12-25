@@ -279,10 +279,11 @@ final class ExerciseIndex
     /* ---- search -------------------------------------------------------------------------- */
 
     /**
-     * The autosuggest. Without a query: the user's trained movements, most recent first. With
-     * one: every movement whose name, Serbian gloss, key or alias matches (equal, starts with,
-     * every word starting a word, contains), the user's trained movements first, then by how well
-     * it matched, how often and how recently it was trained, then the book, then the name.
+     * The autosuggest. Without a query: the user's trained movements, most recent first, then the
+     * rest of their book. With one: every movement whose name, Serbian gloss, key or alias matches
+     * (equal, starts with, every word starting a word, contains), the user's trained movements
+     * first, then by how well it matched, how often and how recently it was trained, then the
+     * book, then the name.
      *
      * @return list<array<string, mixed>> movements with `matched` {field, text, tier}
      */
@@ -307,6 +308,7 @@ final class ExerciseIndex
             return [
                 $a['sessions'] > 0 ? 0 : 1,
                 $a['matched']['tier'] ?? 0,
+                $a['matched'] === null ? $b['last_date'] ?? '' : '',
                 -$a['recent'],
                 -$a['sessions'],
                 $b['last_date'] ?? '',
@@ -316,6 +318,7 @@ final class ExerciseIndex
             ] <=> [
                 $b['sessions'] > 0 ? 0 : 1,
                 $b['matched']['tier'] ?? 0,
+                $a['matched'] === null ? $a['last_date'] ?? '' : '',
                 -$b['recent'],
                 -$b['sessions'],
                 $a['last_date'] ?? '',

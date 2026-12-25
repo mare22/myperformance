@@ -28,6 +28,8 @@ use Random\Randomizer;
  *   and a plank in seconds; B = deadlift (90 to 125 kg), bench press (55 to 70 kg, never a
  *   single), weighted pull-ups, a Bulgarian split squat done per side ("2 x": reps per leg, the
  *   dumbbells' total weight) and a farmer's carry over a distance.
+ * - The last B day has every kind of card of the exercises card on one activity of the last days:
+ *   besides the above push-ups with the body's own weight, a plank and a band pull-apart.
  * - So that the Strength page has every state to show: the lifts climb all season (a rising line
  *   and records of the last weeks), while the strict press has slipped, a tenth under its best in
  *   every session of the last PRESS_SLIP_DAYS days (a falling line); the carry never changes (a
@@ -56,6 +58,8 @@ final class DemoStrength
         'Plank' => ['Plank', null, 'time', 'trup', 'body only', ['abdominals'], [], ['daska']],
         'Bulgarian_Split_Squat' => ['Bulgarian Split Squat', 'bugarski čučanj', 'weight_reps', 'cucanj', 'dumbbell', ['quadriceps'], ['glutes', 'hamstrings'], ['bugarski', 'bugarski čučanj']],
         'Farmers_Walk' => ['Farmer\'s Walk', 'farmerski hod', 'distance', 'ostalo', 'other', ['forearms'], ['abdominals', 'glutes', 'traps'], ['farmer', 'farmerski hod']],
+        'Pushups' => ['Pushups', 'sklekovi', 'reps', 'potisak', 'body only', ['chest'], ['shoulders', 'triceps'], ['sklekovi']],
+        'Band_Pull_Apart' => ['Band Pull Apart', null, 'weight_reps', 'vuca', 'bands', ['shoulders'], ['middle back', 'traps'], ['razvlačenje gume']],
         'Romanian_Deadlift' => ['Romanian Deadlift', 'rumunsko mrtvo dizanje', 'weight_reps', 'kuk', 'barbell', ['hamstrings'], ['calves', 'glutes', 'lower back'], ['rumunsko mrtvo']],
     ];
 
@@ -94,6 +98,8 @@ final class DemoStrength
         'farmer' => 'farmer',
         'farmerski hod' => 'farmer\'s carry',
         'rumunsko mrtvo' => 'rdl',
+        'sklekovi' => 'push-ups',
+        'razvlačenje gume' => 'band pull-aparts',
         "čučanj 3x5 92,5\nvojnički 3x5 45\nzgibovi 3x8\nplank 3x60 s" => "squat 3x5 92.5\nohp 3x5 45\npull-ups 3x8\nplank 3x60 s",
         'kod kuće' => 'at home',
         'bez tega' => 'bodyweight',
@@ -210,7 +216,7 @@ final class DemoStrength
             ]],
             ['exercise' => 'Standing_Military_Press', 'sets' => $this->work(3, 5, $press)],
             ['exercise' => 'Pullups', 'sets' => array_map(fn ($r) => ['reps' => $r], $this->repsDown(3, 6 + (int) round(4 * $p)))],
-            ['exercise' => 'Plank', 'sets' => array_fill(0, 3, ['seconds' => 45 + 5 * (int) round(6 * $p)])],
+            ['exercise' => 'Plank', 'sets' => $this->holds($p)],
         ];
         if ($front) {
             array_splice($out, 1, 0, [['exercise' => 'Front_Squat_Clean_Grip', 'sets' => $this->work(3, 5, $this->kg(50 + 15 * $p))]]);
@@ -221,15 +227,15 @@ final class DemoStrength
 
     /**
      * @param  int  $age  days before today
-     * @param  bool  $ladder  the one day whose bench press is a ladder of ten sets
+     * @param  bool  $full  the one day with every kind of card: its bench press is a ladder of ten sets, and it ends with the body's own weight, a hold and a band
      * @return list<array<string, mixed>>
      */
-    private function dayB(float $p, int $age, bool $ladder): array
+    private function dayB(float $p, int $age, bool $full): array
     {
         $dead = $this->kg(90 + 35 * $p);
         $bench = $this->kg(55 + 15 * $p);
         $benchSets = $this->work(3, 5, $bench);
-        if ($ladder) {
+        if ($full) {
             $benchSets = array_map(fn (int $step) => ['reps' => 5, 'weight_kg' => $bench - 2.5 * $step], range(self::LADDER_SETS - 1, 0));
         }
         $out = [
@@ -243,6 +249,11 @@ final class DemoStrength
                 ['reps' => 8, 'weight_kg' => (float) (16 + 2 * (int) round(4 * $p)), 'per_side' => true])],
             ['exercise' => 'Farmers_Walk', 'sets' => array_fill(0, 2, ['distance_m' => 40, 'weight_kg' => 48.0])],
         ];
+        if ($full) {
+            $out[] = ['exercise' => 'Pushups', 'sets' => [['reps' => 15], ['reps' => 12], ['reps' => 12]]];
+            $out[] = ['exercise' => 'Plank', 'sets' => $this->holds($p)];
+            $out[] = ['exercise' => 'Band_Pull_Apart', 'sets' => array_fill(0, 3, ['reps' => 20])];
+        }
         if ($age >= self::DROPPED_DAYS) {
             $out[] = ['exercise' => 'Romanian_Deadlift', 'sets' => array_fill(0, 3, ['reps' => 8, 'weight_kg' => $this->kg(50 + 20 * $p)])];
         }
@@ -263,6 +274,12 @@ final class DemoStrength
         }
 
         return $out;
+    }
+
+    /** @return list<array<string, mixed>> three planks, longer as the season goes */
+    private function holds(float $p): array
+    {
+        return array_fill(0, 3, ['seconds' => 45 + 5 * (int) round(6 * $p)]);
     }
 
     /** @return list<int> */

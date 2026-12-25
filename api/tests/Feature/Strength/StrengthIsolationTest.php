@@ -54,6 +54,11 @@ it('answers 404 to every read of another user\'s rows', function () {
     $overview = $this->getJson('/api/v1/strength/overview')->assertOk();
     expect($overview->json('last_session'))->toBeNull()->and($overview->json('exercises'))->toBe([]);
 
+    // the picker: nothing trained, and a movement they have in their book is the catalogue's to this user
+    $this->getJson('/api/v1/strength/exercises')->assertOk()->assertJsonPath('exercises', []);
+    $this->getJson('/api/v1/strength/exercises?q=back+squat')->assertOk()
+        ->assertJsonPath('exercises.0.exercise_id', 'Back_Squat')->assertJsonPath('exercises.0.user_exercise_id', null)->assertJsonPath('exercises.0.last_date', null);
+
     $ctx = Context::for($this->other);
     expect(SessionListPayload::build($ctx, [])['total'])->toBe(0)
         ->and(StrengthSession::query()->find($this->session))->toBeNull()
@@ -74,6 +79,11 @@ it('answers 404 to every write on another user\'s rows and changes nothing', fun
         $this->patchJson("/api/v1/strength/sessions/{$ref}", ['sentence' => 'x'])->assertNotFound();
         $this->patchJson("/api/v1/strength/sessions/{$ref}", ['activity_id' => $mine->id])->assertNotFound();
     }
+    $sets = ['count' => 'reps', 'per_side' => false, 'sets' => [['reps' => 1]]];
+    foreach ([$this->session, $this->cid, $this->waiting, $this->waitingCid] as $ref) {
+        $this->putJson("/api/v1/strength/sessions/{$ref}/exercises", ['version' => 1, 'exercises' => [['exercise' => 'Plank'] + $sets]])->assertNotFound();
+        $this->deleteJson("/api/v1/strength/sessions/{$ref}")->assertNotFound();
+    }
     $this->putJson('/api/v1/strength/muscles/pins', ['muscles' => ['chest']])->assertOk();
     // the exercise book has no route to write to; its writer finds nothing of another user's either
     $theirs = UserExercise::query()->forUser($this->owner)->findOrFail($this->book);
@@ -86,9 +96,21 @@ it('answers 404 to every write on another user\'s rows and changes nothing', fun
     $this->patchJson("/api/v1/strength/sessions/{$own->id}", ['activity_id' => $this->gym->id])
         ->assertUnprocessable()->assertJsonPath('errors.activity_id.0', 'not_found');
     expect(fn () => F::write($this->other, ['local_date' => '2026-06-15', 'exercises' => [['user_exercise_id' => $this->book, 'sets' => [['reps' => 1]]]]]))
-        ->toThrow(fn (StrengthError $e) => expect($e->extra['errors'])->toBe(['user_exercise_id' => ['not_found']]));
+        ->toThrow(fn (StrengthError $e) => expect($e->extra['errors'])->toBe(['exercises.0.user_exercise_id' => ['not_found']]));
     expect(fn () => (new LibraryWriter($this->other))->createMax(['user_exercise_id' => $this->book, 'local_date' => '2026-06-10', 'weight_kg' => 50]))
         ->toThrow(fn (StrengthError $e) => expect($e->status)->toBe(422));
+
+    // the same for the exercises of a session of one's own: their book entry, their line, their activity
+    $line = StrengthSessionExercise::query()->forUser($this->owner)->value('id');
+    $write = fn (array $item) => $this->putJson("/api/v1/strength/sessions/{$own->id}/exercises", ['version' => 1, 'exercises' => [$item + $sets]])
+        ->assertUnprocessable()->json('errors');
+    expect($write(['user_exercise_id' => $this->book]))->toBe(['exercises.0.user_exercise_id' => ['not_found']])
+        ->and($write(['exercise' => 'Back_Squat', 'line_ids' => [$line]]))->toBe(['exercises.0.line_ids.0' => ['not_found']]);
+    $this->postJson('/api/v1/strength/sessions', ['activity_id' => $this->gym->id, 'exercises' => [['exercise' => 'Plank'] + $sets]])
+        ->assertUnprocessable()->assertJsonPath('errors.activity_id.0', 'not_found');
+    $this->postJson('/api/v1/strength/sessions', ['activity_id' => $mine->id, 'exercises' => [['user_exercise_id' => $this->book] + $sets]])
+        ->assertUnprocessable()->assertJsonPath('errors', ['exercises.0.user_exercise_id' => ['not_found']]);
+    expect($own->refresh())->status->value->toBe('pending')->version->toBe(1);
 
     // their client ids are theirs: reusing one makes a row of one's own, it never returns theirs
     $made = $this->postJson('/api/v1/strength/sessions', ['client_id' => $this->cid, 'activity_id' => $mine->id, 'sentence' => 'x'])->assertCreated();
@@ -104,6 +126,14 @@ it('answers 404 to every write on another user\'s rows and changes nothing', fun
         ->and($this->owner->refresh()->strength_pins)->toBeNull();
 });
 
+it('gives a user\'s cards no record another user holds or beat', function () {
+    // the owner lifted 100 kg two days ago; this user's own second session is judged by the first alone
+    F::log($this->other, '2026-06-08', ['Back_Squat' => F::sets(1, 5, 60.0)]);
+    $mine = F::gym($this->other, '2026-06-16');
+    F::log($this->other, '2026-06-16', ['Back_Squat' => F::sets(1, 5, 62.5)], ['activity_id' => $mine->id]);
+    $this->getJson("/api/v1/strength/activities/{$mine->id}")->assertOk()->assertJsonPath('session.cards.0.headline', ['unit' => 'kg', 'value' => 62.5, 'record' => true]);
+});
+
 it('answers 401 without a session', function () {
     app('auth')->forgetGuards();
     $this->app['auth']->guard('web')->logout();
@@ -111,4 +141,8 @@ it('answers 401 without a session', function () {
     $this->getJson("/api/v1/strength/activities/{$this->gym->id}")->assertUnauthorized();
     $this->postJson('/api/v1/strength/sessions', ['activity_id' => $this->gym->id, 'sentence' => 'x'])->assertUnauthorized();
     $this->patchJson("/api/v1/strength/sessions/{$this->session}", ['sentence' => 'x'])->assertUnauthorized();
+    $this->putJson("/api/v1/strength/sessions/{$this->session}/exercises", ['version' => 1, 'exercises' => []])->assertUnauthorized();
+    $this->deleteJson("/api/v1/strength/sessions/{$this->session}")->assertUnauthorized();
+    $this->getJson('/api/v1/strength/exercises')->assertUnauthorized();
+    expect(StrengthSession::query()->forUser($this->owner)->count())->toBe(2);
 });

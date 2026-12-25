@@ -70,12 +70,15 @@ it('has the strength routes the app calls and no other', function () {
         ->map(fn ($route) => implode('|', array_diff($route->methods(), ['HEAD'])).' '.$route->uri())->sort()->values()->all();
 
     expect($routes)->toBe([
+        'DELETE api/v1/strength/sessions/{session}',
         'GET api/v1/strength/activities/{activity}',
+        'GET api/v1/strength/exercises',
         'GET api/v1/strength/exercises/{exercise}/progress',
         'GET api/v1/strength/overview',
         'PATCH api/v1/strength/sessions/{session}',
         'POST api/v1/strength/sessions',
         'PUT api/v1/strength/muscles/pins',
+        'PUT api/v1/strength/sessions/{session}/exercises',
     ]);
 });
 
@@ -85,7 +88,7 @@ it('stores a sentence typed for a gym activity verbatim, as pending', function (
     $r = $this->postJson('/api/v1/strength/sessions', ['client_id' => F::uuid(), 'activity_id' => $gym->id, 'sentence' => $text])->assertCreated();
 
     $r->assertJsonPath('session.status', 'pending')->assertJsonPath('session.source', 'app')
-        ->assertJsonPath('session.sentence', $text)->assertJsonPath('session.editable', ['sentence' => true])
+        ->assertJsonPath('session.sentence', $text)->assertJsonPath('session.editable', ['sentence' => true, 'exercises' => false])
         ->assertJsonPath('session.local_date', '2026-06-16')->assertJsonPath('session.time', '18:30')
         ->assertJsonPath('session.activity_id', $gym->id)->assertJsonPath('link.state', 'linked')
         ->assertJsonPath('activity.id', $gym->id)->assertJsonPath('activity.moving_time_s', 3600)
@@ -100,7 +103,7 @@ it('stores a sentence typed for a gym activity verbatim, as pending', function (
     expect($list['sessions'])->toHaveCount(1)->and($list['sessions'][0]['sets'])->toBeNull()->and($list['counts']['pending'])->toBe(1);
 });
 
-it('takes a sentence for an activity and nothing else', function () {
+it('takes a sentence for an activity, with nothing beside it', function () {
     $gym = F::gym($this->user, '2026-06-16');
     $this->postJson('/api/v1/strength/sessions', ['local_date' => '2026-06-16', 'sentence' => 'plank 3x60'])
         ->assertUnprocessable()->assertJsonPath('code', 'invalid')->assertJsonPath('errors.activity_id.0', 'required');
@@ -114,12 +117,14 @@ it('takes a sentence for an activity and nothing else', function () {
         ->assertUnprocessable()->assertJsonPath('errors.client_id.0', 'uuid');
     expect(StrengthSession::query()->count())->toBe(0);
 
-    // sets, a time or a note sent beside the sentence are not written: the sets come from processing it
-    $r = $this->postJson('/api/v1/strength/sessions', ['activity_id' => $gym->id, 'sentence' => 'plank 3x60', 'time' => '06:00', 'note' => 'x',
-        'exercises' => [['exercise' => 'Plank', 'sets' => [['seconds' => 60]]]]])->assertCreated();
-    $r->assertJsonPath('session.status', 'pending')->assertJsonPath('session.time', '18:00')->assertJsonPath('session.note', null)
-        ->assertJsonPath('exercises', []);
-    expect(StrengthSet::query()->count())->toBe(0);
+    // a time or a note sent beside the sentence is not written; sets beside it are a question of which one counts
+    $this->postJson('/api/v1/strength/sessions', ['activity_id' => $gym->id, 'sentence' => 'plank 3x60', 'time' => '06:00', 'note' => 'x'])->assertCreated()
+        ->assertJsonPath('session.status', 'pending')->assertJsonPath('session.time', '18:00')->assertJsonPath('session.note', null)
+        ->assertJsonPath('exercises', [])->assertJsonPath('cards', []);
+    $this->postJson('/api/v1/strength/sessions', ['activity_id' => F::gym($this->user, '2026-06-15')->id, 'sentence' => 'plank 3x60',
+        'exercises' => [['exercise' => 'Plank', 'count' => 'time', 'per_side' => false, 'sets' => [['seconds' => 60]]]]])
+        ->assertUnprocessable()->assertJsonPath('errors.sentence.0', 'sentence_or_exercises');
+    expect(StrengthSet::query()->count())->toBe(0)->and(StrengthSession::query()->count())->toBe(1);
 });
 
 it('answers a repeated create with the session it made the first time', function () {
@@ -173,7 +178,7 @@ it('keeps the sentence of a session that has its sets: 409 sentence_locked', fun
     $ofSets = F::log($this->user, '2026-06-15', ['Plank' => [['seconds' => 45]]]);
 
     foreach ([$parsed, $ofSets] as $session) {
-        expect(F::session($this->user, $session)['session']['editable'])->toBe(['sentence' => false]);
+        expect(F::session($this->user, $session)['session']['editable'])->toBe(['sentence' => false, 'exercises' => true]);
         $this->patchJson("/api/v1/strength/sessions/{$session->id}", ['sentence' => 'x'])->assertStatus(409)->assertJsonPath('code', 'sentence_locked');
     }
     expect($parsed->refresh()->sentence)->toBe('čučanj 3x5 80')->and($ofSets->refresh()->sentence)->toBe('Plank: 1x45 s');
@@ -231,7 +236,7 @@ it('makes a session of its sets and composes the sentence from them', function (
     $session = F::write($this->user, setsSession());
     $r = F::session($this->user, $session);
 
-    expect($r['session'])->toMatchArray(['status' => 'parsed', 'source' => 'manual', 'manual' => true, 'editable' => ['sentence' => false]])
+    expect($r['session'])->toMatchArray(['status' => 'parsed', 'source' => 'manual', 'manual' => true, 'editable' => ['sentence' => false, 'exercises' => true]])
         ->and($r['session']['sentence'])->toBe(implode("\n", [
             'Back Squat: 1x5 40 kg (zagrevanje), 3x5 80 kg',
             'Pullups: 2x8, 1x7',
@@ -274,7 +279,7 @@ it('stores a bodyweight set with null kilograms and refuses 0 kg and an empty se
         ->and(collect(F::session($this->user, $session)['caveats'])->pluck('code'))->not->toContain('tonnage_floor');   // a reps movement has no tonnage to floor
 
     expect(refusedFields(fn () => F::write($this->user, $pullups(['reps' => 5, 'weight_kg' => 0]))))->toBe(['exercises.0.sets.0.weight_kg' => ['positive']])
-        ->and(refusedFields(fn () => F::write($this->user, $pullups(['kind' => 'normal']))))->toBe(['sets.0' => ['set_empty']])
+        ->and(refusedFields(fn () => F::write($this->user, $pullups(['kind' => 'normal']))))->toBe(['exercises.0.sets.0' => ['set_empty']])
         ->and(StrengthSession::query()->count())->toBe(1);
 
     // a weighted movement with a set that has no weight: its tonnage is a floor
@@ -324,7 +329,7 @@ it('resolves a typed name exactly and makes an English-only movement of the user
 
     $named = fn (string $name) => ['local_date' => '2026-06-15', 'exercises' => [['name' => $name, 'sets' => [['reps' => 1]]]]];
     expect(refusedFields(fn () => F::write($this->user, $named('Sanke guranje'))))->toBeNull()
-        ->and(refusedFields(fn () => F::write($this->user, $named('guranje šipke'))))->toBe(['name' => ['name_not_english']]);
+        ->and(refusedFields(fn () => F::write($this->user, $named('guranje šipke'))))->toBe(['exercises.0.name' => ['name_not_english']]);
 });
 
 it('names the movements of a session row and of a candidate with the Serbian gloss beside the English name', function () {
