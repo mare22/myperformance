@@ -285,6 +285,8 @@ final class SessionWriter
      * - `line_ids` names the lines of this session an exercise was read from: it is written on the
      *   first of them, which keeps its id, the words of the sentence it answered and its note; the
      *   others go, their sets being in the body.
+     * - A line without sets is on no card (Cards::group), so a screen cannot send it back: one the
+     *   body does not name stays with its note, after the written ones.
      * - Sets for a sentence that still waits settle it: parsed by hand, its question answered.
      * - The body the session already holds changes nothing and is never stale: the same write sent
      *   again after its answer was lost.
@@ -303,12 +305,14 @@ final class SessionWriter
             }
             $this->fresh($session, $in, fn (StrengthSession $s) => self::sessionVersion($s));
 
-            $lines = $session->exercises()->get()->keyBy('id');
+            $lines = $session->exercises()->withCount('sets')->get()->keyBy('id');
+            $named = [];
             foreach ($items as $i => $item) {
                 foreach ($item['line_ids'] ?? [] as $j => $id) {
                     if (! $lines->has((int) $id)) {
                         throw StrengthError::field("exercises.{$i}.line_ids.{$j}", 'not_found', 'No such line in this session.');
                     }
+                    $named[] = (int) $id;
                 }
             }
             StrengthSet::query()->where('strength_session_id', $session->getKey())->delete();
@@ -327,6 +331,11 @@ final class SessionWriter
                 foreach ($item['sets'] as $j => $set) {
                     $this->insertSet($session, $line, $set, $j, $n++);
                 }
+            }
+            foreach ($lines->except($named)->where('sets_count', 0)->values() as $i => $line) {
+                $line->position = count($items) + $i;
+                $line->save();
+                $kept[$line->getKey()] = true;
             }
             StrengthSessionExercise::query()->where('strength_session_id', $session->getKey())->whereKeyNot(array_keys($kept))->delete();
 

@@ -218,6 +218,35 @@ it('refuses a write from a screen that has not seen what the coach wrote since, 
     $this->deleteJson($url, ['version' => 4])->assertNoContent();
 });
 
+it('keeps a line without sets, which no card shows, with its note', function () {
+    $session = F::log($this->user, '2026-06-15', ['Plank' => [], 'Back_Squat' => F::sets(2, 5, 80.0), 'Pullups' => []], ['activity_id' => $this->gym->id]);
+    [$plank, $squat, $pullups] = $session->exercises()->get()->all();
+    $plank->update(['note' => 'laktovi']);
+    $body = bodyOf($session);
+    expect(array_column($body['exercises'], 'line_ids'))->toBe([[$squat->id]]);
+    $body['exercises'][0]['sets'][1]['reps'] = 4;
+    $body['exercises'][] = item('Goblet_Squat', F::sets(1, 10, 24.0));
+
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk()
+        ->assertJsonPath('session.sentence', "Back Squat: 1x5 80 kg, 1x4 80 kg\nGoblet Squat: 1x10 24 kg\nPlank — laktovi\nPullups")
+        ->assertJsonCount(2, 'cards')->assertJsonCount(4, 'exercises');
+    expect(stored($session))->toBe([
+        ['Back Squat', 'weight_reps', 'athlete', 'Back Squat: 1x5 80 kg, 1x4 80 kg', null, ['5 x 80', '4 x 80']],
+        ['Goblet Squat', 'weight_reps', 'athlete', 'Goblet Squat: 1x10 24 kg', null, ['10 x 24']],
+        ['Plank', 'time', 'athlete', 'Plank — laktovi', 'laktovi', []],
+        ['Pullups', 'reps', 'athlete', 'Pullups', null, []],
+    ])->and($session->exercises()->pluck('position')->all())->toBe([0, 1, 2, 3])
+        ->and(array_slice($session->exercises()->pluck('id')->all(), 2))->toBe([$plank->id, $pullups->id]);
+
+    // one the body names is an exercise like any other: written on, or gone with the ones it is put together with
+    $body = bodyOf($session);
+    $body['exercises'][0]['line_ids'][] = $pullups->id;
+    $body['exercises'][1] = item('Plank', [['seconds' => 60]], 'time', false, ['line_ids' => [$plank->id]]);
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk()
+        ->assertJsonPath('session.sentence', "Back Squat: 1x5 80 kg, 1x4 80 kg\nPlank: 1x60 s — laktovi");
+    expect($session->exercises()->pluck('id')->all())->toBe([$squat->id, $plank->id]);
+});
+
 it('keeps a line nobody resolved under its own name, whatever its letters', function () {
     $session = parsedSession();
     $line = $session->exercises()->firstOrFail();
