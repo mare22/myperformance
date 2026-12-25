@@ -1,8 +1,8 @@
-<!-- Sport: ring, zone bar, week/day strips, calendar, medals, activity card, sets table, session card, readiness hero. -->
+<!-- Sport: ring, zone bar, week/day strips, calendar, medals, activity card, session card, readiness hero. -->
 <div class="sc-section__head">
   <span class="mp-eyebrow" data-tone="accent">Trening</span>
   <h2>Komponente koje znaju šta je trening</h2>
-  <p>Prsten, zone, nedelja sa današnjim danom u njoj, kalendar sa tačkama po sportu, medalje, kartica aktivnosti, tabela serija sa kolonom „prethodno“, sesija iz plana i jutarnja spremnost.</p>
+  <p>Prsten, zone, nedelja sa današnjim danom u njoj, kalendar sa tačkama po sportu, medalje, kartica aktivnosti, sesija iz plana i jutarnja spremnost.</p>
 </div>
 
 <!-- ============ READINESS ============ -->
@@ -392,86 +392,6 @@
     </div>
     <div class="mp-activity__foot"><span>Poslednja 3 km 5:08 · 5:06 · 5:02</span><span>RPE&nbsp;6 · po planu</span></div>
   </a>
-</div>
-
-<!-- ============ SETS ============ -->
-<div class="sc-sub">
-  <h3>Serije · snaga</h3>
-  <p><span class="sc-kbd">.mp-sets</span>: redni broj, prethodno (treći sloj), kg, ponavljanja, potvrda na 44 px. Zagrevanje je prigušeno, urađena serija dobija lime podlogu, PR značku uz vrednost. <span class="sc-kbd">data-variant="detail"</span> je pregled bez unosa.</p>
-  <div class="sc-grid" data-min="360">
-    <article class="mp-card">
-      <div class="mp-sets">
-        <header class="mp-sets__head">
-          <span class="mp-icon-tile" data-size="md" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
-          <div class="mp-sets__title"><span class="mp-sets__name">Čučanj</span><span class="mp-sets__note">Prošli put: <span class="mp-mono">95 × 5, 95 × 5, 95 × 4</span> · 6. nov</span></div>
-          <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Opcije vežbe"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-dots-three"/></svg></button>
-        </header>
-        <div class="mp-sets__cols"><span>Ser.</span><span>Prethodno</span><span>kg</span><span>Pon.</span><span></span></div>
-        <div class="mp-sets__row" data-state="warmup">
-          <span class="mp-sets__n">Z</span>
-          <span class="mp-sets__prev">60 × 8</span>
-          <input class="mp-sets__input" inputmode="decimal" value="60" aria-label="Kilogrami, zagrevanje">
-          <input class="mp-sets__input" inputmode="numeric" value="8" aria-label="Ponavljanja, zagrevanje">
-          <button class="mp-sets__check" aria-pressed="true" aria-label="Urađeno"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
-        </div>
-        <div class="mp-sets__row" data-state="done">
-          <span class="mp-sets__n">1</span>
-          <span class="mp-sets__prev">95 × 5</span>
-          <input class="mp-sets__input" inputmode="decimal" value="100" aria-label="Kilogrami, serija 1">
-          <input class="mp-sets__input" inputmode="numeric" value="5" aria-label="Ponavljanja, serija 1">
-          <button class="mp-sets__check" aria-pressed="true" aria-label="Urađeno"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
-        </div>
-        <div class="mp-sets__row" data-state="done">
-          <span class="mp-sets__n">2</span>
-          <span class="mp-sets__prev">95 × 5</span>
-          <span class="mp-sets__cell"><input class="mp-sets__input" inputmode="decimal" value="100" aria-label="Kilogrami, serija 2"><span class="mp-sets__pr"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-trophy"/></svg>PR</span></span>
-          <input class="mp-sets__input" inputmode="numeric" value="5" aria-label="Ponavljanja, serija 2">
-          <button class="mp-sets__check" aria-pressed="true" aria-label="Urađeno"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
-        </div>
-        <div class="mp-sets__row" data-state="active">
-          <span class="mp-sets__n">3</span>
-          <span class="mp-sets__prev">95 × 4</span>
-          <input class="mp-sets__input" inputmode="decimal" value="100" aria-label="Kilogrami, serija 3">
-          <input class="mp-sets__input" inputmode="numeric" placeholder="5" aria-label="Ponavljanja, serija 3">
-          <button class="mp-sets__check" aria-pressed="false" aria-label="Označi kao urađeno"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
-        </div>
-        <div class="mp-sets__rest" style="--mp-progress: .62"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-timer"/></svg><span class="mp-num">1:12</span><span class="mp-sets__rest-bar"></span><span>od 3:00</span></div>
-        <div class="mp-sets__row">
-          <button class="mp-sets__n" type="button" aria-label="Serija 4: vrsta, po nozi, brisanje">4</button>
-          <span class="mp-sets__prev"><span class="mp-dash">—</span></span>
-          <input class="mp-sets__input" inputmode="decimal" placeholder="100" aria-label="Kilogrami, serija 4">
-          <input class="mp-sets__input" inputmode="numeric" placeholder="5" aria-label="Ponavljanja, serija 4">
-          <button class="mp-sets__check" aria-pressed="false" aria-label="Označi kao urađeno"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
-        </div>
-        <div class="mp-sets__add">
-          <button class="mp-btn" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Serija</button>
-          <button class="mp-btn" data-variant="ghost">Bez tegova</button>
-        </div>
-      </div>
-    </article>
-    <article class="mp-card">
-      <div class="mp-sets" data-variant="detail">
-        <header class="mp-sets__head">
-          <span class="mp-icon-tile" data-size="md" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
-          <div class="mp-sets__title"><span class="mp-sets__name">Bugarski čučanj</span><span class="mp-sets__note">Njegove reči: <span class="mp-mono">„bugarski 2 × 12 sa 20 kg“</span> · 2 × = obe noge</span></div>
-          <span class="mp-badge" data-tone="strength" data-size="sm">Jednonožno</span>
-        </header>
-        <div class="mp-sets__cols"><span>Ser.</span><span>Prethodno</span><span>kg</span><span>Pon.</span></div>
-        <div class="mp-sets__row"><span class="mp-sets__n">1</span><span class="mp-sets__prev">16 × 12</span><span class="mp-sets__val">20<span class="mp-num__unit">kg</span></span><span class="mp-sets__val">12</span></div>
-        <div class="mp-sets__row"><span class="mp-sets__n">2</span><span class="mp-sets__prev">16 × 12</span><span class="mp-sets__val">20<span class="mp-num__unit">kg</span></span><span class="mp-sets__val">12</span></div>
-        <div class="mp-sets__row" data-state="skipped"><span class="mp-sets__n">3</span><span class="mp-sets__prev">16 × 10</span><span class="mp-sets__val">20<span class="mp-num__unit">kg</span></span><span class="mp-sets__val">10</span></div>
-        <hr class="mp-divider">
-        <header class="mp-sets__head">
-          <span class="mp-icon-tile" data-size="md" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-tai-chi"/></svg></span>
-          <div class="mp-sets__title"><span class="mp-sets__name">Plank</span><span class="mp-sets__note">Bez tegova · sekunde</span></div>
-        </header>
-        <div class="mp-sets__cols"><span>Ser.</span><span>Prethodno</span><span>kg</span><span>s</span></div>
-        <div class="mp-sets__row"><span class="mp-sets__n">1</span><span class="mp-sets__prev">60 s</span><span class="mp-sets__val"><span class="mp-dash">—</span></span><span class="mp-sets__val">75</span></div>
-        <div class="mp-sets__row"><span class="mp-sets__n">2</span><span class="mp-sets__prev">60 s</span><span class="mp-sets__val"><span class="mp-dash">—</span></span><span class="mp-sets__val">70</span></div>
-      </div>
-      <footer class="mp-card__footer"><span>Tonaža bez nosećih vežbi · 4.820 kg</span><a class="mp-link" href="#">Ponovi trening</a></footer>
-    </article>
-  </div>
 </div>
 
 <!-- ============ WORKOUT ============ -->

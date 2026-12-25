@@ -600,18 +600,6 @@
       "attach": "Priloži sliku",
       "removeContext": "Ukloni kontekst"
     },
-    "sets": {
-      "n": "Ser.",
-      "prev": "Prethodno",
-      "reps": "Pon.",
-      "options": "Opcije vežbe",
-      "bodyweight": "bez tegova",
-      "kgOf": "Kilogrami, serija {n}",
-      "repsOf": "Ponavljanja, serija {n}",
-      "done": "Urađeno",
-      "bodyweightShort": "telo",
-      "numberOf": "Serija {n}"
-    },
     "quickadd": {
       "kcal": "kcal",
       "protein": "Prot. g",

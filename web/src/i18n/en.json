@@ -600,18 +600,6 @@
       "attach": "Attach a photo",
       "removeContext": "Remove context"
     },
-    "sets": {
-      "n": "Set",
-      "prev": "Previous",
-      "reps": "Reps",
-      "options": "Exercise options",
-      "bodyweight": "bodyweight",
-      "kgOf": "Kilograms, set {n}",
-      "repsOf": "Reps, set {n}",
-      "done": "Done",
-      "bodyweightShort": "BW",
-      "numberOf": "Set {n}"
-    },
     "quickadd": {
       "kcal": "kcal",
       "protein": "Prot. g",
