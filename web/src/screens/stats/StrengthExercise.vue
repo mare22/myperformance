@@ -7,7 +7,7 @@ import { MpBignum, MpButton, MpCard, MpChart, MpEmpty, MpIconTile, MpList, MpPag
 import { tileColumns } from '../../components/ui/strengthLayout'
 import type { ChartOptions } from '../../lib/charts'
 import { dateLong, dateWeekday, num } from '../../lib/format'
-import { bestPoint, pointsInRange, rangeStart, setValue } from '../../lib/strengthPage'
+import { bestPoint, pointsInRange, rangeStart, samePaging, sessionsOf, setValue } from '../../lib/strengthPage'
 import { liftDate, liftName, metricIcon } from '../strength/strength'
 import StatsInfo from './StatsInfo.vue'
 import type { InfoContent } from './stats'
@@ -19,22 +19,29 @@ import { STRENGTH_TAB, sessionLink, useLiftWords } from './strengthTab'
  * bars. A weighed lift's line is the estimated maximum, headed by "≈" and explained behind the
  * "i"; a hold, a carry and a bodyweight exercise draw their top set in their own unit and have no
  * estimate. An exercise done once is its first card alone. One request
- * (`strength/exercises/{id}/progress`); the range is cut out of the year it sends, and older
- * sessions come a page at a time. `pane`: beside the list on a wide window, where it carries its
- * own heading; `row`: the pane is wide enough for the records to stand beside the last session.
+ * (`strength/exercises/{id}/progress`) is the screen; the range is cut out of the year it sends,
+ * and older sessions are further pages of the same query. `pane`: beside the list on a wide
+ * window, where it carries its own heading; `row`: the pane is wide enough for the records to
+ * stand beside the last session. It tells its parent what it shows: the exercise's name and the
+ * id its payload carries (an address may name another book entry of the same exercise).
  */
 const props = defineProps<{ id: number; pane?: boolean; row?: boolean }>()
-const emit = defineEmits<{ named: [name: string | null] }>()
+const emit = defineEmits<{ named: [name: string | null]; shown: [id: number | null] }>()
 const { t } = useI18n()
 const lift = useLiftWords()
 
-const query = useExerciseProgressQuery(() => props.id)
-const data = computed<ExerciseProgressPayload | undefined>(() => query.data.value)
-const notFound = computed(() => !data.value && query.isError.value && toApiError(query.error.value).status === 404)
+/** An address can carry any digits; only a positive whole number names a book entry. */
+const valid = computed(() => Number.isSafeInteger(props.id) && props.id > 0)
+const query = useExerciseProgressQuery(() => (valid.value ? props.id : null))
+const pages = computed<ExerciseProgressPayload[]>(() => query.data.value?.pages ?? [])
+/** The first page is the screen; the ones after it only bring older sessions. */
+const data = computed<ExerciseProgressPayload | undefined>(() => pages.value[0])
+const notFound = computed(() => !valid.value || (!data.value && query.isError.value && toApiError(query.error.value).status === 404))
 const failed = computed(() => !data.value && query.isError.value && !notFound.value)
 const exercise = computed(() => data.value?.exercise ?? null)
 const name = computed(() => (exercise.value ? liftName(exercise.value) : null))
 watch(name, (value) => emit('named', value), { immediate: true })
+watch(() => exercise.value?.user_exercise_id ?? null, (id) => emit('shown', id), { immediate: true })
 
 const today = computed(() => data.value?.today ?? '')
 /** "uto 3. nov", and the plain date with its year for a session of another year. */
@@ -60,7 +67,9 @@ const tiles = computed<SetTile[]>(() => {
 const once = computed(() => !!data.value && data.value.total === 0)
 function recordView(r: LiftRecord) {
   const set = lift.setParts(r.set, { added: exercise.value?.added_load, side: 'slash', shortReps: true })
-  return { key: `${r.reps ?? 'best'}-${r.local_date}`, value: set.value, unit: set.unit, note: set.sub, date: liftDate(r.local_date, today.value) }
+  // two records can share a day (two holds, neither beating the other): the set itself tells them apart
+  const key = [r.local_date, r.reps, r.set.weight_kg, r.set.reps, r.set.seconds, r.set.distance_m, r.set.per_side].join('|')
+  return { key, value: set.value, unit: set.unit, note: set.sub, date: liftDate(r.local_date, today.value) }
 }
 const records = computed(() => (once.value ? [] : (data.value?.records ?? []).map(recordView)))
 const recordCols = computed(() => (props.row ? 2 : records.value.length === 4 ? 4 : undefined))
@@ -81,6 +90,7 @@ const rangeWord = (d: number, form: 'short' | 'long') => (RANGE_WORDS[d] ? t(`sc
 const rangeOptions = computed(() => (chart.value?.ranges ?? []).map((d) => ({ value: String(d), label: rangeWord(d, 'short') })))
 
 const estimated = computed(() => chart.value?.kind === 'estimate')
+const added = computed(() => exercise.value?.added_load ?? false)
 const lineName = computed(() => (estimated.value ? t('screens.stats.strengthTab.estimate') : t('screens.stats.strengthTab.topSet')))
 const shown = computed(() => (chart.value ? pointsInRange(chart.value.points, today.value, days.value) : []))
 const chartData = computed(() => {
@@ -91,17 +101,31 @@ const chartData = computed(() => {
     dates: shown.value.map((p) => p.local_date),
     y: shown.value.map((p) => p.value),
     breaks: shown.value.map((p) => p.breaks_before),
-    mark: best ? { date: best.local_date, value: best.value, label: `${lift.inUnit(best.value, c.unit)} ${lift.unit(c.unit)}` } : undefined,
+    mark: best ? { date: best.local_date, value: best.value, label: `${lift.inUnit(best.value, c.unit, added.value)} ${lift.unit(c.unit)}` } : undefined,
   }
 })
+/**
+ * A value is written on the chart as everywhere else on the screen: a weight on top of body mass
+ * with its "+", on the axis, in the tooltip and on the gold mark; an estimate in the tooltip as
+ * in the headline, whole and behind "≈" (the axis keeps plain steps).
+ */
 const chartOpts = computed<ChartOptions>(() => {
   const unit = chart.value?.unit ?? 'kg'
-  return { tone: 'strength', name: lineName.value, unit: lift.unit(unit), fmt: (v: number) => lift.inUnit(v, unit), from: rangeStart(today.value, days.value), to: today.value, window: rangeWord(days.value, 'long') }
+  return {
+    tone: 'strength',
+    name: lineName.value,
+    unit: lift.unit(unit),
+    fmt: (v: number) => lift.inUnit(v, unit, added.value),
+    tipFmt: estimated.value ? (v: number) => `≈ ${lift.estimate(v)}` : undefined,
+    from: rangeStart(today.value, days.value),
+    to: today.value,
+    window: rangeWord(days.value, 'long'),
+  }
 })
 const chartLabel = computed(() => [name.value, lineName.value, rangeWord(days.value, 'long')].filter(Boolean).join(', '))
 const hasLine = computed(() => !once.value && !!chart.value && chart.value.points.length > 0)
 /** The headline is an estimate and is never shown as anything else: whole kilograms behind "≈". */
-const estimate = computed(() => (once.value || !data.value?.estimate ? null : num(Math.round(data.value.estimate.kg))))
+const estimate = computed(() => (once.value || !data.value?.estimate ? null : lift.estimate(data.value.estimate.kg)))
 
 const infoOpen = ref(false)
 const info = computed<InfoContent | null>(() => {
@@ -117,38 +141,28 @@ const info = computed<InfoContent | null>(() => {
 })
 
 /* ---- earlier sessions: the first page comes with the screen, each older one is asked for ------------ */
-const olderOffset = ref<number | null>(null)
-const older = ref<ProgressSession[]>([])
-const olderMore = ref<boolean | null>(null)
-const olderQuery = useExerciseProgressQuery(
-  () => (olderOffset.value === null ? null : props.id),
-  () => ({ offset: olderOffset.value ?? 0, limit: data.value?.limit }),
-)
+const sessions = computed<ProgressSession[]>(() => sessionsOf(pages.value))
+const hasMore = computed(() => query.hasNextPage.value)
+const loadingOlder = computed(() => query.isFetchingNextPage.value)
+/** The last page asked for did not come: the button says so and asks for it again. */
+const olderFailed = computed(() => query.isFetchNextPageError.value)
+function loadOlder(): void {
+  if (!loadingOlder.value) void query.fetchNextPage()
+}
+/** A page answered from a history the pages before it do not show (a session added or deleted elsewhere): all of them again. */
 watch(
-  () => [olderQuery.data.value, olderQuery.isPlaceholderData.value] as const,
-  ([page, stale]) => {
-    if (!page || stale || olderOffset.value === null || page.offset !== olderOffset.value || page.exercise.user_exercise_id !== exercise.value?.user_exercise_id) return
-    if (page.offset !== (data.value?.sessions.length ?? 0) + older.value.length) return
-    older.value = [...older.value, ...page.sessions]
-    olderMore.value = page.has_more
+  () => samePaging(pages.value),
+  (same) => {
+    if (!same && !query.isFetching.value) void query.refetch()
   },
 )
-/** Another exercise, or a history that changed under the screen (a set logged, a session deleted): the first page again. */
+/** Another exercise opens on its own default range. */
 watch(
-  () => [props.id, data.value?.total] as const,
+  () => props.id,
   () => {
-    olderOffset.value = null
-    older.value = []
-    olderMore.value = null
     range.value = ''
   },
 )
-const sessions = computed(() => [...(data.value?.sessions ?? []), ...older.value])
-const hasMore = computed(() => olderMore.value ?? data.value?.has_more ?? false)
-const loadingOlder = computed(() => olderOffset.value !== null && olderQuery.isFetching.value)
-function loadOlder(): void {
-  if (!loadingOlder.value) olderOffset.value = sessions.value.length
-}
 const sessionRows = computed(() => {
   const unit = chart.value?.unit ?? 'kg'
   const bars = sessions.value.map((s) => s.sets.map((set) => setValue(set, unit)))
@@ -177,7 +191,7 @@ const sessionRows = computed(() => {
       <MpPageHeader class="min-w-0 flex-1" :title="name" />
     </div>
 
-    <template v-if="query.isPending.value">
+    <template v-if="valid && query.isPending.value">
       <MpSkeleton shape="card" />
       <MpSkeleton shape="chart" />
       <MpSkeleton shape="card" />
@@ -222,7 +236,8 @@ const sessionRows = computed(() => {
         <MpList>
           <MpSessionRow v-for="s in sessionRows" :key="s.key" :when="s.when" :bars="s.bars" :bars-max="s.barsMax" :bars-label="s.barsLabel" :value="s.value" :unit="s.unit" :note="s.note" :to="s.to" />
           <template v-if="hasMore" #foot>
-            <MpButton variant="ghost" size="sm" block icon="regular-caret-down" :loading="loadingOlder" :label="t('screens.stats.strengthTab.older')" @click="loadOlder" />
+            <MpButton v-if="olderFailed" variant="ghost" size="sm" block icon="regular-arrow-clockwise" :loading="loadingOlder" @click="loadOlder">{{ t('screens.stats.strengthTab.olderFailed') }}</MpButton>
+            <MpButton v-else variant="ghost" size="sm" block icon="regular-caret-down" :loading="loadingOlder" :label="t('screens.stats.strengthTab.older')" @click="loadOlder" />
           </template>
         </MpList>
       </template>

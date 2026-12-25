@@ -1832,6 +1832,7 @@
         },
         "earlier": "Earlier sessions",
         "older": "Older sessions",
+        "olderFailed": "Not loaded. Try again",
         "never": "Not trained yet",
         "notFound": "Exercise not found"
       },

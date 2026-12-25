@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useStrengthOverviewQuery, type StrengthOverviewPayload } from '../../api/strength'
 import { MpButton, MpEmpty, MpPage, MpSkeleton, MpTopbarButton } from '../../components/ui'
 import { PageAnalytics, PageTopbar } from '../../layouts/templates'
+import { useStepBack } from '../strength/stepBack'
 import { liftName } from '../strength/strength'
-import { useMedia } from '../training/useMedia'
+import { fromBreakpoint, useMedia } from '../training/useMedia'
 import StatsTabs from './StatsTabs.vue'
 import StrengthColumn from './StrengthColumn.vue'
 import StrengthExercise from './StrengthExercise.vue'
-import { PANES, PANE_ROW, STRENGTH_TAB } from './strengthTab'
+import { STRENGTH_TAB } from './strengthTab'
 
 /**
  * Statistika -> Snaga (`/statistika/snaga`, theme tpl-snaga) and one exercise
@@ -20,12 +21,14 @@ import { PANES, PANE_ROW, STRENGTH_TAB } from './strengthTab'
  * opened from (the page, a session's exercise sheet); an address opened directly goes back to the
  * page. On a wide window the page stands in a column and the exercise beside it: the one in the
  * address, else the first of the last session; choosing another changes only that pane.
+ * "Wide" is the theme's `xl`, in script (which markup there is) and in the `xl:` classes below
+ * (how it is laid out), so the two can never disagree about a window; from the theme's `2xl` the
+ * pane holds its last session and its records side by side.
  */
 const { t } = useI18n()
 const route = useRoute()
-const router = useRouter()
-const panes = useMedia(PANES)
-const paneRow = useMedia(PANE_ROW)
+const panes = useMedia(fromBreakpoint('xl'))
+const paneRow = useMedia(fromBreakpoint('2xl'))
 
 const query = useStrengthOverviewQuery()
 const page = computed<StrengthOverviewPayload | undefined>(() => query.data.value)
@@ -48,10 +51,11 @@ const title = computed(() => {
   const row = page.value?.exercises.find((e) => e.user_exercise_id === routeId.value)
   return row ? liftName(row) : (named.value ?? t('strength.exercise.title'))
 })
-function back(): void {
-  if (typeof (window.history.state as { back?: unknown } | null)?.back === 'string') router.back()
-  else void router.replace(STRENGTH_TAB)
-}
+const back = useStepBack(STRENGTH_TAB)
+
+/* ---- the row the pane's exercise has in the list --------------------------------------------------- */
+/** The id the open exercise's payload carries: an address may name another book entry of the same exercise. */
+const shownId = ref<number | null>(null)
 
 /* ---- the pane: another exercise starts at its top ---------------------------------------------------- */
 const pane = ref<HTMLElement | null>(null)
@@ -92,13 +96,13 @@ watch(paneId, async () => {
         <template #actions><MpButton variant="secondary" icon="bold-plus" :to="{ name: 'strength-new' }">{{ t('strength.new.title') }}</MpButton></template>
       </MpEmpty>
       <div v-else class="min-w-0 xl:grid xl:grid-cols-[400px_minmax(0,1fr)] xl:items-start xl:gap-8">
-        <StrengthColumn v-model:search="search" v-model:other-open="otherOpen" :page="page" :beside="panes" :open-id="paneId" />
+        <StrengthColumn v-model:search="search" v-model:other-open="otherOpen" :page="page" :beside="panes" :open-id="shownId ?? paneId" />
         <div
           v-if="panes && paneId !== null"
           ref="pane"
           class="min-w-0 xl:sticky xl:top-[calc(var(--topbar-h)+20px)] xl:max-h-[calc(100dvh-var(--topbar-h)-40px)] xl:overflow-y-auto"
         >
-          <StrengthExercise :id="paneId" pane :row="paneRow" />
+          <StrengthExercise :id="paneId" pane :row="paneRow" @shown="shownId = $event" />
         </div>
       </div>
     </template>

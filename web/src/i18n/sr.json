@@ -1832,6 +1832,7 @@
         },
         "earlier": "Prethodni treninzi",
         "older": "Stariji treninzi",
+        "olderFailed": "Nisu učitani. Pokušaj ponovo",
         "never": "Još bez treninga",
         "notFound": "Vežba nije pronađena"
       },
