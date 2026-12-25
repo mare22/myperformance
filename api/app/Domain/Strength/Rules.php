@@ -95,8 +95,8 @@ final class Rules
     public const WINDOW_DAYS = 42;
 
     /**
-     * The long look back: which exercises are regular, the bests an unweighed set is judged
-     * against, the muscles pinned before the user chose. Judgement: half a year.
+     * The long look back: which exercises are regular, the sessions whose bests an unweighed set
+     * is judged against, the muscles pinned before the user chose. Judgement: half a year.
      */
     public const HISTORY_DAYS = 182;
 
@@ -167,9 +167,12 @@ final class Rules
     public const CAPACITY_REPS = 30;
 
     /**
-     * An unweighed set, a hold or an unweighed carry is hard at this share of the best one in
-     * HISTORY_DAYS (most repetitions, longest hold at that weight or more, farthest); a weighed
-     * carry at HARD_CARRY_KG_PCT of the heaviest. Judgement.
+     * An unweighed set, a hold or an unweighed carry is hard at this share of the typical best of
+     * HISTORY_DAYS: the median of the sessions' bests (a session's most repetitions in one set,
+     * its longest hold at that weight or more, its farthest carry). The median, because one odd
+     * set must not decide: a day's total written as a single set, or one test of the maximum,
+     * would otherwise leave every ordinary set of the following HISTORY_DAYS short of hard. A
+     * weighed carry is hard at HARD_CARRY_KG_PCT of the heaviest in HISTORY_DAYS. Judgement.
      */
     public const HARD_SHARE_PCT = 70.0;
 

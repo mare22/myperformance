@@ -8,14 +8,26 @@ use Tests\Unit\Strength\Lift;
 
 /*
 | A hard set is one near the limit. The first three tests are the examples the rule was written
-| for; then its eight clauses one by one, the edges of its look-backs, and the exercises that give
-| no hard set at all.
+| for; then its eight clauses one by one, the typical best an unweighed set is judged against, the
+| edges of the look-backs, and the exercises that give no hard set at all.
 */
 
 /** @return list<int> hard sets per session */
 function hard(array $sessions, bool $addedLoad = false, bool $band = false, bool $trains = true): array
 {
     return HardSets::count($sessions, $addedLoad, $band, $trains);
+}
+
+/**
+ * One session a week, oldest first and the last of them on day 8, each holding its entry of
+ * $each (one set, or a list of them).
+ *
+ * @param  list<array<string, mixed>|list<array<string, mixed>>>  $each
+ * @return list<array<string, mixed>>
+ */
+function weekly(array $each): array
+{
+    return array_map(fn (array $sets, int $i) => Lift::session(8 + 7 * (count($each) - 1 - $i), $sets), $each, array_keys($each));
 }
 
 it('counts none of ten unloaded squats by someone who squats with a bar', function () {
@@ -74,19 +86,22 @@ it('counts repetitions past thirty as thirty', function () {
 it('counts every weighed set of an added-load exercise and the long unweighed ones', function () {
     $sessions = [
         Lift::session(30, [Lift::reps(10), Lift::reps(7), Lift::reps(6)]),
-        Lift::session(1, [Lift::kg(5.0, 3), Lift::kg(10.0, 1), Lift::reps(7), Lift::reps(6), Lift::reps(8, kind: 'warmup')]),
+        Lift::session(1, [Lift::kg(5.0, 3), Lift::kg(10.0, 1), Lift::reps(10), Lift::reps(7), Lift::reps(6), Lift::reps(8, kind: 'warmup')]),
     ];
 
-    // unweighed: 70 % of the ten is seven
-    expect(hard($sessions, addedLoad: true))->toBe([2, 3]);
+    // unweighed: ten is the most of either session, and 70 % of it is seven
+    expect(hard($sessions, addedLoad: true))->toBe([2, 4]);
 });
 
-it('judges unweighed repetitions against the most in 182 days', function () {
-    $sessions = [Lift::session(183, Lift::reps(30)), Lift::session(1, [Lift::reps(12), Lift::reps(9), Lift::reps(8)])];
+it('judges unweighed repetitions against the typical best of 182 days', function () {
+    $last = Lift::session(1, [Lift::reps(12), Lift::reps(9), Lift::reps(8)]);
 
-    // the thirty is too old to count: twelve is the most, and 70 % of it is 8.4
-    expect(hard($sessions))->toBe([1, 2])
-        ->and(hard([Lift::session(182, Lift::reps(30)), $sessions[1]]))->toBe([1, 0]);
+    // the sessions' bests are 10, 14 and 12: the middle one is twelve, and 70 % of it is 8.4
+    expect(hard([Lift::session(20, Lift::reps(10)), Lift::session(10, Lift::reps(14)), $last]))->toBe([1, 1, 2])
+        // a thirty 181 days before the session is one of two bests: typically 21, and 70 % of it is 14.7 ...
+        ->and(hard([Lift::session(182, Lift::reps(30)), $last]))->toBe([1, 0])
+        // ... and a day older it is none: the twelve is judged against itself
+        ->and(hard([Lift::session(183, Lift::reps(30)), $last]))->toBe([1, 2]);
 });
 
 it('counts every band set', function () {
@@ -96,28 +111,115 @@ it('counts every band set', function () {
         ->and(hard($sessions))->toBe([1, 0]);
 });
 
-it('judges a hold against the longest one at its weight or more', function () {
+it('judges a hold against the typical longest one at its weight or more', function () {
     $sessions = [
         Lift::session(20, [Lift::hold(60.0), Lift::hold(20.0, 10.0)]),
-        Lift::session(1, [Lift::hold(42.0), Lift::hold(41.0), Lift::hold(14.0, 10.0), Lift::hold(13.0, 10.0), Lift::hold(5.0, 20.0)]),
+        Lift::session(1, [
+            Lift::hold(60.0), Lift::hold(42.0), Lift::hold(41.0),
+            Lift::hold(20.0, 10.0), Lift::hold(14.0, 10.0), Lift::hold(13.0, 10.0),
+            Lift::hold(5.0, 20.0),
+        ]),
     ];
 
-    // unweighed: 70 % of 60 s is 42; with 10 kg: 70 % of 20 s is 14; the first hold at 20 kg is its own best
-    expect(HardSets::mark($sessions, false, false))->toBe([[true, true], [true, false, true, false, true]]);
+    // unweighed: both sessions' longest is 60 s, and 70 % of it is 42; with 10 kg: 20 s in both,
+    // 70 % of it is 14; the first hold at 20 kg is its own best
+    expect(HardSets::mark($sessions, false, false))->toBe([[true, true], [true, true, false, true, true, false, true]]);
+});
+
+it('gives a session with no hold at that weight or more no say', function () {
+    $sessions = [
+        Lift::session(30, Lift::hold(100.0)),
+        Lift::session(20, Lift::hold(90.0)),
+        Lift::session(10, Lift::hold(30.0, 10.0)),
+        Lift::session(1, [Lift::hold(30.0, 10.0), Lift::hold(21.0, 10.0), Lift::hold(20.0, 10.0), Lift::hold(45.0)]),
+    ];
+
+    // with 10 kg only the last two sessions have a best, 30 s both: 70 % of it is 21. Unweighed,
+    // all four have one (100, 90, 30 and 45 s): typically 67.5 s, and 45 s is under 70 % of that
+    expect(HardSets::mark($sessions, false, false))->toBe([[true], [true], [true], [true, true, false, false]]);
 });
 
 it('judges a carry by its weight, and an unweighed one by its metres', function () {
     $sessions = [
         Lift::session(20, [Lift::carry(40.0, 50.0), Lift::carry(100.0)]),
-        Lift::session(1, [Lift::carry(20.0, 40.0), Lift::carry(200.0, 39.0), Lift::carry(70.0), Lift::carry(69.0)]),
+        Lift::session(1, [Lift::carry(20.0, 40.0), Lift::carry(200.0, 39.0), Lift::carry(100.0), Lift::carry(70.0), Lift::carry(69.0)]),
     ];
 
-    // 80 % of 50 kg is 40, whatever the distance; 70 % of 100 m is 70
-    expect(HardSets::mark($sessions, false, false))->toBe([[true, true], [true, false, true, false]]);
+    // 80 % of 50 kg is 40, whatever the distance; unweighed, both sessions' farthest is 100 m,
+    // and 70 % of it is 70
+    expect(HardSets::mark($sessions, false, false))->toBe([[true, true], [true, false, true, true, false]]);
 });
 
 it('counts a per-side set once', function () {
     expect(hard([Lift::session(1, Lift::times(3, Lift::kg(24.0, 8, perSide: true)))]))->toBe([3]);
+});
+
+/*
+| The typical best is the median of the sessions' bests, so that one odd set does not decide.
+*/
+
+it('keeps the ordinary sets hard after a day\'s total was written as one set', function () {
+    $ordinary = fn (int $reps) => Lift::times(4, Lift::reps($reps));
+    $before = weekly([$ordinary(6), $ordinary(5), $ordinary(7), $ordinary(6), Lift::reps(80), $ordinary(5), $ordinary(5), $ordinary(8), $ordinary(6)]);
+    $last = Lift::session(1, [Lift::reps(6), Lift::reps(6), Lift::reps(8), Lift::reps(8)]);
+
+    // the bests are 6, 5, 7, 6, 80, 5, 5, 8, 6 and 8: typically six (5.5 on the second day), so a
+    // set is hard from 4.2 up, before the eighty and after it, and the eighty on its own day
+    expect(hard([...$before, $last], addedLoad: true))->toBe([4, 4, 4, 4, 1, 4, 4, 4, 4, 4])
+        // twenty sets of three, the day after the eighty or today, are many and none of them near the limit
+        ->and(hard([...array_slice($before, 0, 5), Lift::session(35, Lift::times(20, Lift::reps(3))), ...array_slice($before, 5), $last], addedLoad: true))
+        ->toBe([4, 4, 4, 4, 1, 0, 4, 4, 4, 4, 4])
+        ->and(hard([...$before, Lift::session(1, Lift::times(20, Lift::reps(3)))], addedLoad: true)[9])->toBe(0);
+});
+
+it('keeps the ordinary sets hard after one test of the maximum', function () {
+    $before = weekly([Lift::reps(15), Lift::reps(10), Lift::reps(10), Lift::reps(30), Lift::reps(12), Lift::reps(15)]);
+
+    // the bests are 15, 10, 10, 30, 12, 15 and 10: typically twelve, and 70 % of it is 8.4
+    expect(hard([...$before, Lift::session(1, Lift::times(7, Lift::reps(10)))], addedLoad: true))->toBe([1, 1, 1, 1, 1, 1, 7]);
+});
+
+it('takes the mean of the middle two of an even number of sessions', function () {
+    $sessions = [...weekly([Lift::reps(100), Lift::reps(25), Lift::reps(24)]), Lift::session(1, Lift::times(4, Lift::reps(25)))];
+
+    // of 24, 25, 25 and 100 the middle two are 25 and 25: a set is hard from 17.5 up. The second
+    // session has only the hundred beside it: typically 62.5, and 25 is under 70 % of that
+    expect(hard($sessions))->toBe([1, 0, 1, 4])
+        // eleven is over 70 % of the 15.5 between twenty and eleven, ten under 70 % of the 15 between twenty and ten
+        ->and(hard([Lift::session(8, Lift::reps(20)), Lift::session(1, Lift::reps(11))]))->toBe([1, 1])
+        ->and(hard([Lift::session(8, Lift::reps(20)), Lift::session(1, Lift::reps(10))]))->toBe([1, 0]);
+});
+
+it('follows a steady progression', function () {
+    $before = weekly([Lift::reps(5), Lift::reps(6), Lift::reps(7), Lift::reps(8), Lift::reps(9)]);
+
+    // the bests are 5 to 10, typically 7.5: the tens are hard, and a set of three is under the 5.25
+    expect(HardSets::mark([...$before, Lift::session(1, [Lift::reps(10), Lift::reps(10), Lift::reps(3)])], false, false))
+        ->toBe([[true], [true], [true], [true], [true], [true, true, false]]);
+});
+
+it('keeps the ordinary holds hard after one long hold', function () {
+    $ordinary = Lift::times(4, Lift::hold(30.0));
+    $before = weekly([$ordinary, $ordinary, $ordinary, Lift::hold(120.0), $ordinary, $ordinary]);
+
+    // the longest of each session is 30 s six times and 120 s once: typically 30 s, and 70 % of it is 21
+    expect(HardSets::mark([...$before, Lift::session(1, [...Lift::times(5, Lift::hold(30.0)), Lift::hold(10.0)])], false, false)[6])
+        ->toBe([true, true, true, true, true, false])
+        ->and(hard($before))->toBe([4, 4, 4, 1, 4, 4]);
+});
+
+it('keeps the ordinary unweighed carries hard after one long carry', function () {
+    $before = weekly([Lift::carry(100.0), Lift::carry(100.0), Lift::carry(1000.0), Lift::carry(100.0)]);
+
+    // typically 100 m: 70 m is hard, 69 m is not
+    expect(HardSets::mark([...$before, Lift::session(1, [Lift::carry(100.0), Lift::carry(70.0), Lift::carry(69.0)])], false, false)[4])
+        ->toBe([true, true, false]);
+});
+
+it('judges the first session of an exercise against itself', function () {
+    expect(HardSets::mark([Lift::session(1, [Lift::reps(10), Lift::reps(7), Lift::reps(6)])], false, false))->toBe([[true, true, false]])
+        ->and(HardSets::mark([Lift::session(1, [Lift::hold(60.0), Lift::hold(42.0), Lift::hold(41.0)])], false, false))->toBe([[true, true, false]])
+        ->and(HardSets::mark([Lift::session(1, [Lift::carry(100.0), Lift::carry(70.0), Lift::carry(69.0)])], false, false))->toBe([[true, true, false]]);
 });
 
 it('lets unweighed repetitions count again once the last weighed set is 182 days back', function () {
@@ -125,16 +227,17 @@ it('lets unweighed repetitions count again once the last weighed set is 182 days
 
     // a weighed set 181 days before the session is still "the real one": the air squats are none
     expect(hard([Lift::session(182, Lift::kg(60.0, 5)), Lift::session(1, $air)]))->toBe([1, 0])
-        // a day older and the exercise is done unweighed: each set against the most of them
+        // a day older and the exercise is done unweighed: each set against the ten of its own session
         ->and(hard([Lift::session(183, Lift::kg(60.0, 5)), Lift::session(1, $air)]))->toBe([1, 2]);
 });
 
-it('looks back 182 days for the longest hold and for the best carry, not a day more', function () {
-    $hold = [Lift::hold(60.0)];
+it('looks back 182 days for the holds and the carries, not a day more', function () {
+    $hold = [Lift::hold(50.0)];
     $loaded = [Lift::carry(20.0, 70.0)];
-    $unloaded = [Lift::carry(60.0)];
+    $unloaded = [Lift::carry(50.0)];
 
-    // 60 s is under 70 % of 100 s, 70 kg under 80 % of 100 kg, 60 m under 70 % of 100 m
+    // 50 s is under 70 % of the 75 s between 100 s and 50 s, 70 kg under 80 % of 100 kg, 50 m
+    // under 70 % of the 75 m between 100 m and 50 m
     expect(hard([Lift::session(182, Lift::hold(100.0)), Lift::session(1, $hold)]))->toBe([1, 0])
         ->and(hard([Lift::session(183, Lift::hold(100.0)), Lift::session(1, $hold)]))->toBe([1, 1])
         ->and(hard([Lift::session(182, Lift::carry(20.0, 100.0)), Lift::session(1, $loaded)]))->toBe([1, 0])
@@ -163,6 +266,14 @@ it('counts no hold of no seconds and no carry over no metres', function () {
         // beside real ones too
         ->and(HardSets::mark([Lift::session(1, [Lift::hold(0.0), Lift::hold(30.0), Lift::carry(0.0, 50.0), Lift::carry(20.0, 50.0)])], false, false))
         ->toBe([[false, true, false, true]]);
+});
+
+it('takes no hold of no seconds and no carry over no metres for a session\'s best', function () {
+    // two sessions that were not done leave the two real ones: 30 is under 70 % of the 45 between 60 and 30
+    expect(hard([Lift::session(30, Lift::hold(0.0)), Lift::session(20, Lift::hold(0.0)), Lift::session(10, Lift::hold(60.0)), Lift::session(1, Lift::hold(30.0))]))
+        ->toBe([0, 0, 1, 0])
+        ->and(hard([Lift::session(30, Lift::carry(0.0)), Lift::session(20, Lift::carry(0.0)), Lift::session(10, Lift::carry(60.0)), Lift::session(1, Lift::carry(30.0))]))
+        ->toBe([0, 0, 1, 0]);
 });
 
 it('gives no hard set to an exercise that trains no muscle near its limit', function (?string $pattern, ?string $category, bool $trains) {

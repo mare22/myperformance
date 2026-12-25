@@ -22,12 +22,22 @@ use App\Domain\Training\Payloads\Dates;
  * 4. An unweighed set of repetitions of an exercise that is not added-load and has a weighed set
  *    in the last HISTORY_DAYS: never (the empty bar, an air squat before the real ones).
  * 5. Unweighed repetitions of a band exercise: always (the resistance is not on file).
- * 6. Any other unweighed repetitions: hard at HARD_SHARE_PCT of the most in one set in HISTORY_DAYS.
- * 7. A hold: hard at HARD_SHARE_PCT of the longest hold at that weight or more in HISTORY_DAYS.
+ * 6. Any other unweighed repetitions: hard at HARD_SHARE_PCT of the typical best of HISTORY_DAYS,
+ *    a session's best being the most repetitions in one of its unweighed sets.
+ * 7. A hold: hard at HARD_SHARE_PCT of the typical best of HISTORY_DAYS, a session's best being
+ *    its longest hold at that weight or more.
  * 8. A carry: hard at HARD_CARRY_KG_PCT of the heaviest carry in HISTORY_DAYS; an unweighed one
- *    at HARD_SHARE_PCT of the farthest unweighed one.
+ *    at HARD_SHARE_PCT of the typical best of HISTORY_DAYS, a session's best being its farthest
+ *    unweighed carry.
  *
- * A hold of no seconds and a carry over no metres were not done: never hard.
+ * The typical best is the median of the sessions' bests: every session of the look back that has
+ * such a set gives its own best, and the middle one of them is the reference (the mean of the
+ * middle two when their number is even). It is the median and not the best of them all because
+ * one odd set must not decide: a day's total written as a single set, or one test of the maximum,
+ * would otherwise leave every ordinary set of the following HISTORY_DAYS short of hard.
+ *
+ * A hold of no seconds and a carry over no metres were not done: never hard, and never a
+ * session's longest or farthest.
  *
  * Every look back ends on the session's date and includes that session, so the first session of
  * an exercise is judged against itself. A per-side set is one set. The capacity is a filter: it
@@ -50,8 +60,8 @@ final class HardSets
         $facts = array_map(fn (array $session) => self::facts($session['sets']), $sessions);
         $out = [];
         foreach ($sessions as $i => $session) {
-            $recent = self::best($sessions, $facts, $i, Rules::WINDOW_DAYS);
-            $long = self::best($sessions, $facts, $i, Rules::HISTORY_DAYS);
+            $recent = self::lookBack($sessions, $facts, $i, Rules::WINDOW_DAYS);
+            $long = self::lookBack($sessions, $facts, $i, Rules::HISTORY_DAYS);
             $flags = [];
             foreach ($session['sets'] as $set) {
                 $flags[] = self::hard($set, $addedLoad, $band, $recent['capacity'], $long);
@@ -73,7 +83,7 @@ final class HardSets
 
     /**
      * @param  array<string, mixed>  $set
-     * @param  array{capacity: float|null, reps: int|null, weighed: bool, holds: list<array{0: float, 1: float}>, carry_kg: float|null, carry_m: float|null}  $long
+     * @param  array{capacity: float|null, weighed: bool, carry_kg: float|null, reps: list<int>, holds: list<list<array{0: float, 1: float}>>, carry_m: list<float>}  $long
      */
     private static function hard(array $set, bool $addedLoad, bool $band, ?float $capacity, array $long): bool
     {
@@ -102,17 +112,21 @@ final class HardSets
                     return false;
                 }
 
-                return $band || (int) $set['reps'] >= (int) $long['reps'] * $share - self::EPS;
+                return $band || (int) $set['reps'] >= self::typical($long['reps']) * $share - self::EPS;
             case 'time':
                 if ((float) $set['seconds'] <= 0.0) {
                     return false;
                 }
-                $longest = 0.0;
-                foreach ($long['holds'] as [$k, $seconds]) {
-                    $longest = $k >= $kg - self::EPS ? max($longest, $seconds) : $longest;
+                // each session's longest hold at this weight or more; a session without one has no say
+                $longest = [];
+                foreach ($long['holds'] as $holds) {
+                    $at = array_column(array_filter($holds, fn (array $hold) => $hold[0] >= $kg - self::EPS), 1);
+                    if ($at !== []) {
+                        $longest[] = max($at);
+                    }
                 }
 
-                return (float) $set['seconds'] >= $longest * $share - self::EPS;
+                return (float) $set['seconds'] >= self::typical($longest) * $share - self::EPS;
             case 'distance':
                 if ((float) $set['distance_m'] <= 0.0) {
                     return false;
@@ -120,14 +134,16 @@ final class HardSets
 
                 return $measure->loaded
                     ? $kg >= (float) $long['carry_kg'] * Rules::HARD_CARRY_KG_PCT / 100 - self::EPS
-                    : (float) $set['distance_m'] >= (float) $long['carry_m'] * $share - self::EPS;
+                    : (float) $set['distance_m'] >= self::typical($long['carry_m']) * $share - self::EPS;
             default:
                 return false;
         }
     }
 
     /**
-     * What one session's working sets offer a later one to be judged against.
+     * What one session's working sets offer a later one to be judged against: its capacity, its
+     * most unweighed repetitions, its holds as [kg, seconds], its heaviest carry and its farthest
+     * unweighed one. A hold of no seconds and an unweighed carry over no metres are left out.
      *
      * @param  list<array<string, mixed>>  $sets
      * @return array{capacity: float|null, reps: int|null, weighed: bool, holds: list<array{0: float, 1: float}>, carry_kg: float|null, carry_m: float|null}
@@ -148,12 +164,14 @@ final class HardSets
                     $facts['reps'] = max($facts['reps'] ?? 0, (int) $set['reps']);
                     break;
                 case 'time':
-                    $facts['holds'][] = [$kg, (float) $set['seconds']];
+                    if ((float) $set['seconds'] > 0.0) {
+                        $facts['holds'][] = [$kg, (float) $set['seconds']];
+                    }
                     break;
                 case 'distance':
                     if ($measure->loaded) {
                         $facts['carry_kg'] = max($facts['carry_kg'] ?? 0.0, $kg);
-                    } else {
+                    } elseif ((float) $set['distance_m'] > 0.0) {
                         $facts['carry_m'] = max($facts['carry_m'] ?? 0.0, (float) $set['distance_m']);
                     }
                     break;
@@ -165,14 +183,16 @@ final class HardSets
 
     /**
      * The facts of every session in the $days days ending on the date of session $at (that day's
-     * sessions included), folded into one. The sessions are oldest first, so the walk back stops
-     * at the first one before the window.
+     * sessions included), put together: the highest capacity, whether any set was weighed and the
+     * heaviest carry of them all, and, for the typical bests, each session's own most
+     * repetitions, holds and farthest unweighed carry. The sessions are oldest first, so the walk
+     * back stops at the first one before the window.
      *
      * @param  list<array{local_date: string, sets: list<array<string, mixed>>}>  $sessions
      * @param  list<array<string, mixed>>  $facts
-     * @return array{capacity: float|null, reps: int|null, weighed: bool, holds: list<array{0: float, 1: float}>, carry_kg: float|null, carry_m: float|null}
+     * @return array{capacity: float|null, weighed: bool, carry_kg: float|null, reps: list<int>, holds: list<list<array{0: float, 1: float}>>, carry_m: list<float>}
      */
-    private static function best(array $sessions, array $facts, int $at, int $days): array
+    private static function lookBack(array $sessions, array $facts, int $at, int $days): array
     {
         $date = $sessions[$at]['local_date'];
         $from = Dates::shift($date, -($days - 1));
@@ -183,18 +203,43 @@ final class HardSets
         for ($j = $at + 1; $j < count($sessions) && $sessions[$j]['local_date'] === $date; $j++) {
             $in[] = $j;
         }
-        $out = ['capacity' => null, 'reps' => null, 'weighed' => false, 'holds' => [], 'carry_kg' => null, 'carry_m' => null];
+        $out = ['capacity' => null, 'weighed' => false, 'carry_kg' => null, 'reps' => [], 'holds' => [], 'carry_m' => []];
         foreach ($in as $j) {
             $f = $facts[$j];
-            foreach (['capacity', 'reps', 'carry_kg', 'carry_m'] as $key) {
+            foreach (['capacity', 'carry_kg'] as $key) {
                 if ($f[$key] !== null) {
                     $out[$key] = max($out[$key] ?? $f[$key], $f[$key]);
                 }
             }
             $out['weighed'] = $out['weighed'] || $f['weighed'];
-            $out['holds'] = [...$out['holds'], ...$f['holds']];
+            foreach (['reps', 'carry_m'] as $key) {
+                if ($f[$key] !== null) {
+                    $out[$key][] = $f[$key];
+                }
+            }
+            if ($f['holds'] !== []) {
+                $out['holds'][] = $f['holds'];
+            }
         }
 
         return $out;
+    }
+
+    /**
+     * The typical best: the median of the sessions' bests, the mean of the middle two when their
+     * number is even. A judged set's own session is always among them; with none there is nothing
+     * to fall short of.
+     *
+     * @param  list<int|float>  $bests  one per session that has one
+     */
+    private static function typical(array $bests): float
+    {
+        if ($bests === []) {
+            return 0.0;
+        }
+        sort($bests);
+        $middle = intdiv(count($bests), 2);
+
+        return count($bests) % 2 === 1 ? (float) $bests[$middle] : ($bests[$middle - 1] + $bests[$middle]) / 2;
     }
 }
