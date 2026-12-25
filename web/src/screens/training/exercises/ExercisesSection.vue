@@ -96,7 +96,7 @@ const refused = computed(() =>
           <MpButton size="sm" variant="ghost" @click="exercises.discardWrite(entry)">{{ t('strength.card.refused.drop') }}</MpButton>
         </template>
       </MpAlert>
-      <MpStatus v-if="exercises.kept.value && exercises.stage.value !== 'words'" class="self-start" tone="info">{{ t('wellness.status.queued') }}</MpStatus>
+      <MpStatus v-if="exercises.waiting.value && exercises.stage.value !== 'words'" class="self-start" tone="info">{{ t('wellness.status.queued') }}</MpStatus>
     </template>
     <ExerciseConflict v-else />
 

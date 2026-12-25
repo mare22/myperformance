@@ -89,8 +89,22 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   const block = computed(() => query.data.value ?? null)
   /** the outbox's entries are not reactive, their counts are */
   const entries = computed<OutboxEntry[]>(() => (void box.state.value, box.entries()))
-  const kept = computed(() => keptSession(entries.value, activityId(), block.value?.session?.session ?? null))
+  const waiting = computed(() => keptSession(entries.value, activityId(), block.value?.session?.session ?? null))
   const refused = computed(() => refusedWrites(entries.value, activityId(), block.value?.session?.session ?? null))
+  /** what has just gone out: shown until the server's own answer is here, so the old numbers do not come back for a moment */
+  const sent = shallowRef<typeof waiting.value>(null)
+  watch(
+    () => [activityId(), waiting.value] as const,
+    ([id, now], [was, before]) => (sent.value = id === was && !now ? before : null),
+    { flush: 'sync' },
+  )
+  watch(query.dataUpdatedAt, () => (sent.value = null))
+  const kept = computed(() => waiting.value ?? sent.value)
+  // a write refused after it waited: the session is not what this screen thinks
+  watch(
+    () => refused.value.length,
+    (n, was) => n > was && void query.refetch({ cancelRefetch: false }),
+  )
   /** the server's session, unless it was deleted here and the delete still waits */
   const session = computed(() => (kept.value && kept.value.row === null ? null : (block.value?.session ?? null)))
   const cards = computed<ExerciseCard[]>(() => kept.value?.cards ?? (session.value?.session.status === 'parsed' ? session.value.cards : []))
@@ -475,6 +489,8 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     query,
     block,
     session,
+    /** a write still waits to be sent */
+    waiting: computed(() => waiting.value !== null),
     kept,
     refused,
     discardWrite: (entry: OutboxEntry) => box.discard(entry.id),
