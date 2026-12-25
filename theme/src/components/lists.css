@@ -299,6 +299,17 @@
   .mp-fold[data-variant="rows"] .mp-fold__title { color: var(--text-2); }
   .mp-fold[data-variant="rows"] > .mp-fold__body { gap: 0; padding: 0; }
   .mp-fold[data-variant="rows"] .mp-row { border-top: 1px solid var(--border-1); }
+  /* card: a fold that stands among cards and is quieter than they are: an outline without a
+     surface, a small icon (.mp-fold__mark) under the pictures of the exercise cards above it, the
+     title and the text it opens on their names' edge ("What you wrote") */
+  .mp-fold[data-variant="card"] { border: 1px solid var(--border-1); border-radius: var(--radius-lg); }
+  .mp-fold[data-variant="card"] .mp-fold__toggle { gap: 12px; min-height: 48px; padding: 0 14px 0 0; border-radius: 19px; color: var(--text-2); }
+  .mp-fold[data-variant="card"] .mp-fold__toggle:focus-visible { border-radius: 19px; }
+  .mp-fold__mark { flex: none; display: flex; justify-content: center; width: 72px; }
+  .mp-fold__mark > .mp-icon { width: 20px; height: 20px; vertical-align: 0; }
+  .mp-fold[data-variant="card"] .mp-fold__title { flex: 1 1 auto; font-size: 0.875rem; }
+  .mp-fold[data-variant="card"] .mp-fold__toggle > .mp-icon { width: 16px; height: 16px; color: var(--text-2); }
+  .mp-fold[data-variant="card"] > .mp-fold__body { padding: 0 20px 16px 84px; }
 
   /* ---- Thread ----------------------------------------------------------------
      What was written about one thing, entry by entry, inside an .mp-list or an .mp-card.

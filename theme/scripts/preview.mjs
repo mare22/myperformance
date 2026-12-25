@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { createRequire } from 'node:module';
-import { ROOT, PLAYWRIGHT, ECHARTS, buildCss, tempDir, absoluteFontUrls, buildSprite, brandSprite, chartScripts, shell } from './lib.mjs';
+import { ROOT, PLAYWRIGHT, ECHARTS, buildCss, tempDir, absoluteFontUrls, buildSprite, brandSprite, chartScripts, fillMuscleArt, shell } from './lib.mjs';
 
 process.env.PLAYWRIGHT_BROWSERS_PATH = '0';
 const args = process.argv.slice(2);
@@ -21,7 +21,7 @@ const outDir = opt('--out', join(ROOT, '.shots', name));
 const widths = opt('--widths', '390,1440').split(',').map(Number);
 const clip = opt('--clip', null)?.split('-').map(Number);
 
-const partial = readFileSync(join(ROOT, 'showcase/sections', `${name}.html`), 'utf8');
+const partial = fillMuscleArt(readFileSync(join(ROOT, 'showcase/sections', `${name}.html`), 'utf8'));
 const run = tempDir(`preview-${name}-`);
 const css = absoluteFontUrls(buildCss(join(run, 'theme.css')));
 writeFileSync(join(run, 'theme.css'), css);

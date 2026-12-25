@@ -1,0 +1,275 @@
+/* ==========================================================================
+   EXERCISE
+   The card of one exercise in a gym session (.mp-exercise), with the picture of the muscle it works (.mp-muscleart), the table of its sets, and the button that adds another exercise (.mp-exercise-add).
+   Only var(--...) tokens and Tailwind utilities - no colour literals.
+   Everything goes inside @layer components { }.
+
+   One exercise is one card, whatever it holds: a ladder, ten equal sets, body weight, seconds or a
+   single set differ in text only. Closed on the phone, a row of the desktop's list, open, or in the
+   editor, the head is the same element with the same offsets, and a set is one line in reading and
+   in editing. Every edge comes from one set of numbers, measured from the card's outer edge:
+
+       0       73  85                    W-55  W-45   W
+       | picture |  name ................................ |
+       |         |  7 sets · 40 reps ..... 82.5 kg |  icon |      head, 72 px
+       |   Set   |  Reps                    Weight |       |      34 px, 44 px in the editor
+       |    1    | [10          ] [         20 kg ] |  bin  |      40 px, 50 px in the editor
+
+   A wider card has wider cells and nothing else: the weights always end under the large number.
+   ========================================================================== */
+@layer components {
+
+  /* =====================================================================
+     MUSCLE PICTURE - the body cropped to a square, the muscle an exercise works lit in the
+     strength tone. The paths are data (src/muscles.json, by the catalogue's name of the muscle;
+     "none" is the same body with nothing lit), so no picture is requested and none has an id.
+     Decoration: the name beside it says the exercise.
+       <span class="mp-muscleart" aria-hidden="true"><svg viewBox="193 245 340 340" preserveAspectRatio="xMidYMid slice">
+         <path class="mp-muscleart__body" d="..."/><path class="mp-muscleart__lit" d="..."/>
+       </svg></span>
+     In a showcase partial <span class="mp-muscleart" data-muscle="chest"></span> is enough: the
+     build fills it in. data-size="sm": a rounded 44 px tile for a row of a list.
+     ===================================================================== */
+  .mp-muscleart {
+    display: block;
+    flex: none;
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--metric-strength) 17%, transparent) 0%, color-mix(in oklab, var(--metric-strength) 5%, transparent) 75%),
+      var(--muscle-tile);
+  }
+  .mp-muscleart > svg { display: block; width: 100%; height: 100%; }
+  .mp-muscleart__body { fill: var(--muscle-body); }
+  .mp-muscleart__hair { fill: var(--muscle-hair); }
+  .mp-muscleart__lit { fill: var(--metric-strength); }
+  .mp-muscleart[data-size="sm"] { width: var(--control-h); height: var(--control-h); border-radius: var(--radius-sm); }
+
+  /* =====================================================================
+     THE CARD
+     data-variant says what the card does; its look follows from that and from whether it has a body:
+       fold   (phone) the head is a button that opens the card in place
+       item   (desktop list) the whole card is a button that chooses what stands beside the list;
+              aria-current="true" on the chosen one
+       panel  (desktop) the chosen exercise, open
+       edit   the head keeps the name and the facts, its number is left to the fields
+
+       <article class="mp-exercise" data-variant="fold">
+         <h3 class="mp-exercise__heading">
+           <button type="button" class="mp-exercise__head" aria-expanded="true" aria-controls="x">
+             <span class="mp-muscleart" data-muscle="chest"></span>
+             <span class="mp-exercise__name">Bench press</span>
+             <span class="mp-exercise__facts">
+               <span class="mp-exercise__sub">7 sets · 40 reps</span>
+               <span class="mp-exercise__value mp-num"><svg class="mp-icon mp-exercise__medal">bold-medal</svg>82.5<span class="mp-num__unit">kg</span></span>
+             </span>
+             <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon">bold-caret-down</svg></span></span>
+           </button>
+         </h3>
+         <div class="mp-exercise__body" id="x">
+           <div class="mp-exercise__table" role="table" aria-label="Bench press">
+             <div class="mp-exercise__cols" role="row">
+               <span class="mp-exercise__col" role="columnheader">Set</span><span ...>Reps</span><span ...>Weight</span>
+             </div>
+             <div class="mp-exercise__set" role="row">
+               <span class="mp-exercise__no" role="cell">1</span>
+               <span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">10</span></span></span>
+               <span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">20<span class="mp-num__unit">kg</span></span></span></span>
+             </div>
+           </div>
+           <div class="mp-exercise__foot">two ghost buttons</div>
+         </div>
+       </article>
+     item: <button type="button" class="mp-exercise" data-variant="item" aria-current="true"> with
+     the head as a span in it. panel and edit: the head is a div, its name the heading.
+     A name on a card without a body is one line with an ellipsis; on an open card it takes as many
+     as it needs and the picture grows with the head. The large number never shrinks: what gives way
+     is the grey line.
+     ===================================================================== */
+  .mp-exercise {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    color: var(--text-1);
+    text-align: start;
+    /* a card scrolled to its start stands under the top bar */
+    scroll-margin-top: calc(var(--topbar-h) + var(--safe-t) + 8px);
+  }
+  .mp-exercise .mp-num__unit { margin-inline-start: 4px; font-size: var(--text-label); line-height: 16px; }
+
+  /* ---- Head -------------------------------------------------------------- */
+  .mp-exercise__heading { margin: 0; font: inherit; letter-spacing: 0; }
+  .mp-exercise__head {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 72px;
+    padding: 10px 8px 10px 84px;
+    border-radius: 19px;
+    text-align: start;
+  }
+  .mp-exercise__head > .mp-muscleart { position: absolute; inset: 0 auto 0 0; height: auto; border-radius: 19px 0 0 19px; }
+  .mp-exercise__name {
+    display: block;
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: 600;
+    font-variant-numeric: normal;
+    line-height: 22px;
+    letter-spacing: -0.005em;
+    color: var(--text-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mp-exercise__facts { display: flex; align-items: baseline; height: 30px; margin-inline-end: 46px; font-size: 1.375rem; line-height: 30px; white-space: nowrap; }
+  /* the large number's line without the number: the grey line sits at one height with it or without it */
+  .mp-exercise__facts::before { content: "\200B"; width: 0; font-family: var(--font-display); }
+  .mp-exercise__sub { flex: 0 1 auto; min-width: 0; font-size: var(--text-label); font-weight: 500; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+  .mp-exercise__value { flex: none; display: flex; align-items: baseline; margin-inline-start: auto; padding-inline-start: 8px; font-size: inherit; letter-spacing: -0.015em; color: var(--text-1); }
+  .mp-exercise__medal { align-self: center; width: 18px; height: 18px; margin-inline-end: 5px; vertical-align: 0; color: var(--medal-gold); }
+  .mp-exercise__dash { font-weight: 500; color: var(--text-3); }
+  .mp-exercise__control { position: absolute; inset-inline-end: 0; bottom: 3px; display: flex; align-items: center; justify-content: center; width: var(--control-h); height: var(--control-h); color: var(--text-2); }
+  .mp-exercise__glyph { display: flex; align-items: center; justify-content: center; width: 32px; height: 28px; border-radius: 9px; }
+  .mp-exercise__glyph > .mp-icon { width: 16px; height: 16px; vertical-align: 0; transition: rotate var(--dur-2) var(--ease-out); }
+  .mp-exercise__head[aria-expanded="true"] .mp-exercise__glyph > .mp-icon { rotate: 180deg; }
+  /* the editor's "..." */
+  button.mp-exercise__control { border-radius: var(--radius-sm); -webkit-tap-highlight-color: transparent; }
+  button.mp-exercise__control > .mp-exercise__glyph { transition: background var(--dur-1) var(--ease-out); }
+  button.mp-exercise__control > .mp-exercise__glyph > .mp-icon { width: 20px; height: 20px; }
+  button.mp-exercise__control[aria-expanded="true"] { color: var(--text-1); }
+  button.mp-exercise__control[aria-expanded="true"] > .mp-exercise__glyph { background: var(--surface-3); }
+
+  /* a card with a body: the picture meets the table, the name takes the lines it needs */
+  .mp-exercise:has(> .mp-exercise__body) .mp-exercise__head { border-radius: 19px 19px 0 0; }
+  .mp-exercise:has(> .mp-exercise__body) .mp-exercise__head > .mp-muscleart { border-radius: 19px 0 0 0; }
+  .mp-exercise:has(> .mp-exercise__body) .mp-exercise__name { white-space: normal; overflow-wrap: anywhere; }
+
+  /* what can be tapped; the raised look on hover only where there is a pointer, so that a tapped
+     card does not stay raised among its neighbours on a phone */
+  button.mp-exercise, button.mp-exercise__head { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out); }
+  button.mp-exercise:active, button.mp-exercise__head:active { background: var(--surface-2); }
+  .mp-exercise[aria-current="true"], .mp-exercise[aria-current="true"]:active { background: var(--surface-3); border-color: var(--border-3); }
+  button.mp-exercise:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-lg); }
+  button.mp-exercise__head:focus-visible { box-shadow: var(--ring-focus); border-radius: 19px; }
+  @media (hover: hover) {
+    button.mp-exercise:not([aria-current="true"]):hover, button.mp-exercise__head:hover { background: var(--surface-2); }
+    button.mp-exercise__control:hover { color: var(--text-1); }
+    button.mp-exercise__control:hover > .mp-exercise__glyph { background: var(--surface-3); }
+  }
+
+  /* the head of an open card stays under the top bar while its sets pass. Stuck, its two rounded
+     corners would let them through: ::after paints what is outside the corners as the page, with
+     the card's own border on the arc */
+  .mp-exercise[data-variant="fold"]:has(> .mp-exercise__body) > .mp-exercise__heading {
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--safe-t));
+    z-index: 1;
+    border-radius: 19px 19px 0 0;
+    background: var(--surface-1);
+    box-shadow: 0 1px 0 var(--border-1);
+  }
+  .mp-exercise[data-variant="fold"]:has(> .mp-exercise__body) > .mp-exercise__heading::after {
+    content: "";
+    position: absolute;
+    inset: -1px -1px auto;
+    height: 20px;
+    background:
+      radial-gradient(circle at 20px 20px, transparent 19px, var(--border-1) 19px, var(--border-1) 20px, var(--surface-0) 20px) left / 20px 20px no-repeat,
+      radial-gradient(circle at 0 20px, transparent 19px, var(--border-1) 19px, var(--border-1) 20px, var(--surface-0) 20px) right / 20px 20px no-repeat;
+    pointer-events: none;
+  }
+
+  /* ---- The table --------------------------------------------------------- */
+  .mp-exercise__table { min-width: 0; }
+  .mp-exercise__cols, .mp-exercise__set { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; box-sizing: border-box; }
+  .mp-exercise__cols { height: 34px; border-top: 1px solid var(--border-1); font-size: var(--text-label); font-weight: 600; line-height: 20px; color: var(--text-2); white-space: nowrap; }
+  .mp-exercise__col { min-width: 0; }
+  .mp-exercise__col:nth-child(1) { padding-inline-end: 2px; text-align: center; }
+  .mp-exercise__col:nth-child(2) { padding-inline-start: 10px; }
+  .mp-exercise__col:nth-child(3) { padding-inline-end: 10px; text-align: end; }
+  .mp-exercise__set { height: 40px; box-shadow: inset 0 1px 0 color-mix(in oklab, var(--border-1) 75%, transparent); }
+  .mp-exercise__no { padding-inline-end: 2px; font-family: var(--font-display); font-size: var(--text-body); font-weight: 600; line-height: 26px; color: var(--text-2); text-align: center; }
+  /* the number of a set stands on the line of its larger neighbours */
+  .mp-exercise__no::before { content: "\200B"; font-size: 1.125rem; }
+  .mp-exercise__cell { min-width: 0; }
+  .mp-exercise__cell:nth-child(2) { margin-inline-end: 4px; }
+  .mp-exercise__cell:nth-child(3) { margin-inline-start: 4px; }
+  .mp-exercise__field { display: flex; align-items: center; box-sizing: border-box; height: 40px; padding: 0 10px; border-radius: var(--radius-sm); }
+  .mp-exercise__num { display: flex; align-items: baseline; min-width: 0; font-size: 1.125rem; font-weight: 600; line-height: 26px; letter-spacing: -0.01em; white-space: nowrap; }
+  .mp-exercise__cell:nth-child(3) > .mp-exercise__field { justify-content: flex-end; }
+  .mp-exercise__cell:nth-child(3) .mp-exercise__num { font-weight: 700; }
+  .mp-exercise__num > .mp-exercise__medal { width: 15px; height: 15px; }
+
+  /* the two ways on from an open card */
+  .mp-exercise__foot { display: flex; border-top: 1px solid var(--border-1); }
+  .mp-exercise__foot > .mp-btn { --_fs: 0.875rem; --_fg: var(--text-1); --_bg-hover: var(--surface-2); flex: 1 1 0; gap: 6px; border-radius: 0; }
+  .mp-exercise__foot > .mp-btn > .mp-icon { width: 18px; height: 18px; color: var(--text-2); }
+  .mp-exercise__foot > .mp-btn:first-child { border-end-start-radius: 19px; }
+  .mp-exercise__foot > .mp-btn:last-child { border-end-end-radius: 19px; }
+
+  /* ---- Editing ----------------------------------------------------------- */
+  /* The same table with fields: a label around the number becomes the box, the text inside keeps
+     its place; a bin ends the line. .mp-exercise__table[data-variant="edit"]:
+       <span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num">
+         <span>+</span><span class="mp-exercise__grow" data-text="15"><input class="mp-exercise__input" aria-label="Weight, set 1"></span><span class="mp-num__unit">kg</span>
+       </span></label></span>
+       <span class="mp-exercise__bin" role="cell"><button class="mp-btn" data-variant="ghost" aria-label="Delete set 1">regular-trash</button></span>
+     .mp-exercise__grow is as wide as the text its data-text repeats, so the unit follows the last
+     digit and a "+" stands before the first; an empty field repeats its placeholder.
+     The name of the second column is the button that chooses what is counted:
+       <span class="mp-exercise__col" role="columnheader"><button class="mp-exercise__count" aria-haspopup="menu" aria-expanded="false"><span class="mp-exercise__pill">Reps<svg class="mp-icon">bold-caret-down</svg></span></button> .mp-menu[data-size="lg"] while open </span> */
+  .mp-exercise__table[data-variant="edit"] .mp-exercise__cols { height: 44px; }
+  .mp-exercise__table[data-variant="edit"] .mp-exercise__set { height: 50px; box-shadow: none; scroll-margin-block: calc(var(--topbar-h) + var(--safe-t) + 8px) calc(68px + var(--safe-b) + var(--keyboard-inset, 0px)); }
+  .mp-exercise__table[data-variant="edit"] .mp-exercise__field { height: var(--control-h); background: var(--surface-inset); box-shadow: inset 0 0 0 1px var(--border-2); cursor: text; transition: box-shadow var(--dur-1) var(--ease-out); }
+  @media (hover: hover) { .mp-exercise__table[data-variant="edit"] .mp-exercise__field:hover { box-shadow: inset 0 0 0 1px var(--border-3); } }
+  .mp-exercise__field:has(> .mp-exercise__num > .mp-exercise__grow > [aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--worse); }
+  .mp-exercise__table[data-variant="edit"] .mp-exercise__field:focus-within { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+  /* the text is laid out by ::after, the field lies over it; 2 px more than the text for the caret */
+  .mp-exercise__grow { position: relative; min-width: 0; overflow: hidden; padding-inline-end: 2px; margin-inline-end: -2px; }
+  .mp-exercise__grow::after { content: attr(data-text); visibility: hidden; white-space: pre; }
+  .mp-exercise__input { position: absolute; inset: 0; width: 100%; height: 26px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; appearance: none; font: inherit; letter-spacing: inherit; color: inherit; outline: none; }
+  .mp-exercise__input:focus-visible { box-shadow: none; border-radius: 0; }
+  .mp-exercise__cell:nth-child(3) .mp-exercise__grow { padding-inline: 2px 0; margin-inline: -2px 0; }
+  .mp-exercise__cell:nth-child(3) .mp-exercise__input { text-align: end; }
+  .mp-exercise__input::placeholder { font-weight: 500; color: var(--text-3); }
+  .mp-exercise__bin { display: flex; }
+  .mp-exercise__bin > .mp-btn > .mp-icon { width: 18px; height: 18px; }
+  .mp-exercise__count { display: flex; align-items: center; height: var(--control-h); margin-inline-start: -10px; color: var(--text-1); -webkit-tap-highlight-color: transparent; }
+  .mp-exercise__pill { display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: 36px; padding: 0 9px 0 10px; border-radius: 10px; background: var(--surface-2); font-weight: 600; transition: background var(--dur-1) var(--ease-out); }
+  .mp-exercise__pill > .mp-icon { width: 14px; height: 14px; vertical-align: 0; transition: rotate var(--dur-2) var(--ease-out); }
+  .mp-exercise__count[aria-expanded="true"] > .mp-exercise__pill { background: var(--surface-3); }
+  .mp-exercise__count[aria-expanded="true"] > .mp-exercise__pill > .mp-icon { rotate: 180deg; }
+  .mp-exercise__count:focus-visible { box-shadow: none; }
+  .mp-exercise__count:focus-visible > .mp-exercise__pill { box-shadow: var(--ring-focus); }
+  .mp-exercise__add { display: flex; margin: 3px 44px 12px 74px; }
+  .mp-exercise__add > .mp-btn { --_fs: 0.875rem; --_edge: transparent; flex: 1 1 0; gap: 7px; }
+  .mp-exercise__add > .mp-btn > .mp-icon { width: 16px; height: 16px; }
+
+  @media (hover: hover) {
+    .mp-exercise__count:hover > .mp-exercise__pill { background: var(--surface-3); }
+  }
+
+  /* the two menus of the editor open under what they belong to: the cells of the table, the "..." */
+  .mp-exercise .mp-menu { position: absolute; top: 100%; width: max-content; min-width: 238px; max-width: calc(100% - 12px); scroll-margin-block: calc(var(--topbar-h) + var(--safe-t) + 8px) calc(68px + var(--safe-b)); }
+  .mp-exercise__head > .mp-menu { inset-inline-end: 6px; }
+  .mp-exercise__cols .mp-menu { inset-inline: 74px 44px; width: auto; min-width: 0; max-width: none; }
+
+  /* =====================================================================
+     ADD EXERCISE - the last item of the desktop's list while the session is edited, on the edges
+     of the cards above it (on the phone the button is in the bar at the foot of the editor)
+       <button type="button" class="mp-exercise-add"><svg class="mp-icon">bold-plus</svg>Add exercise</button>
+     ===================================================================== */
+  .mp-exercise-add { display: flex; align-items: center; gap: 40px; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 20px 0 27px; border-radius: var(--radius-lg); background: var(--surface-2); font-size: var(--text-body); font-weight: 600; color: var(--text-1); text-align: start; transition: background var(--dur-1) var(--ease-out); }
+  .mp-exercise-add > .mp-icon { width: 18px; height: 18px; vertical-align: 0; }
+  .mp-exercise-add:hover { background: var(--surface-3); }
+  .mp-exercise-add:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-lg); }
+}

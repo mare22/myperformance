@@ -28,6 +28,7 @@
     "test:onboarding": "node --test scripts/test-onboarding.mjs",
     "test:strength-layout": "node --test scripts/test-strength-layout.mjs",
     "test:strength-page": "node --test scripts/test-strength-page.mjs",
+    "test:exercise-layout": "node --test scripts/test-exercise-layout.mjs",
     "preview:build": "node scripts/preview.mjs build",
     "preview:shoot": "node scripts/preview.mjs shoot"
   },

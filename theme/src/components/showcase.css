@@ -81,6 +81,9 @@
   .sc-desktop__screen { width: 1200px; min-height: 720px; --sidebar-h: auto; }
   /* a page that puts two panes side by side needs the width it is designed at */
   .sc-desktop[data-size="wide"] .sc-desktop__screen { width: 1440px; }
+  /* the narrowest width at which a page still shows its desktop layout side by side */
+  .sc-desktop[data-size="narrow"] { max-width: 1102px; }
+  .sc-desktop[data-size="narrow"] .sc-desktop__screen { width: 1100px; }
   .sc-desktop__screen > .mp-shell { min-height: 720px; }
   /* the desktop frame is a desktop at any viewport: sidebar on, tab bar off, lg paddings */
   .sc-desktop .mp-sidebar { display: flex; height: auto; min-height: 100%; }

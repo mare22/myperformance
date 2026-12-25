@@ -161,6 +161,10 @@
   .mp-card__note[data-tone] { color: var(--tone); }
   /* lead: the sentence is a question the card asks, with its buttons under it; it may wrap */
   .mp-card__note[data-variant="lead"] { font-size: var(--text-body); font-weight: 600; line-height: 1.35; color: var(--text-1); }
+  /* words: what the athlete typed, as they typed it (a session written as one sentence): text to
+     read, so larger than a note, with its own line breaks and figures set as in running text */
+  .mp-card__note[data-variant="words"] { font-size: var(--text-body); line-height: 1.55; font-variant-numeric: normal; color: var(--text-1); white-space: pre-line; overflow-wrap: anywhere; }
+  .mp-fold__body > .mp-card__note[data-variant="words"] { font-size: 0.875rem; line-height: 1.6; }
   /* media edge to edge inside the card (a map, a route, a chart) */
   .mp-card__media {
     margin-inline: calc(-1 * var(--card-pad));
@@ -264,6 +268,24 @@
   .mp-section[data-variant="rule"] .mp-section__action { margin-block: -12px; margin-inline-end: -4px; padding: 0 0 0 8px; color: var(--text-1); }
   .mp-section[data-variant="rule"] .mp-section__action > .mp-icon { width: 16px; height: 16px; color: var(--text-2); }
   .mp-section[data-variant="rule"] .mp-section__action:hover { color: var(--text-1); }
+  /* bar: a title that counts what follows, and what can be done with all of it: ghost buttons whose
+     words end on the row's edge (the one with an icon is the action, one without it only changes
+     the view), or while editing Cancel and Save. One height in both, so nothing below moves.
+       <div class="mp-section" data-variant="bar">
+         <div class="mp-section__text"><h2 class="mp-section__title"><span>7 exercises</span><span class="mp-section__count">31 sets</span></h2></div>
+         <button class="mp-btn" data-variant="ghost">Open all</button>
+         <button class="mp-btn" data-variant="ghost"><svg class="mp-icon">pencil-simple</svg>Edit</button>
+       </div> */
+  .mp-section[data-variant="bar"] { gap: 10px; min-height: var(--control-h); padding: 0; }
+  .mp-section[data-variant="bar"] .mp-section__title { align-items: baseline; gap: 10px; white-space: nowrap; }
+  .mp-section__count { flex: none; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+  .mp-section[data-variant="bar"] > .mp-btn { flex: none; }
+  .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"] { --_px: 10px; --_fs: 0.875rem; gap: 6px; }
+  .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"]:has(> .mp-icon) { --_fg: var(--text-1); }
+  .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"] > .mp-icon { width: 18px; height: 18px; color: var(--text-2); }
+  .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"] + .mp-btn[data-variant="ghost"] { margin-inline-start: -10px; }
+  .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"]:last-child { margin-inline-end: -10px; }
+  .mp-section[data-variant="bar"] > .mp-btn[data-variant="primary"] { min-width: 140px; }
 
   /* ---- The "i" button -------------------------------------------------- */
   /* Inline beside a title: a 24 px ring; the tap target is extended to 44 px. */

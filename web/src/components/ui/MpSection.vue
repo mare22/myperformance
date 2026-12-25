@@ -11,17 +11,21 @@ import { useAction } from './useAction'
  * emits `action` without it) or slot `action`.
  * `size="sm"`: eyebrow only. `variant="rule"`: the eyebrow, a hairline to the end of the row and the
  * action as a quiet link after it ("Mišići ─── Svi ›"); it takes an eyebrow, not a title.
+ * `variant="bar"`: a title with what it counts in grey (`count`: "7 exercises" "31 sets") and slot
+ * `action` with MpButtons: ghost ones ("Open all", "Edit"), or Cancel and Save while editing.
  */
 const props = defineProps<{
   eyebrow?: string
   eyebrowTone?: Tone
   title?: string
+  /** the grey words after the title, only with `variant="bar"` */
+  count?: string
   info?: string
   infoOpen?: boolean
   actionLabel?: string
   actionTo?: RouteLocationRaw
   size?: 'sm'
-  variant?: 'rule'
+  variant?: 'rule' | 'bar'
   titleTag?: 'h2' | 'h3'
 }>()
 const emit = defineEmits<{ info: []; action: [] }>()
@@ -39,6 +43,7 @@ function act(event: MouseEvent): void {
       <span v-if="eyebrow" class="mp-section__eyebrow" :data-tone="eyebrowTone">{{ eyebrow }}</span>
       <component :is="titleTag ?? 'h2'" v-if="title" class="mp-section__title">
         <span>{{ title }}</span>
+        <span v-if="count" class="mp-section__count">{{ count }}</span>
         <MpInfo v-if="info" :label="info" :expanded="infoOpen" @click="emit('info')" />
       </component>
     </div>

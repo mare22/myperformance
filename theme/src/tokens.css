@@ -214,6 +214,12 @@
   --medal-silver: #CBD5E1;
   --medal-bronze: #D98B4A;
 
+  /* The picture of an exercise: the drawn body on its dark tile, the muscle it works lit in
+     --metric-strength. Not surfaces: the drawing keeps its own ground wherever it stands. */
+  --muscle-tile: var(--color-ink-3);
+  --muscle-body: #4B5466;
+  --muscle-hair: #363D4B;
+
   /* AI coach: cool, calm, never sparkles */
   --coach: #8B9CFF;
   --coach-soft: color-mix(in oklab, var(--coach) 14%, transparent);

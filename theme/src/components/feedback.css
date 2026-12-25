@@ -46,6 +46,8 @@
     pointer-events: none;
   }
   .mp-toast-stack > .mp-toast { pointer-events: auto; }
+  /* the bar of an editor rides on the phone's keyboard, and what is undone from a toast stays above both */
+  :root[data-keyboard="open"]:has(.mp-actionbar[data-variant="pair"]) .mp-toast-stack { bottom: calc(var(--keyboard-inset, 0px) + 72px); }
   @media (min-width: 1024px) {
     .mp-toast-stack { inset-inline: auto 24px; bottom: 24px; width: 400px; }
   }

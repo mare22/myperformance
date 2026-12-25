@@ -1,0 +1,388 @@
+<!-- Exercise: the picture of a muscle, the card of one exercise in every state, its sets read and edited, the editor's menus and bars, what the athlete wrote. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="strength">Vežba</span>
+  <h2>Kartica jedne vežbe i njene serije</h2>
+  <p>Jedna vežba je jedna kartica, šta god u njoj bilo. Piramida, deset jednakih serija, sopstvena težina i sekunde razlikuju se samo u tekstu; ivice i visine su iste u svakom stanju i na svakoj širini.</p>
+</div>
+
+<div class="sc-sub">
+  <h3>Slika mišića</h3>
+  <p><span class="sc-kbd">.mp-muscleart</span>: telo isečeno na kvadrat, mišić koji vežba radi u boji snage. Crteži su podaci (<span class="sc-kbd">src/muscles.json</span>), pa nema ni slike ni zahteva. U spisku za izbor vežbe <span class="sc-kbd">data-size=sm</span>.</p>
+  <div class="sc-specimen"><div class="flex flex-wrap gap-x-4 gap-y-5">
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="neck"></span><figcaption class="sc-note">Vrat</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="traps"></span><figcaption class="sc-note">Trapez</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="shoulders"></span><figcaption class="sc-note">Ramena</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="chest"></span><figcaption class="sc-note">Grudi</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="biceps"></span><figcaption class="sc-note">Biceps</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="triceps"></span><figcaption class="sc-note">Triceps</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="forearms"></span><figcaption class="sc-note">Podlaktice</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="lats"></span><figcaption class="sc-note">Široki leđni</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="middle back"></span><figcaption class="sc-note">Srednja leđa</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="lower back"></span><figcaption class="sc-note">Donja leđa</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="abdominals"></span><figcaption class="sc-note">Trbuh</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="glutes"></span><figcaption class="sc-note">Zadnjica</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="abductors"></span><figcaption class="sc-note">Odmicači</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="adductors"></span><figcaption class="sc-note">Primicači</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="quadriceps"></span><figcaption class="sc-note">Kvadriceps</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="hamstrings"></span><figcaption class="sc-note">Zadnja loža</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="calves"></span><figcaption class="sc-note">Listovi</figcaption></figure>
+    <figure class="m-0 flex flex-col items-center gap-2"><span class="mp-muscleart" data-muscle="none"></span><figcaption class="sc-note">Bez mišića</figcaption></figure>
+  </div></div>
+  <div class="mp-list" data-variant="plain">
+    <a class="mp-row" href="#"><span class="mp-muscleart" data-size="sm" data-muscle="chest"></span><span class="mp-row__main"><span class="mp-row__title">Potisak sa klupe srednjim hvatom</span><span class="mp-row__sub">pre 3 dana</span></span></a>
+    <a class="mp-row" href="#"><span class="mp-muscleart" data-size="sm" data-muscle="none"></span><span class="mp-row__main"><span class="mp-row__title">Bočno hodanje sa trakom</span><span class="mp-row__sub">pre 2 nedelje</span></span></a>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Kartica zatvorena, otvorena, u spisku</h3>
+  <p><span class="sc-kbd">.mp-exercise</span> sa <span class="sc-kbd">data-variant</span>: <span class="sc-kbd">fold</span> se otvara na mestu (telefon), <span class="sc-kbd">item</span> bira šta stoji pored spiska, <span class="sc-kbd">panel</span> je izabrana vežba. Predugačko ime je jedan red sa tri tačke dok je kartica zatvorena, a ceo tekst kad je otvorena; veliki broj se nikad ne skraćuje, popušta siva linija.</p>
+  <div class="sc-grid items-start" data-min="320">
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex flex-col gap-2">
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="chest"></span>
+              <span class="mp-exercise__name">Potisak sa klupe srednjim hvatom</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">7 serija · 40 pon.</span><span class="mp-exercise__value mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>82,5<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="middle back"></span>
+              <span class="mp-exercise__name">Veslanje u pretklonu sa šipkom</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">10 serija · 50 pon.</span><span class="mp-exercise__value mp-num">60<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="triceps"></span>
+              <span class="mp-exercise__name">Propadanja na razboju</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">4 serije · 24 pon.</span><span class="mp-exercise__value mp-num">+15<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="chest"></span>
+              <span class="mp-exercise__name">Sklekovi</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">4 serije · Svoja težina</span><span class="mp-exercise__value mp-num">49<span class="mp-num__unit">pon.</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="abdominals"></span>
+              <span class="mp-exercise__name">Plank</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">3 serije · Svoja težina</span><span class="mp-exercise__value mp-num">2:15</span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="shoulders"></span>
+              <span class="mp-exercise__name">Naizmenični potisak bučicama iznad glave u sedećem položaju</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">12 serija · 148 pon. po ruci</span><span class="mp-exercise__value mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>122,5<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="hamstrings"></span>
+              <span class="mp-exercise__name">Mrtvo dizanje</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">2 serije · 10 pon.</span><span class="mp-exercise__value mp-num"><span class="mp-exercise__dash">–</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+      </div>
+      <span class="sc-note">zatvorene: piramida sa rekordom, jednake serije, dodata težina, sopstvena težina, vreme, dugačko ime, bez broja</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex flex-col gap-2">
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="true" aria-controls="vezba-29">
+              <span class="mp-muscleart" data-muscle="chest"></span>
+              <span class="mp-exercise__name">Potisak sa klupe srednjim hvatom</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">7 serija · 40 pon.</span><span class="mp-exercise__value mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>82,5<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+          <div class="mp-exercise__body" id="vezba-29">
+            <div class="mp-exercise__table" role="table" aria-label="Potisak sa klupe srednjim hvatom">
+              <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader">Ponavljanja</span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">10</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">20<span class="mp-num__unit">kg</span></span></span></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">2</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">8</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">40<span class="mp-num__unit">kg</span></span></span></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">3</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">6</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">50<span class="mp-num__unit">kg</span></span></span></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">4</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">5</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">60<span class="mp-num__unit">kg</span></span></span></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">5</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">5</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">70<span class="mp-num__unit">kg</span></span></span></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">6</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">3</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">77,5<span class="mp-num__unit">kg</span></span></span></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">7</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">3</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>82,5<span class="mp-num__unit">kg</span></span></span></span></div>
+            </div>
+            <div class="mp-exercise__foot"><button type="button" class="mp-btn" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-simple"/></svg><span class="mp-btn__label">Izmeni</span></button><button type="button" class="mp-btn" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg><span class="mp-btn__label">Istorija</span></button></div>
+          </div>
+        </article>
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="true" aria-controls="vezba-30">
+              <span class="mp-muscleart" data-muscle="shoulders"></span>
+              <span class="mp-exercise__name">Naizmenični potisak bučicama iznad glave u sedećem položaju</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">12 serija · 148 pon. po ruci</span><span class="mp-exercise__value mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>122,5<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+          <div class="mp-exercise__body" id="vezba-30">
+            <div class="mp-exercise__table" role="table" aria-label="Naizmenični potisak bučicama iznad glave u sedećem položaju">
+              <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader">Pon. po ruci</span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">8</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">122,5<span class="mp-num__unit">kg</span></span></span></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">2</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">8</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>122,5<span class="mp-num__unit">kg</span></span></span></span></div>
+            </div>
+            <div class="mp-exercise__foot"><button type="button" class="mp-btn" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-simple"/></svg><span class="mp-btn__label">Izmeni</span></button><button type="button" class="mp-btn" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg><span class="mp-btn__label">Istorija</span></button></div>
+          </div>
+        </article>
+      </div>
+      <span class="sc-note">otvorene: isto ime i isti broj na istom mestu, ispod je po jedan red za seriju</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-6">
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex flex-col gap-2">
+        <button type="button" class="mp-exercise" data-variant="item">
+          <span class="mp-exercise__heading"><span class="mp-exercise__head">
+            <span class="mp-muscleart" data-muscle="chest"></span>
+            <span class="mp-exercise__name">Potisak sa klupe srednjim hvatom</span>
+            <span class="mp-exercise__facts"><span class="mp-exercise__sub">7 serija · 40 pon.</span><span class="mp-exercise__value mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>82,5<span class="mp-num__unit">kg</span></span></span>
+            <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-right"/></svg></span></span>
+          </span></span>
+        </button>
+        <button type="button" class="mp-exercise" data-variant="item" aria-current="true">
+          <span class="mp-exercise__heading"><span class="mp-exercise__head">
+            <span class="mp-muscleart" data-muscle="triceps"></span>
+            <span class="mp-exercise__name">Propadanja na razboju</span>
+            <span class="mp-exercise__facts"><span class="mp-exercise__sub">4 serije · 24 pon.</span><span class="mp-exercise__value mp-num">+15<span class="mp-num__unit">kg</span></span></span>
+            <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-right"/></svg></span></span>
+          </span></span>
+        </button>
+        <button type="button" class="mp-exercise" data-variant="item">
+          <span class="mp-exercise__heading"><span class="mp-exercise__head">
+            <span class="mp-muscleart" data-muscle="shoulders"></span>
+            <span class="mp-exercise__name">Naizmenični potisak bučicama iznad glave u sedećem položaju</span>
+            <span class="mp-exercise__facts"><span class="mp-exercise__sub">12 serija · 148 pon. po ruci</span><span class="mp-exercise__value mp-num"><svg class="mp-icon mp-exercise__medal" role="img" aria-label="Rekord"><use href="#ph-bold-medal"/></svg>122,5<span class="mp-num__unit">kg</span></span></span>
+            <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-right"/></svg></span></span>
+          </span></span>
+        </button>
+      </div>
+      <span class="sc-note">spisak: izabrana vežba je podignuta</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-3">
+      <article class="mp-exercise" data-variant="panel">
+        <div class="mp-exercise__heading"><div class="mp-exercise__head">
+          <span class="mp-muscleart" data-muscle="triceps"></span>
+          <h3 class="mp-exercise__name">Propadanja na razboju</h3>
+          <span class="mp-exercise__facts"><span class="mp-exercise__sub">4 serije · 24 pon.</span><span class="mp-exercise__value mp-num">+15<span class="mp-num__unit">kg</span></span></span>
+        </div></div>
+        <div class="mp-exercise__body">
+          <div class="mp-exercise__table" role="table" aria-label="Propadanja na razboju">
+            <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader">Ponavljanja</span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">6</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">+15<span class="mp-num__unit">kg</span></span></span></span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">2</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">6</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">+15<span class="mp-num__unit">kg</span></span></span></span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">3</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">6</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">+15<span class="mp-num__unit">kg</span></span></span></span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">4</span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">6</span></span></span><span class="mp-exercise__cell" role="cell"><span class="mp-exercise__field"><span class="mp-exercise__num mp-num">+15<span class="mp-num__unit">kg</span></span></span></span></div>
+          </div>
+          <div class="mp-exercise__foot"><button type="button" class="mp-btn" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-simple"/></svg><span class="mp-btn__label">Izmeni</span></button><button type="button" class="mp-btn" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg><span class="mp-btn__label">Istorija</span></button></div>
+        </div>
+      </article>
+      <span class="sc-note">panel: izabrana vežba pored spiska, bez strelice</span>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Izmena</h3>
+  <p><span class="sc-kbd">data-variant=edit</span>: ista tabela, broj dobija okvir polja, a na kraju reda je kanta. Ime druge kolone je dugme koje bira šta se broji. „+“ stoji ispred prve cifre dodate težine; prazno polje je crtica. Meni je <span class="sc-kbd">.mp-menu[data-size=lg]</span>, ispod onoga čemu pripada.</p>
+  <div class="sc-grid items-start" data-min="320">
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="flex flex-col gap-2">
+        <article class="mp-exercise" data-variant="edit">
+          <div class="mp-exercise__heading"><div class="mp-exercise__head">
+            <span class="mp-muscleart" data-muscle="triceps"></span>
+            <h3 class="mp-exercise__name">Propadanja na razboju</h3>
+            <span class="mp-exercise__facts"><span class="mp-exercise__sub">4 serije · 24 pon.</span></span>
+            <button type="button" class="mp-exercise__control" aria-haspopup="menu" aria-expanded="false" aria-label="Još za vežbu Propadanja na razboju"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-dots-three"/></svg></span></button>
+          </div></div>
+          <div class="mp-exercise__body">
+            <div class="mp-exercise__table" data-variant="edit" role="table" aria-label="Propadanja na razboju">
+              <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader"><button type="button" class="mp-exercise__count" aria-haspopup="menu" aria-expanded="false"><span class="mp-exercise__pill">Ponavljanja<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></button></span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="6"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="6" placeholder="–" aria-label="Ponavljanja, serija 1"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span>+</span><span class="mp-exercise__grow" data-text="15"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="15" placeholder="–" aria-label="Težina, serija 1"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 1" tabindex="-1"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">2</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="6"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="6" placeholder="–" aria-label="Ponavljanja, serija 2"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span>+</span><span class="mp-exercise__grow" data-text="15"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="15" placeholder="–" aria-label="Težina, serija 2"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 2" tabindex="-1"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">3</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="6"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="6" placeholder="–" aria-label="Ponavljanja, serija 3"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span>+</span><span class="mp-exercise__grow" data-text="15"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="15" placeholder="–" aria-label="Težina, serija 3"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 3" tabindex="-1"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">4</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="6"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="6" placeholder="–" aria-label="Ponavljanja, serija 4"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span>+</span><span class="mp-exercise__grow" data-text="15"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="15" placeholder="–" aria-label="Težina, serija 4"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 4" tabindex="0"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+            </div>
+            <div class="mp-exercise__add"><button type="button" class="mp-btn" aria-label="Dodaj seriju, Propadanja na razboju"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg><span class="mp-btn__label">Dodaj seriju</span></button></div>
+          </div>
+        </article>
+        <article class="mp-exercise" data-variant="edit">
+          <div class="mp-exercise__heading"><div class="mp-exercise__head">
+            <span class="mp-muscleart" data-muscle="none"></span>
+            <h3 class="mp-exercise__name">Bočno hodanje sa trakom</h3>
+            <span class="mp-exercise__facts"><span class="mp-exercise__sub">1 serija</span></span>
+            <button type="button" class="mp-exercise__control" aria-haspopup="menu" aria-expanded="false" aria-label="Još za vežbu Bočno hodanje sa trakom"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-dots-three"/></svg></span></button>
+          </div></div>
+          <div class="mp-exercise__body">
+            <div class="mp-exercise__table" data-variant="edit" role="table" aria-label="Bočno hodanje sa trakom">
+              <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader"><button type="button" class="mp-exercise__count" aria-haspopup="menu" aria-expanded="false"><span class="mp-exercise__pill">Ponavljanja<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></button></span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="–"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="" placeholder="–" aria-label="Ponavljanja, serija 1"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="–"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="" placeholder="–" aria-label="Težina, serija 1"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 1" tabindex="0"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+            </div>
+            <div class="mp-exercise__add"><button type="button" class="mp-btn" aria-label="Dodaj seriju, Bočno hodanje sa trakom"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg><span class="mp-btn__label">Dodaj seriju</span></button></div>
+          </div>
+        </article>
+        <article class="mp-exercise" data-variant="edit">
+          <div class="mp-exercise__heading"><div class="mp-exercise__head">
+            <span class="mp-muscleart" data-muscle="quadriceps"></span>
+            <h3 class="mp-exercise__name">Bugarski čučanj sa bučicama</h3>
+            <span class="mp-exercise__facts"><span class="mp-exercise__sub">2 serije · 20 pon. po nozi</span></span>
+            <button type="button" class="mp-exercise__control" aria-haspopup="menu" aria-expanded="false" aria-label="Još za vežbu Bugarski čučanj sa bučicama"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-dots-three"/></svg></span></button>
+          </div></div>
+          <div class="mp-exercise__body">
+            <div class="mp-exercise__table" data-variant="edit" role="table" aria-label="Bugarski čučanj sa bučicama">
+              <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader"><button type="button" class="mp-exercise__count" aria-haspopup="menu" aria-expanded="false"><span class="mp-exercise__pill">Pon. po nozi<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></button></span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="10"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="10" placeholder="–" aria-label="Pon. po nozi, serija 1"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="24"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="24" placeholder="–" aria-label="Težina, serija 1"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 1" tabindex="-1"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+              <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">2</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="10"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="10" placeholder="–" aria-label="Pon. po nozi, serija 2"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="24"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="24" placeholder="–" aria-label="Težina, serija 2"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 2" tabindex="0"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+            </div>
+            <div class="mp-exercise__add"><button type="button" class="mp-btn" aria-label="Dodaj seriju, Bugarski čučanj sa bučicama"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg><span class="mp-btn__label">Dodaj seriju</span></button></div>
+          </div>
+        </article>
+      </div>
+      <span class="sc-note">polja, nova vežba bez unetih brojeva, vežba po nozi</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-3">
+      <article class="mp-exercise" data-variant="edit">
+        <div class="mp-exercise__heading"><div class="mp-exercise__head">
+          <span class="mp-muscleart" data-muscle="abdominals"></span>
+          <h3 class="mp-exercise__name">Plank</h3>
+          <span class="mp-exercise__facts"><span class="mp-exercise__sub">3 serije · Svoja težina</span></span>
+          <button type="button" class="mp-exercise__control" aria-haspopup="menu" aria-expanded="false" aria-label="Još za vežbu Plank"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-dots-three"/></svg></span></button>
+        </div></div>
+        <div class="mp-exercise__body">
+          <div class="mp-exercise__table" data-variant="edit" role="table" aria-label="Plank">
+            <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader"><button type="button" class="mp-exercise__count" aria-haspopup="menu" aria-expanded="true"><span class="mp-exercise__pill">Vreme<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></button>
+              <div class="mp-menu" data-size="lg" role="menu" aria-label="Šta se broji">
+                <button type="button" class="mp-menu__item" role="menuitemradio" aria-checked="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-hash"/></svg><span class="mp-menu__label">Ponavljanja</span><svg class="mp-icon mp-menu__check" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
+                <button type="button" class="mp-menu__item" role="menuitemradio" aria-checked="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock"/></svg><span class="mp-menu__label">Vreme</span><svg class="mp-icon mp-menu__check" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
+                <button type="button" class="mp-menu__item" role="menuitemradio" aria-checked="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-ruler"/></svg><span class="mp-menu__label">Udaljenost</span><svg class="mp-icon mp-menu__check" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
+              </div>
+            </span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="0:45"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="0:45" placeholder="–" aria-label="Vreme, serija 1"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="–"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="" placeholder="–" aria-label="Težina, serija 1"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 1" tabindex="-1"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">2</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="0:45"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="0:45" placeholder="–" aria-label="Vreme, serija 2"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="–"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="" placeholder="–" aria-label="Težina, serija 2"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 2" tabindex="-1"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">3</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="0:45"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="0:45" placeholder="–" aria-label="Vreme, serija 3"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="–"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="" placeholder="–" aria-label="Težina, serija 3"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 3" tabindex="0"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+          </div>
+          <div class="mp-exercise__add"><button type="button" class="mp-btn" aria-label="Dodaj seriju, Plank"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg><span class="mp-btn__label">Dodaj seriju</span></button></div>
+        </div>
+      </article>
+      <span class="sc-note">šta se broji</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-3">
+      <article class="mp-exercise" data-variant="edit">
+        <div class="mp-exercise__heading"><div class="mp-exercise__head">
+          <span class="mp-muscleart" data-muscle="shoulders"></span>
+          <h3 class="mp-exercise__name">Naizmenični potisak bučicama iznad glave u sedećem položaju</h3>
+          <span class="mp-exercise__facts"><span class="mp-exercise__sub">12 serija · 148 pon. po ruci</span></span>
+          <button type="button" class="mp-exercise__control" aria-haspopup="menu" aria-expanded="true" aria-label="Još za vežbu Naizmenični potisak bučicama iznad glave u sedećem položaju"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-dots-three"/></svg></span></button>
+          <div class="mp-menu" data-size="lg" role="menu" aria-label="Još">
+            <button type="button" class="mp-menu__item" role="menuitem"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrows-left-right"/></svg><span class="mp-menu__label">Promeni vežbu</span></button>
+            <button type="button" class="mp-menu__item" role="menuitemcheckbox" aria-checked="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrows-out-line-horizontal"/></svg><span class="mp-menu__label">Ponavljanja po ruci</span><svg class="mp-icon mp-menu__check" aria-hidden="true"><use href="#ph-bold-check"/></svg></button>
+            <button type="button" class="mp-menu__item" role="menuitem"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-up"/></svg><span class="mp-menu__label">Pomeri gore</span></button>
+            <button type="button" class="mp-menu__item" role="menuitem"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-down"/></svg><span class="mp-menu__label">Pomeri dole</span></button>
+            <button type="button" class="mp-menu__item" role="menuitem" data-variant="danger"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg><span class="mp-menu__label">Ukloni</span></button>
+          </div>
+        </div></div>
+        <div class="mp-exercise__body">
+          <div class="mp-exercise__table" data-variant="edit" role="table" aria-label="Naizmenični potisak bučicama iznad glave u sedećem položaju">
+            <div class="mp-exercise__cols" role="row"><span class="mp-exercise__col" role="columnheader">Serija</span><span class="mp-exercise__col" role="columnheader"><button type="button" class="mp-exercise__count" aria-haspopup="menu" aria-expanded="false"><span class="mp-exercise__pill">Pon. po ruci<svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></button></span><span class="mp-exercise__col" role="columnheader">Težina</span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">1</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="8"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="8" placeholder="–" aria-label="Pon. po ruci, serija 1"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="122,5"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="122,5" placeholder="–" aria-label="Težina, serija 1"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 1" tabindex="-1"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+            <div class="mp-exercise__set" role="row"><span class="mp-exercise__no" role="cell">2</span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="8"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="numeric" value="8" placeholder="–" aria-label="Pon. po ruci, serija 2"></span></span></label></span><span class="mp-exercise__cell" role="cell"><label class="mp-exercise__field"><span class="mp-exercise__num mp-num"><span class="mp-exercise__grow" data-text="122,5"><input class="mp-exercise__input" type="text" autocomplete="off" inputmode="decimal" value="122,5" placeholder="–" aria-label="Težina, serija 2"></span><span class="mp-num__unit">kg</span></span></label></span><span class="mp-exercise__bin" role="cell"><button type="button" class="mp-btn" data-variant="ghost" aria-label="Obriši seriju 2" tabindex="0"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span></div>
+          </div>
+          <div class="mp-exercise__add"><button type="button" class="mp-btn" aria-label="Dodaj seriju, Naizmenični potisak bučicama iznad glave u sedećem položaju"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg><span class="mp-btn__label">Dodaj seriju</span></button></div>
+        </div>
+      </article>
+      <span class="sc-note">šta se još može; „po ruci“ je kvačica, ne izbor</span>
+    </div>
+  </div>
+</div>
+
+<div class="sc-sub">
+  <h3>Oko kartica</h3>
+  <p><span class="sc-kbd">.mp-section[data-variant=bar]</span> iznad njih, <span class="sc-kbd">.mp-fold[data-variant=card]</span> za ono što je napisano, <span class="sc-kbd">.mp-exercise-add</span> na kraju spiska u izmeni na širokom ekranu, a na telefonu <span class="sc-kbd">.mp-actionbar[data-variant=pair]</span> uz dno.</p>
+  <div class="sc-grid items-start" data-min="320">
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="mp-section" data-variant="bar">
+        <div class="mp-section__text"><h2 class="mp-section__title"><span>7 vežbi</span><span class="mp-section__count">31 serija</span></h2></div>
+        <button type="button" class="mp-btn" data-variant="ghost"><span class="mp-btn__label">Otvori sve</span></button>
+        <button type="button" class="mp-btn" data-variant="ghost"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-simple"/></svg><span class="mp-btn__label">Izmeni</span></button>
+      </div>
+      <div class="flex flex-col gap-2">
+        <article class="mp-exercise" data-variant="fold">
+          <h3 class="mp-exercise__heading">
+            <button type="button" class="mp-exercise__head" aria-expanded="false">
+              <span class="mp-muscleart" data-muscle="shoulders"></span>
+              <span class="mp-exercise__name">Razvlačenje trake</span>
+              <span class="mp-exercise__facts"><span class="mp-exercise__sub">1 serija · Traka</span><span class="mp-exercise__value mp-num">20<span class="mp-num__unit">pon.</span></span></span>
+              <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></span></span>
+            </button>
+          </h3>
+        </article>
+        <div class="mp-fold" data-variant="card">
+          <div class="mp-fold__head"><button type="button" class="mp-fold__toggle" aria-expanded="false"><span class="mp-fold__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-text-align-left"/></svg></span><span class="mp-fold__title">Šta si napisao</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></button></div>
+        </div>
+        <div class="mp-fold" data-variant="card" data-state="open">
+          <div class="mp-fold__head"><button type="button" class="mp-fold__toggle" aria-expanded="true" aria-controls="vezba-33"><span class="mp-fold__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-text-align-left"/></svg></span><span class="mp-fold__title">Šta si napisao</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-down"/></svg></button></div>
+          <div class="mp-fold__body" id="vezba-33"><p class="mp-card__note" data-variant="words">bench 20x10, 40x8, 50x6, 60x5, 70x5, 77.5x3, 82.5x3. veslanje 10x5 sa 60. propadanja 4x6 +15 kg. sklekovi 15, 12, 12, 10. plank 3x45 s. bugarski čučanj 2x10/10 sa 24 kg. razvlačenje trake 20</p></div>
+        </div>
+      </div>
+      <span class="sc-note">čitanje</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="mp-section" data-variant="bar">
+        <div class="mp-section__text"><h2 class="mp-section__title"><span>7 vežbi</span></h2></div>
+        <button type="button" class="mp-btn"><span class="mp-btn__label">Otkaži</span></button>
+        <button type="button" class="mp-btn" data-variant="primary"><span class="mp-btn__label">Sačuvaj</span></button>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button type="button" class="mp-exercise" data-variant="item">
+          <span class="mp-exercise__heading"><span class="mp-exercise__head">
+            <span class="mp-muscleart" data-muscle="shoulders"></span>
+            <span class="mp-exercise__name">Razvlačenje trake</span>
+            <span class="mp-exercise__facts"><span class="mp-exercise__sub">1 serija · Traka</span><span class="mp-exercise__value mp-num">20<span class="mp-num__unit">pon.</span></span></span>
+            <span class="mp-exercise__control"><span class="mp-exercise__glyph"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-caret-right"/></svg></span></span>
+          </span></span>
+        </button>
+        <button type="button" class="mp-exercise-add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Dodaj vežbu</button>
+      </div>
+      <span class="sc-note">izmena na širokom ekranu</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-3">
+      <div class="mp-actionbar static m-0" data-variant="pair">
+        <span class="mp-actionbar__status" role="status" aria-live="polite"></span>
+        <button type="button" class="mp-btn"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg><span class="mp-btn__label">Dodaj vežbu</span></button>
+        <button type="button" class="mp-btn" data-variant="primary"><span class="mp-btn__label">Sačuvaj</span></button>
+      </div>
+      <span class="sc-note">dno izmene na telefonu</span>
+    </div>
+  </div>
+</div>
