@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\File;
 | distance, per side), an exercise book with Serbian aliases, a pending sentence, a standalone
 | session, and tested singles for squat and deadlift but not bench (both max-card variants). And
 | the Strength page has every state to show: a rising, a level and a falling exercise, one done
-| once, a session of ten sets, new records, muscles fresh, fading, stale and never trained.
+| once, a session of ten sets, new records, muscles fresh, fading, stale and never trained; and
+| one gym activity every kind of exercise card.
 */
 
 uses(RefreshDatabase::class);
@@ -91,6 +92,27 @@ it('fills the demo season with gym sessions, a book with Serbian aliases and bot
         ->and($page['last_session']['user_exercise_ids'])->toHaveCount(3)
         ->and(array_column($page['new_records'], 'name'))->toContain('Back Squat', 'Barbell Deadlift', 'Barbell Bench Press - Medium Grip')
         ->and(array_column($page['new_records'], 'name'))->not->toContain('Standing Military Press', 'Front Squat (Clean Grip)');
+
+    // one gym activity of the last days has every kind of exercise card
+    $gym = StrengthSession::query()->where('status', 'parsed')->whereNotNull('activity_id')
+        ->whereHas('exercises', fn ($q) => $q->where('name', 'Band Pull Apart'))->sole();
+    expect($gym->local_date->diffInDays(CarbonImmutable::parse('2026-11-13')))->toBeLessThan(14);
+    $cards = collect($this->getJson("/api/v1/strength/activities/{$gym->activity_id}")->assertOk()->json('session.cards'))->keyBy('name');
+    expect($cards->map(fn (array $c) => [$c['count'], $c['load'], $c['limb'], $c['per_side']])->all())->toBe([
+        'Barbell Deadlift' => ['reps', 'weight', null, false],
+        'Barbell Bench Press - Medium Grip' => ['reps', 'weight', null, false],
+        'Weighted Pull Ups' => ['reps', 'weight', 'arm', false],
+        'Bulgarian Split Squat' => ['reps', 'weight', 'leg', true],
+        "Farmer's Walk" => ['distance', 'weight', 'arm', false],
+        'Pushups' => ['reps', 'bodyweight', 'arm', false],
+        'Plank' => ['time', 'bodyweight', 'side', false],
+        'Band Pull Apart' => ['reps', 'band', 'arm', false],
+    ])
+        ->and($cards['Weighted Pull Ups']['added_load'])->toBeTrue()
+        // the ladder ends on the heaviest set it was ever done with, the carry never changes
+        ->and($cards['Barbell Bench Press - Medium Grip']['headline'])->toMatchArray(['unit' => 'kg', 'record' => true])
+        ->and($cards['Barbell Bench Press - Medium Grip']['sets'])->toHaveCount(10)
+        ->and($cards["Farmer's Walk"]['headline'])->toBe(['unit' => 'kg', 'value' => 48, 'record' => false]);
 
     // muscles in every state, and some never trained: a dash, not a zero
     $muscles = collect($page['muscles'])->keyBy('muscle');
