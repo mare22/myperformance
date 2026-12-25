@@ -35,7 +35,9 @@ use Illuminate\Support\Facades\DB;
  * - **The athlete's sets outrank the coach's.** Sets written by hand on a sentence that waits
  *   settle it, and a run of the coach on it is stopped; so is one on a session that is deleted.
  * - **Stale edits are refused.** A session carries `version`, raised on every change of a field a
- *   client sets; an edit naming an older version is a 409 `stale` with the row as it is now.
+ *   client sets and on every answer of the coach (`applyParse`), so a screen that still shows the
+ *   waiting sentence cannot replace or delete sets it never saw; an edit naming an older version
+ *   is a 409 `stale` with the row as it is now.
  * - **One activity is one session**: linking a second session to an activity is a 409
  *   `activity_taken`. A standalone session links itself to the day's gym activity when exactly
  *   one fits (StrengthLinker).
@@ -396,6 +398,7 @@ final class SessionWriter
      * its answer. The session is `parsed` only when every line is answered (an exercise or
      * context) and at least one exercise exists; otherwise `needs_input` with the question, or
      * still `pending`. Never `athlete` as a basis or a book source (that rank is the user's).
+     * Whatever it wrote, a question alone too, raises the session's version.
      *
      * @param  array<string, mixed>  $input
      * @return array{session: StrengthSession, learned: array<string, mixed>}
@@ -525,6 +528,7 @@ final class SessionWriter
             $complete = $answered->isNotEmpty() && collect($lines)->every(fn ($l) => $answered->has($l) || in_array($l, $keptContext, true));
             $session->context = $keptContext === [] ? null : $keptContext;
             $session->unresolved = null;
+            $session->version = (int) ($session->version ?? 1) + 1;
             if ($complete) {
                 $session->fill(['status' => ParseStatus::Parsed->value, 'parsed_at' => now(), 'parsed_by' => $parsedBy, 'question' => null]);
             } elseif ($question !== '') {

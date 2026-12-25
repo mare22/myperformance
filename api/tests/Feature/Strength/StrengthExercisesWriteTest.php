@@ -166,10 +166,10 @@ it('answers the same write again as done, and an older one with 409 and the row 
     $before = $rows();
 
     $again = $this->putJson($url, $body)->assertOk();
-    expect($again->json())->toBe($done->json())->and($rows())->toBe($before)->and($again->json('session.version'))->toBe(2);
+    expect($again->json())->toBe($done->json())->and($rows())->toBe($before)->and($again->json('session.version'))->toBe($session->version + 1);
 
     $body['exercises'][0]['sets'][0]['reps'] = 6;
-    $this->putJson($url, $body)->assertStatus(409)->assertJsonPath('code', 'stale')->assertJsonPath('version', 2)->assertJsonPath('current.id', $session->id);
+    $this->putJson($url, $body)->assertStatus(409)->assertJsonPath('code', 'stale')->assertJsonPath('version', $session->version + 1)->assertJsonPath('current.id', $session->id);
     expect($rows())->toBe($before);
     // a different kind, RPE, side or order is a different session as well
     foreach ([['kind', 'dropset'], ['rpe', 8]] as [$field, $value]) {
@@ -183,8 +183,39 @@ it('changes nothing when what it is sent is what it has', function () {
     $session = parsedSession();
     $lines = $session->exercises()->pluck('id')->all();
     $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", bodyOf($session))->assertOk()
-        ->assertJsonPath('session.version', 1)->assertJsonPath('session.corrected_by_athlete', false);
+        ->assertJsonPath('session.version', $session->version)->assertJsonPath('session.corrected_by_athlete', false);
     expect($session->exercises()->pluck('id')->all())->toBe($lines);
+});
+
+it('refuses a write from a screen that has not seen what the coach wrote since, and leaves the coach\'s sets', function () {
+    $waiting = F::write($this->user, ['activity_id' => $this->gym->id, 'sentence' => "čučanj 2x5 80\nzgibovi 8"]);
+    $url = "/api/v1/strength/sessions/{$waiting->id}";
+    $parse = fn (array $answer) => UserScope::actingAs($this->user, fn () => (new SessionWriter($this->user))->applyParse($waiting, $answer));
+    $refused = function (int $version, array $exercises, int $now) use ($url, $waiting) {
+        $before = stored($waiting);
+        $this->putJson("{$url}/exercises", ['version' => $version, 'exercises' => $exercises])->assertStatus(409)->assertJsonPath('code', 'stale')
+            ->assertJsonPath('version', $now)->assertJsonPath('current.id', $waiting->id);
+        $this->patchJson($url, ['version' => $version, 'sentence' => 'drugo'])->assertStatus(409)->assertJsonPath('code', 'stale');
+        $this->deleteJson($url, ['version' => $version])->assertStatus(409)->assertJsonPath('code', 'stale')->assertJsonPath('version', $now);
+        expect(stored($waiting))->toBe($before)->and(StrengthSession::query()->count())->toBe(1);
+    };
+    $squat = ['line' => 'čučanj 2x5 80', 'exercise' => 'Back_Squat', 'metric' => 'weight_reps', 'basis' => 'text', 'sets' => F::sets(2, 5, 80.0)];
+
+    // one line answered and a question for the other: the screen that shows the waiting sentence is behind
+    $parse(['items' => [$squat], 'question' => 'Koliko zgibova?']);
+    $refused(1, [item('Goblet_Squat', F::sets(1, 5, 24.0))], 2);
+
+    // the question answered on another device: the lines this body names are gone, and it is stale, not wrong
+    $asked = bodyOf($waiting);
+    expect($asked['version'])->toBe(2);
+    $parse(['items' => [$squat, ['line' => 'zgibovi 8', 'exercise' => 'Pullups', 'metric' => 'reps', 'basis' => 'text', 'sets' => [['reps' => 8]]]]]);
+    expect($waiting->exercises()->whereKey($asked['exercises'][0]['line_ids'])->exists())->toBeFalse();
+    $asked['exercises'][0]['sets'][0]['reps'] = 6;
+    $refused(2, $asked['exercises'], 3);
+
+    // read again, both go through
+    $this->putJson("{$url}/exercises", ['version' => 3, 'exercises' => [item('Goblet_Squat', F::sets(1, 5, 24.0))]])->assertOk()->assertJsonPath('session.version', 4);
+    $this->deleteJson($url, ['version' => 4])->assertNoContent();
 });
 
 it('keeps a line nobody resolved under its own name, whatever its letters', function () {
@@ -199,7 +230,7 @@ it('keeps a line nobody resolved under its own name, whatever its letters', func
     $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk()->assertJsonPath('cards.0.name', 'neko čudo 3x10')
         ->assertJsonPath('cards.0.ref', null)->assertJsonPath('cards.0.totals.sets', 3);
     // sent again it is the same session, and a new name for it is an exercise like any other
-    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk()->assertJsonPath('session.version', 2);
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk()->assertJsonPath('session.version', $session->version + 1);
     $body = bodyOf($session);
     $body['exercises'][0]['name'] = 'Odd Thing';
     $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk()->assertJsonPath('cards.0.name', 'Odd Thing');
@@ -210,7 +241,7 @@ it('refuses what it cannot store, by field, and leaves the session as it was', f
     $session = parsedSession();
     $before = stored($session);
     $good = item('Plank', [['seconds' => 60]], 'time');
-    $refused = fn (array $exercises, array $extra = []) => $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $extra + ['version' => 1, 'exercises' => $exercises])
+    $refused = fn (array $exercises, array $extra = []) => $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $extra + ['version' => $session->version, 'exercises' => $exercises])
         ->assertUnprocessable()->json('errors');
 
     expect($refused([]))->toBe(['exercises' => ['required']])
@@ -230,7 +261,7 @@ it('refuses what it cannot store, by field, and leaves the session as it was', f
     // a line of another session of one's own is not this one's either
     $other = F::log($this->user, '2026-06-10', ['Plank' => [['seconds' => 30]]]);
     expect($refused([['line_ids' => [$session->exercises()->value('id'), $other->exercises()->value('id')]] + $good]))->toBe(['exercises.0.line_ids.1' => ['not_found']]);
-    expect(stored($session))->toBe($before)->and($session->refresh()->version)->toBe(1)
+    expect(stored($session))->toBe($before)->and(StrengthSession::query()->findOrFail($session->id)->version)->toBe($session->version)
         ->and(UserExercise::query()->where('key', 'Plank')->count())->toBe(1);
 });
 

@@ -281,7 +281,7 @@ it('lets a run finish that has parsed the session before the athlete corrects it
     McpFixture::read(F::starts()[0]['mcp']['token'], 'parse_strength_session', ['items' => [['line' => 'synthetic 3x5', 'name' => 'Synthetic Move',
         'metric' => 'reps', 'basis' => 'text', 'sets' => array_fill(0, 3, ['reps' => 5])]]]);
     $this->flushHeaders();
-    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", BY_HAND)->assertOk()->assertJsonPath('cards.0.totals.sets', 1);
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", ['version' => 2] + BY_HAND)->assertOk()->assertJsonPath('cards.0.totals.sets', 1);
 
     F::events($run, 1, [F::result()])->assertOk();
     $this->getJson("/api/v1/ai/runs/{$run}")->assertJsonPath('run.status', 'succeeded')->assertJsonPath('run.obradi.outcome', 'parsed');
