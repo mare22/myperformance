@@ -1,9 +1,10 @@
 /**
  * The Strength page's rules that need no screen: how a search reads a name, which list an exercise
  * belongs to, what a chart's range holds and which point of it is the best real set, how a row
- * says its age, what a set is counted in, and what a star tap makes of the pinned muscles.
- * Pure: "today", every bound and every word are handed in (the bounds come from the API), and
- * nothing here formats a number.
+ * says its age, what a set is counted in and how it is written, how the pages of earlier sessions
+ * make one list, and what a star tap makes of the pinned muscles.
+ * Pure: "today", every bound, every word and the way a number is written are handed in (the
+ * bounds come from the API), and nothing here formats a number itself.
  */
 
 import type { IsoDate, LiftSet, LiftUnit, Muscle, MuscleRow, OverviewExercise, ProgressPoint } from '../api/strength/types'
@@ -12,8 +13,9 @@ import type { IsoDate, LiftSet, LiftUnit, Muscle, MuscleRow, OverviewExercise, P
 
 /**
  * A name as a search compares it: lower case, "đ" written "dj", every other diacritic dropped,
- * anything that is neither a letter nor a digit read as a space ("Čučanj" and "cucanj" are one
- * word, "Farmer's Walk" is "farmer s walk").
+ * an apostrophe inside a word dropped with nothing in its place, anything else that is neither a
+ * letter nor a digit read as a space ("Čučanj" and "cucanj" are one word, "Farmer's Walk" is
+ * "farmers walk", so "farmers" and "farmer" both find it).
  */
 export function foldText(text: string): string {
   return text
@@ -21,6 +23,7 @@ export function foldText(text: string): string {
     .replace(/đ/g, 'dj')
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
+    .replace(/(?<=[\p{L}\p{N}])['’‘ʼ`´](?=[\p{L}\p{N}])/gu, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
 }
@@ -142,6 +145,123 @@ export function setShape(set: LiftSet | null | undefined): SetShape {
 /** A set's number in a chart's unit (a bar's height); null when the set has none. */
 export function setValue(set: LiftSet, unit: LiftUnit): number | null {
   return unit === 'kg' ? set.weight_kg : unit === 'reps' ? set.reps : unit === 's' ? set.seconds : set.distance_m
+}
+
+/** A set as a screen draws it: the number large, its unit, and what it was done for beside or under it. */
+export interface SetParts {
+  value: string | null
+  unit?: string
+  sub?: string
+}
+
+export interface SetStyle {
+  /** the weight sits on top of body mass: "+10" */
+  added?: boolean
+  /** how a set done on each side says so: in words (a list row) or as "8/8" (a tile among others); left out where the card says it once */
+  side?: 'words' | 'slash'
+  /** the short word for repetitions (a narrow tile, a pill) */
+  shortReps?: boolean
+}
+
+/** The interface's words and its way of writing a number, handed in by the screen. */
+export interface SetWords {
+  /** a count, seconds or metres */
+  num: (value: number) => string
+  /** kilograms as a lifter writes them ("87,5") */
+  kg: (value: number) => string
+  /** "kg", "s", "m", and for repetitions their short word ("pon.") */
+  unit: (unit: LiftUnit) => string
+  /** the whole word for that many repetitions ("ponavljanje", "ponavljanja") */
+  reps: (count: number) => string
+  /** "po strani" */
+  perSide: string
+}
+
+/** Kilograms, with a "+" when they sit on top of body mass (and there are any). */
+export function kgText(value: number, added: boolean | undefined, words: Pick<SetWords, 'kg'>): string {
+  return added && value > 0 ? `+${words.kg(value)}` : words.kg(value)
+}
+
+/**
+ * A set in the parts a screen draws. The weight is the large number whenever there is one and the
+ * set is counted in repetitions or metres; a hold is its seconds with the weight beside them;
+ * without a weight the count, the seconds or the metres stand alone.
+ * Done on each side: "× 8/8" or "8/8" where there is no room for words, "× 8 po strani" where
+ * there is; a count that stands alone says it with the short word ("pon. po strani"), so that the
+ * line under the number is no wider than a row's value column and a list's trend lines stay in
+ * one column.
+ */
+export function setParts(set: LiftSet | null | undefined, style: SetStyle, words: SetWords): SetParts {
+  if (!set) return { value: null }
+  const kg = () => kgText(set.weight_kg!, style.added, words)
+  const each = set.per_side ? style.side : undefined
+  switch (setShape(set)) {
+    case 'weight_reps': {
+      const reps = words.num(set.reps!)
+      return { value: kg(), unit: words.unit('kg'), sub: each === 'slash' ? `× ${reps}/${reps}` : each === 'words' ? `× ${reps} ${words.perSide}` : `× ${reps}` }
+    }
+    case 'weight_distance':
+      return { value: kg(), unit: words.unit('kg'), sub: `${words.num(set.distance_m!)} ${words.unit('m')}` }
+    case 'weight_time':
+      return { value: words.num(set.seconds!), unit: words.unit('s'), sub: `${kg()} ${words.unit('kg')}` }
+    case 'weight':
+      return { value: kg(), unit: words.unit('kg') }
+    case 'reps': {
+      const reps = words.num(set.reps!)
+      if (each === 'slash') return { value: `${reps}/${reps}`, sub: style.shortReps ? words.unit('reps') : words.reps(set.reps!) }
+      if (each === 'words') return { value: reps, sub: `${words.unit('reps')} ${words.perSide}` }
+      return { value: reps, sub: style.shortReps ? words.unit('reps') : words.reps(set.reps!) }
+    }
+    case 'time':
+      return { value: words.num(set.seconds!), unit: words.unit('s') }
+    case 'distance':
+      return { value: words.num(set.distance_m!), unit: words.unit('m') }
+    default:
+      return { value: null }
+  }
+}
+
+// ------------------------------------------------------------------------------- earlier sessions
+
+/** What a page of an exercise's earlier sessions says about itself. */
+export interface SessionPage<S extends { session_id: number } = { session_id: number }> {
+  sessions: S[]
+  /** how many earlier sessions the exercise had when the page was answered */
+  total: number
+  has_more: boolean
+}
+
+/**
+ * Where the next page starts: after every session loaded so far. Undefined when the last page
+ * says there are no more, or brought none (asking again would ask for the same page for ever).
+ */
+export function nextOffset(pages: ReadonlyArray<SessionPage>): number | undefined {
+  const last = pages[pages.length - 1]
+  if (!last || !last.has_more || last.sessions.length === 0) return undefined
+  return pages.reduce((n, page) => n + page.sessions.length, 0)
+}
+
+/** The loaded pages as one list, newest first, each session once. */
+export function sessionsOf<S extends { session_id: number }>(pages: ReadonlyArray<SessionPage<S>>): S[] {
+  const seen = new Set<number>()
+  const out: S[] = []
+  for (const page of pages) {
+    for (const session of page.sessions) {
+      if (seen.has(session.session_id)) continue
+      seen.add(session.session_id)
+      out.push(session)
+    }
+  }
+  return out
+}
+
+/**
+ * Whether the pages are pages of one history: all of them count the same earlier sessions. A page
+ * answered after a session was added or deleted elsewhere does not, and the pages before it no
+ * longer meet it: every page is then asked for again.
+ */
+export function samePaging(pages: ReadonlyArray<SessionPage>): boolean {
+  return pages.every((page) => page.total === pages[0]!.total)
 }
 
 // ------------------------------------------------------------------------------- the chart
