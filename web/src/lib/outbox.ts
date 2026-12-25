@@ -17,8 +17,8 @@
  *   one) is never sent after a newer one of the same value: the ones waiting merge into the
  *   newest, and one that was on its way when a newer one was made is dropped instead of being
  *   tried again, because by then it would overwrite the newer choice with the older.
- * - A DELETE drops the PATCHes (and PUTs) waiting for the same resource (they would only find it gone), and
- *   a DELETE that answers 404 counts as done (it is gone already).
+ * - A DELETE drops the PATCHes (and PUTs) waiting for the same resource or for something under it
+ *   (they would only find it gone), and a DELETE that answers 404 counts as done (it is gone already).
  * - Entries go out in the order they were made, one at a time; a network error, a 5xx, a 429, a
  *   401/419 (signed out, CSRF) or a 403 `password_change_required` stops
  *   the round and retries later with exponential backoff (2 s, 4 s ... capped at 5 min, jittered);
@@ -61,6 +61,11 @@ export interface OutboxRequest {
   invalidate?: unknown[][]
   /** a short human description for the "waiting" list ("Ovsene pahuljice, 60 g") */
   label?: string
+  /**
+   * What the screen draws while the write waits, when the body does not say it (a body names an
+   * exercise by its id only). Kept with the entry, never sent; plain data, IndexedDB copies it.
+   */
+  view?: unknown
   /**
    * Where the answer carries the row's new version (`'meal.updated_at'`). When the write lands,
    * the PATCHes still waiting for the same resource that were made against the version this one
@@ -314,7 +319,8 @@ export function createOutbox(options: OutboxOptions): Outbox {
     }
     if (request.method === 'DELETE') {
       // the edits waiting for a row that is about to go would only find it gone
-      const doomed = list.filter((e) => e.state === 'pending' && mine(e) && (e.method === 'PATCH' || e.method === 'PUT') && e.url === request.url)
+      const under = `${request.url}/`
+      const doomed = list.filter((e) => e.state === 'pending' && mine(e) && (e.method === 'PATCH' || e.method === 'PUT') && (e.url === request.url || e.url.startsWith(under)))
       for (const d of doomed) {
         list = list.filter((e) => e.id !== d.id)
         await options.store.delete(d.id)
@@ -334,6 +340,7 @@ export function createOutbox(options: OutboxOptions): Outbox {
           ...twin,
           body: merged,
           label: request.label ?? twin.label,
+          view: request.view ?? twin.view,
           invalidate: mergeKeys(twin.invalidate, request.invalidate),
           nextAt: Math.min(twin.nextAt, now()),
         }

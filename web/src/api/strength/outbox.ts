@@ -1,5 +1,6 @@
+import type { SubmitResult } from '../../lib/outbox'
 import { submitWrite } from '../../lib/useOutbox'
-import { isStrengthWrite } from './writes'
+import { isStrengthWrite, type StrengthView } from './writes'
 
 /**
  * The strength writes' one seam to the shared offline outbox (lib/outbox.ts, lib/useOutbox.ts):
@@ -19,10 +20,12 @@ import { isStrengthWrite } from './writes'
  *   successive edits never 409 against each other; a 409 `stale` from another device is kept as
  *   failed with `current`, never resent blindly;
  * - creates never coalesce;
- * - a PUT that replaces a whole choice (the pinned muscles) names its `coalesce` key and says
- *   `replaces`: the choices that wait merge into the last one, and one that was on its way when a
- *   newer one was made is dropped rather than tried again, so an older choice is never sent after
- *   a newer one.
+ * - a PUT that replaces a whole value (the pinned muscles, the exercises of a session) names its
+ *   `coalesce` key and says `replaces`: the ones that wait merge into the last one, and one that
+ *   was on its way when a newer one was made is dropped rather than tried again, so an older one is
+ *   never sent after a newer one;
+ * - a write whose body does not say what to draw while it waits (exercises are named by id) keeps
+ *   it as its `view`.
  *
  * `enqueue` resolves with the server's answer when the write went out now, and with null when it
  * waits in the outbox (offline) or was dropped for a newer one: the screen keeps its own
@@ -32,7 +35,7 @@ import { isStrengthWrite } from './writes'
 export interface OutboxWrite {
   /** which module queued it */
   module: 'strength'
-  method: 'POST' | 'PUT' | 'PATCH'
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   /** path under /api/v1, e.g. "/strength/sessions/42" */
   url: string
   body?: Record<string, unknown>
@@ -48,12 +51,14 @@ export interface OutboxWrite {
   invalidate?: unknown[][]
   /** a short description for the "waiting" list */
   label?: string
+  /** what a screen draws while the write waits (./writes.ts reads it back) */
+  view?: StrengthView
 }
 
-/** Through the app's outbox: the answer when sent now, null when it waits. */
-async function viaOutbox(write: OutboxWrite): Promise<unknown> {
+/** Through the app's outbox. */
+async function viaOutbox(write: OutboxWrite): Promise<SubmitResult> {
   if (!isStrengthWrite(write.method, write.url, write.body)) throw new Error(`${write.method} ${write.url} is not a strength write (api/strength/writes.ts)`)
-  const result = await submitWrite({
+  return submitWrite({
     method: write.method,
     url: write.url,
     body: write.body ?? null,
@@ -65,13 +70,19 @@ async function viaOutbox(write: OutboxWrite): Promise<unknown> {
     versionPath: write.versionPath,
     coalesce: write.coalesce,
     replaces: write.replaces,
+    view: write.view,
   })
-  return result.status === 'sent' ? result.data : null
 }
 
 /** Send one strength write through the outbox: the answer, or null while it waits offline. */
-export function enqueue<T>(write: OutboxWrite): Promise<T | null> {
-  return viaOutbox(write) as Promise<T | null>
+export async function enqueue<T>(write: OutboxWrite): Promise<T | null> {
+  const result = await viaOutbox(write)
+  return result.status === 'sent' ? (result.data as T) : null
+}
+
+/** Send a write whose answer is empty (a DELETE): whether it went out now, or waits offline. */
+export async function enqueueEmpty(write: OutboxWrite): Promise<boolean> {
+  return (await viaOutbox(write)).status === 'sent'
 }
 
 /** A client id for a create: a uuid, minted once per write. */

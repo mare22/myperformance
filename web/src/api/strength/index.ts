@@ -2,4 +2,4 @@
 export * from './types'
 export * from './queries'
 export * from './mutations'
-export { keptSentence } from './writes'
+export { keptSession, refusedWrites, type KeptSession, type StrengthView } from './writes'

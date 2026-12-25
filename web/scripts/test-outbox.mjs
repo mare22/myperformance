@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createOutbox, memoryStore, isRetryable, OutboxRejected, newClientId } from '../src/lib/outbox.ts'
-import { isStrengthWrite, keptSentence } from '../src/api/strength/writes.ts'
+import { isStrengthWrite, keptSession, refusedWrites } from '../src/api/strength/writes.ts'
 
 function harness(script = []) {
   let t = 1_000_000
@@ -318,19 +318,29 @@ test('a store that cannot delete still keeps an unknown write out of the round',
   assert.deepEqual(again.state(), { pending: 0, failed: 0, sending: false, byScope: {} })
 })
 
-test('the strength writes the app makes: a sentence for an activity, a sentence rewritten or a session tied (by id or client id), the pins', () => {
+test('the strength writes the app makes: a session of a sentence or of exercises, either changed, a session tied or deleted (by id or client id), the pins', () => {
   for (const [method, url, body] of [
     ['POST', '/strength/sessions', { client_id: 'c', activity_id: 5, sentence: 'plank 3x60 s' }],
     ['PATCH', '/strength/sessions/42', { version: 2, sentence: 'plank 3x75 s' }],
     ['PATCH', '/strength/sessions/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', { sentence: 'plank 3x75 s' }],
     ['PATCH', '/strength/sessions/42', { activity_id: 5 }],
+    ['POST', '/strength/sessions', { client_id: 'c', activity_id: 5, exercises: [{ name: 'Plank' }] }],
+    ['PUT', '/strength/sessions/42/exercises', { version: 2, exercises: [{ name: 'Plank' }] }],
+    ['PUT', '/strength/sessions/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee/exercises', { version: 1, exercises: [{ name: 'Plank' }] }],
+    ['DELETE', '/strength/sessions/42', { version: 2 }],
+    ['DELETE', '/strength/sessions/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', null],
     ['PUT', '/strength/muscles/pins', { muscles: [] }],
   ]) {
     assert.equal(isStrengthWrite(method, url, body), true, `${method} ${url}`)
   }
   for (const [method, url, body] of [
-    ['DELETE', '/strength/sessions/42', null],
+    ['DELETE', '/strength/sessions', null],
+    ['DELETE', '/strength/sessions/42/exercises', null],
     ['POST', '/strength/sessions/42/exercises', { exercise: 'Plank' }],
+    // all of the exercises or none of the write: no version, or nothing to put in their place
+    ['PUT', '/strength/sessions/42/exercises', { exercises: [{ name: 'Plank' }] }],
+    ['PUT', '/strength/sessions/42/exercises', { version: 2, exercises: [] }],
+    ['POST', '/strength/sessions', { client_id: 'c', activity_id: 5, exercises: [] }],
     ['POST', '/strength/sessions/42/order', { exercises: [1] }],
     ['PATCH', '/strength/session-exercises/7', { note: 'x' }],
     ['POST', '/strength/session-exercises/7/sets', { reps: 5 }],
@@ -349,24 +359,65 @@ test('the strength writes the app makes: a sentence for an activity, a sentence 
   }
 })
 
-test('a gym sentence written offline is read back from the outbox: the create for its activity, then the latest edit of its session', async () => {
+test('a gym session written offline is read back from the outbox: the sentence, then the exercises over it, then nothing once it is deleted', async () => {
   const h = harness([offline])
   const cid = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
-  assert.equal(keptSentence(h.box.entries(), 5, null), null)
+  const kept = (activity, session = null) => keptSession(h.box.entries(), activity, session)
+  assert.equal(kept(5), null)
   await h.box.submit({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: cid, activity_id: 5, sentence: 'plank 3x60 s' } })
-  assert.equal(keptSentence(h.box.entries(), 5, null), 'plank 3x60 s')
-  assert.equal(keptSentence(h.box.entries(), 6, null), null) // another activity's card
+  assert.deepEqual(kept(5), { sentence: 'plank 3x60 s', cards: null, row: cid })
+  assert.equal(kept(6), null) // another activity's card
   // an edit of the session, named by its id or by the client id it was created with
   await h.box.enqueue({ method: 'PATCH', url: '/strength/sessions/42', scope: 'strength', body: { version: 1, sentence: 'plank 3x75 s' } })
-  assert.equal(keptSentence(h.box.entries(), 5, { id: 42, client_id: cid }), 'plank 3x75 s')
+  assert.equal(kept(5, { id: 42, client_id: cid }).sentence, 'plank 3x75 s')
   await h.box.enqueue({ method: 'PATCH', url: `/strength/sessions/${cid}`, scope: 'strength', body: { sentence: 'plank 3x90 s' }, coalesce: false })
-  assert.equal(keptSentence(h.box.entries(), 5, { id: 42, client_id: cid }), 'plank 3x90 s')
-  assert.equal(keptSentence(h.box.entries(), 5, { id: 43, client_id: null }), 'plank 3x60 s') // another session's edits are not this one's
-  // a tie has no sentence, and a write the server refused no longer waits
+  assert.equal(kept(5, { id: 42, client_id: cid }).sentence, 'plank 3x90 s')
+  assert.equal(kept(5, { id: 43, client_id: null }).sentence, 'plank 3x60 s') // another session's edits are not this one's
+  // a tie has nothing to draw
   await h.box.enqueue({ method: 'PATCH', url: '/strength/sessions/7', scope: 'strength', body: { activity_id: 9 } })
-  assert.equal(keptSentence(h.box.entries(), 9, { id: 7, client_id: null }), null)
-  const failed = h.box.entries().map((e) => ({ ...e, state: 'failed' }))
-  assert.equal(keptSentence(failed, 5, { id: 42, client_id: cid }), null)
+  assert.equal(kept(9, { id: 7, client_id: null }), null)
+  // the exercises say whose they are: found also before the session they belong to is known here
+  const cards = [{ key: 'ue:4:time' }]
+  await h.box.enqueue({ method: 'PUT', url: `/strength/sessions/${cid}/exercises`, scope: 'strength', body: { version: 1, exercises: [{ name: 'Plank' }] }, view: { activity_id: 5, cards } })
+  assert.deepEqual(kept(5), { sentence: 'plank 3x60 s', cards, row: cid })
+  await h.box.enqueue({ method: 'DELETE', url: `/strength/sessions/${cid}`, scope: 'strength', view: { activity_id: 5 } })
+  assert.deepEqual(kept(5), { sentence: null, cards: null, row: null })
+  await h.box.enqueue({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: 'cid-2', activity_id: 5, exercises: [{ name: 'Plank' }] }, view: { activity_id: 5, cards } })
+  assert.deepEqual(kept(5), { sentence: null, cards, row: 'cid-2' })
+})
+
+test('exercises saved offline that the server refuses later are kept with what was typed, and no longer wait', async () => {
+  const stale = { ok: false, status: 409, code: 'stale', retry: false, data: { code: 'stale', version: 4 } }
+  const h = harness([offline, stale])
+  const cards = [{ key: 'ue:4:time' }]
+  const put = { method: 'PUT', url: '/strength/sessions/42/exercises', scope: 'strength', body: { version: 2, exercises: [{ name: 'Plank' }] }, view: { activity_id: 5, cards } }
+  assert.equal((await h.box.submit(put)).status, 'queued')
+  assert.deepEqual(refusedWrites(h.box.entries(), 5, null), [])
+  await h.box.flush(true)
+  assert.equal(keptSession(h.box.entries(), 5, { id: 42, client_id: null }), null)
+  const [entry] = refusedWrites(h.box.entries(), 5, { id: 42, client_id: null })
+  assert.deepEqual([entry.view.cards, entry.lastError.code], [cards, 'stale'])
+  assert.deepEqual(refusedWrites(h.box.entries(), 6, { id: 43, client_id: null }), [])
+  assert.equal(h.store.rows.size, 1) // also after a reload
+})
+
+test('what a waiting write is drawn from is kept with it, never sent, and is the newest one after a merge', async () => {
+  const h = harness([offline])
+  const put = (n) => ({ method: 'PUT', url: '/strength/sessions/42/exercises', scope: 'strength', coalesce: 'PUT /strength/sessions/42/exercises', replaces: true, versionField: 'version', body: { version: n, exercises: [n] }, view: { n } })
+  await h.box.submit(put(1))
+  await h.box.enqueue(put(2))
+  const [entry] = h.box.entries()
+  assert.deepEqual([entry.view, entry.body], [{ n: 2 }, { version: 1, exercises: [2] }])
+  await h.box.flush(true)
+  assert.deepEqual(h.sent.at(-1), { method: 'PUT', url: '/strength/sessions/42/exercises', body: { version: 1, exercises: [2] } })
+})
+
+test('a DELETE drops the writes waiting under its row too, and leaves another row whose id starts the same', async () => {
+  const h = harness([offline])
+  await h.box.submit({ method: 'PUT', url: '/strength/sessions/42/exercises', scope: 'strength', body: { version: 2 } })
+  await h.box.enqueue({ method: 'PUT', url: '/strength/sessions/421/exercises', scope: 'strength', body: { version: 2 } })
+  await h.box.enqueue({ method: 'DELETE', url: '/strength/sessions/42', scope: 'strength' })
+  assert.deepEqual(h.box.entries().map((e) => `${e.method} ${e.url}`), ['PUT /strength/sessions/421/exercises', 'DELETE /strength/sessions/42'])
 })
 
 test('listeners hear the pending count per scope', async () => {
