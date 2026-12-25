@@ -2,6 +2,7 @@ import axios from 'axios'
 import { computed, readonly, ref, watch } from 'vue'
 import { http } from '../api/http'
 import { queryClient } from '../api/queryClient'
+import { isStrengthWrite } from '../api/strength/writes'
 import { useAuthStore } from '../stores/auth'
 import {
   createOutbox,
@@ -22,7 +23,8 @@ import {
  * The app's outbox (lib/outbox.ts is the core): IndexedDB when the browser has it (memory
  * otherwise: the writes then live as long as the tab), sent through the one HTTP client, entries
  * owned by the signed-in user, every landed write refetching the query keys it names, and rounds
- * started on `online`, on `visibilitychange` (back to the front) and at launch.
+ * started on `online`, on `visibilitychange` (back to the front) and at launch. A kept strength
+ * write the app no longer makes is deleted at launch (`known`).
  *
  *   import { submitWrite, useOutbox } from '@/lib/useOutbox'
  *   const r = await submitWrite({ method: 'POST', url: '/nutrition/meals', scope: 'nutrition',
@@ -72,6 +74,14 @@ function currentOwner(): number | null {
   }
 }
 
+/**
+ * Whether the app still makes such a write. The strength module lists every write it sends
+ * (api/strength/writes.ts); the other scopes are not checked.
+ */
+function known(entry: OutboxEntry): boolean {
+  return entry.scope !== 'strength' || isStrengthWrite(entry.method, entry.url, entry.body)
+}
+
 /** The app's one outbox (made on first use). */
 export function outbox(): Outbox {
   if (instance) return instance
@@ -79,6 +89,7 @@ export function outbox(): Outbox {
     store: deferredStore(),
     send,
     currentOwner,
+    known,
     onSent(entry) {
       for (const key of entry.invalidate ?? []) void queryClient.invalidateQueries({ queryKey: key })
     },

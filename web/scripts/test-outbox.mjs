@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createOutbox, memoryStore, isRetryable, OutboxRejected, newClientId } from '../src/lib/outbox.ts'
+import { isStrengthWrite, keptSentence } from '../src/api/strength/writes.ts'
 
 function harness(script = []) {
   let t = 1_000_000
@@ -281,6 +282,91 @@ test('a kept write to a path the server does not have (404) fails for good, and 
   // a second round leaves the failed one alone
   assert.deepEqual(await again.flush(true), { sent: 0, failed: 0, deferred: 0 })
   assert.equal(sent.length, 2)
+})
+
+test('a kept write the app no longer makes is deleted when the store is read: never sent, never counted, nothing waits behind it', async () => {
+  const h = harness([offline])
+  // kept while offline: a write of a screen that is gone, a failed one of the same kind, a create
+  // the API no longer takes (sets, no sentence), and one the app still makes
+  await h.box.submit({ method: 'POST', url: '/strength/sessions/7/exercises', scope: 'strength', body: { client_id: 'cid-old' } })
+  await h.box.enqueue({ method: 'DELETE', url: '/strength/sets/3', scope: 'strength' })
+  await h.box.enqueue({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: 'cid-s0', local_date: '2026-06-15', exercises: [] } })
+  await h.box.enqueue({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: 'cid-s1', activity_id: 5, sentence: 'plank 3x60 s' } })
+  const [, stale] = h.box.entries()
+  await h.store.put({ ...stale, state: 'failed', lastError: { status: 404, code: null } })
+  assert.equal(h.store.rows.size, 4)
+
+  const sent = []
+  const known = (e) => e.scope !== 'strength' || isStrengthWrite(e.method, e.url, e.body)
+  const again = createOutbox({ store: h.store, send: async (e) => (sent.push(`${e.method} ${e.url}`), { ok: true, status: 201, data: {} }), known, setTimer: () => 0, clearTimer: () => {} })
+  await again.load()
+  assert.deepEqual(again.state().byScope, { strength: { pending: 1, failed: 0 } })
+  assert.deepEqual([...h.store.rows.values()].map((e) => e.body.client_id), ['cid-s1'])
+  assert.deepEqual(await again.flush(true), { sent: 1, failed: 0, deferred: 0 })
+  assert.deepEqual(sent, ['POST /strength/sessions'])
+  assert.equal(h.store.rows.size, 0)
+})
+
+test('a store that cannot delete still keeps an unknown write out of the round', async () => {
+  const h = harness([offline])
+  await h.box.submit({ method: 'DELETE', url: '/strength/sets/3', scope: 'strength' })
+  const store = { ...h.store, delete: async () => Promise.reject(new Error('read-only')) }
+  const sent = []
+  const again = createOutbox({ store, send: async (e) => (sent.push(e.url), { ok: true, status: 200, data: {} }), known: () => false, setTimer: () => 0, clearTimer: () => {} })
+  assert.deepEqual(await again.flush(true), { sent: 0, failed: 0, deferred: 0 })
+  assert.deepEqual(sent, [])
+  assert.deepEqual(again.state(), { pending: 0, failed: 0, sending: false, byScope: {} })
+})
+
+test('the strength writes the app makes: a sentence for an activity, a sentence rewritten or a session tied (by id or client id), the pins', () => {
+  for (const [method, url, body] of [
+    ['POST', '/strength/sessions', { client_id: 'c', activity_id: 5, sentence: 'plank 3x60 s' }],
+    ['PATCH', '/strength/sessions/42', { version: 2, sentence: 'plank 3x75 s' }],
+    ['PATCH', '/strength/sessions/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', { sentence: 'plank 3x75 s' }],
+    ['PATCH', '/strength/sessions/42', { activity_id: 5 }],
+    ['PUT', '/strength/muscles/pins', { muscles: [] }],
+  ]) {
+    assert.equal(isStrengthWrite(method, url, body), true, `${method} ${url}`)
+  }
+  for (const [method, url, body] of [
+    ['DELETE', '/strength/sessions/42', null],
+    ['POST', '/strength/sessions/42/exercises', { exercise: 'Plank' }],
+    ['POST', '/strength/sessions/42/order', { exercises: [1] }],
+    ['PATCH', '/strength/session-exercises/7', { note: 'x' }],
+    ['POST', '/strength/session-exercises/7/sets', { reps: 5 }],
+    ['PATCH', '/strength/sets/3', { reps: 5 }],
+    ['DELETE', '/strength/sets/3', undefined],
+    // the paths that stay, with what they no longer take: sets or a day in place of a sentence, a note, an untying
+    ['POST', '/strength/sessions', { client_id: 'c', local_date: '2026-06-15', exercises: [] }],
+    ['POST', '/strength/sessions', { client_id: 'c', local_date: '2026-06-15', sentence: 'plank 3x60 s' }],
+    ['PATCH', '/strength/sessions/42', { version: 2, note: 'x', time: '07:00' }],
+    ['PATCH', '/strength/sessions/42', { activity_id: null }],
+    ['PATCH', '/strength/sessions', { sentence: 'x' }],
+    ['PUT', '/strength/muscles/pins', null],
+    ['POST', '/nutrition/meals', { name: 'x' }],
+  ]) {
+    assert.equal(isStrengthWrite(method, url, body), false, `${method} ${url} ${JSON.stringify(body)}`)
+  }
+})
+
+test('a gym sentence written offline is read back from the outbox: the create for its activity, then the latest edit of its session', async () => {
+  const h = harness([offline])
+  const cid = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+  assert.equal(keptSentence(h.box.entries(), 5, null), null)
+  await h.box.submit({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: cid, activity_id: 5, sentence: 'plank 3x60 s' } })
+  assert.equal(keptSentence(h.box.entries(), 5, null), 'plank 3x60 s')
+  assert.equal(keptSentence(h.box.entries(), 6, null), null) // another activity's card
+  // an edit of the session, named by its id or by the client id it was created with
+  await h.box.enqueue({ method: 'PATCH', url: '/strength/sessions/42', scope: 'strength', body: { version: 1, sentence: 'plank 3x75 s' } })
+  assert.equal(keptSentence(h.box.entries(), 5, { id: 42, client_id: cid }), 'plank 3x75 s')
+  await h.box.enqueue({ method: 'PATCH', url: `/strength/sessions/${cid}`, scope: 'strength', body: { sentence: 'plank 3x90 s' }, coalesce: false })
+  assert.equal(keptSentence(h.box.entries(), 5, { id: 42, client_id: cid }), 'plank 3x90 s')
+  assert.equal(keptSentence(h.box.entries(), 5, { id: 43, client_id: null }), 'plank 3x60 s') // another session's edits are not this one's
+  // a tie has no sentence, and a write the server refused no longer waits
+  await h.box.enqueue({ method: 'PATCH', url: '/strength/sessions/7', scope: 'strength', body: { activity_id: 9 } })
+  assert.equal(keptSentence(h.box.entries(), 9, { id: 7, client_id: null }), null)
+  const failed = h.box.entries().map((e) => ({ ...e, state: 'failed' }))
+  assert.equal(keptSentence(failed, 5, { id: 42, client_id: cid }), null)
 })
 
 test('listeners hear the pending count per scope', async () => {
