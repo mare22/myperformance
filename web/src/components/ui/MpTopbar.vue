@@ -8,12 +8,14 @@ import MpTopbarButton from './MpTopbarButton.vue'
  * back arrow in the lead; slot `actions` holds MpTopbarButtons. `variant="greeting"` (Danas): the
  * date `eyebrow`, the h1 with the name in slot `title` (wrap the accent part in <em>), the avatar
  * in `actions`. `variant="plain"`: not sticky, no glass (a screen that opens with a hero).
+ * `variant="edit"`: a screen being edited: slot `lead` holds a ghost MpButton with a word ("Cancel")
+ * and the title stays in the middle of the screen.
  */
 defineProps<{
   title?: string
   sub?: string
   back?: RouteLocationRaw
-  variant?: 'plain' | 'greeting'
+  variant?: 'plain' | 'greeting' | 'edit'
   eyebrow?: string
 }>()
 const { t } = useI18n()

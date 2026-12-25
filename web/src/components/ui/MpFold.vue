@@ -2,6 +2,7 @@
 import { useId } from 'vue'
 import MpIcon from './MpIcon.vue'
 import MpInfo from './MpInfo.vue'
+import type { IconName } from './icons'
 import { bool } from './types'
 
 /**
@@ -11,6 +12,8 @@ import { bool } from './types'
  * v-model:open, so a field inside that has an error can be shown.
  * `variant="rows"`: the fold closes the rest of a list of rows (the "Ostalo" of the exercise list):
  * a quiet title, and the slot is rows that continue the list's hairlines.
+ * `variant="card"` with an `icon`: the fold stands among MpExercise cards, on their edges ("What you
+ * wrote"); the slot is an MpCardNote with `words`.
  */
 defineProps<{
   title: string
@@ -18,7 +21,9 @@ defineProps<{
   /** the "i" button's accessible name; emits `info` */
   info?: string
   infoOpen?: boolean
-  variant?: 'rows'
+  variant?: 'rows' | 'card'
+  /** in front of the title, only with `variant="card"` */
+  icon?: IconName
 }>()
 const emit = defineEmits<{ info: [] }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -29,9 +34,10 @@ const bodyId = `fold-${useId()}`
   <div class="mp-fold" :data-variant="variant" :data-state="open ? 'open' : undefined">
     <div class="mp-fold__head">
       <button type="button" class="mp-fold__toggle" :aria-expanded="bool(open)" :aria-controls="open ? bodyId : undefined" @click="open = !open">
+        <span v-if="icon" class="mp-fold__mark"><MpIcon :name="icon" /></span>
         <span class="mp-fold__title">{{ title }}</span>
         <span v-if="value && !open" class="mp-fold__value">{{ value }}</span>
-        <MpIcon name="regular-caret-down" />
+        <MpIcon :name="variant === 'card' ? 'bold-caret-down' : 'regular-caret-down'" />
       </button>
       <MpInfo v-if="info && open" :label="info" :expanded="infoOpen" @click="emit('info')" />
     </div>

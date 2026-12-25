@@ -63,6 +63,19 @@ export interface SearchItem {
   group?: string
 }
 
+/** One set of an exercise, a line of `MpExerciseSets`: texts as they are shown or being typed; null = not logged. */
+export interface ExerciseSet {
+  /** identity of the line while sets are added and removed; without it the position */
+  key?: string | number
+  /** what was counted: "10", "0:45", "40" */
+  count: string | null
+  weight: string | null
+  /** the record of the day: a medal beside the number (reading only) */
+  record?: boolean
+  /** the field that cannot be saved as it stands */
+  invalid?: 'count' | 'weight'
+}
+
 /** An icon that exists in both weights the tab bar and the sidebar draw (regular at rest, bold when current). */
 type WeightBase<T, W extends string> = T extends `${W}-${infer B}` ? B : never
 export type NavIcon = Extract<WeightBase<IconName, 'regular'>, WeightBase<IconName, 'bold'>>

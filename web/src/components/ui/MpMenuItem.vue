@@ -7,7 +7,8 @@ import { useAction } from './useAction'
 
 /**
  * theme: `.mp-menu__item` (overlays.css) - one row of a menu, sheet menu or drawer. `checked`
- * (true/false) makes it a menuitemradio with the check mark; trailing: `kbd`, `value`, or the
+ * (true/false) makes it a menuitemradio with the check mark, or with `toggle` a menuitemcheckbox: on
+ * or off by itself, not one of several ("Reps per leg"); trailing: `kbd`, `value`, or the
  * `trailing` slot (a count, a status).
  */
 const props = withDefaults(defineProps<{
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
   kbd?: string
   value?: string
   checked?: boolean
+  toggle?: boolean
   variant?: 'danger'
   disabled?: boolean
   to?: RouteLocationRaw
@@ -31,7 +33,7 @@ const action = useAction(props, 'button')
     class="mp-menu__item"
     :href="action.href.value"
     :type="action.isLink.value ? undefined : 'button'"
-    :role="checked === undefined ? 'menuitem' : 'menuitemradio'"
+    :role="checked === undefined ? 'menuitem' : toggle ? 'menuitemcheckbox' : 'menuitemradio'"
     :aria-checked="checked === undefined ? undefined : bool(checked)"
     :data-variant="variant"
     :disabled="action.isLink.value ? undefined : disabled"
