@@ -9,7 +9,7 @@ import { useAction } from './useAction'
  * the card of a strip (default: a new record - medal tile and `date`, the exercise `name`, the
  * `value` with its `unit` and a `note` such as "× 5"), `variant="cell"` (one exercise's best at a
  * repetition count: the count in `pill`, the value, the date) and `variant="wide"` (an exercise
- * with a single record: medal, value, date in one line). Strings arrive formatted; with `to` or
+ * with a single record: medal, value with its `note`, date in one line). Strings arrive formatted; with `to` or
  * `href` the record is a link. Lay them out with MpRecords.
  */
 const props = defineProps<{
@@ -39,7 +39,7 @@ const action = useAction(props, 'div')
     <span class="mp-record__value mp-num">
       <span v-if="isMissing(value)" class="mp-dash">—</span>
       <template v-else>{{ value }}<span v-if="unit" class="mp-num__unit">{{ unit }}</span></template>
-      <span v-if="note && !variant" class="mp-record__note">{{ note }}</span>
+      <span v-if="note && variant !== 'cell'" class="mp-record__note">{{ note }}</span>
     </span>
     <span v-if="variant && date" class="mp-record__date">{{ date }}</span>
   </component>

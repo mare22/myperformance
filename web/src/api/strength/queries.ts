@@ -5,8 +5,9 @@
  * title would be a lie). Parameters may be refs or getters.
  */
 
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+import { nextOffset } from '../../lib/strengthPage'
 import { http } from '../http'
 import type {
   ActivityStrengthPayload,
@@ -44,7 +45,7 @@ export const strengthKeys = {
   activities: () => ['strength', 'activity'] as const,
   overview: () => ['strength', 'overview'] as const,
   /** under `exercises()`, so a strength write refetches the open exercise screen too */
-  progress: (id: RowRef, q: Query) => ['strength', 'exercises', 'progress', String(id), q] as const,
+  progress: (id: RowRef) => ['strength', 'exercises', 'progress', String(id)] as const,
 }
 
 async function get<T>(path: string, params: Query, signal?: AbortSignal): Promise<T> {
@@ -127,24 +128,22 @@ export function useStrengthOverviewQuery(enabled: MaybeRefOrGetter<boolean> = tr
   })
 }
 
-export interface ProgressParams {
-  /** earlier sessions to skip (default 0) */
-  offset?: number
-  /** earlier sessions to send (default 10, at most 50): raise it to load older ones */
-  limit?: number
-}
-
 /**
- * One exercise's screen, by its book entry's id (`user_exercise_id`). While more of the same
- * exercise's earlier sessions load the screen keeps what it shows; another exercise never shows
- * under this one's name.
+ * One exercise's screen, by its book entry's id (`user_exercise_id`), in pages. The first page is
+ * the screen: the last session, the records, the line and the first earlier sessions. Each next
+ * page only adds older sessions and starts after the ones already loaded. The pages are one
+ * answer: a strength write, or a return to the screen, asks for all of them again in order, so an
+ * older page never comes from a history the first page no longer shows. A page that fails leaves
+ * the loaded ones as they are and can be asked for again (`isFetchNextPageError`).
+ * Keyed by the exercise: another one never shows under this one's name.
  */
-export function useExerciseProgressQuery(id: MaybeRefOrGetter<RowRef | null | undefined>, params: MaybeRefOrGetter<ProgressParams> = {}) {
-  const key = computed(() => strengthKeys.progress(toValue(id) ?? 0, toQuery({ ...toValue(params) })))
-  return useQuery({
+export function useExerciseProgressQuery(id: MaybeRefOrGetter<RowRef | null | undefined>) {
+  const key = computed(() => strengthKeys.progress(toValue(id) ?? 0))
+  return useInfiniteQuery({
     queryKey: key,
-    queryFn: ({ queryKey, signal }) => fetchProgress(queryKey[3], queryKey[4], signal),
-    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[3] === key.value[3] ? previous : undefined),
+    queryFn: ({ queryKey, pageParam, signal }) => fetchProgress(queryKey[3], toQuery({ offset: pageParam || null }), signal),
+    initialPageParam: 0,
+    getNextPageParam: (_last: ExerciseProgressPayload, pages: ExerciseProgressPayload[]) => nextOffset(pages),
     enabled: () => !!toValue(id),
   })
 }

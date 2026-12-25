@@ -231,6 +231,9 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
+    /* a one-word label ("All") is still a whole target: the width grows to the control height, the words stay at the row's end */
+    justify-content: flex-end;
+    min-width: var(--control-h);
     min-height: var(--control-h);
     padding: 0 4px 0 10px;
     border-radius: var(--radius-sm);

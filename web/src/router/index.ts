@@ -10,7 +10,7 @@ import { installAuthGuards, type Access } from './guards'
  * screen belongs to, `section` which sidebar link.
  * A resource is a path parameter (/trening/:id), a view a search parameter.
  */
-const STATS_TABS = ['trcanje', 'opterecenje', 'zone', 'efikasnost', 'ishrana'] as const
+const STATS_TABS = ['trcanje', 'opterecenje', 'zone', 'efikasnost', 'snaga', 'ishrana'] as const
 export type StatsTab = (typeof STATS_TABS)[number]
 
 const routes: RouteRecordRaw[] = [
@@ -50,6 +50,15 @@ const routes: RouteRecordRaw[] = [
     name: 'strength-new',
     component: () => import('../screens/strength/StrengthSessionScreen.vue'),
     meta: { titleKey: 'strength.new.title', tab: 'training' },
+  },
+  {
+    // one exercise of the Strength tab: the same screen as the tab, which draws it alone on a phone
+    // and beside its list on a wide window
+    path: '/snaga/vezba/:id(\\d+)',
+    name: 'strength-exercise',
+    component: () => import('../screens/stats/StatsScreen.vue'),
+    props: { tab: 'snaga' },
+    meta: { titleKey: 'strength.exercise.title', tab: 'training', section: 'stats' },
   },
   {
     // a session by its server id or by the client id it was created with (made offline)
@@ -330,6 +339,8 @@ export const router = createRouter({
     if (saved) return saved
     // a view change on the same screen (tab, filter in the query) keeps the scroll
     if (to.name === from.name && to.path === from.path) return false
+    // so does a link that says it changes only a pane beside the list it is in
+    if ((window.history.state as { keepScroll?: unknown } | null)?.keepScroll === true) return false
     return { top: 0 }
   },
 })

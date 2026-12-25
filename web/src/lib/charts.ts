@@ -47,6 +47,8 @@ export interface ChartOptions {
   name?: string
   unit?: string
   fmt?: (value: number) => string
+  /** liftProgress: the tooltip's value where it is written otherwise than on the axis */
+  tipFmt?: (value: number) => string
   /** charts with the same group share one axis pointer and tooltip (echarts.connect) */
   group?: string
   /** the x value under the pointer (km or s), null when it leaves */

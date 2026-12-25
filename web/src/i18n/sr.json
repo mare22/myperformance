@@ -1754,7 +1754,90 @@
           }
         }
       },
+      "strengthTab": {
+        "search": "Pretraga vežbi",
+        "clear": "Obriši",
+        "noMatch": "Nema takve vežbe",
+        "muscles": "Mišići",
+        "all": "Svi",
+        "day": "d",
+        "ring": {
+          "label": "{name}, {age}, teških serija: {n}",
+          "never": "{name}, još bez treninga"
+        },
+        "ringName": {
+          "abdominals": "Trbušnjaci",
+          "abductors": "Odvodioci",
+          "middle back": "Sred. leđa"
+        },
+        "noMuscle": "Nema vežbi za ovaj mišić",
+        "primary": "Glavni mišić",
+        "secondary": "Pomoćni mišić",
+        "gym": "Teretana",
+        "openSession": "Otvori trening",
+        "newRecords": "Novi rekordi",
+        "exercises": "Vežbe",
+        "other": "Ostalo",
+        "age": {
+          "today": "danas",
+          "yesterday": "juče",
+          "days": "pre {n} dan | pre {n} dana | pre {n} dana"
+        },
+        "direction": {
+          "up": "raste",
+          "level": "drži",
+          "down": "pada"
+        },
+        "reps": "ponavljanje | ponavljanja | ponavljanja",
+        "empty": "Još nema treninga snage",
+        "sheet": {
+          "pins": "{n} od {max} na početnoj",
+          "star": "{name} na početnoj",
+          "heads": {
+            "name": "Mišić",
+            "sets": "Teške serije",
+            "days": "Pre"
+          },
+          "info": {
+            "def": "Broj u krugu su dani od poslednje teške serije za taj mišić, a luk koliko ih je tog dana bilo.",
+            "how": "Računaju se samo vežbe u kojima je mišić glavni.",
+            "bands": "Granice",
+            "hard": "Teška serija",
+            "hardValue": "RPE {rpe}+ ili do {n} pon. u rezervi",
+            "full": "Pun krug",
+            "fullValue": "{n} teška serija | {n} teške serije | {n} teških serija",
+            "fresh": "Svež",
+            "fading": "Bledi",
+            "upTo": "do {v}"
+          }
+        },
+        "groups": {
+          "legs": "Noge",
+          "core": "Trup",
+          "back": "Leđa i vrat",
+          "chest_shoulders": "Grudi i ramena",
+          "arms": "Ruke"
+        },
+        "lastSession": "Poslednji trening",
+        "setsLabel": "Serije",
+        "sets": "{n} serija | {n} serije | {n} serija",
+        "record": "Rekord",
+        "records": "Rekordi",
+        "estimate": "Procena maksimuma",
+        "topSet": "Najbolja serija",
+        "estimateInfo": {
+          "label": "Kako se računa procena",
+          "def": "Procena najveće težine za jedno ponavljanje, iz serija do {reps} ponavljanja.",
+          "how": "Linija je najbolja procena iz poslednjih {days} dana, a zlatna tačka najteža stvarno podignuta serija."
+        },
+        "earlier": "Prethodni treninzi",
+        "older": "Stariji treninzi",
+        "olderFailed": "Nisu učitani. Pokušaj ponovo",
+        "never": "Još bez treninga",
+        "notFound": "Vežba nije pronađena"
+      },
       "wider": "Prikaži duži period",
+      "strength": "Snaga",
       "nutrition": "Ishrana"
     },
     "records": {
@@ -2008,6 +2091,9 @@
         "reps": "Ponavljanja"
       }
     },
+    "exercise": {
+      "title": "Vežba"
+    },
     "activity": {
       "title": "Vežbe",
       "log": "Upiši vežbe",
@@ -2173,6 +2259,7 @@
       "notePlaceholder": "npr. uska stopala, pauza dole",
       "up": "Pomeri gore",
       "down": "Pomeri dole",
+      "history": "Istorija vežbe",
       "remove": "Ukloni",
       "save": "Sačuvaj"
     },

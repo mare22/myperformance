@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, ref, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { SessionExercise, SetInput, SetPatch, StrengthSet } from '../../../api/strength'
 import { MpBadge, MpButton, MpCard, MpSets, type SetRow } from '../../../components/ui'
 import { num } from '../../../lib/format'
 import { amountField, amountOf, liftAlt, liftDate, liftKg, liftName, metricIcon, quote, useStrengthWords } from '../strength'
+import { draftOf } from './drafts'
 import { rowKey, type SessionEditor } from './useSessionEditor'
 
 /**
@@ -39,11 +40,13 @@ const perSide = computed(() => {
   return prev.value.some((s) => s.per_side)
 })
 
+/** what is not written yet outlives this component: it is there after a look at the exercise's history */
+const draft = draftOf(rowKey(props.ex))
 /** what was typed over a not-logged row (by its index among last time's sets) */
-const typed = reactive<Record<number, { kg?: number | null; reps?: number | null }>>({})
+const typed = draft.typed
 
 /** rows added with "+ Serija" while last time's rows still wait (logged with the check) */
-const extra = ref(0)
+const extra = toRef(draft, 'extra')
 /** last time's rows still waiting (or the one empty row of a movement never done) */
 function baseDrafts(): number {
   const n = props.ex.sets.length
