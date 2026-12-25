@@ -20,10 +20,13 @@ Route::middleware('auth:sanctum')->prefix('strength')->name('api.v1.strength.')-
     Route::get('/overview', [OverviewController::class, 'show'])->name('overview');
     Route::put('/muscles/pins', [OverviewController::class, 'pins'])->name('muscles.pins');
 
+    Route::get('/exercises', [ExerciseController::class, 'index'])->name('exercises.index');
     Route::get('/exercises/{exercise}/progress', [ExerciseController::class, 'progress'])->where('exercise', $id)->name('exercises.progress');
 
     Route::post('/sessions', [SessionController::class, 'store'])->name('sessions.store');
     Route::patch('/sessions/{session}', [SessionController::class, 'update'])->where('session', $id)->name('sessions.update');
+    Route::put('/sessions/{session}/exercises', [SessionController::class, 'replace'])->where('session', $id)->name('sessions.exercises.replace');
+    Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])->where('session', $id)->name('sessions.destroy');
 
     Route::get('/activities/{activity}', [StatsController::class, 'activity'])->where('activity', '[0-9]{1,18}')->name('activities.show');
 });
