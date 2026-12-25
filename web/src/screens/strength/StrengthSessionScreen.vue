@@ -9,6 +9,7 @@ import { PageDetail } from '../../layouts/templates'
 import { dateFull, duration, isoDay, num } from '../../lib/format'
 import { toast } from '../../lib/toast'
 import { liftKg } from './strength'
+import { forgetDrafts } from './session/drafts'
 import ExerciseLogger from './session/ExerciseLogger.vue'
 import ExercisePickerSheet from './session/ExercisePickerSheet.vue'
 import ExerciseSheet from './session/ExerciseSheet.vue'
@@ -18,6 +19,7 @@ import SessionAside from './session/SessionAside.vue'
 import SessionSheet from './session/SessionSheet.vue'
 import SetSheet from './session/SetSheet.vue'
 import { useRestTimer } from './session/rest'
+import { useStepBack } from './stepBack'
 import { movementInput, rowKey, rowRef, useSessionEditor } from './session/useSessionEditor'
 import AiSetupSheet from '../ai/AiSetupSheet.vue'
 import { provideObradi } from '../ai/useObradi'
@@ -35,6 +37,11 @@ import { provideObradi } from '../ai/useObradi'
  * against last time, sets per muscle. A sentence waiting to be processed shows as written.
  * A manual session left (or finished) without a single set and without a note did not happen:
  * it is deleted on the way out (the server already counts it nowhere, StrengthSession::recorded).
+ * A look at one of its exercises' history is not a way out: the session, and what was typed into
+ * its rows, is there on the way back.
+ * The back arrow returns to where the session was opened from (the feed, an activity, the
+ * Strength page, an exercise's screen); an address opened directly has the activity or the feed
+ * behind it.
  */
 const props = defineProps<{ id?: string }>()
 const { t } = useI18n()
@@ -95,10 +102,12 @@ const sub = computed(() => {
   if (s?.local_date) return [dateFull(s.local_date), s.time].filter(Boolean).join(' · ')
   return isNew.value ? dateFull(day.value) : undefined
 })
+/** Where the session belongs: its activity, else the feed. After a delete, and behind an address opened directly. */
 const back = computed<RouteLocationRaw>(() => {
   const a = view.value?.session.activity_id ?? activityId.value
   return a ? { name: 'activity', params: { id: a } } : { name: 'feed' }
 })
+const stepBack = useStepBack(back)
 
 // ------------------------------------------------------------------ headline
 const kpis = computed(() => {
@@ -287,19 +296,27 @@ function finish(): void {
 function isEmpty(p: SessionPayload | null): boolean {
   return !!p && p.session.manual && p.session.status === 'parsed' && p.session.editable.delete && !p.session.note?.trim() && p.exercises.every((e) => e.sets.length === 0)
 }
-function dropIfEmpty(to: RouteLocationNormalized): void {
-  const k = key.value
-  // the same session under its new address (/snaga/novi -> /snaga/<client id>, ?edit=0) is not a leave
-  if (!k || (to.name === 'strength-session' && String(to.params.id) === k)) return
+/**
+ * Not a leave: the same session under its new address (/snaga/novi -> /snaga/<client id>,
+ * ?edit=0), and the screen of one of its exercises, which the back arrow there returns from.
+ */
+function stays(to: RouteLocationNormalized): boolean {
+  return to.name === 'strength-exercise' || (to.name === 'strength-session' && String(to.params.id) === key.value)
+}
+/** The way out: what was typed and not logged is forgotten, and a session without a set is deleted. */
+function onWayOut(to: RouteLocationNormalized): void {
+  if (!key.value || stays(to)) return
+  forgetDrafts()
   if (!isEmpty(view.value)) return
   void editor.remove().then((gone) => gone && toast({ title: t('strength.session.emptyRemoved'), tone: 'ok' }))
 }
-onBeforeRouteLeave((to) => dropIfEmpty(to))
-onBeforeRouteUpdate((to) => dropIfEmpty(to))
+onBeforeRouteLeave((to) => onWayOut(to))
+onBeforeRouteUpdate((to) => onWayOut(to))
 </script>
 
 <template>
-  <PageDetail :title="title" :sub="sub" :back="back">
+  <PageDetail :title="title" :sub="sub">
+    <template #lead><MpTopbarButton icon="regular-caret-left" :label="t('ui.back')" @click="stepBack" /></template>
     <template v-if="view" #actions>
       <MpButton v-if="editing" class="hidden lg:inline-flex" variant="primary" size="sm" icon="bold-check-circle" @click="finish">{{ t('strength.session.finish') }}</MpButton>
       <template v-else-if="view.session.editable.sets">

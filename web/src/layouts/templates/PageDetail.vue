@@ -5,15 +5,17 @@ import PageTopbar from './PageTopbar.vue'
 
 /**
  * Page template "Detail" (theme tpl-aktivnost): a top bar with the back arrow, title and when
- * (`title`, `sub`, `back`, slot `actions`), the hero (slot `hero`: the MpMap route), the headline
- * numbers (slot `headline`: an MpKpiGrid), then two equal columns from 1024 px: default slot
- * (splits, laps, pace) and `aside` (zones, medals, RPE). Phone: one column in that order.
+ * (`title`, `sub`, `back` or a control of the screen's own in slot `lead`, slot `actions`), the
+ * hero (slot `hero`: the MpMap route), the headline numbers (slot `headline`: an MpKpiGrid), then
+ * two equal columns from 1024 px: default slot (splits, laps, pace) and `aside` (zones, medals,
+ * RPE). Phone: one column in that order.
  */
 defineProps<{ title: string; sub?: string; back?: RouteLocationRaw }>()
 </script>
 
 <template>
   <PageTopbar :title="title" :sub="sub" :back="back">
+    <template v-if="$slots.lead" #lead><slot name="lead" /></template>
     <template v-if="$slots.actions" #actions><slot name="actions" /></template>
   </PageTopbar>
   <MpPage>
