@@ -306,7 +306,7 @@ function stays(to: RouteLocationNormalized): boolean {
 /** The way out: what was typed and not logged is forgotten, and a session without a set is deleted. */
 function onWayOut(to: RouteLocationNormalized): void {
   if (!key.value || stays(to)) return
-  forgetDrafts()
+  forgetDrafts((view.value?.exercises ?? []).map(rowKey))
   if (!isEmpty(view.value)) return
   void editor.remove().then((gone) => gone && toast({ title: t('strength.session.emptyRemoved'), tone: 'ok' }))
 }
