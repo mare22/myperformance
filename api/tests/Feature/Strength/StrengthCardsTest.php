@@ -72,6 +72,7 @@ it('ships a card with everything the screen draws', function () {
 
 it('reads every kind of exercise as the same card', function () {
     row('Band_Pull_Apart', 'bands', ['shoulders']);
+    row('Dips_-_Chest_Version', 'other', ['chest']);
     $gym = gymDay('2026-06-15', [
         'Barbell_Bench_Press_-_Medium_Grip' => [['reps' => 8], ['reps' => 6]],
         'Pullups' => [['reps' => 8], ['reps' => 7]],
@@ -79,6 +80,7 @@ it('reads every kind of exercise as the same card', function () {
         'Bulgarian_Split_Squat' => [['reps' => 10, 'weight_kg' => 24, 'per_side' => true], ['reps' => 10, 'weight_kg' => 24, 'per_side' => true]],
         'Farmers_Walk' => [['distance_m' => 40, 'weight_kg' => 48], ['distance_m' => 40, 'weight_kg' => 48]],
         'Band_Pull_Apart' => [['reps' => 20]],
+        'Dips_-_Chest_Version' => [['reps' => 10]],
     ]);
     $cards = collect(cardsOf($gym))->keyBy('name');
     $short = fn (string $name) => [$cards[$name]['count'], $cards[$name]['load'], $cards[$name]['limb'], $cards[$name]['added_load'],
@@ -87,6 +89,8 @@ it('reads every kind of exercise as the same card', function () {
     // a bench press without its kilograms is a gap, not "body weight", and one bar has no sides
     expect($short('Barbell Bench Press - Medium Grip'))->toBe(['reps', null, null, false, 'reps', 14])
         ->and($short('Pullups'))->toBe(['reps', 'bodyweight', 'arm', true, 'reps', 15])
+        // the body's own weight as well, though the catalogue files it under "other"
+        ->and($short('Dips - Chest Version'))->toBe(['reps', 'bodyweight', 'arm', true, 'reps', 10])
         ->and($short('Plank'))->toBe(['time', 'bodyweight', 'side', true, 's', 105])
         ->and($short('Bulgarian Split Squat'))->toBe(['reps', 'weight', 'leg', false, 'kg', 24])
         ->and($cards['Bulgarian Split Squat'])->toMatchArray(['per_side' => true, 'totals' => ['sets' => 2, 'reps' => 20, 'seconds' => null, 'distance_m' => null]])

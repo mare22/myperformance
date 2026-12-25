@@ -85,12 +85,15 @@ it('names the side by the exercise\'s muscle, and offers none for one bar in bot
 });
 
 it('tells a weight from the body\'s own, a band and a gap', function () {
-    expect(Cards::load([Lift::kg(80.0, 5)], 'barbell'))->toBe('weight')
-        ->and(Cards::load([Lift::reps(8), Lift::kg(10.0, 5)], 'body only'))->toBe('weight')
-        ->and(Cards::load([Lift::reps(8)], 'body only'))->toBe('bodyweight')
-        ->and(Cards::load([Lift::reps(15)], 'bands'))->toBe('band')
-        ->and(Cards::load([Lift::reps(8)], 'barbell'))->toBeNull()
-        ->and(Cards::load([Lift::reps(8)], null))->toBeNull();
+    expect(Cards::load([Lift::kg(80.0, 5)], 'barbell', false))->toBe('weight')
+        ->and(Cards::load([Lift::reps(8), Lift::kg(10.0, 5)], 'body only', true))->toBe('weight')
+        ->and(Cards::load([Lift::reps(8)], 'body only', true))->toBe('bodyweight')
+        // dips: an added-load exercise the catalogue files under other equipment
+        ->and(Cards::load([Lift::reps(8)], 'other', true))->toBe('bodyweight')
+        ->and(Cards::load([Lift::reps(8)], 'other', false))->toBeNull()
+        ->and(Cards::load([Lift::reps(15)], 'bands', false))->toBe('band')
+        ->and(Cards::load([Lift::reps(8)], 'barbell', false))->toBeNull()
+        ->and(Cards::load([Lift::reps(8)], null, false))->toBeNull();
 });
 
 it('adds up every set, a per-side one as written, and leaves out what no set has', function () {

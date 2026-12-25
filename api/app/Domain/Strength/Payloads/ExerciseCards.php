@@ -46,6 +46,7 @@ final class ExerciseCards
     {
         ['line' => $line, 'count' => $count, 'per_side' => $side, 'sets' => $sets] = $card;
         $muscle = $line['primary_muscles'][0] ?? null;
+        $addedLoad = Rules::addedLoad($line['equipment'], $line['exercise_id']);
         $medal = $log === null || $line['ref'] === null || $when['local_date'] === null ? null
             : $log->progress($line['ref'])->medal($when, $sets, Cards::measure($count, $side, $sets));
 
@@ -61,8 +62,8 @@ final class ExerciseCards
             'limb' => Cards::limb($muscle, $line['equipment'], $side),
             'count' => $count,
             'per_side' => $side,
-            'added_load' => Rules::addedLoad($line['equipment'], $line['exercise_id']),
-            'load' => Cards::load($sets, $line['equipment']),
+            'added_load' => $addedLoad,
+            'load' => Cards::load($sets, $line['equipment'], $addedLoad),
             'totals' => Cards::totals($sets),
             'headline' => Cards::headline($count, $sets, $medal),
             'sets' => array_map(fn (array $set, int $i) => [

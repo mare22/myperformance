@@ -51,12 +51,16 @@ it('says how an empty card of an exercise starts', function () {
     Exercise::query()->create(['slug' => 'Band_Pull_Apart', 'name_en' => 'Band Pull Apart', 'aliases' => [], 'category' => 'strength', 'equipment' => 'bands',
         'metric' => 'weight_reps', 'primary_muscles' => ['shoulders'], 'secondary_muscles' => [], 'source' => 'synthetic']);
 
+    Exercise::query()->create(['slug' => 'Dips_-_Chest_Version', 'name_en' => 'Dips - Chest Version', 'aliases' => [], 'category' => 'strength', 'equipment' => 'other',
+        'metric' => 'weight_reps', 'primary_muscles' => ['chest'], 'secondary_muscles' => [], 'source' => 'synthetic']);
+
     // as most of its sets were the last time
     expect(picked()[0])->toBe(['user_exercise_id' => F::entry($this->user, 'Bulgarian_Split_Squat'), 'exercise_id' => 'Bulgarian_Split_Squat',
         'name' => 'Bulgarian Split Squat', 'name_sr' => 'bugarski čučanj', 'muscle' => 'quadriceps', 'limb' => 'leg', 'count' => 'reps', 'per_side' => true,
         'added_load' => false, 'load' => null, 'last_date' => '2026-06-10'])
         // the load of an exercise without a weight on any set
         ->and(picked(['q' => 'pullups'])[0])->toMatchArray(['load' => 'bodyweight', 'added_load' => true, 'per_side' => false, 'last_date' => '2026-06-03'])
+        ->and(picked(['q' => 'dips'])[0])->toMatchArray(['load' => 'bodyweight', 'added_load' => true, 'count' => 'reps', 'last_date' => null])
         ->and(picked(['q' => 'band pull'])[0])->toMatchArray(['load' => 'band', 'limb' => 'arm', 'count' => 'reps', 'user_exercise_id' => null, 'last_date' => null])
         ->and(picked(['q' => 'plank'])[0])->toMatchArray(['count' => 'time', 'limb' => 'side', 'load' => 'bodyweight'])
         ->and(picked(['q' => 'farmer'])[0])->toMatchArray(['count' => 'distance', 'load' => null])

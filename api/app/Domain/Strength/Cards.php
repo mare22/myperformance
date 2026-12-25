@@ -107,15 +107,17 @@ final class Cards
 
     /**
      * What was moved: a weight on file, the body's own, a band, or null, a gap: an exercise done
-     * with a weight nobody wrote down is not "body weight".
+     * with a weight nobody wrote down is not "body weight". An added-load exercise
+     * (Rules::addedLoad) is the body's own weight until some is added, whatever equipment the
+     * catalogue files it under (dips: "other").
      *
      * @param  list<array<string, mixed>>  $sets
      */
-    public static function load(array $sets, ?string $equipment): ?string
+    public static function load(array $sets, ?string $equipment, bool $addedLoad): ?string
     {
         return match (true) {
             self::weighed($sets) => 'weight',
-            $equipment === Rules::ADDED_LOAD_EQUIPMENT => 'bodyweight',
+            $addedLoad => 'bodyweight',
             $equipment === Rules::BAND_EQUIPMENT => 'band',
             default => null,
         };

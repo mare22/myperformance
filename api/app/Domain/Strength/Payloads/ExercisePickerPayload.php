@@ -46,6 +46,7 @@ final class ExercisePickerPayload
         }
         $muscle = $m['primary'][0] ?? null;
         $side = $usual['per_side'] ?? false;
+        $addedLoad = Rules::addedLoad($m['equipment'], $m['slug']);
 
         return [
             'user_exercise_id' => $m['user_exercise_id'],
@@ -56,8 +57,8 @@ final class ExercisePickerPayload
             'limb' => Cards::limb($muscle, $m['equipment'], $side),
             'count' => $usual['count'] ?? Cards::countOf($m['metric'], []),
             'per_side' => $side,
-            'added_load' => Rules::addedLoad($m['equipment'], $m['slug']),
-            'load' => Cards::load([], $m['equipment']),
+            'added_load' => $addedLoad,
+            'load' => Cards::load([], $m['equipment'], $addedLoad),
             'last_date' => $m['last_date'],
         ];
     }
