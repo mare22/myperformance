@@ -101,6 +101,17 @@ it('ships the page: muscles, the last session, new records and every exercise, n
     ]);
 });
 
+it('does not call an exercise falling after one odd set, and still says so of a real fall', function () {
+    // pull-ups as always but for one day's total written as a single set; the plank got shorter
+    foreach ([[80, 6, 60], [73, 5, 60], [66, 7, 60], [59, 6, 60], [52, 80, 60], [38, 5, 45], [24, 5, 45], [10, 8, 45], [3, 6, 45]] as [$ago, $reps, $seconds]) {
+        F::log($this->user, F::ago($ago), ['Pullups' => F::sets(1, $reps), 'Plank' => [['seconds' => $seconds]]]);
+    }
+    $rows = collect($this->getJson('/api/v1/strength/overview')->assertOk()->json('exercises'));
+
+    expect($rows->firstWhere('name', 'Pullups'))->toMatchArray(['measure' => 'reps', 'direction' => 'level', 'trend' => [6, 5, 7, 6, 80, 5, 5, 8, 6]])
+        ->and($rows->firstWhere('name', 'Plank'))->toMatchArray(['measure' => 'time', 'direction' => 'down', 'trend' => [60, 60, 60, 60, 60, 45, 45, 45, 45]]);
+});
+
 it('says nothing where it cannot know: null, never 0', function () {
     F::history($this->user);
     $r = $this->getJson('/api/v1/strength/overview')->assertOk();

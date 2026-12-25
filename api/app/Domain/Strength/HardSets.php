@@ -228,11 +228,11 @@ final class HardSets
     /**
      * The typical best: the median of the sessions' bests, the mean of the middle two when their
      * number is even. A judged set's own session is always among them; with none there is nothing
-     * to fall short of.
+     * to fall short of. Direction reads a window's typical best with it too.
      *
      * @param  list<int|float>  $bests  one per session that has one
      */
-    private static function typical(array $bests): float
+    public static function typical(array $bests): float
     {
         if ($bests === []) {
             return 0.0;
