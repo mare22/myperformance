@@ -2033,21 +2033,96 @@
     },
     "activity": {
       "title": "Vežbe",
-      "pending": "Upisano rečima, čeka obradu.",
       "candidates": "Tog dana je upisan trening bez sata; ako je to ovaj, poveži ga: | Tog dana su upisana {n} treninga bez sata; poveži onaj koji je ovaj: | Tog dana je upisano {n} treninga bez sata; poveži onaj koji je ovaj:",
       "tie": "Poveži",
-      "setsShort": "serija | serije | serija",
-      "noExercises": "Još nema vežbi u ovom treningu.",
-      "tonnage": "tonaža {kg} kg",
-      "tonnageFloor": "tonaža bar {kg} kg"
+      "noExercises": "Još nema vežbi u ovom treningu."
+    },
+    "card": {
+      "openAll": "Otvori sve",
+      "closeAll": "Zatvori sve",
+      "edit": "Izmeni",
+      "editTitle": "Izmena vežbi",
+      "history": "Istorija",
+      "words": "Šta si napisao",
+      "record": "Rekord",
+      "cancel": "Otkaži",
+      "save": "Sačuvaj",
+      "undo": "Vrati",
+      "byHand": "Dodaj ručno",
+      "add": "Dodaj vežbu",
+      "addSet": "Dodaj seriju",
+      "set": "Serija",
+      "weight": "Težina",
+      "count": {
+        "reps": "Ponavljanja",
+        "time": "Vreme",
+        "distance": "Distanca"
+      },
+      "countShort": {
+        "reps": "Pon.",
+        "time": "Vreme",
+        "distance": "Dist."
+      },
+      "countMenu": "U čemu se broje serije",
+      "per": {
+        "leg": "{what} po nozi",
+        "arm": "{what} po ruci",
+        "side": "{what} po strani"
+      },
+      "reps": "{n} pon.",
+      "repsUnit": "pon.",
+      "load": {
+        "bodyweight": "Svoja težina",
+        "band": "Traka"
+      },
+      "more": "Još za vežbu {name}",
+      "change": "Promeni vežbu",
+      "up": "Pomeri gore",
+      "down": "Pomeri dole",
+      "remove": "Ukloni",
+      "deleteSet": "Obriši seriju {n}",
+      "setDeleted": "Serija {n} je obrisana",
+      "removed": "Uklonjeno: {name}",
+      "deleteAll": "Obriši sve vežbe",
+      "delete": {
+        "title": "Obrisati sve vežbe?",
+        "text": "Biće obrisano: {what}. Aktivnost ostaje.",
+        "textWords": "Biće obrisano: {what} i ono što si napisao. Aktivnost ostaje.",
+        "go": "Obriši"
+      },
+      "discard": {
+        "title": "Odbaciti izmene?",
+        "text": "Ono što si ovde promenio nije sačuvano.",
+        "keep": "Nastavi izmenu",
+        "drop": "Odbaci"
+      },
+      "conflict": {
+        "changed": "Trening je u međuvremenu promenjen",
+        "deleted": "Trening je u međuvremenu obrisan",
+        "text": "Tvoji brojevi su i dalje ovde. Sačuvaj ih upisuje preko njega.",
+        "take": "Uzmi novi"
+      },
+      "refused": {
+        "sets": "Tvoje vežbe nisu sačuvane",
+        "sentence": "Tvoja rečenica nije sačuvana",
+        "delete": "Vežbe nisu obrisane",
+        "text": "Trening je promenjen dok nisi imao signal.",
+        "open": "Otvori moje",
+        "drop": "Odbaci"
+      },
+      "picker": {
+        "search": "Traži vežbu",
+        "new": "Dodaj „{name}“",
+        "english": "Nema takve vežbe. Nova se upisuje na engleskom, bez slova č, ć, š, ž i đ.",
+        "none": "Potraži prvu vežbu po imenu.",
+        "error": "Vežbe nisu učitane"
+      }
     },
     "sentence": {
       "label": "Šta si radio",
       "placeholder": "čučanj 3 × 5 sa 80, bugarski 2 × 10 sa 20 kg, plank 3 × 60 s",
-      "save": "Sačuvaj rečenicu",
       "cancel": "Otkaži",
-      "edit": "Izmeni rečenicu",
-      "question": "Pitanje: {q}"
+      "process": "Sačuvaj i obradi"
     },
     "status": {
       "pending": "Čeka obradu",
@@ -2059,11 +2134,7 @@
       "sets": "{n} serija | {n} serije | {n} serija"
     },
     "set": {
-      "perSide": "po strani",
-      "warmup": "zagrevanje",
-      "dropset": "drop set",
-      "failure": "do otkaza",
-      "bodyweight": "bez tega"
+      "perSide": "po strani"
     },
     "units": {
       "kg": "kg",
@@ -2094,6 +2165,13 @@
       "activity_taken": "Ovaj trening sa sata već ima upisane vežbe.",
       "stale": "U međuvremenu je izmenjeno na drugom uređaju. Osveži i pokušaj ponovo.",
       "sentence_locked": "Rečenica je u međuvremenu obrađena.",
+      "set_empty": "Seriji treba broj.",
+      "too_big": "To je više nego što može da se sačuva.",
+      "name_not_english": "Novu vežbu upiši na engleskom, bez slova č, ć, š, ž i đ.",
+      "ambiguous": "Više vežbi ima to ime: izaberi jednu.",
+      "not_found": "Te vežbe više nema: izaberi je ponovo.",
+      "invalid": "To ime vežbe ne može da se sačuva: izaberi drugo.",
+      "exists": "Vežba sa tim imenom već postoji: izaberi je.",
       "failed": "Izmena nije sačuvana. Pokušaj ponovo."
     }
   },

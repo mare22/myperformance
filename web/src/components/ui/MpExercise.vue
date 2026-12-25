@@ -22,6 +22,7 @@ import { bool } from './types'
  *  - `edit`: always open, no large number; slot `menu` (MpMenuItem rows) puts the "..." button in the
  *    head, `menuLabel` is its accessible name ("More for Bench press").
  * Slots: default (the body: MpExerciseSets) and `foot` (two ghost MpButtons under it).
+ * Exposed: `focusMore()` gives the "..." button the focus (after the card was moved, or another removed).
  */
 const props = withDefaults(
   defineProps<{
@@ -59,6 +60,7 @@ const more = ref<HTMLButtonElement | null>(null)
 function press(): void {
   if (fold.value) open.value = !open.value
 }
+defineExpose({ focusMore: () => more.value?.focus({ preventScroll: true }) })
 </script>
 
 <template>
