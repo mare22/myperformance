@@ -772,7 +772,7 @@
     var est = dl.map(function (x) { return [x[0], x[1] * 36 / (37 - x[2])]; });
     var line = est.map(function (e) { return Math.max.apply(null, est.filter(function (o) { return o[0] <= e[0] && o[0] >= e[0] - 42; }).map(function (o) { return o[1]; })); });
     var data = { dates: dl.map(function (x) { return all[x[0]]; }), y: line, mark: { date: all[87], value: 160, label: '160 kg' } };
-    var opts = { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); }, from: all[0], to: all[182], window: '6 meseci' };
+    var opts = { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); }, tipFmt: function (v) { return '≈ ' + C.fmt.num(Math.round(v)); }, from: all[0], to: all[182], window: '6 meseci' };
     ['#ch-sn-lift', '#ch-sn-d-lift'].forEach(function (id) { if (document.querySelector(id)) C.liftProgress(id, data, opts); });
   }
   // the open tab is brought into view inside its strip, as the page does when it opens on it

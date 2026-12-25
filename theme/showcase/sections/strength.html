@@ -604,7 +604,7 @@
     var est = dl.map(function (x) { return [x[0], x[1] * 36 / (37 - x[2])]; });
     var line = est.map(function (e) { return Math.max.apply(null, est.filter(function (o) { return o[0] <= e[0] && o[0] >= e[0] - 42; }).map(function (o) { return o[1]; })); });
     var data = { dates: dl.map(function (x) { return all[x[0]]; }), y: line, mark: { date: all[87], value: 160, label: '160 kg' } };
-    var opts = { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); }, from: all[0], to: all[182], window: '6 meseci' };
+    var opts = { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); }, tipFmt: function (v) { return '≈ ' + C.fmt.num(Math.round(v)); }, from: all[0], to: all[182], window: '6 meseci' };
     ['#ch-st-lift'].forEach(function (id) { if (document.querySelector(id)) C.liftProgress(id, data, opts); });
     var pl = [[12, 45], [19, 45], [26, 50], [33, 50], [47, 55], [54, 60], [61, 60], [75, 65], [82, 70], [89, 75], [101, 90], [124, 60], [131, 60], [138, 65], [152, 70], [159, 60], [166, 60], [173, 70], [180, 75]];
     if (document.querySelector('#ch-st-plank')) C.liftProgress('#ch-st-plank', { dates: pl.map(function (x) { return all[x[0]]; }), y: pl.map(function (x) { return x[1]; }), mark: { date: all[101], value: 90, label: '90 s' } },

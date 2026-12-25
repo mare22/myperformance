@@ -1173,7 +1173,9 @@
              mark: { date: ISO, value, label } (optional: the best real set of the window, a gold
              dot with its label over it, or under it where the line passes above the dot),
              titles, tips (optional) }
-     opts: tone ('strength'), name, unit, fmt, from / to (ISO dates: the ends of the x axis,
+     opts: tone ('strength'), name, unit, fmt, tipFmt (the tooltip's value where it is written
+           otherwise than on the axis: an estimate rounded and marked, "≈ 142"; default fmt),
+           from / to (ISO dates: the ends of the x axis,
            default the first and the last date), window, empty, axisNote(min) (the note of an
            axis that does not start at 0 is printed only when this is given: the axis is
            labelled, and the card this chart lives in carries no other words)
@@ -1209,6 +1211,7 @@
     if (!known.length) return C.empty(f.frame, opts.empty);
     var tone = opts.tone || 'strength', c = C.tone(tone), gold = C.tone('gold');
     var vf = typeof opts.fmt === 'function' ? opts.fmt : function (v) { return fm.num(v); };
+    var tf = typeof opts.tipFmt === 'function' ? opts.tipFmt : vf;
     var unit = opts.unit || '';
     var name = opts.name || T('value');
     var breaks = Array.isArray(data.breaks) ? data.breaks : [];
@@ -1280,7 +1283,7 @@
         formatter: function (ps) {
           var p = ps && ps[0]; if (!p || !Array.isArray(p.value)) return '';
           var i = p.value[2];
-          return C.tip(xTipTitle(data, i), [{ color: c, label: name, value: vf(y[i]), unit: unit }].concat(tipExtra(data, i)), opts.window);
+          return C.tip(xTipTitle(data, i), [{ color: c, label: name, value: tf(y[i]), unit: unit }].concat(tipExtra(data, i)), opts.window);
         }
       },
       series: series

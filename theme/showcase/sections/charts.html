@@ -484,17 +484,17 @@
     }, { tone: 'pace', invert: true, step: 10, name: 'Tempo pri Z2', unit: '/km', fmt: function (s) { return C.fmt.pace(s); }, nName: 'Trčanja', window: '12 meseci', axisNote: function (m) { return 'Brže je gore · osa od ' + m; } });
 
     // 4d. one lift over time: the rolling best estimate, the best real set in gold, a pause, a short window
-    var liftEnd = new Date(2026, 10, 12), liftAll = days(183, liftEnd), kgFmt = function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); };
+    var liftEnd = new Date(2026, 10, 12), liftAll = days(183, liftEnd), kgFmt = function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); }, estFmt = function (v) { return '≈ ' + C.fmt.num(Math.round(v)); };
     var rolling = function (sessions) {   // [day, kg, reps] -> the highest estimate of the 42 days ending at each session
       var est = sessions.map(function (x) { return [x[0], x[1] * 36 / (37 - x[2])]; });
       return est.map(function (e) { return Math.max.apply(null, est.filter(function (o) { return o[0] <= e[0] && o[0] >= e[0] - 42; }).map(function (o) { return o[1]; })); });
     };
     var dl = [[6, 120, 5], [13, 122.5, 5], [20, 125, 5], [27, 127.5, 5], [34, 130, 5], [48, 130, 5], [55, 135, 3], [62, 110, 8], [69, 140, 3], [76, 140, 3], [80, 150, 1], [87, 160, 1], [118, 120, 5], [125, 130, 5], [132, 132.5, 5], [139, 135, 3], [153, 142.5, 3], [160, 140, 3], [167, 110, 5], [174, 140, 3]];
     C.liftProgress('#ch-lift-a', { dates: dl.map(function (x) { return liftAll[x[0]]; }), y: rolling(dl), mark: { date: liftAll[87], value: 160, label: '160 kg' } },
-      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
+      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, tipFmt: estFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
     var bp = [[5, 75, 5], [12, 75, 5], [19, 77.5, 5], [26, 77.5, 5], [33, 80, 5], [47, 80, 5], [54, 80, 5], [61, 82.5, 5], [68, 82.5, 5], [82, 82.5, 5], [95, 90, 1], [103, 82.5, 5], [110, 82.5, 5], [117, 85, 5], [131, 85, 5], [145, 85, 5], [159, 85, 5], [166, 85, 5], [173, 85, 4], [180, 87.5, 5]];
     C.liftProgress('#ch-lift-b', { dates: bp.map(function (x) { return liftAll[x[0]]; }), y: rolling(bp), mark: { date: liftAll[95], value: 90, label: '90 kg' } },
-      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
+      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, tipFmt: estFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
     var pl = [[104, 90], [150, 60], [157, 60], [164, 65], [171, 70], [179, 75]];
     C.liftProgress('#ch-lift-c', { dates: pl.map(function (x) { return liftAll[x[0]]; }), y: pl.map(function (x) { return x[1]; }), breaks: [false, true, false, false, false, false], mark: { date: liftAll[104], value: 90, label: '90 s' } },
       { tone: 'strength', name: 'Najduže držanje', unit: 's', from: liftAll[98], to: liftAll[182], window: '12 nedelja' });
