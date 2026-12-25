@@ -15,7 +15,7 @@ import { useExercises } from './useExercises'
 const { t } = useI18n()
 const exercises = useExercises()
 
-const open = computed({ get: () => exercises.picker.value.open, set: (on) => (exercises.picker.value = { ...exercises.picker.value, open: on }) })
+const open = computed({ get: () => exercises.picker.value.open, set: (on) => !on && exercises.leavePicker() })
 const change = computed(() => exercises.picker.value.change !== null)
 const q = ref('')
 watch(open, (on) => {

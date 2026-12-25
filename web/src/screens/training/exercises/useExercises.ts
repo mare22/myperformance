@@ -70,6 +70,8 @@ export interface EditorHost {
   focus: (key: string | null, row?: number, field?: SetField) => void
   /** bring a card into view: at the top of the screen, or only as far as needed */
   show: (key: string, block: 'start' | 'nearest') => void
+  /** the section only: a place for the focus when the button that opened the editor is gone */
+  home?: () => void
 }
 
 const OPEN = 'openExercises'
@@ -163,7 +165,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   const drawn: ComputedRef<ExerciseCard[]> = computed(() => edits.value.map(cardOf))
   const edited = computed(() => edits.value.find((card) => card.key === chosen.value) ?? edits.value[0] ?? null)
 
-  /** the layouts on the page, the one on top last: the phone's editor stands over the section */
+  /** the layouts on the page, the one on top last: the section first, the phone's editor over it */
   const hosts: EditorHost[] = []
   const host = (): EditorHost | undefined => hosts[hosts.length - 1]
   let opener: HTMLElement | null = null
@@ -200,8 +202,10 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
       started.value = true
       await nextTick()
       const key = startAt.key
-      if (key !== null && edits.value.some((card) => card.key === key)) host()?.show(key, 'start')
-      else if (!desktop.value) window.scrollTo(0, 0)
+      if (key !== null && edits.value.some((card) => card.key === key)) {
+        host()?.show(key, 'start')
+        host()?.focus(key)
+      } else if (!desktop.value) window.scrollTo(0, 0)
       if (startAt.pick) addExercise()
     },
     { immediate: true },
@@ -231,7 +235,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     before.value = []
     const back = opener
     opener = null
-    void nextTick(() => back?.isConnected && back.focus({ preventScroll: true }))
+    void nextTick(() => (back?.isConnected ? back.focus({ preventScroll: true }) : hosts[0]?.home?.()))
   }
 
   /** One step back in the history, to the page the editor was opened from; a pasted address has none. */
@@ -345,6 +349,11 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   function changeExercise(key: string, search = ''): void {
     picker.value = { open: true, change: key, search }
   }
+  /** The picker left without a choice, over an editor that has nothing else to show: back to the page. */
+  function leavePicker(): void {
+    picker.value = { ...picker.value, open: false }
+    if (!edits.value.length && !dirty.value) close()
+  }
   async function pick(option: ExerciseOption | string): Promise<void> {
     const at = picker.value.change
     picker.value = { ...picker.value, open: false }
@@ -367,7 +376,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   const replace = useReplaceExercisesMutation()
   const destroy = useDeleteSessionMutation()
 
-  const say = (code: string) => toast({ title: code && te(`strength.errors.${code}`) ? t(`strength.errors.${code}`) : t('strength.errors.failed'), tone: 'watch' })
+  const say = (code: string) => toast({ title: code && te(`strength.errors.${code}`) ? t(`strength.errors.${code}`) : t('strength.errors.failed'), tone: 'watch', icon: 'fill-warning-circle' })
 
   async function save(): Promise<void> {
     if (saving.value) return
@@ -384,6 +393,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
       return
     }
     saving.value = true
+    conflict.value = null
     try {
       const view = list.map(cardOf)
       const to = target.value
@@ -443,6 +453,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     chosen.value = edits.value[0]?.key ?? null
     conflict.value = null
     if (!edits.value.length) close()
+    else void nextTick(() => chosen.value && host()?.focus(chosen.value))
   }
 
   async function deleteSession(): Promise<void> {
@@ -507,6 +518,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     addExercise,
     changeExercise,
     pick,
+    leavePicker,
     discardOpen,
     answerDiscard,
     deleteOpen,
@@ -515,7 +527,8 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     say,
     /** the layout on screen says how it shows and focuses its cards */
     attach(to: EditorHost): () => void {
-      hosts.push(to)
+      if (to.home) hosts.unshift(to)
+      else hosts.push(to)
       return () => void hosts.splice(hosts.indexOf(to), 1)
     },
   }

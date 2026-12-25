@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MpAlert, MpButton } from '../../../components/ui'
 import { useExercises } from './useExercises'
@@ -10,10 +11,17 @@ import { useExercises } from './useExercises'
  */
 const { t } = useI18n()
 const exercises = useExercises()
+
+const notice = ref<InstanceType<typeof MpAlert> | null>(null)
+watch(exercises.conflict, async (why) => {
+  if (!why) return
+  await nextTick()
+  ;(notice.value?.$el as HTMLElement | undefined)?.scrollIntoView({ block: 'center' })
+})
 </script>
 
 <template>
-  <MpAlert v-if="exercises.conflict.value" tone="watch" :title="t(`strength.card.conflict.${exercises.conflict.value}`)" :text="t('strength.card.conflict.text')">
+  <MpAlert v-if="exercises.conflict.value" ref="notice" tone="watch" :title="t(`strength.card.conflict.${exercises.conflict.value}`)" :text="t(`strength.card.conflict.text.${exercises.conflict.value}`)">
     <template v-if="exercises.conflict.value === 'changed'" #actions>
       <MpButton size="sm" @click="exercises.takeTheirs">{{ t('strength.card.conflict.take') }}</MpButton>
     </template>

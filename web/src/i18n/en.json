@@ -2099,7 +2099,10 @@
       "conflict": {
         "changed": "The session changed meanwhile",
         "deleted": "The session was deleted meanwhile",
-        "text": "Your numbers are still here. Save writes them over it.",
+        "text": {
+          "changed": "Your numbers are still here. Save writes them over it.",
+          "deleted": "Your numbers are still here. Save writes them as a new one."
+        },
         "take": "Take the new one"
       },
       "refused": {

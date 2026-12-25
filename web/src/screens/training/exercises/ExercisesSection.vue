@@ -41,6 +41,8 @@ const choose = (key: string) => (editing.value ? exercises.chooseEdit(key) : exe
 const panel = ref<InstanceType<typeof ExerciseEditCard> | null>(null)
 const list = ref<HTMLElement | null>(null)
 const adder = ref<InstanceType<typeof MpExerciseAdd> | null>(null)
+const section = ref<HTMLElement | null>(null)
+const editor = ref<InstanceType<typeof MpButton> | null>(null)
 let detach: (() => void) | null = null
 onMounted(() => {
   detach = exercises.attach({
@@ -51,6 +53,8 @@ onMounted(() => {
     },
     // the card itself stands beside the list: what may be out of sight is its row there
     show: () => list.value?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' }),
+    // the button of the section's head, or with nothing left to edit the first one of the form
+    home: () => ((editor.value?.$el as HTMLElement | undefined) ?? section.value?.querySelector('button'))?.focus({ preventScroll: true }),
   })
 })
 onBeforeUnmount(() => detach?.())
@@ -67,7 +71,7 @@ const refused = computed(() =>
 
 <template>
   <MpSkeleton v-if="exercises.query.isPending.value" shape="card" />
-  <section v-else-if="exercises.block.value?.is_gym" class="mt-2 flex flex-col gap-2 lg:gap-2.5">
+  <section v-else-if="exercises.block.value?.is_gym" ref="section" class="mt-2 flex flex-col gap-2 lg:gap-2.5">
     <MpSection variant="bar" :title="title" :count="sets">
       <template v-if="editing" #action>
         <MpButton @click="exercises.cancel">{{ t('strength.card.cancel') }}</MpButton>
@@ -75,7 +79,7 @@ const refused = computed(() =>
       </template>
       <template v-else-if="exercises.stage.value === 'cards'" #action>
         <MpButton v-if="!exercises.desktop.value" variant="ghost" @click="exercises.toggleAll">{{ t(exercises.allOpen.value ? 'strength.card.closeAll' : 'strength.card.openAll') }}</MpButton>
-        <MpButton variant="ghost" icon="regular-pencil-simple" @click="exercises.edit()">{{ t('strength.card.edit') }}</MpButton>
+        <MpButton ref="editor" variant="ghost" icon="regular-pencil-simple" @click="exercises.edit()">{{ t('strength.card.edit') }}</MpButton>
       </template>
     </MpSection>
 

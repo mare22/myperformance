@@ -2099,7 +2099,10 @@
       "conflict": {
         "changed": "Trening je u međuvremenu promenjen",
         "deleted": "Trening je u međuvremenu obrisan",
-        "text": "Tvoji brojevi su i dalje ovde. Sačuvaj ih upisuje preko njega.",
+        "text": {
+          "changed": "Tvoji brojevi su i dalje ovde. „Sačuvaj“ ih upisuje preko njega.",
+          "deleted": "Tvoji brojevi su i dalje ovde. „Sačuvaj“ ih upisuje kao novi."
+        },
         "take": "Uzmi novi"
       },
       "refused": {

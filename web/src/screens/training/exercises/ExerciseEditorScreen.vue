@@ -20,6 +20,7 @@ useKeyboardInset()
 const cards = ref<Array<InstanceType<typeof ExerciseEditCard>>>([])
 const cardOf = (key: string) => cards.value.find((card) => card.key === key)
 const adder = ref<InstanceType<typeof MpButton> | null>(null)
+const leave = ref<InstanceType<typeof MpButton> | null>(null)
 const page = ref<HTMLElement | null>(null)
 const bar = ref<InstanceType<typeof MpActionbar> | null>(null)
 
@@ -44,6 +45,8 @@ onMounted(() => {
     },
     show: (key, block) => cardOf(key)?.show(block),
   })
+  // the page behind is out of reach now: the focus starts at the first button of this one
+  ;(leave.value?.$el as HTMLElement | undefined)?.focus({ preventScroll: true })
   // the keyboard comes up some time after the focus
   window.visualViewport?.addEventListener('resize', centre)
 })
@@ -55,7 +58,7 @@ onBeforeUnmount(() => {
 
 <template>
   <MpTopbar variant="edit" :title="t('strength.card.editTitle')">
-    <template #lead><MpButton variant="ghost" @click="exercises.cancel">{{ t('strength.card.cancel') }}</MpButton></template>
+    <template #lead><MpButton ref="leave" variant="ghost" @click="exercises.cancel">{{ t('strength.card.cancel') }}</MpButton></template>
   </MpTopbar>
   <MpPage>
     <div ref="page" class="flex flex-col gap-2" @focusin="centre">

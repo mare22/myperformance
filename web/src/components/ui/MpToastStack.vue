@@ -17,6 +17,7 @@ function run(id: number, action: () => void): void {
       :title="item.title"
       :text="item.text"
       :tone="item.tone"
+      :icon="item.icon"
       :action-label="item.action?.label"
       :closable="!item.action"
       @action="item.action && run(item.id, item.action.run)"
