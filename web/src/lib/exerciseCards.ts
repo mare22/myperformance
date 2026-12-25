@@ -83,7 +83,7 @@ function movementOfOption(option: ExerciseOption): Movement {
 }
 
 /** An exercise nothing knows yet: named in the search field, the athlete's own once it is saved. */
-export function namedMovement(name: string): Movement {
+function namedMovement(name: string): Movement {
   return { user_exercise_id: null, exercise_id: null, name, name_sr: null, muscle: null, limb: 'side', added_load: false, bare: null }
 }
 
