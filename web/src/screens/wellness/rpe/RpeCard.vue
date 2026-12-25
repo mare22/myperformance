@@ -17,7 +17,7 @@ import RpeFields from './RpeFields.vue'
  * the server's number, arbitrary units). Strava's perceived exertion is shown as the number in
  * force until the athlete rates it themselves (the badge says where it came from). Save sends only
  * what changed, with the debrief's version, through the outbox. A rating entered in Za upis and left
- * unsaved for the gym logger is taken over here, still unsaved.
+ * unsaved on the way here to type the gym session's exercises is taken over, still unsaved.
  */
 const props = defineProps<{ activityId: number }>()
 const { t } = useI18n()

@@ -18,8 +18,8 @@ import { useInboxAuto } from './inbox/useInboxAuto'
 /**
  * Za upis (GET /api/v1/wellness/inbox), mounted once in the app
  * layout: one bottom sheet with everything that waits for the athlete - sessions of the last 48 h
- * with no rating, a gym session with no exercises (the way to the logger), this morning's
- * check-in - each answered inline or skipped.
+ * with no rating, a gym session with no exercises (the way to its activity, where they are
+ * typed), this morning's check-in - each answered inline or skipped.
  *
  * - Opens from Danas ("Za upis: N"), from `?inbox=open | checkin | <key>` (a notification tap),
  *   from openInbox(), and by itself on launch or on a return to the app when something new to this
@@ -172,7 +172,7 @@ async function undo(item: InboxItem): Promise<void> {
   await writeMark(item.key, null)
 }
 
-/** A card that leads elsewhere (the gym logger, the full check-in) closes the sheet; nothing is written. */
+/** A card that leads elsewhere (a gym activity, the full check-in) closes the sheet; nothing is written. */
 function leave(): void {
   closeInbox()
 }

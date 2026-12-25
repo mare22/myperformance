@@ -2040,68 +2040,26 @@
     "floorNote": "Obrok čeka obračun: donja granica"
   },
   "strength": {
-    "new": {
-      "title": "Novi trening snage",
-      "forActivity": "Za trening sa sata",
-      "lead": "Ništa se ne čuva dok ne izabereš prvu vežbu.",
-      "addExercise": "Dodaj vežbu",
-      "writeSentence": "Napiši rečenicu",
-      "repeatTitle": "Ponovi trening",
-      "repeatSub": "{date} · {n} radna serija | {date} · {n} radne serije | {date} · {n} radnih serija",
-      "repeatEmpty": "Kad upišeš prvi trening, ovde ga ponavljaš jednim dodirom.",
-      "candidates": "Tog dana već postoji upisan trening bez sata. Poveži ga sa ovim: | Tog dana već postoje {n} upisana treninga bez sata. Poveži jedan sa ovim: | Tog dana već postoji {n} upisanih treninga bez sata. Poveži jedan sa ovim:",
-      "cardTitle": "Upiši trening",
-      "recentTitle": "Poslednji treninzi",
-      "recentWatch": "sa sata",
-      "recentStandalone": "bez sata"
-    },
-    "session": {
-      "title": "Trening snage",
-      "noExercises": "Još nema vežbi u ovom treningu.",
-      "notFound": {
-        "title": "Trening nije pronađen",
-        "text": "Ovaj trening snage ne postoji ili je obrisan.",
-        "back": "Nazad na treninge"
-      },
-      "error": {
-        "title": "Trening se nije učitao",
-        "text": "Proveri vezu i pokušaj ponovo.",
-        "retry": "Pokušaj ponovo"
-      },
-      "edit": "Izmeni",
-      "finish": "Završi trening",
-      "saved": "Trening je sačuvan.",
-      "savedTitle": "Trening sačuvan",
-      "savedSub": "{n} radna serija | {n} radne serije | {n} radnih serija",
-      "removed": "Trening je obrisan.",
-      "emptyRemoved": "Trening bez ijedne serije nije sačuvan.",
-      "noExercisesText": "Dodaj prvu vežbu: serije od prošlog puta stižu same.",
-      "waiting": "{n} izmena čeka vezu i šalje se sama. | {n} izmene čekaju vezu i šalju se same. | {n} izmena čeka vezu i šalje se same.",
-      "kpi": {
-        "sets": "Radne serije",
-        "time": "Vreme",
-        "hr": "Puls",
-        "load": "Opterećenje",
-        "noWatch": "bez sata",
-        "maxHr": "najviše {v}",
-        "srpe": "sRPE {v}",
-        "tonnage": "tonaža {kg} kg",
-        "tonnageFloor": "tonaža bar {kg} kg",
-        "exercises": "Vežbe",
-        "reps": "Ponavljanja"
-      }
-    },
     "exercise": {
       "title": "Vežba"
     },
     "activity": {
       "title": "Vežbe",
-      "log": "Upiši vežbe",
-      "open": "Otvori vežbe",
-      "empty": "Za ovaj trening još nisu upisane vežbe.",
       "pending": "Upisano rečima, čeka obradu.",
       "candidates": "Tog dana je upisan trening bez sata; ako je to ovaj, poveži ga: | Tog dana su upisana {n} treninga bez sata; poveži onaj koji je ovaj: | Tog dana je upisano {n} treninga bez sata; poveži onaj koji je ovaj:",
-      "setsShort": "serija | serije | serija"
+      "tie": "Poveži",
+      "setsShort": "serija | serije | serija",
+      "noExercises": "Još nema vežbi u ovom treningu.",
+      "tonnage": "tonaža {kg} kg",
+      "tonnageFloor": "tonaža bar {kg} kg"
+    },
+    "sentence": {
+      "label": "Šta si radio",
+      "placeholder": "čučanj 3 × 5 sa 80, bugarski 2 × 10 sa 20 kg, plank 3 × 60 s",
+      "save": "Sačuvaj rečenicu",
+      "cancel": "Otkaži",
+      "edit": "Izmeni rečenicu",
+      "question": "Pitanje: {q}"
     },
     "status": {
       "pending": "Čeka obradu",
@@ -2123,8 +2081,7 @@
       "kg": "kg",
       "reps": "pon.",
       "s": "s",
-      "m": "m",
-      "bpm": "otk/min"
+      "m": "m"
     },
     "muscles": {
       "neck": "vrat",
@@ -2146,166 +2103,10 @@
       "calves": "listovi"
     },
     "errors": {
-      "required": "Obavezno polje.",
-      "number": "Upiši broj.",
-      "integer": "Upiši ceo broj.",
-      "positive": "Mora biti veće od nule.",
-      "too_small": "Premalo.",
-      "too_big": "Previše.",
-      "invalid": "Nije ispravno.",
-      "date": "Neispravan datum.",
-      "set_empty": "Serija treba ponavljanja, težinu, vreme ili razdaljinu.",
-      "sentence_or_exercises": "Trening je ili rečenica ili vežbe, ne oboje.",
-      "activity_not_gym": "Samo trening u teretani ima serije.",
       "activity_taken": "Ovaj trening sa sata već ima upisane vežbe.",
       "stale": "U međuvremenu je izmenjeno na drugom uređaju. Osveži i pokušaj ponovo.",
-      "not_manual": "Vežbe se dodaju samo u ručno upisanom treningu.",
-      "not_parsed": "Rečenica još čeka obradu, serija još nema.",
-      "sentence_locked": "Upisan trening se menja kroz serije.",
-      "name_not_english": "Ime vežbe je na engleskom; srpsku reč dodaj kao drugo ime.",
-      "name_is_catalogue": "Vežba iz kataloga zadržava svoje ime; svoju reč dodaj kao drugo ime.",
-      "alias_taken": "Druga vežba se već zove tako.",
-      "ambiguous": "To ime odgovara za više vežbi; izaberi jednu.",
-      "exists": "Ta vežba već postoji.",
-      "not_found": "Nije pronađeno.",
-      "order_mismatch": "Redosled ne odgovara vežbama treninga.",
-      "linked_date": "Trening vezan za sat ima datum tog treninga.",
-      "too_many_exercises": "Previše vežbi u jednom treningu.",
-      "too_many_sets": "Previše serija u jednoj vežbi.",
-      "has_photos": "Trening sa slikama se za sada ne briše ovde.",
-      "duplicate": "Već postoji."
-    },
-    "caveats": {
-      "pending": "Rečenica čeka obradu: serija još nema.",
-      "needs_input": "Rečenica čeka tvoj odgovor.",
-      "tonnage_floor": "Tonaža je donja granica: neka serija nema upisan teg.",
-      "activity_missing": "Trening sa sata za ovaj dan više nije u evidenciji.",
-      "link_choice": "Tog dana je jedan trening sa sata koji bi mogao biti ovaj. | Tog dana su {n} treninga sa sata koji bi mogli biti ovaj; izaberi. | Tog dana je {n} treninga sa sata koji bi mogli biti ovaj; izaberi."
-    },
-    "logger": {
-      "addSet": "Serija",
-      "lastTime": "prošli put {date}",
-      "firstTime": "prvi put",
-      "warmupMark": "Z",
-      "log": "Upiši seriju {n}",
-      "unlog": "Serija {n} je upisana; dodir je briše",
-      "setSheetOf": "Serija {n}: vrsta, po nozi, brisanje",
-      "optionsOf": "Opcije: {name}",
-      "perSideBadge": "po nozi",
-      "restOf": "od {t}",
-      "undo": "Vrati",
-      "setRemoved": "Serija je obrisana.",
-      "exerciseRemoved": "{name} je uklonjen iz treninga.",
-      "writeFailed": "Izmena nije sačuvana. Pokušaj ponovo.",
-      "col": {
-        "reps": "Pon.",
-        "seconds": "s",
-        "distance_m": "m"
-      }
-    },
-    "picker": {
-      "title": "Dodaj vežbu",
-      "subtitle": "upiši, izaberi, pa serije",
-      "placeholder": "čučanj, bench, plank…",
-      "label": "Pretraži vežbe",
-      "yours": "Tvoje vežbe",
-      "found": "Pronađeno",
-      "keyLift": "osnovno",
-      "never": "još nije rađeno",
-      "noMatch": "Ništa za „{q}“",
-      "noMatchText": "Pokušaj englesko ime ili deo reči.",
-      "emptyTitle": "Još nema tvojih vežbi",
-      "emptyText": "Upiši ime vežbe: katalog zna srpske i engleske nazive.",
-      "create": "Dodaj „{name}“ kao svoju vežbu"
-    },
-    "setSheet": {
-      "title": "Serija {n}",
-      "titleNew": "Nova serija {n}",
-      "kindLabel": "Vrsta serije",
-      "kind": {
-        "normal": "Radna",
-        "warmup": "Zagrevanje",
-        "dropset": "Drop set",
-        "failure": "Do otkaza"
-      },
-      "kg": "Kilogrami",
-      "amount": {
-        "reps": "Ponavljanja",
-        "seconds": "Sekunde",
-        "distance_m": "Metri"
-      },
-      "bodyweight": "Bez tega",
-      "bodyweightHint": "Telo ili guma: kilogrami ostaju prazni, nikad 0.",
-      "perSide": "Po nozi (2 ×)",
-      "perSideHint": "Levo pa desno je jedna serija; ponavljanja po strani, kilogrami ukupno.",
-      "up": "Pomeri gore",
-      "down": "Pomeri dole",
-      "remove": "Obriši",
-      "save": "Sačuvaj",
-      "log": "Upiši seriju"
-    },
-    "exerciseSheet": {
-      "metricLabel": "Šta se meri",
-      "metric": {
-        "weight_reps": "kg × pon.",
-        "reps": "Bez tega",
-        "time": "Vreme",
-        "distance": "Razdaljina"
-      },
-      "perSideHint": "Važi za sve serije ove vežbe u ovom treningu.",
-      "rest": "Odmor između serija",
-      "restHint": "Pamti se na ovom uređaju.",
-      "note": "Beleška",
-      "notePlaceholder": "npr. uska stopala, pauza dole",
-      "up": "Pomeri gore",
-      "down": "Pomeri dole",
-      "history": "Istorija vežbe",
-      "remove": "Ukloni",
-      "save": "Sačuvaj"
-    },
-    "sessionSheet": {
-      "title": "Trening",
-      "day": "Dan",
-      "dayLinked": "Dan treninga sa sata",
-      "time": "Vreme",
-      "note": "Beleška",
-      "notePlaceholder": "kako je prošlo",
-      "watch": "Trening sa sata",
-      "watchActivity": "Trening sa sata",
-      "link": "Poveži",
-      "unlink": "Odveži od sata",
-      "noCandidates": "Tog dana nema treninga u teretani sa sata koji nije već povezan.",
-      "remove": "Obriši trening",
-      "removeSure": "Sigurno? Dodirni opet",
-      "save": "Sačuvaj"
-    },
-    "sentence": {
-      "title": "Upisano rečima",
-      "newTitle": "Trening jednom rečenicom",
-      "composed": "složeno iz serija",
-      "label": "Šta si radio",
-      "hint": "Čuva se tačno kako je napisano; obrada u serije stiže kasnije.",
-      "placeholder": "čučanj 3 × 5 sa 80, bugarski 2 × 10 sa 20 kg, plank 3 × 60 s",
-      "save": "Sačuvaj rečenicu",
-      "cancel": "Otkaži",
-      "edit": "Izmeni rečenicu",
-      "waiting": "Čeka obradu: serije, kilogrami i ponavljanja pojaviće se kad se rečenica obradi.",
-      "question": "Pitanje: {q}"
-    },
-    "aside": {
-      "compareTitle": "Danas prema prošlom putu",
-      "exercise": "Vežba",
-      "today": "Danas",
-      "previous": "Prošli put",
-      "change": "Promena",
-      "compareNote": "Najteža serija svake vežbe, danas i prošli put; bez tega, serija sa najviše ponavljanja (ili sekundi, metara).",
-      "musclesTitle": "Serije po mišiću",
-      "thisSession": "ovaj trening",
-      "counting": "Glavni mišić vežbe broji celu seriju, pomoćni pola; zagrevanje se ne broji.",
-      "primary": "Glavni: {list}.",
-      "secondary": "Pomoćni: {list}.",
-      "partial": "Deo treninga čeka obradu, pa lista može biti nepotpuna.",
-      "untagged": "Bez mišića u katalogu: {list}."
+      "sentence_locked": "Rečenica je u međuvremenu obrađena.",
+      "failed": "Izmena nije sačuvana. Pokušaj ponovo."
     }
   },
   "nutrition": {

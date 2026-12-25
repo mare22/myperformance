@@ -32,7 +32,7 @@ export interface CarriedRating {
   note?: string
 }
 
-/** by activity id: the gym logger has no rating, so it waits for the next form that rates that session */
+/** by activity id: it waits for the next form that rates that session (the activity's own, or its card again) */
 const ratings = new Map<number, CarriedRating>()
 
 export function carryRating(activityId: number, rating: CarriedRating): void {

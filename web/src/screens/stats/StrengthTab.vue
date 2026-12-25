@@ -18,8 +18,7 @@ import { STRENGTH_TAB } from './strengthTab'
  * (`/snaga/vezba/:id`): both addresses are this one screen, so what was typed and opened on the
  * page is still there when an exercise is left.
  * On a phone the exercise is a screen of its own, and its back arrow returns to wherever it was
- * opened from (the page, a session's exercise sheet); an address opened directly goes back to the
- * page. On a wide window the page stands in a column and the exercise beside it: the one in the
+ * opened from; an address opened directly goes back to the page. On a wide window the page stands in a column and the exercise beside it: the one in the
  * address, else the first of the last session; choosing another changes only that pane.
  * "Wide" is the theme's `xl`, in script (which markup there is) and in the `xl:` classes below
  * (how it is laid out), so the two can never disagree about a window; from the theme's `2xl` the
@@ -92,9 +91,7 @@ watch(paneId, async () => {
           <MpSkeleton shape="chart" />
         </div>
       </div>
-      <MpEmpty v-else-if="empty" variant="card" tone="strength" icon="duotone-barbell" :title="t('screens.stats.strengthTab.empty')">
-        <template #actions><MpButton variant="secondary" icon="bold-plus" :to="{ name: 'strength-new' }">{{ t('strength.new.title') }}</MpButton></template>
-      </MpEmpty>
+      <MpEmpty v-else-if="empty" variant="card" tone="strength" icon="duotone-barbell" :title="t('screens.stats.strengthTab.empty')" />
       <div v-else class="min-w-0 xl:grid xl:grid-cols-[400px_minmax(0,1fr)] xl:items-start xl:gap-8">
         <StrengthColumn v-model:search="search" v-model:other-open="otherOpen" :page="page" :beside="panes" :open-id="shownId ?? paneId" />
         <div

@@ -217,8 +217,6 @@ onBeforeUnmount(() => observer?.disconnect())
 <template>
   <PageFeed :title="t('screens.feed.title')" :eyebrow="t('screens.feed.eyebrow')" eyebrow-tone="volume" :heading="windowTitle" :window="windowText">
     <template #actions>
-      <!-- a gym session written by hand (with or without the watch): the logger -->
-      <MpTopbarButton class="lg:hidden" icon="regular-barbell" :label="t('strength.new.title')" :to="{ name: 'strength-new' }" />
       <MpTopbarButton icon="regular-magnifying-glass" :label="t('screens.feed.search')" @click="openFilters('q')" />
       <span class="flex lg:hidden">
         <MpTopbarButton :icon="state.dir === 'asc' ? 'regular-sort-ascending' : 'regular-sort-descending'" :label="t('screens.feed.sort')" @click="sortOpen = true" />
@@ -235,7 +233,6 @@ onBeforeUnmount(() => observer?.disconnect())
       <MpButton variant="secondary" size="sm" icon="regular-sliders-horizontal" :count="narrowings || undefined" @click="openFilters()">
         {{ t('screens.feed.filters') }}
       </MpButton>
-      <MpButton variant="secondary" size="sm" icon="regular-barbell" :to="{ name: 'strength-new' }">{{ t('strength.new.title') }}</MpButton>
     </template>
 
     <template #filters>

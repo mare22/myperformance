@@ -178,7 +178,7 @@ const sessionRows = computed(() => {
       value: top.value,
       unit: top.unit,
       note: top.sub,
-      to: sessionLink(s.session_id),
+      to: sessionLink(s),
     }
   })
 })
@@ -210,7 +210,7 @@ const sessionRows = computed(() => {
       <div v-else class="grid min-w-0 items-start gap-3 lg:gap-4" :class="row && records.length ? 'grid-cols-[minmax(0,1fr)_264px] gap-x-6' : 'grid-cols-1'">
         <div class="flex min-w-0 flex-col gap-3">
           <MpSection variant="rule" :eyebrow="t('screens.stats.strengthTab.lastSession')" />
-          <MpCard :title="day(last.local_date)" :subtitle="allPerSide(last) ? t('strength.set.perSide') : undefined" tone="strength" :action-label="t('screens.stats.strengthTab.openSession')" :action-to="sessionLink(last.session_id)">
+          <MpCard :title="day(last.local_date)" :subtitle="allPerSide(last) ? t('strength.set.perSide') : undefined" tone="strength" :action-label="sessionLink(last) ? t('screens.stats.strengthTab.openSession') : undefined" :action-to="sessionLink(last)">
             <MpSetTiles :label="t('screens.stats.strengthTab.setsLabel')" :sets="tiles" />
           </MpCard>
         </div>

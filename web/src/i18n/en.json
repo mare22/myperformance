@@ -2040,68 +2040,26 @@
     "floorNote": "A meal is waiting: a floor"
   },
   "strength": {
-    "new": {
-      "title": "New strength session",
-      "forActivity": "For a watch session",
-      "lead": "Nothing is saved until you pick the first exercise.",
-      "addExercise": "Add exercise",
-      "writeSentence": "Write a sentence",
-      "repeatTitle": "Repeat a session",
-      "repeatSub": "{date} · {n} working set | {date} · {n} working sets",
-      "repeatEmpty": "Once you log a session, you repeat it here in one tap.",
-      "candidates": "A session without a watch is logged that day. Tie it to this one: | {n} sessions without a watch are logged that day. Tie one to this one:",
-      "cardTitle": "Log the session",
-      "recentTitle": "Latest sessions",
-      "recentWatch": "with the watch",
-      "recentStandalone": "no watch"
-    },
-    "session": {
-      "title": "Strength session",
-      "noExercises": "No exercises in this session yet.",
-      "notFound": {
-        "title": "Session not found",
-        "text": "This strength session does not exist or was deleted.",
-        "back": "Back to training"
-      },
-      "error": {
-        "title": "The session did not load",
-        "text": "Check the connection and try again.",
-        "retry": "Try again"
-      },
-      "edit": "Edit",
-      "finish": "Finish session",
-      "saved": "Session saved.",
-      "savedTitle": "Session saved",
-      "savedSub": "{n} working set | {n} working sets",
-      "removed": "Session deleted.",
-      "emptyRemoved": "A session without a single set was not kept.",
-      "noExercisesText": "Add the first exercise: last time's sets come along.",
-      "waiting": "{n} change waits for a connection and sends itself. | {n} changes wait for a connection and send themselves.",
-      "kpi": {
-        "sets": "Working sets",
-        "time": "Time",
-        "hr": "Heart rate",
-        "load": "Load",
-        "noWatch": "no watch",
-        "maxHr": "max {v}",
-        "srpe": "sRPE {v}",
-        "tonnage": "tonnage {kg} kg",
-        "tonnageFloor": "tonnage at least {kg} kg",
-        "exercises": "Exercises",
-        "reps": "Reps"
-      }
-    },
     "exercise": {
       "title": "Exercise"
     },
     "activity": {
       "title": "Exercises",
-      "log": "Log exercises",
-      "open": "Open exercises",
-      "empty": "No exercises logged for this session yet.",
       "pending": "Written in words, waiting to be processed.",
       "candidates": "A session without a watch is logged that day; if it is this one, tie it: | {n} sessions without a watch are logged that day; tie the one that is this:",
-      "setsShort": "set | sets"
+      "tie": "Tie",
+      "setsShort": "set | sets",
+      "noExercises": "No exercises in this session yet.",
+      "tonnage": "tonnage {kg} kg",
+      "tonnageFloor": "tonnage at least {kg} kg"
+    },
+    "sentence": {
+      "label": "What you did",
+      "placeholder": "squat 3 × 5 at 80, split squat 2 × 10 with 20 kg, plank 3 × 60 s",
+      "save": "Save the sentence",
+      "cancel": "Cancel",
+      "edit": "Edit the sentence",
+      "question": "Question: {q}"
     },
     "status": {
       "pending": "Waiting to be processed",
@@ -2123,8 +2081,7 @@
       "kg": "kg",
       "reps": "reps",
       "s": "s",
-      "m": "m",
-      "bpm": "bpm"
+      "m": "m"
     },
     "muscles": {
       "neck": "Neck",
@@ -2146,166 +2103,10 @@
       "calves": "Calves"
     },
     "errors": {
-      "required": "Required.",
-      "number": "Enter a number.",
-      "integer": "Enter a whole number.",
-      "positive": "Must be above zero.",
-      "too_small": "Too small.",
-      "too_big": "Too big.",
-      "invalid": "Not valid.",
-      "date": "Not a valid date.",
-      "set_empty": "A set needs reps, a weight, a time or a distance.",
-      "sentence_or_exercises": "A session is a sentence or exercises, not both.",
-      "activity_not_gym": "Only a gym session carries sets.",
       "activity_taken": "This watch session has its exercises already.",
       "stale": "It was changed on another device meanwhile. Refresh and try again.",
-      "not_manual": "Exercises are added only to a session logged by hand.",
-      "not_parsed": "The sentence is still waiting to be processed; there are no sets yet.",
-      "sentence_locked": "A logged session changes through its sets.",
-      "name_not_english": "Exercise names are English; add the Serbian word as another name.",
-      "name_is_catalogue": "A catalogue exercise keeps its name; add your word as another name.",
-      "alias_taken": "Another exercise is called that already.",
-      "ambiguous": "That name fits more than one exercise; pick one.",
-      "exists": "That exercise exists already.",
-      "not_found": "Not found.",
-      "order_mismatch": "The order does not match the session's exercises.",
-      "linked_date": "A session linked to the watch has that session's date.",
-      "too_many_exercises": "Too many exercises in one session.",
-      "too_many_sets": "Too many sets in one exercise.",
-      "has_photos": "A session with photos is not deleted here yet.",
-      "duplicate": "Exists already."
-    },
-    "caveats": {
-      "pending": "The sentence waits to be processed: no sets yet.",
-      "needs_input": "The sentence waits for your answer.",
-      "tonnage_floor": "Tonnage is a floor: a set has no weight written.",
-      "activity_missing": "The watch session of this day is no longer on file.",
-      "link_choice": "One watch session that day could be this one. | {n} watch sessions that day could be this one; pick one."
-    },
-    "logger": {
-      "addSet": "Set",
-      "lastTime": "last time {date}",
-      "firstTime": "first time",
-      "warmupMark": "W",
-      "log": "Log set {n}",
-      "unlog": "Set {n} is logged; a tap deletes it",
-      "setSheetOf": "Set {n}: kind, per side, delete",
-      "optionsOf": "Options: {name}",
-      "perSideBadge": "per side",
-      "restOf": "of {t}",
-      "undo": "Undo",
-      "setRemoved": "Set deleted.",
-      "exerciseRemoved": "{name} removed from the session.",
-      "writeFailed": "The change was not saved. Try again.",
-      "col": {
-        "reps": "Reps",
-        "seconds": "s",
-        "distance_m": "m"
-      }
-    },
-    "picker": {
-      "title": "Add exercise",
-      "subtitle": "type, pick, then the sets",
-      "placeholder": "squat, bench, plank…",
-      "label": "Search exercises",
-      "yours": "Your exercises",
-      "found": "Found",
-      "keyLift": "main lift",
-      "never": "not done yet",
-      "noMatch": "Nothing for “{q}”",
-      "noMatchText": "Try the English name or part of a word.",
-      "emptyTitle": "No exercises of yours yet",
-      "emptyText": "Type an exercise: the catalogue knows English and Serbian names.",
-      "create": "Add “{name}” as your own exercise"
-    },
-    "setSheet": {
-      "title": "Set {n}",
-      "titleNew": "New set {n}",
-      "kindLabel": "Kind of set",
-      "kind": {
-        "normal": "Working",
-        "warmup": "Warm-up",
-        "dropset": "Drop set",
-        "failure": "To failure"
-      },
-      "kg": "Kilograms",
-      "amount": {
-        "reps": "Reps",
-        "seconds": "Seconds",
-        "distance_m": "Metres"
-      },
-      "bodyweight": "No weight",
-      "bodyweightHint": "Bodyweight or a band: kilograms stay empty, never 0.",
-      "perSide": "Per side (2 ×)",
-      "perSideHint": "Left then right is one set; reps per side, kilograms in total.",
-      "up": "Move up",
-      "down": "Move down",
-      "remove": "Delete",
-      "save": "Save",
-      "log": "Log set"
-    },
-    "exerciseSheet": {
-      "metricLabel": "What is measured",
-      "metric": {
-        "weight_reps": "kg × reps",
-        "reps": "No weight",
-        "time": "Time",
-        "distance": "Distance"
-      },
-      "perSideHint": "Applies to every set of this exercise in this session.",
-      "rest": "Rest between sets",
-      "restHint": "Remembered on this device.",
-      "note": "Note",
-      "notePlaceholder": "e.g. narrow stance, pause at the bottom",
-      "up": "Move up",
-      "down": "Move down",
-      "history": "Exercise history",
-      "remove": "Remove",
-      "save": "Save"
-    },
-    "sessionSheet": {
-      "title": "Session",
-      "day": "Day",
-      "dayLinked": "The watch session's day",
-      "time": "Time",
-      "note": "Note",
-      "notePlaceholder": "how it went",
-      "watch": "Watch session",
-      "watchActivity": "Watch session",
-      "link": "Tie",
-      "unlink": "Untie from the watch",
-      "noCandidates": "No gym session from the watch that day that is not tied already.",
-      "remove": "Delete session",
-      "removeSure": "Sure? Tap again",
-      "save": "Save"
-    },
-    "sentence": {
-      "title": "Written in words",
-      "newTitle": "The session in one sentence",
-      "composed": "composed from the sets",
-      "label": "What you did",
-      "hint": "Kept exactly as written; turning it into sets comes later.",
-      "placeholder": "squat 3 × 5 at 80, split squat 2 × 10 with 20 kg, plank 3 × 60 s",
-      "save": "Save the sentence",
-      "cancel": "Cancel",
-      "edit": "Edit the sentence",
-      "waiting": "Waiting to be processed: sets, kilograms and reps appear once the sentence is processed.",
-      "question": "Question: {q}"
-    },
-    "aside": {
-      "compareTitle": "Today against last time",
-      "exercise": "Exercise",
-      "today": "Today",
-      "previous": "Last time",
-      "change": "Change",
-      "compareNote": "The heaviest set of each exercise, today and last time; without a weight, the set with the most reps (or seconds, metres).",
-      "musclesTitle": "Sets per muscle",
-      "thisSession": "this session",
-      "counting": "An exercise's main muscle counts a whole set, a helper half; warm-ups do not count.",
-      "primary": "Main: {list}.",
-      "secondary": "Helpers: {list}.",
-      "partial": "Part of the session waits to be processed, so the list may be incomplete.",
-      "untagged": "No muscles in the catalogue: {list}."
+      "sentence_locked": "The sentence was processed meanwhile.",
+      "failed": "The change was not saved. Try again."
     }
   },
   "nutrition": {

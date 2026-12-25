@@ -1,4 +1,5 @@
 import { submitWrite } from '../../lib/useOutbox'
+import { isStrengthWrite } from './writes'
 
 /**
  * The strength writes' one seam to the shared offline outbox (lib/outbox.ts, lib/useOutbox.ts):
@@ -6,16 +7,18 @@ import { submitWrite } from '../../lib/useOutbox'
  * keeps the write in IndexedDB, sends it now when it can and again on reconnect.
  *
  * The contract it keeps for this module:
+ * - only the writes listed in ./writes.ts go through: the outbox deletes a kept strength entry
+ *   that is not listed, so one that is not would be lost at the next launch and is refused here;
  * - a create carries `client_id` (a uuid minted on the device, once: a retry sends the same body),
  *   and the server answers a repeated create with the row it made the first time (200);
  * - a path may name a row by its client id before the server id is known
- *   (`/strength/sessions/<uuid>/exercises`), so writes queued behind a create replay in order;
- * - an edit sends only the changed fields (null clears) plus the integer `version` it was made
- *   against (`versionField: 'version'`): waiting edits of one row coalesce keeping the first
- *   version, and a landed edit moves the waiting ones on to the new version (`versionPath`), so a
- *   device's own successive edits never 409 against each other; a 409 `stale` from another device
- *   is kept as failed with `current`, never resent blindly;
- * - creates never coalesce; a DELETE answered 404 is done;
+ *   (`/strength/sessions/<uuid>`), so an edit queued behind a create replays in order;
+ * - an edit sends only the changed fields plus the integer `version` it was made against
+ *   (`versionField: 'version'`): waiting edits of one row coalesce keeping the first version, and
+ *   a landed edit moves the waiting ones on to the new version (`versionPath`), so a device's own
+ *   successive edits never 409 against each other; a 409 `stale` from another device is kept as
+ *   failed with `current`, never resent blindly;
+ * - creates never coalesce;
  * - a PUT that replaces a whole choice (the pinned muscles) names its `coalesce` key and says
  *   `replaces`: the choices that wait merge into the last one, and one that was on its way when a
  *   newer one was made is dropped rather than tried again, so an older choice is never sent after
@@ -29,13 +32,13 @@ import { submitWrite } from '../../lib/useOutbox'
 export interface OutboxWrite {
   /** which module queued it */
   module: 'strength'
-  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
-  /** path under /api/v1, e.g. "/strength/sets/42" */
+  method: 'POST' | 'PUT' | 'PATCH'
+  /** path under /api/v1, e.g. "/strength/sessions/42" */
   url: string
   body?: Record<string, unknown>
   /** the create's idempotency key (also how later paths name the row) */
   clientId?: string
-  /** where the answer carries the edited row's new version ("written.version") */
+  /** where the answer carries the edited row's new version ("session.version") */
   versionPath?: string
   /** a PUT's merge key: waiting PUTs with the same key become one, the later body over the earlier */
   coalesce?: string
@@ -49,6 +52,7 @@ export interface OutboxWrite {
 
 /** Through the app's outbox: the answer when sent now, null when it waits. */
 async function viaOutbox(write: OutboxWrite): Promise<unknown> {
+  if (!isStrengthWrite(write.method, write.url, write.body)) throw new Error(`${write.method} ${write.url} is not a strength write (api/strength/writes.ts)`)
   const result = await submitWrite({
     method: write.method,
     url: write.url,

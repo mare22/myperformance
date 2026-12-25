@@ -1,13 +1,13 @@
 import { useI18n } from 'vue-i18n'
-import type { LastSet, Metric, Muscle, SetKind, StrengthSet } from '../../api/strength'
+import type { Metric, Muscle, StrengthSet } from '../../api/strength'
 import type { IconName } from '../../components/ui'
 import { DASH, currentLocale, date, dateLong, num } from '../../lib/format'
 
 /**
  * What the strength screens share: a weight as a lifter writes it (80, 82,5, 1,25 - no trailing
  * zeros), a movement's sets in words ("3 × 5 × 80 kg", "8/8 × 20 kg" per side, "8 bez tega",
- * "60 s", "40 m · 48 kg"), the logger's compact "previous" cell ("95 × 5"), which field a
- * movement's metric logs, and the muscle names. Display only: nothing here is a value.
+ * "60 s", "40 m · 48 kg"), a movement's name and tile, and the muscle names. Display only:
+ * nothing here is a value.
  */
 
 /** 80 · 82,5 · 1,25 (the user's locale; a dash when missing). */
@@ -17,16 +17,7 @@ export function liftKg(value: number | null | undefined): string {
   return num(value, digits)
 }
 
-type AnySet = Pick<StrengthSet, 'reps' | 'weight_kg' | 'seconds' | 'distance_m' | 'per_side' | 'kind'> | LastSet
-
-/** The field a movement's sets are counted in: reps, or seconds for a hold, metres for a carry. */
-export type AmountField = 'reps' | 'seconds' | 'distance_m'
-export function amountField(metric: Metric): AmountField {
-  return metric === 'time' ? 'seconds' : metric === 'distance' ? 'distance_m' : 'reps'
-}
-export function amountOf(set: Pick<StrengthSet, 'reps' | 'seconds' | 'distance_m'>, metric: Metric): number | null {
-  return set[amountField(metric)]
-}
+type AnySet = Pick<StrengthSet, 'reps' | 'weight_kg' | 'seconds' | 'distance_m' | 'per_side' | 'kind'>
 
 /** The tile of a movement: a bar for lifts, a timer for holds, a walker for carries. */
 export function metricIcon(metric: Metric): IconName {
@@ -42,11 +33,6 @@ export function liftName(m: { name: string; name_sr: string | null }): string {
   if (!sr || currentLocale() !== 'sr') return m.name
   return sr.charAt(0).toLocaleUpperCase('sr-Latn') + sr.slice(1)
 }
-/** The other name under it (the English identity under a Serbian title), or null. */
-export function liftAlt(m: { name: string; name_sr: string | null }): string | null {
-  return liftName(m) !== m.name ? m.name : null
-}
-
 /** "3. nov", with the year when it is not this one ("3. nov 2025"). */
 export function liftDate(iso: string | null | undefined, today = new Date().toISOString().slice(0, 10)): string {
   if (!iso) return DASH
@@ -54,13 +40,13 @@ export function liftDate(iso: string | null | undefined, today = new Date().toIS
 }
 
 /** The athlete's own words quoted the way their language quotes: „…“ in Serbian, “…” in English. */
-export function quote(text: string): string {
+function quote(text: string): string {
   return currentLocale() === 'sr' ? `„${text}“` : `“${text}”`
 }
 
 /**
- * A session named in one line (a list row, a candidate to tie to a watch activity): its movements,
- * or - waiting to be processed - the first line of the athlete's own words, quoted; null when it has neither.
+ * A session named in one line (a candidate to tie to a watch activity): its movements, or -
+ * waiting to be processed - the first line of the athlete's own words, quoted; null when it has neither.
  */
 export function sessionLine(s: { status: string; sentence: string; movements?: Array<{ name: string; name_sr: string | null }>; names?: string[] }): string | null {
   if (s.status !== 'parsed') {
@@ -96,18 +82,6 @@ export function useStrengthWords() {
     return kind === 'normal' ? null : t(`strength.set.${kind}`)
   }
 
-  /** The logger's "previous" cell, in the columns' order: "95 × 5", "20 × 8/8", "8", "60 s", "48 × 40 m". */
-  function prevText(set: AnySet, metric: Metric): string {
-    const field = amountField(metric)
-    const v = set[field] ?? set.reps ?? set.seconds ?? set.distance_m
-    const unitOf = (f: AmountField) => (f === 'seconds' ? ` ${t('strength.units.s')}` : f === 'distance_m' ? ` ${t('strength.units.m')}` : '')
-    const usedField: AmountField = set[field] !== null ? field : set.reps !== null ? 'reps' : set.seconds !== null ? 'seconds' : 'distance_m'
-    const amount = v === null ? null : usedField === 'reps' && set.per_side ? `${num(v)}/${num(v)}` : `${num(v, Number.isInteger(v) ? 0 : 1)}${unitOf(usedField)}`
-    if (set.weight_kg !== null && amount !== null) return `${liftKg(set.weight_kg)} × ${amount}`
-    if (set.weight_kg !== null) return `${liftKg(set.weight_kg)} ${kgUnit()}`
-    return amount ?? DASH
-  }
-
   /** Sets folded the way a lifter says them: "1 × 5 × 40 kg (zagrevanje), 3 × 5 × 80 kg". */
   function setsText(sets: AnySet[], bw = true): string {
     const out: string[] = []
@@ -129,17 +103,11 @@ export function useStrengthWords() {
     return out.join(', ')
   }
 
-  /** The set number: a working set's ordinal, a warm-up's letter ("Z" / "W"). */
-  function setMark(kind: SetKind, ordinal: number): string {
-    return kind === 'warmup' ? t('strength.logger.warmupMark') : num(ordinal)
-  }
-
-  const muscle = (m: Muscle) => t(`strength.muscles.${m}`)
-  /** a muscle as a row's label ("Zadnja loža"); `muscle` stays lower case for the lists in a sentence */
+  /** a muscle as a row's label ("Zadnja loža"; the catalogue's words are lower case) */
   const muscleLabel = (m: Muscle) => {
-    const w = muscle(m)
+    const w = t(`strength.muscles.${m}`)
     return w.charAt(0).toLocaleUpperCase(currentLocale() === 'sr' ? 'sr-Latn' : 'en-GB') + w.slice(1)
   }
 
-  return { prevText, setsText, setMark, muscle, muscleLabel }
+  return { setsText, muscleLabel }
 }

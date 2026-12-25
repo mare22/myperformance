@@ -1,5 +1,5 @@
-/** The strength API: payload types, the query hooks, the mutations and the outbox seam. */
+/** The strength API: payload types, the query hooks, the mutations and what waits in the outbox. */
 export * from './types'
 export * from './queries'
 export * from './mutations'
-export { newClientId } from './outbox'
+export { keptSentence } from './writes'
