@@ -71,7 +71,7 @@ const sheetOpen = ref(false)
 
 /* ---- rows ----------------------------------------------------------------------------------------- */
 function row(e: OverviewExercise, aged: boolean) {
-  const set = lift.setParts(e.top, { added: e.added_load, side: 'words' })
+  const set = lift.setParts(e.top, { added: e.added_load, side: e.limb })
   return {
     id: e.user_exercise_id,
     bind: {

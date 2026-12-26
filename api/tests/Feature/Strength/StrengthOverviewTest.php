@@ -67,11 +67,11 @@ it('ships the page: muscles, the last session, new records and every exercise, n
     ]);
     $squat = $rows->firstWhere('name', 'Back Squat');
     expect(array_keys($squat))->toBe([
-        'user_exercise_id', 'name', 'name_sr', 'measure', 'per_side', 'added_load', 'primary_muscles', 'secondary_muscles',
+        'user_exercise_id', 'name', 'name_sr', 'measure', 'per_side', 'limb', 'added_load', 'primary_muscles', 'secondary_muscles',
         'aliases', 'last_date', 'days', 'top', 'direction', 'trend', 'regular',
     ])
         ->and($squat)->toMatchArray([
-            'name_sr' => 'zadnji čučanj', 'measure' => 'weight_reps', 'per_side' => false, 'added_load' => false,
+            'name_sr' => 'zadnji čučanj', 'measure' => 'weight_reps', 'per_side' => false, 'limb' => 'leg', 'added_load' => false,
             'primary_muscles' => ['quadriceps'], 'secondary_muscles' => ['glutes', 'hamstrings'],
             'last_date' => F::ago(1), 'days' => 1, 'direction' => 'up', 'regular' => true,
             // the heaviest working set, not the longest one and never the warm-up
@@ -99,6 +99,34 @@ it('ships the page: muscles, the last session, new records and every exercise, n
         ['user_exercise_id' => $id('Pullups'), 'name' => 'Pullups', 'name_sr' => 'zgibovi', 'local_date' => F::ago(27),
             'set' => ['weight_kg' => null, 'reps' => 10, 'seconds' => null, 'distance_m' => null, 'per_side' => false]],
     ]);
+});
+
+it('names a set done on each side by the leg or the arm, in the words of the session\'s card', function () {
+    $each = fn (int $times, array $set) => array_fill(0, $times, $set + ['per_side' => true]);
+    F::log($this->user, F::ago(9), ['Standing_Military_Press' => F::sets(6, 5, 40.0)]);
+    $gym = F::gym($this->user, F::ago(2));
+    F::log($this->user, F::ago(2), [
+        'Bulgarian_Split_Squat' => $each(3, ['reps' => 10, 'weight_kg' => 24]),
+        'Standing_Military_Press' => $each(2, ['reps' => 8, 'weight_kg' => 12]),
+        'Plank' => $each(2, ['seconds' => 30]),
+    ], ['activity_id' => $gym->id]);
+    $rows = collect($this->getJson('/api/v1/strength/overview')->assertOk()->json('exercises'))->keyBy('name');
+
+    expect($rows->map(fn (array $row) => [$row['per_side'], $row['limb'], $row['top']['per_side']])->all())->toBe([
+        'Bulgarian Split Squat' => [true, 'leg', true],
+        // mostly pressed with both hands: the sets done an arm at a time still have their word
+        'Standing Military Press' => [false, 'arm', true],
+        // the trunk has neither
+        'Plank' => [true, 'side', true],
+    ]);
+    $cards = $this->getJson("/api/v1/strength/activities/{$gym->id}")->assertOk()->json('session.cards');
+    expect(array_column($cards, 'limb', 'name'))->toBe($rows->map(fn (array $row) => $row['limb'])->all());
+
+    // the exercise's own screen names it the same
+    foreach (['Bulgarian_Split_Squat' => 'leg', 'Standing_Military_Press' => 'arm', 'Plank' => 'side'] as $slug => $limb) {
+        $this->getJson('/api/v1/strength/exercises/'.F::entry($this->user, $slug).'/progress')->assertOk()
+            ->assertJsonPath('exercise.limb', $limb)->assertJsonPath('last.sets.0.per_side', true);
+    }
 });
 
 it('does not call an exercise falling after one odd set, and still says so of a real fall', function () {

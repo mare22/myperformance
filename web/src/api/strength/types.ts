@@ -330,6 +330,8 @@ export interface LiftExercise {
   measure: Metric
   /** its sets are done on each side in turn: reps per side */
   per_side: boolean
+  /** what its sets with `per_side` are said by; there also when most of its sets are not such */
+  limb: Limb
   /** the weight sits on top of body mass (pull-ups, dips): shown as "+kg", never estimated */
   added_load: boolean
   primary_muscles: Muscle[]

@@ -79,7 +79,7 @@ it('fills the demo season with gym sessions, a book with Serbian aliases and bot
         ->and($rows['Plank'])->toMatchArray(['measure' => 'time', 'direction' => 'up'])
         ->and($rows['Pullups'])->toMatchArray(['measure' => 'reps', 'added_load' => true])
         ->and($rows['Weighted Pull Ups'])->toMatchArray(['measure' => 'weight_reps', 'added_load' => true, 'direction' => 'up'])
-        ->and($rows['Bulgarian Split Squat']['per_side'])->toBeTrue()
+        ->and($rows['Bulgarian Split Squat'])->toMatchArray(['per_side' => true, 'limb' => 'leg'])
         // done once: no direction, no line, not a regular
         ->and($rows['Front Squat (Clean Grip)'])->toMatchArray(['direction' => null, 'trend' => null, 'regular' => false]);
     $squatTrend = $rows['Back Squat']['trend'];
