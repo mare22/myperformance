@@ -6,7 +6,7 @@
 
    Anatomy
      <div class="mp-chat">
-       <div class="mp-chat__day">Danas</div>
+       <div class="mp-chat__day">Today</div>
        <article class="mp-bubble" data-role="user"><div class="mp-bubble__body">...</div><span class="mp-bubble__time">9:41</span></article>
        <article class="mp-bubble" data-role="coach">
          <span class="mp-bubble__avatar">icon</span>
@@ -440,7 +440,7 @@
   .mp-bubble__used > .mp-bubble__tools { margin-top: 6px; }
   @media (pointer: coarse) { .mp-bubble__used > summary::after { content: ""; position: absolute; inset: -8px 0; } }
 
-  /* ---- A plan change the coach proposes: the diff, its cost, Prihvati / Odbij ------- */
+  /* ---- A plan change the coach proposes: the diff, its cost, Accept / Reject -------- */
   .mp-proposal {
     display: flex;
     flex-direction: column;
@@ -472,10 +472,10 @@
 
   /* ---- The coach asks: a form in the answer, one question at a time -------------
      <form class="mp-question">
-       <div class="mp-question__steps"><button class="mp-question__step" aria-current="step">Dani</button>...</div>
+       <div class="mp-question__steps"><button class="mp-question__step" aria-current="step">Days</button>...</div>
        <fieldset class="mp-question__set"><legend class="mp-question__legend">...</legend>
-         <p class="mp-question__hint">Pitanje 1 od 4 · izaberi jedno</p>  .mp-option rows  </fieldset>
-       <div class="mp-question__foot">Preskoči | Dalje</div>
+         <p class="mp-question__hint">Question 1 of 4 · choose one</p>  .mp-option rows  </fieldset>
+       <div class="mp-question__foot">Skip | Next</div>
      </form>
      Answered, it folds to <p class="mp-question__done">; the choices are the athlete's next message
      (.mp-answers in their bubble). */
@@ -721,7 +721,7 @@
   .mp-memory__text { font-family: var(--font-mono); font-size: var(--text-label); line-height: 1.45; color: var(--text-1); overflow-wrap: anywhere; }
   .mp-memory__meta { display: block; margin-top: 2px; font-family: var(--font-sans); font-size: var(--text-caption); color: var(--text-3); }
   .mp-memory__item[data-state="new"] .mp-memory__meta { color: var(--coach); }
-  /* data-clamp: the meta is the first lines of a longer text (a section of "O meni"), two lines at most */
+  /* data-clamp: the meta is the first lines of a longer text (a section of "About me"), two lines at most */
   .mp-memory__meta[data-clamp] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .mp-memory__edit { display: flex; gap: 0; margin-inline-end: -8px; }
   .mp-memory__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-caption); color: var(--text-3); }
@@ -730,12 +730,12 @@
      A meal still to be costed or a gym session still to be parsed, processed where it stands.
      <div class="mp-processing" data-state="queued|running|needs_input|failed|idle" [data-variant="inline"] role="status">
        <span class="mp-processing__icon">icon | .mp-spinner</span>
-       <span class="mp-processing__text">Na redu · 2.</span>
-       <button class="mp-btn" data-variant="ghost" data-size="sm">Otkaži</button>
+       <span class="mp-processing__text">In line · 2.</span>
+       <button class="mp-btn" data-variant="ghost" data-size="sm">Cancel</button>
      </div>
      needs_input is a <form class="mp-processing" data-state="needs_input">:
        <p class="mp-processing__question">icon + the coach's question</p>
-       <div class="mp-processing__answer"><input class="mp-input mp-mono"><button class="mp-btn" data-variant="soft" data-tone="coach">Pošalji</button></div>
+       <div class="mp-processing__answer"><input class="mp-input mp-mono"><button class="mp-btn" data-variant="soft" data-tone="coach">Send</button></div>
      Default: a calm coach-tinted well inside a card. data-variant="inline": no box - right under a
      waiting meal row (.mp-meal__item) or a list row, read as that row's foot. */
   .mp-processing {

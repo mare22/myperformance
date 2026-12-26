@@ -1,0 +1,356 @@
+<!-- Template · Training: the activity feed with filters - week summary, feed cards with route, zones and medals, date dividers, FAB. Phone frame + desktop with calendar and bests beside the feed. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Template · Training</span>
+  <h2>The training feed: filters on top, the week in numbers, cards with a route</h2>
+  <p>Sticky filters under the top bar, three numbers for the week, then activity cards with the route, heart-rate zones and a medal when there was a record. The gym is the same card without a route. On desktop the calendar and the best results stand beside the feed.</p>
+</div>
+
+<div class="sc-phones">
+  <figure>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <div class="mp-shell">
+          <div class="mp-shell__main">
+            <div class="mp-phone__status"><span>9:41</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-topbar">
+              <div class="mp-topbar__lead"></div>
+              <h1 class="mp-topbar__title">Training</h1>
+              <div class="mp-topbar__actions">
+                <button class="mp-topbar__btn" aria-label="Search"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-magnifying-glass"/></svg></button>
+                <button class="mp-topbar__btn" aria-label="Filters"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-sliders-horizontal"/></svg></button>
+              </div>
+            </header>
+            <main class="mp-page">
+              <div class="mp-subbar">
+                <button class="mp-chip" aria-pressed="true">All</button>
+                <button class="mp-chip" aria-pressed="false" data-tone="run"><span class="mp-chip__dot"></span>Running</button>
+                <button class="mp-chip" aria-pressed="false" data-tone="strength"><span class="mp-chip__dot"></span>Strength</button>
+                <button class="mp-chip" aria-pressed="false" data-tone="hike"><span class="mp-chip__dot"></span>Hike</button>
+                <span class="mp-chip">≥ 10 km<button class="mp-chip__remove" aria-label="Remove filter ≥ 10 km"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
+              </div>
+
+              <div class="mp-kpi-grid" data-cols="3">
+                <div class="mp-kpi" data-tone="volume" data-size="sm"><span class="mp-kpi__label">Week</span><span class="mp-kpi__value mp-num">18.2<span class="mp-num__unit">km</span></span><span class="mp-delta" data-dir="up" data-tone="better" data-size="sm"><span class="mp-delta__value">▲ 2.4</span><span class="mp-delta__base">vs last</span></span></div>
+                <div class="mp-kpi" data-tone="time" data-size="sm"><span class="mp-kpi__label">Time</span><span class="mp-kpi__value mp-num">2:38<span class="mp-num__unit">h</span></span><span class="mp-delta" data-dir="up" data-tone="neutral" data-size="sm"><span class="mp-delta__value">▲ 0:14</span><span class="mp-delta__base">vs last</span></span></div>
+                <div class="mp-kpi" data-tone="climb" data-size="sm"><span class="mp-kpi__label">Climb</span><span class="mp-kpi__value mp-num">412<span class="mp-num__unit">m</span></span><span class="mp-delta" data-dir="down" data-tone="neutral" data-size="sm"><span class="mp-delta__value">▼ 96</span><span class="mp-delta__base">vs last</span></span></div>
+              </div>
+
+              <div class="mp-list__date">This week</div>
+
+              <a class="mp-activity mp-card" data-variant="interactive" href="#">
+                <header class="mp-card__header">
+                  <span class="mp-icon-tile" data-size="md" data-tone="run"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+                  <div class="mp-card__heading"><h3 class="mp-card__title">Intervals · 6 × 1 km</h3><span class="mp-card__subtitle">Wednesday 11 Nov · 12:10</span></div>
+                  <span class="mp-badge" data-tone="prediction" data-size="sm">Key</span>
+                </header>
+                <div class="mp-activity__route">
+                  <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <path class="mp-activity__path-shadow" d="M18,92 C30,70 48,60 70,64 S110,86 132,70 S160,28 178,30 S186,60 170,72 S140,98 110,96 S70,110 40,100 Z"/>
+                    <path class="mp-activity__path" d="M18,92 C30,70 48,60 70,64 S110,86 132,70 S160,28 178,30 S186,60 170,72 S140,98 110,96 S70,110 40,100 Z"/>
+                    <circle class="mp-activity__start" cx="18" cy="92"/><circle class="mp-activity__end" cx="40" cy="100"/>
+                  </svg>
+                  <span class="mp-activity__badge mp-medal" data-tone="gold" data-variant="disc" data-size="sm" aria-label="Fastest 1 km"><span class="mp-medal__disc"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-medal"/></svg></span></span>
+                </div>
+                <div class="mp-activity__kpis">
+                  <span class="mp-activity__kpi" data-tone="volume"><span class="mp-activity__kpi-label">Distance</span><span class="mp-activity__kpi-value mp-num">12.0<span class="mp-num__unit">km</span></span></span>
+                  <span class="mp-activity__kpi" data-tone="time"><span class="mp-activity__kpi-label">Time</span><span class="mp-activity__kpi-value mp-num">1:09:17</span></span>
+                  <span class="mp-activity__kpi" data-tone="pace"><span class="mp-activity__kpi-label">Pace</span><span class="mp-activity__kpi-value mp-num">5:46<span class="mp-num__unit">/km</span></span></span>
+                </div>
+                <div class="mp-zonebar" data-size="sm" role="img" aria-label="heart-rate zones: Z1 1%, Z2 47%, Z3 31%, Z4 20%, Z5 1%">
+                  <span class="mp-zonebar__seg" data-tone="zone-1" style="--mp-progress: .012"></span><span class="mp-zonebar__seg" data-tone="zone-2" style="--mp-progress: .475"></span><span class="mp-zonebar__seg" data-tone="zone-3" style="--mp-progress: .309"></span><span class="mp-zonebar__seg" data-tone="zone-4" style="--mp-progress: .204"></span><span class="mp-zonebar__seg" data-tone="zone-5" style="--mp-progress: .01"></span>
+                </div>
+                <div class="mp-activity__foot"><span>Z2 47% · Z3 31% · Z4 20%</span><span>HR 161 · RPE&nbsp;7</span></div>
+              </a>
+
+              <a class="mp-activity mp-card" data-variant="interactive" data-layout="compact" href="#">
+                <header class="mp-card__header">
+                  <span class="mp-icon-tile" data-size="md" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
+                  <div class="mp-card__heading"><h3 class="mp-card__title">Legs and abs</h3><span class="mp-card__subtitle">Tuesday 10 Nov · 19:34</span></div>
+                  <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                </header>
+                <div class="mp-activity__kpis">
+                  <span class="mp-activity__kpi" data-tone="time"><span class="mp-activity__kpi-label">Duration</span><span class="mp-activity__kpi-value mp-num">52<span class="mp-num__unit">min</span></span></span>
+                  <span class="mp-activity__kpi" data-tone="strength"><span class="mp-activity__kpi-label">Sets</span><span class="mp-activity__kpi-value mp-num">18</span></span>
+                  <span class="mp-activity__kpi" data-tone="strength"><span class="mp-activity__kpi-label">Tonnage</span><span class="mp-activity__kpi-value mp-num">4,820<span class="mp-num__unit">kg</span></span></span>
+                </div>
+                <div class="mp-activity__foot"><span>Squat 100 × 3 · new max · HR <span class="mp-dash">—</span></span><span class="mp-sets__pr"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-trophy"/></svg>PR</span></div>
+              </a>
+
+              <a class="mp-activity mp-card" data-variant="interactive" href="#">
+                <header class="mp-card__header">
+                  <span class="mp-icon-tile" data-size="md" data-tone="run"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+                  <div class="mp-card__heading"><h3 class="mp-card__title">Easy · riverside</h3><span class="mp-card__subtitle">Monday 9 Nov · 7:05</span></div>
+                  <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                </header>
+                <div class="mp-activity__route">
+                  <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <path class="mp-activity__path-shadow" d="M14,98 C40,96 60,70 90,66 S140,58 170,34 S182,22 186,20"/>
+                    <path class="mp-activity__path" d="M14,98 C40,96 60,70 90,66 S140,58 170,34 S182,22 186,20 C178,30 160,46 150,52 S110,76 86,74 S40,100 16,100"/>
+                    <circle class="mp-activity__start" cx="14" cy="98"/><circle class="mp-activity__end" cx="16" cy="100"/>
+                  </svg>
+                </div>
+                <div class="mp-activity__kpis">
+                  <span class="mp-activity__kpi" data-tone="volume"><span class="mp-activity__kpi-label">Distance</span><span class="mp-activity__kpi-value mp-num">6.2<span class="mp-num__unit">km</span></span></span>
+                  <span class="mp-activity__kpi" data-tone="time"><span class="mp-activity__kpi-label">Time</span><span class="mp-activity__kpi-value mp-num">37:02</span></span>
+                  <span class="mp-activity__kpi" data-tone="pace"><span class="mp-activity__kpi-label">Pace</span><span class="mp-activity__kpi-value mp-num">5:58<span class="mp-num__unit">/km</span></span></span>
+                </div>
+                <div class="mp-zonebar" data-size="sm" role="img" aria-label="heart-rate zones: Z1 22%, Z2 74%, Z3 4%">
+                  <span class="mp-zonebar__seg" data-tone="zone-1" style="--mp-progress: .22"></span><span class="mp-zonebar__seg" data-tone="zone-2" style="--mp-progress: .74"></span><span class="mp-zonebar__seg" data-tone="zone-3" style="--mp-progress: .04"></span>
+                </div>
+                <div class="mp-activity__foot"><span>Z1 22% · Z2 74%</span><span>HR 139 · RPE&nbsp;3</span></div>
+              </a>
+
+              <div class="mp-list__date">Last week · 36.4 km</div>
+              <div class="mp-list" data-variant="separated">
+                <a class="mp-row" href="#">
+                  <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+                  <span class="mp-row__main"><span class="mp-row__title">Long · 16 km progressive</span><span class="mp-row__sub">Sun 8 Nov · 16.1 km · 5:41 /km</span></span>
+                  <span class="mp-row__trailing mp-num">1:31:40<span class="mp-row__trailing-sub">HR 149</span></span>
+                  <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                </a>
+                <a class="mp-row" href="#">
+                  <span class="mp-icon-tile" data-tone="hike" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-mountains"/></svg></span>
+                  <span class="mp-row__main"><span class="mp-row__title">Hike · Osojnica</span><span class="mp-row__sub">Sat 7 Nov · 14.8 km · 620 m</span></span>
+                  <span class="mp-row__trailing mp-num">3:41:10</span>
+                  <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                </a>
+                <a class="mp-row" href="#">
+                  <span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+                  <span class="mp-row__main"><span class="mp-row__title">Tempo · 3 × 10 min</span><span class="mp-row__sub">Thu 5 Nov · 11 km · 5:04 /km</span></span>
+                  <span class="mp-row__trailing mp-num">55:48<span class="mp-row__trailing-sub">HR 164</span></span>
+                  <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                </a>
+              </div>
+              <div class="mp-list__foot"><button class="mp-btn" data-variant="ghost" data-size="sm">Load an older week</button></div>
+            </main>
+          </div>
+          <button class="mp-fab" aria-label="Log session"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg></button>
+          <nav class="mp-tabbar" aria-label="Main navigation">
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-house"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-house"/></svg>Today</a>
+            <a class="mp-tabbar__item" href="#" aria-current="page"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-person-simple-run"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-person-simple-run"/></svg>Training</a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-bowl-food"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-bowl-food"/></svg>Nutrition<span class="mp-tabbar__count">2</span></a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-chat-circle-dots"/></svg>Coach</a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-calendar-dots"/></svg>Plan</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <figcaption>Training · the feed with filters · a FAB for logging by hand</figcaption>
+  </figure>
+</div>
+
+<div class="sc-sub">
+  <h3>Desktop · the feed, the calendar and records</h3>
+  <p>A page header with the window and actions, filters in the same strip, four numbers for the period, then the feed in the left column (the first card with the route on the right) and the calendar with medals in the right one.</p>
+  <p class="sc-scrollhint"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-arrows-horizontal"/></svg>The desktop screen is 1,200 px wide - drag it sideways.</p>
+  <div class="sc-desktop">
+    <div class="sc-desktop__screen">
+      <div class="mp-shell">
+        <aside class="mp-sidebar">
+          <div class="mp-sidebar__logo"><a class="mp-logo" data-variant="horizontal" data-size="sm" href="#" aria-label="MyPerformance - home"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" aria-hidden="true"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></a></div>
+          <nav class="mp-sidebar__nav" aria-label="Main navigation">
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-house"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-house"/></svg><span class="mp-sidebar__label">Today</span><span class="mp-sidebar__kbd">1</span></a>
+            <a class="mp-sidebar__item" href="#" aria-current="page"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-person-simple-run"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-person-simple-run"/></svg><span class="mp-sidebar__label">Training</span><span class="mp-sidebar__kbd">2</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-bowl-food"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-bowl-food"/></svg><span class="mp-sidebar__label">Nutrition</span><span class="mp-sidebar__count">2</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-chat-circle-dots"/></svg><span class="mp-sidebar__label">Coach</span><span class="mp-sidebar__kbd">4</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-calendar-dots"/></svg><span class="mp-sidebar__label">Plan</span><span class="mp-sidebar__kbd">5</span></a>
+            <span class="mp-sidebar__group mp-eyebrow">More</span>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg><span class="mp-sidebar__label">Statistics</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-barbell"/></svg><span class="mp-sidebar__label">Strength</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-notebook"/></svg><span class="mp-sidebar__label">Diary</span></a>
+          </nav>
+          <span class="mp-sidebar__spacer"></span>
+          <div class="mp-sidebar__footer">
+            <a class="mp-sidebar__profile" href="#"><span class="mp-avatar" data-size="md" data-tone="accent">N</span><span class="mp-sidebar__profile-text"><span class="mp-sidebar__profile-name">Nikola</span><span class="mp-sidebar__profile-sub">73.4 kg · half marathon 1:42:10</span></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-gear"/></svg></a>
+          </div>
+        </aside>
+        <div class="mp-shell__main">
+          <header class="mp-topbar">
+            <div class="mp-topbar__lead"></div>
+            <h1 class="mp-topbar__title">Training</h1>
+            <div class="mp-topbar__actions">
+              <button class="mp-btn" data-variant="ghost" aria-label="Search"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-magnifying-glass"/></svg></button>
+              <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Log session</button>
+            </div>
+          </header>
+          <main class="mp-page">
+            <div class="mp-page-header">
+              <div class="mp-page-header__text">
+                <span class="mp-eyebrow" data-tone="volume">Training</span>
+                <h2 class="mp-page-header__title">Last 4 weeks</h2>
+                <span class="mp-page-header__window"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-calendar-blank"/></svg>16 Oct – 12 Nov · 17 sessions</span>
+              </div>
+              <div class="mp-page-header__actions">
+                <div class="mp-btn-group" role="group" aria-label="Period">
+                  <button class="mp-btn" data-size="sm" aria-pressed="true">4 weeks</button>
+                  <button class="mp-btn" data-size="sm" aria-pressed="false">3 months</button>
+                  <button class="mp-btn" data-size="sm" aria-pressed="false">Year</button>
+                </div>
+                <button class="mp-btn" data-variant="secondary" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-sliders-horizontal"/></svg>Filters<span class="mp-count">1</span></button>
+              </div>
+            </div>
+            <div class="mp-chip-row" data-wrap role="group" aria-label="Sport">
+              <button class="mp-chip" aria-pressed="true">All</button>
+              <button class="mp-chip" aria-pressed="false" data-tone="run"><span class="mp-chip__dot"></span>Running</button>
+              <button class="mp-chip" aria-pressed="false" data-tone="strength"><span class="mp-chip__dot"></span>Strength</button>
+              <button class="mp-chip" aria-pressed="false" data-tone="hike"><span class="mp-chip__dot"></span>Hike</button>
+              <button class="mp-chip" aria-pressed="false" data-tone="ride"><span class="mp-chip__dot"></span>Ride</button>
+              <span class="mp-chip">≥ 10 km<button class="mp-chip__remove" aria-label="Remove filter ≥ 10 km"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
+            </div>
+            <div class="mp-kpi-grid" data-cols="4">
+              <div class="mp-kpi" data-tone="volume"><span class="mp-kpi__label">Distance</span><span class="mp-kpi__value mp-num">142.6<span class="mp-num__unit">km</span></span><span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 11.2</span><span class="mp-delta__base">vs the previous 4</span></span></div>
+              <div class="mp-kpi" data-tone="time"><span class="mp-kpi__label">Time</span><span class="mp-kpi__value mp-num">12:48<span class="mp-num__unit">h</span></span><span class="mp-delta" data-dir="up" data-tone="neutral"><span class="mp-delta__value">▲ 0:52</span><span class="mp-delta__base">vs the previous 4</span></span></div>
+              <div class="mp-kpi" data-tone="pace"><span class="mp-kpi__label">Average pace</span><span class="mp-kpi__value mp-num">5:24<span class="mp-num__unit">/km</span></span><span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:06</span><span class="mp-delta__base">vs the previous 4</span></span></div>
+              <div class="mp-kpi" data-tone="climb"><span class="mp-kpi__label">Climb</span><span class="mp-kpi__value mp-num">1,840<span class="mp-num__unit">m</span></span><span class="mp-delta" data-dir="down" data-tone="neutral"><span class="mp-delta__value">▼ 320</span><span class="mp-delta__base">vs the previous 4</span></span></div>
+            </div>
+
+            <div class="grid gap-4 grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
+              <div class="flex flex-col gap-3 min-w-0">
+                <div class="mp-list__date">This week · 18.2 km</div>
+                <a class="mp-activity mp-card" data-variant="interactive" data-layout="wide" href="#">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="md" data-tone="run"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+                    <div class="mp-card__heading"><h3 class="mp-card__title">Intervals · 6 × 1 km</h3><span class="mp-card__subtitle">Wednesday 11 Nov · 12:10</span></div>
+                    <span class="mp-badge" data-tone="prediction" data-size="sm">Key</span>
+                  </header>
+                  <div class="mp-activity__route">
+                    <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                      <path class="mp-activity__path-shadow" d="M18,92 C30,70 48,60 70,64 S110,86 132,70 S160,28 178,30 S186,60 170,72 S140,98 110,96 S70,110 40,100 Z"/>
+                      <path class="mp-activity__path" d="M18,92 C30,70 48,60 70,64 S110,86 132,70 S160,28 178,30 S186,60 170,72 S140,98 110,96 S70,110 40,100 Z"/>
+                      <circle class="mp-activity__start" cx="18" cy="92"/><circle class="mp-activity__end" cx="40" cy="100"/>
+                    </svg>
+                    <span class="mp-activity__badge mp-medal" data-tone="gold" data-variant="disc" data-size="sm" aria-label="Fastest 1 km"><span class="mp-medal__disc"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-medal"/></svg></span></span>
+                  </div>
+                  <div class="mp-activity__kpis">
+                    <span class="mp-activity__kpi" data-tone="volume"><span class="mp-activity__kpi-label">Distance</span><span class="mp-activity__kpi-value mp-num">12.0<span class="mp-num__unit">km</span></span></span>
+                    <span class="mp-activity__kpi" data-tone="time"><span class="mp-activity__kpi-label">Time</span><span class="mp-activity__kpi-value mp-num">1:09:17</span></span>
+                    <span class="mp-activity__kpi" data-tone="pace"><span class="mp-activity__kpi-label">Pace</span><span class="mp-activity__kpi-value mp-num">5:46<span class="mp-num__unit">/km</span></span></span>
+                    <span class="mp-activity__kpi" data-tone="hr"><span class="mp-activity__kpi-label">HR</span><span class="mp-activity__kpi-value mp-num">161</span></span>
+                    <span class="mp-activity__kpi" data-tone="climb"><span class="mp-activity__kpi-label">Climb</span><span class="mp-activity__kpi-value mp-num">412<span class="mp-num__unit">m</span></span></span>
+                  </div>
+                  <div class="mp-zonebar" data-size="sm" role="img" aria-label="heart-rate zones"><span class="mp-zonebar__seg" data-tone="zone-1" style="--mp-progress: .012"></span><span class="mp-zonebar__seg" data-tone="zone-2" style="--mp-progress: .475"></span><span class="mp-zonebar__seg" data-tone="zone-3" style="--mp-progress: .309"></span><span class="mp-zonebar__seg" data-tone="zone-4" style="--mp-progress: .204"></span><span class="mp-zonebar__seg" data-tone="zone-5" style="--mp-progress: .01"></span></div>
+                  <div class="mp-activity__foot"><span>Z2 47% · Z3 31% · Z4 20% · fast laps 4:31 – 4:38</span><span>RPE&nbsp;7</span></div>
+                </a>
+                <a class="mp-activity mp-card" data-variant="interactive" data-layout="compact" href="#">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="md" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
+                    <div class="mp-card__heading"><h3 class="mp-card__title">Legs and abs</h3><span class="mp-card__subtitle">Tuesday 10 Nov · 19:34</span></div>
+                    <span class="mp-sets__pr"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-trophy"/></svg>PR</span>
+                    <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                  </header>
+                  <div class="mp-activity__kpis">
+                    <span class="mp-activity__kpi" data-tone="time"><span class="mp-activity__kpi-label">Duration</span><span class="mp-activity__kpi-value mp-num">52<span class="mp-num__unit">min</span></span></span>
+                    <span class="mp-activity__kpi" data-tone="strength"><span class="mp-activity__kpi-label">Sets</span><span class="mp-activity__kpi-value mp-num">18</span></span>
+                    <span class="mp-activity__kpi" data-tone="strength"><span class="mp-activity__kpi-label">Tonnage</span><span class="mp-activity__kpi-value mp-num">4,820<span class="mp-num__unit">kg</span></span></span>
+                    <span class="mp-activity__kpi" data-tone="hr"><span class="mp-activity__kpi-label">HR</span><span class="mp-activity__kpi-value"><span class="mp-dash">—</span></span></span>
+                  </div>
+                  <div class="mp-activity__foot"><span>Squat 100 × 3 · new max · 5 exercises</span><span>no HR</span></div>
+                </a>
+                <a class="mp-activity mp-card" data-variant="interactive" data-layout="wide" href="#">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="md" data-tone="run"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span>
+                    <div class="mp-card__heading"><h3 class="mp-card__title">Easy · riverside</h3><span class="mp-card__subtitle">Monday 9 Nov · 7:05</span></div>
+                    <svg class="mp-icon mp-card__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
+                  </header>
+                  <div class="mp-activity__route">
+                    <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                      <path class="mp-activity__path-shadow" d="M14,98 C40,96 60,70 90,66 S140,58 170,34 S182,22 186,20"/>
+                      <path class="mp-activity__path" d="M14,98 C40,96 60,70 90,66 S140,58 170,34 S182,22 186,20 C178,30 160,46 150,52 S110,76 86,74 S40,100 16,100"/>
+                      <circle class="mp-activity__start" cx="14" cy="98"/><circle class="mp-activity__end" cx="16" cy="100"/>
+                    </svg>
+                  </div>
+                  <div class="mp-activity__kpis">
+                    <span class="mp-activity__kpi" data-tone="volume"><span class="mp-activity__kpi-label">Distance</span><span class="mp-activity__kpi-value mp-num">6.2<span class="mp-num__unit">km</span></span></span>
+                    <span class="mp-activity__kpi" data-tone="time"><span class="mp-activity__kpi-label">Time</span><span class="mp-activity__kpi-value mp-num">37:02</span></span>
+                    <span class="mp-activity__kpi" data-tone="pace"><span class="mp-activity__kpi-label">Pace</span><span class="mp-activity__kpi-value mp-num">5:58<span class="mp-num__unit">/km</span></span></span>
+                    <span class="mp-activity__kpi" data-tone="hr"><span class="mp-activity__kpi-label">HR</span><span class="mp-activity__kpi-value mp-num">139</span></span>
+                    <span class="mp-activity__kpi" data-tone="climb"><span class="mp-activity__kpi-label">Climb</span><span class="mp-activity__kpi-value mp-num">24<span class="mp-num__unit">m</span></span></span>
+                  </div>
+                  <div class="mp-zonebar" data-size="sm" role="img" aria-label="heart-rate zones"><span class="mp-zonebar__seg" data-tone="zone-1" style="--mp-progress: .22"></span><span class="mp-zonebar__seg" data-tone="zone-2" style="--mp-progress: .74"></span><span class="mp-zonebar__seg" data-tone="zone-3" style="--mp-progress: .04"></span></div>
+                  <div class="mp-activity__foot"><span>Z1 22% · Z2 74%</span><span>RPE&nbsp;3</span></div>
+                </a>
+                <div class="mp-list__date">Last week · 36.4 km</div>
+                <div class="mp-list">
+                  <a class="mp-row" href="#"><span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Long · 16 km progressive</span><span class="mp-row__sub">Sun 8 Nov · 16.1 km · 5:41 /km · 214 m</span></span><span class="mp-row__trailing mp-num">1:31:40<span class="mp-row__trailing-sub">HR 149</span></span><svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></a>
+                  <a class="mp-row" href="#"><span class="mp-icon-tile" data-tone="hike" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-mountains"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Hike · Osojnica</span><span class="mp-row__sub">Sat 7 Nov · 14.8 km · 620 m</span></span><span class="mp-row__trailing mp-num">3:41:10</span><svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></a>
+                  <a class="mp-row" href="#"><span class="mp-icon-tile" data-tone="run" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-person-simple-run"/></svg></span><span class="mp-row__main"><span class="mp-row__title">Tempo · 3 × 10 min</span><span class="mp-row__sub">Thu 5 Nov · 11 km · 5:04 /km</span></span><span class="mp-row__trailing mp-num">55:48<span class="mp-row__trailing-sub">HR 164</span></span><svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></a>
+                  <div class="mp-list__foot"><button class="mp-btn" data-variant="ghost" data-size="sm">Load an older week</button></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-4 min-w-0">
+                <article class="mp-card">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="sm" data-tone="fatigue"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-calendar-dots"/></svg></span>
+                    <h3 class="mp-card__title">Calendar</h3>
+                    <span class="mp-card__window">November</span>
+                  </header>
+                  <div class="mp-calendar">
+                    <div class="mp-calendar__nav">
+                      <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Previous month"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-left"/></svg></button>
+                      <span class="mp-calendar__month">November <span class="mp-num">2026</span></span>
+                      <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Next month"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+                    </div>
+                    <div class="mp-calendar__grid" role="grid">
+                      <span class="mp-calendar__wd">Mon</span><span class="mp-calendar__wd">Tue</span><span class="mp-calendar__wd">Wed</span><span class="mp-calendar__wd">Thu</span><span class="mp-calendar__wd">Fri</span><span class="mp-calendar__wd">Sat</span><span class="mp-calendar__wd">Sun</span>
+                      <button class="mp-calendar__day" data-state="muted"><span class="mp-calendar__num">26</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="muted"><span class="mp-calendar__num">27</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="muted"><span class="mp-calendar__num">28</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="muted"><span class="mp-calendar__num">29</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="muted"><span class="mp-calendar__num">30</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="muted"><span class="mp-calendar__num">31</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .8"><span class="mp-calendar__num">1</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .3"><span class="mp-calendar__num">2</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .35"><span class="mp-calendar__num">3</span><span class="mp-calendar__dots"><i data-tone="strength"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .45"><span class="mp-calendar__num">4</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .7"><span class="mp-calendar__num">5</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day"><span class="mp-calendar__num">6</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .6"><span class="mp-calendar__num">7</span><span class="mp-calendar__dots"><i data-tone="hike"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .9"><span class="mp-calendar__num">8</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .3"><span class="mp-calendar__num">9</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .4"><span class="mp-calendar__num">10</span><span class="mp-calendar__dots"><i data-tone="strength"></i></span></button>
+                      <button class="mp-calendar__day" style="--mp-load: .75"><span class="mp-calendar__num">11</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" aria-current="date"><span class="mp-calendar__num">12</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" data-state="planned"><span class="mp-calendar__num">13</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">14</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="planned"><span class="mp-calendar__num">15</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">16</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="planned"><span class="mp-calendar__num">17</span><span class="mp-calendar__dots"><i data-tone="strength"></i></span></button>
+                      <button class="mp-calendar__day" data-state="planned"><span class="mp-calendar__num">18</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">19</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="planned"><span class="mp-calendar__num">20</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
+                      <button class="mp-calendar__day" data-state="race"><span class="mp-calendar__num">21</span><span class="mp-calendar__dots"><i data-tone="prediction"></i></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">22</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">23</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">24</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">25</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">26</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">27</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">28</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">29</span><span class="mp-calendar__dots"></span></button>
+                      <button class="mp-calendar__day" data-state="future"><span class="mp-calendar__num">30</span><span class="mp-calendar__dots"></span></button>
+                    </div>
+                    <div class="mp-calendar__legend"><span data-tone="run">Run</span><span data-tone="strength">Strength</span><span data-tone="hike">Hike</span><span data-tone="prediction">Race</span><span data-variant="load">Load</span></div>
+                  </div>
+                </article>
+                <article class="mp-card">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="sm" data-tone="gold"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-trophy"/></svg></span>
+                    <h3 class="mp-card__title">Best results</h3>
+                    <span class="mp-card__window">All time</span>
+                  </header>
+                  <div class="mp-medal-row">
+                    <button class="mp-medal" data-tone="gold" data-state="new"><span class="mp-medal__disc"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-medal"/></svg></span><span class="mp-medal__text"><span class="mp-medal__label">Fastest 1 km</span><span class="mp-medal__value mp-num">4:31</span><span class="mp-medal__date"><span class="mp-medal__new">New</span> · yesterday</span></span></button>
+                    <button class="mp-medal" data-tone="gold"><span class="mp-medal__disc"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-medal"/></svg></span><span class="mp-medal__text"><span class="mp-medal__label">Fastest 5 km</span><span class="mp-medal__value mp-num">23:41</span><span class="mp-medal__date">14 Sept</span></span></button>
+                    <button class="mp-medal" data-tone="silver"><span class="mp-medal__disc"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-medal"/></svg></span><span class="mp-medal__text"><span class="mp-medal__label">Fastest 10 km</span><span class="mp-medal__value mp-num">49:12</span><span class="mp-medal__date">2nd this month</span></span></button>
+                    <button class="mp-medal" data-tone="bronze"><span class="mp-medal__disc"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-medal"/></svg></span><span class="mp-medal__text"><span class="mp-medal__label">Half marathon</span><span class="mp-medal__value mp-num">1:42:10</span><span class="mp-medal__date">3rd all time</span></span></button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

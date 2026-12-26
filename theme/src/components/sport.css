@@ -11,9 +11,9 @@
 
   /* =====================================================================
      RING - progress ring, --mp-progress 0-1, label inside
-     <span class="mp-ring" data-tone="kcal" data-size="md" style="--mp-progress: 0.7" role="img" aria-label="651 kcal ostalo">
+     <span class="mp-ring" data-tone="kcal" data-size="md" style="--mp-progress: 0.7" role="img" aria-label="651 kcal left">
        <svg viewBox="0 0 100 100"><circle class="mp-ring__track" cx="50" cy="50" r="44"/><circle class="mp-ring__fill" cx="50" cy="50" r="44" pathLength="100"/></svg>
-       <span class="mp-ring__label"><span class="mp-ring__value mp-num">651</span><span class="mp-ring__sub">ostalo</span></span>
+       <span class="mp-ring__label"><span class="mp-ring__value mp-num">651</span><span class="mp-ring__sub">left</span></span>
      </span>
      ===================================================================== */
   .mp-ring {
@@ -75,7 +75,7 @@
   .mp-ring[data-state="over"] .mp-ring__sub { color: var(--tone); }
   /* a floor (a meal still waits): the rest of the ring is not known - its track is segmented */
   .mp-ring[data-floor] .mp-ring__track { stroke-dasharray: 1.6 0.9; }
-  /* a long reading ("1.578", five characters and more) steps the number down one size so it stays inside */
+  /* a long reading ("1,578", five characters and more) steps the number down one size so it stays inside */
   .mp-ring[data-fit="tight"]:not([data-size="sm"]) .mp-ring__value { font-size: var(--text-num-sm); }
   .mp-ring[data-fit="tight"][data-size="lg"] .mp-ring__value { font-size: var(--text-num); }
   .mp-ring[data-fit="tight"][data-size="xl"] .mp-ring__value { font-size: var(--text-num-lg); }
@@ -107,7 +107,7 @@
   /* =====================================================================
      ZONE BAR - 5 segments, each flex-grows by --mp-progress and prints its %
      <div class="mp-zonebar" role="img" aria-label="...">
-       <span class="mp-zonebar__seg" data-tone="zone-2" style="--mp-progress: .47">47 %</span> ...
+       <span class="mp-zonebar__seg" data-tone="zone-2" style="--mp-progress: .47">47%</span> ...
      </div>
      ===================================================================== */
   .mp-zonebar {
@@ -153,7 +153,7 @@
   .mp-zonebar[data-size="sm"] .mp-zonebar__seg:last-child { border-radius: 0 var(--radius-full) var(--radius-full) 0; }
   .mp-zonebar[data-size="lg"] { height: 40px; }
   .mp-zonebar[data-size="lg"] .mp-zonebar__seg:not([data-state="tiny"]) { font-size: var(--text-label); }
-  /* legend under the bar: Z2 · 32:54 · 47 % per zone */
+  /* legend under the bar: Z2 · 32:54 · 47% per zone */
   .mp-zonebar-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; }
   .mp-zonebar-legend__item { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); color: var(--text-2); white-space: nowrap; }
   .mp-zonebar-legend__item::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--tone); }
@@ -172,7 +172,7 @@
   /* =====================================================================
      WEEK STRIP - 7 days with the state of each (Runna) and km under each
      <div class="mp-weekstrip">
-       <button class="mp-weekstrip__day" data-state="done"><span class="mp-weekstrip__name">P</span><span class="mp-weekstrip__dot">6,2</span><span class="mp-weekstrip__km">6,2</span></button>
+       <button class="mp-weekstrip__day" data-state="done"><span class="mp-weekstrip__name">M</span><span class="mp-weekstrip__dot">6.2</span><span class="mp-weekstrip__km">6.2</span></button>
      </div>
      data-state: done | gym | today | planned | rest | missed | moved | skipped | unknown
      ===================================================================== */
@@ -235,7 +235,7 @@
   .mp-weekstrip__day[data-state="unknown"] .mp-weekstrip__km { color: var(--text-2); }
   .mp-weekstrip__day[aria-selected="true"] { background: var(--surface-2); }
   .mp-weekstrip__day[aria-selected="true"] .mp-weekstrip__dot { transform: scale(1.06); }
-  /* a header with the week total and a progress bar (18,2 / 38 km) */
+  /* a header with the week total and a progress bar (18.2 / 38 km) */
   .mp-weekstrip-head { display: flex; flex-direction: column; gap: 8px; }
   .mp-weekstrip-head__row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
   .mp-weekstrip-head__total { display: inline-flex; flex: none; align-items: baseline; gap: 4px; font-size: var(--text-num); color: var(--text-1); white-space: nowrap; }
@@ -248,7 +248,7 @@
   /* =====================================================================
      DAY STRIP - scrollable days, sport dots under each, today and selected
      <div class="mp-daystrip"><button class="mp-daystrip__day" aria-current="date" aria-selected="true">
-       <span class="mp-daystrip__name">Čet</span><span class="mp-daystrip__num mp-num">12</span>
+       <span class="mp-daystrip__name">Thu</span><span class="mp-daystrip__num mp-num">12</span>
        <span class="mp-daystrip__dots"><i data-tone="run"></i><i data-tone="strength"></i></span></button>...</div>
      ===================================================================== */
   .mp-daystrip {
@@ -303,7 +303,7 @@
      <div class="mp-calendar">
        <div class="mp-calendar__nav">...</div>
        <div class="mp-calendar__grid">
-         <span class="mp-calendar__wd">Pon</span> x7
+         <span class="mp-calendar__wd">Mon</span> x7
          <button class="mp-calendar__day" style="--mp-load: .6" aria-current="date">
            <span class="mp-calendar__num">12</span><span class="mp-calendar__dots"><i data-tone="run"></i></span></button>
        </div>
@@ -361,7 +361,7 @@
   /* =====================================================================
      MEDAL - a best effort, tappable (Strava medals)
      <button class="mp-medal" data-tone="gold"><span class="mp-medal__disc">icon</span>
-       <span class="mp-medal__text"><span class="mp-medal__label">Najbrži 5 km</span><span class="mp-medal__value mp-num">23:41</span></span></button>
+       <span class="mp-medal__text"><span class="mp-medal__label">Fastest 5 km</span><span class="mp-medal__value mp-num">23:41</span></span></button>
      ===================================================================== */
   .mp-medal {
     display: inline-flex;
@@ -476,7 +476,7 @@
     .mp-activity[data-layout="wide"] .mp-activity__kpis:has(> :nth-child(5)) > .mp-activity__kpi { flex: 0 0 calc((100% - 28px) / 3); margin-inline-start: 0; }
   }
   /* one row of five once the figure row (the container) holds the longest set with its h:mm:ss
-     time: "Distanca · Vreme · Uspon · Puls · Opterećenje" is ~390 px at the eyebrow size */
+     time: the Serbian "Distanca · Vreme · Uspon · Puls · Opterećenje" is ~390 px at the eyebrow size */
   @container mp-activity-kpis (min-width: 420px) {
     .mp-activity[data-layout="wide"] .mp-activity__kpis:has(> :nth-child(5)) > .mp-activity__kpi { flex: 0 1 auto; }
     .mp-activity[data-layout="wide"] .mp-activity__kpis:has(> :nth-child(5)) > .mp-activity__kpi + .mp-activity__kpi { margin-inline-start: auto; }
@@ -497,7 +497,7 @@
          <g class="mp-map__km" transform="translate(x y)"><circle r="7"/><text>5</text></g>
        </svg>
        <div class="mp-map__overlay">...a .mp-card[data-variant="glass"] or chips...</div>
-       <span class="mp-map__attrib">Mapa: sopstvene pločice</span>
+       <span class="mp-map__attrib">Map: own tiles</span>
      </div>
      ===================================================================== */
   .mp-map {
@@ -566,10 +566,10 @@
   /* =====================================================================
      MEAL - one slot of the day: heading + kcal, item rows, planned row, add
      <section class="mp-meal" data-slot="breakfast">
-       <header class="mp-meal__head"><h3 class="mp-meal__title">Doručak</h3><span class="mp-meal__kcal mp-num">612<span class="mp-num__unit">kcal</span></span></header>
-       <a class="mp-meal__item" href="#"><span class="mp-meal__name">Ovsene pahuljice</span><span class="mp-meal__serving">80 g</span><span class="mp-meal__item-kcal mp-num">303</span></a>
-       <div class="mp-meal__item" data-state="planned">...</div>
-       <button class="mp-meal__add">+ Dodaj</button>
+       <header class="mp-meal__head"><h3 class="mp-meal__title">Breakfast</h3><span class="mp-meal__kcal mp-num">612<span class="mp-num__unit">kcal</span></span></header>
+       <a class="mp-meal__item" href="#"><span class="mp-meal__name">Oats</span><span class="mp-meal__serving">80 g</span><span class="mp-meal__item-kcal mp-num">303</span></a>
+       <div class="mp-meal__item" data-state="planned"><span class="mp-meal__name" data-prefix="Planned:">...</span>...</div>
+       <button class="mp-meal__add">+ Add</button>
      </section>
      ===================================================================== */
   .mp-meal {
@@ -589,7 +589,7 @@
   .mp-meal__kcal .mp-num__unit { font-size: 0.6em; }
   .mp-meal__kcal[data-state="floor"]::before { content: "≥ "; color: var(--text-3); font-weight: 500; }
   .mp-meal__kcal > .mp-dash { color: var(--text-disabled); }
-  /* the slot's macros under its title (Dnevnik: kcal + macros in the section head) */
+  /* the slot's macros under its title (Diary: kcal + macros in the section head) */
   .mp-meal__head:has(> .mp-meal__macros) { flex-wrap: wrap; row-gap: 0; padding-bottom: 8px; }
   .mp-meal__macros { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--text-caption); color: var(--text-3); }
   .mp-meal__macros > span[data-tone] { color: var(--tone); font-weight: 600; }
@@ -633,11 +633,12 @@
   /* waiting in the outbox (not on the server yet): dimmed, its caption says so */
   .mp-meal__item[data-state="queued"] .mp-meal__name, .mp-meal__item[data-state="queued"] .mp-meal__item-kcal { color: var(--text-2); }
   .mp-meal__item[data-state="queued"] .mp-meal__serving { color: var(--status-info); }
-  /* planned but not logged: dashed, the plan's words, an action */
+  /* planned but not logged: dashed, an action, and before the name the word that says so. The word is
+     in the markup (data-prefix on the name), in the language of the page */
   .mp-meal__item[data-state="planned"] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name kcal action" "serving kcal action"; }
   .mp-meal__item[data-state="planned"]::after { content: ""; position: absolute; inset: 4px -8px; border-radius: var(--radius-sm); border: 1px dashed var(--border-3); pointer-events: none; }
   .mp-meal__item[data-state="planned"] .mp-meal__name { color: var(--text-2); font-weight: 500; }
-  .mp-meal__item[data-state="planned"] .mp-meal__name::before { content: "Po planu: "; color: var(--text-3); }
+  .mp-meal__item[data-state="planned"] .mp-meal__name::before { content: attr(data-prefix) " "; color: var(--text-3); }
   .mp-meal__item[data-state="planned"] .mp-meal__item-kcal { color: var(--text-3); font-weight: 500; }
   .mp-meal__item[data-state="planned"] .mp-meal__item-kcal::before { content: "~"; }
   .mp-meal__item-action { grid-area: action; margin-inline-end: -4px; }
@@ -674,7 +675,7 @@
   .mp-meal__add > .mp-icon { width: 18px; height: 18px; }
   .mp-meal__add:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-sm); }
   .mp-meal[data-state="empty"] .mp-meal__kcal { color: var(--text-disabled); }
-  /* two actions side by side at the foot ("Dodaj hranu" · "Kopiraj od juče") */
+  /* two actions side by side at the foot ("Add food" · "Copy from yesterday") */
   .mp-meal__actions { display: flex; margin-top: 2px; border-top: 1px solid var(--border-1); }
   .mp-meal__actions > .mp-meal__add { flex: 1 1 0; min-width: 0; margin-top: 0; border-top: 0; }
   .mp-meal__actions > .mp-meal__add + .mp-meal__add { border-inline-start: 1px solid var(--border-1); }
@@ -684,7 +685,7 @@
   .mp-meal-list { display: flex; flex-direction: column; gap: var(--card-gap); }
 
   /* =====================================================================
-     PHOTOS - pictures of a meal: the dish, or a nutrition label (Deklaracija)
+     PHOTOS - pictures of a meal: the dish, or a nutrition label
      <ul class="mp-photos" [data-size="sm"] aria-label="…">
        <li class="mp-photos__item" [data-kind="food_label"] [data-state="uploading|failed"] [style="--mp-progress: .4"]>
          <button class="mp-photos__open" type="button" aria-label="…"><img class="mp-photos__img" alt=""></button>
@@ -761,7 +762,7 @@
   .mp-photos__remove:hover { background: var(--surface-2); }
   .mp-photos__remove:focus-visible { box-shadow: var(--ring-focus); }
   .mp-photos__remove > .mp-icon { width: 14px; height: 14px; }
-  /* the kind: Jelo (the dish: portions) or Deklaracija (a label: its numbers are read) */
+  /* the kind: Dish (portions) or Label (its numbers are read) */
   .mp-photos__kind {
     display: flex;
     align-items: center;
@@ -839,13 +840,13 @@
   /* the input covers the whole tile, unseen: a tap anywhere on it is a tap on the input itself */
   .mp-photos__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; font-size: 16px; }
   .mp-photos__input:disabled { cursor: not-allowed; }
-  /* under a meal's last row in the day (Dnevnik): the foot of that row */
+  /* under a meal's last row in the day (Diary): the foot of that row */
   .mp-meal > .mp-photos { padding: 2px 0 10px; }
 
   /* =====================================================================
      MACRO - a macro bar with its value against the goal, one colour each
      <div class="mp-macro" data-tone="protein" style="--mp-progress: .72">
-       <span class="mp-macro__label">Proteini</span>
+       <span class="mp-macro__label">Protein</span>
        <span class="mp-macro__value"><b class="mp-num">118</b> / 164 g</span>
        <span class="mp-macro__bar"></span>
      </div>
@@ -880,7 +881,7 @@
   .mp-macro-cols > .mp-macro .mp-macro__value > .mp-num { font-size: var(--text-num-sm); }
 
   /* =====================================================================
-     ENERGY - the kcal header of the day: ring + "cilj − hrana + trening = ostalo"
+     ENERGY - the kcal header of the day: ring + "goal − food + exercise = remaining"
      ===================================================================== */
   .mp-energy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; container: mp-energy / inline-size; }
   .mp-energy__eq { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px 16px; }
@@ -903,7 +904,7 @@
      QUICK ADD - kcal and macros without a food (MacroFactor)
      <form class="mp-quickadd">
        <label class="mp-quickadd__field" data-tone="kcal"><span>kcal</span><input class="mp-quickadd__input" inputmode="decimal"></label> ...
-       <button class="mp-btn" data-variant="primary">Sačuvaj</button>
+       <button class="mp-btn" data-variant="primary">Save</button>
      </form>
      ===================================================================== */
   .mp-quickadd { display: flex; flex-direction: column; gap: 12px; }
@@ -940,12 +941,12 @@
   @media (max-width: 379px) { .mp-quickadd__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* =====================================================================
-     SESSION - a planned session (the plan week, Danas)
+     SESSION - a planned session (the plan week, Today)
      <a class="mp-session" data-state="today" href="#">
-       <span class="mp-session__day"><span class="mp-session__wd">Čet</span><span class="mp-session__d mp-num">13</span></span>
+       <span class="mp-session__day"><span class="mp-session__wd">Thu</span><span class="mp-session__d mp-num">13</span></span>
        <span class="mp-icon-tile" data-tone="run" data-size="md">icon</span>
-       <span class="mp-session__main"><span class="mp-session__title">8 km lagano</span><span class="mp-session__target">Puls do 155 · ravno</span></span>
-       <span class="mp-session__meta"><span class="mp-session__minutes mp-num">~50<span class="mp-num__unit">min</span></span><span class="mp-session__state">Danas</span></span>
+       <span class="mp-session__main"><span class="mp-session__title">8 km easy</span><span class="mp-session__target">HR up to 155 · flat</span></span>
+       <span class="mp-session__meta"><span class="mp-session__minutes mp-num">~50<span class="mp-num__unit">min</span></span><span class="mp-session__state">Today</span></span>
      </a>
      data-state: planned | today | done | missed | moved | skipped | unknown | rest
      ===================================================================== */
@@ -1014,7 +1015,7 @@
   /* Without the day column (a day's sessions under the week strip) the tile, the text and the meta
      take three columns, so the text keeps the shrinking one and wraps beside the meta. */
   .mp-session:not(:has(> .mp-session__day)) { grid-template-columns: auto minmax(0, 1fr) auto; }
-  /* card variant: bigger, the hero of Danas */
+  /* card variant: bigger, the hero of Today */
   .mp-session[data-variant="card"] { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tile main meta" "desc desc desc"; padding: 14px 16px; border-radius: var(--radius-lg); }
   .mp-session[data-variant="card"] .mp-session__day { display: none; }
   .mp-session[data-variant="card"] > .mp-icon-tile { grid-area: tile; }
@@ -1110,12 +1111,12 @@
   @media (prefers-reduced-motion: reduce) { .mp-workout__bar { transition: none; } }
 
   /* =====================================================================
-     READINESS - the Danas hero: form big number + 3 recovery tiles
+     READINESS - the Today hero: form big number + 3 recovery tiles
      <section class="mp-readiness mp-card" data-variant="tone" data-tone="form">
        <header class="mp-card__header">eyebrow + info</header>
        <div class="mp-bignum" data-variant="tone">...</div>
        <div class="mp-readiness__tiles">
-         <a class="mp-readiness__tile" data-tone="recovery"><span class="mp-icon-tile" data-size="sm">moon</span><span class="mp-readiness__label">San</span><span class="mp-readiness__value mp-num">7:51</span><span class="mp-delta">...</span></a>
+         <a class="mp-readiness__tile" data-tone="recovery"><span class="mp-icon-tile" data-size="sm">moon</span><span class="mp-readiness__label">Sleep</span><span class="mp-readiness__value mp-num">7:51</span><span class="mp-delta">...</span></a>
        </div>
      </section>
      ===================================================================== */

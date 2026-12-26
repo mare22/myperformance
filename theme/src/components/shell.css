@@ -8,7 +8,7 @@
      .mp-shell                       grid: [sidebar from lg] + main
        .mp-sidebar                   desktop nav (hidden below lg)
        .mp-shell__main               the scrolling column; --page-max applied ONCE here
-         .mp-topbar                  sticky 56 px glass bar  (data-variant="greeting" for Danas)
+         .mp-topbar                  sticky 56 px glass bar  (data-variant="greeting" for Today)
          .mp-page                    gutter + vertical rhythm for the screen content
          .mp-tabbar                  fixed bottom nav (hidden from lg)
    ========================================================================== */
@@ -132,7 +132,7 @@
      lead) instead of the arrow; the title stays in the middle of the screen whatever the word */
   .mp-topbar[data-variant="edit"] { grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(44px, 1fr); }
   .mp-topbar[data-variant="edit"] .mp-topbar__lead > .mp-btn { --_px: 8px; }
-  /* Greeting variant (Danas): date eyebrow + big name + avatar on the right */
+  /* Greeting variant (Today): date eyebrow + big name + avatar on the right */
   .mp-topbar[data-variant="greeting"] {
     position: static;
     grid-template-columns: minmax(0, 1fr) auto;

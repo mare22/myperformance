@@ -600,6 +600,9 @@
       "attach": "Attach a photo",
       "removeContext": "Remove context"
     },
+    "meal": {
+      "planned": "Planned:"
+    },
     "quickadd": {
       "kcal": "kcal",
       "protein": "Prot. g",
@@ -1983,6 +1986,7 @@
     "hr": "Heart rate",
     "hrZone": "Heart rate · Z{z}",
     "bpm": "bpm",
+    "percent": "{v}%",
     "avgMark": "avg {v}",
     "maxMark": "max {v}",
     "hrAxis": "Heart-rate axis from {lo} to {hi} {unit}",

@@ -1,35 +1,35 @@
 <div class="sc-section__head">
-  <span class="mp-eyebrow" data-tone="accent">Grafikoni</span>
-  <h2>Svaka porodica metrike svetli svojom bojom</h2>
-  <p>ECharts preseti čitaju tokene u trenutku crtanja - nijedna boja nije upisana u JS. Osa je poštena (kad ne kreće od nule, piše), trenutna tačka ima oreol, opseg je traka a ne crveni prag, a rupe u podacima su rupe, ne nule. Legenda je interaktivna, tooltip prati prst.</p>
+  <span class="mp-eyebrow" data-tone="accent">Charts</span>
+  <h2>Every metric family glows in its own colour</h2>
+  <p>The ECharts presets read the tokens at the moment of drawing - no colour is written in JS. The axis is honest (when it does not start at zero, it says so), the current point has a halo, a range is a band and not a red threshold, and gaps in the data are gaps, not zeros. The legend is interactive, the tooltip follows the finger.</p>
 </div>
 
 <div class="sc-sub">
-  <h3>Oblast sa opsegom · <code class="sc-label">MP.charts.area</code></h3>
-  <p>Red proseka iznad, prozor 7 d / 28 d / 90 d / 1 g (na telefonu ispod grafikona, pod palcem), traka „tvoj opseg", cilj kao isprekidana linija, prva i poslednja vrednost ispisane.</p>
+  <h3>Area with a range · <code class="sc-label">MP.charts.area</code></h3>
+  <p>A row of averages above, the window 7 d / 28 d / 90 d / 1 yr (on a phone below the chart, under the thumb), the “your range” band, the goal as a dashed line, the first and the last value printed.</p>
   <div class="sc-grid" data-min="360">
     <article class="mp-card" data-tone="fitness">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-trend-up"/></svg></span>
-        <h3 class="mp-card__title">Kondicija</h3>
-        <span class="mp-card__window">Poslednjih 90 dana</span>
-        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Detalji"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+        <h3 class="mp-card__title">Fitness</h3>
+        <span class="mp-card__window">Last 90 days</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Details"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-area">
           <div class="mp-chart__head">
             <div class="mp-chart__averages">
-              <span class="mp-chart__avg" data-tone="fitness"><span class="mp-chart__avg-label">Danas</span><span class="mp-chart__avg-value mp-num">64</span></span>
-              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Prosek 28 dana</span><span class="mp-chart__avg-value mp-num">58</span></span>
-              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Najviše</span><span class="mp-chart__avg-value mp-num">66</span></span>
+              <span class="mp-chart__avg" data-tone="fitness"><span class="mp-chart__avg-label">Today</span><span class="mp-chart__avg-value mp-num">64</span></span>
+              <span class="mp-chart__avg"><span class="mp-chart__avg-label">28-day average</span><span class="mp-chart__avg-value mp-num">58</span></span>
+              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Highest</span><span class="mp-chart__avg-value mp-num">66</span></span>
             </div>
           </div>
           <div class="mp-chart__canvas"></div>
-          <div class="mp-range" role="group" aria-label="Prozor">
+          <div class="mp-range" role="group" aria-label="Window">
             <button type="button" class="mp-range__item" aria-pressed="false">7 d</button>
             <button type="button" class="mp-range__item" aria-pressed="false">28 d</button>
             <button type="button" class="mp-range__item" aria-pressed="true">90 d</button>
-            <button type="button" class="mp-range__item" aria-pressed="false">1 g</button>
+            <button type="button" class="mp-range__item" aria-pressed="false">1 yr</button>
           </div>
         </div>
       </div>
@@ -37,37 +37,37 @@
     <article class="mp-card" data-tone="recovery">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-moon-stars"/></svg></span>
-        <h3 class="mp-card__title">Puls u miru</h3>
-        <span class="mp-card__window">Poslednjih 28 dana</span>
-        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Detalji"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+        <h3 class="mp-card__title">Resting HR</h3>
+        <span class="mp-card__window">Last 28 days</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Details"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-area-rhr">
           <div class="mp-chart__canvas"></div>
         </div>
       </div>
-      <footer class="mp-card__footer"><span class="sc-note">Osa kreće od 44, ne od 0 - i to piše ispod grafikona. Rupa u sredini je dan bez merenja: rupa, ne nula.</span></footer>
+      <footer class="mp-card__footer"><span class="sc-note">The axis starts at 44, not at 0 - and it says so below the chart. The gap in the middle is a day without a measurement: a gap, not a zero.</span></footer>
     </article>
   </div>
 </div>
 
 <div class="sc-sub">
-  <h3>Opterećenje u trakama · <code class="sc-label">MP.charts.loadLanes</code></h3>
-  <p>Kondicija, umor i svežina su tri trake na jednoj osi datuma, nikad jedna skala. Dnevno opterećenje su stubići u boji umora. Svaka traka ima svoj broj u svojoj boji.</p>
+  <h3>Load in lanes · <code class="sc-label">MP.charts.loadLanes</code></h3>
+  <p>Fitness, fatigue and form are three lanes on one date axis, never one scale. The daily load is bars in the colour of fatigue. Every lane has its own number in its own colour.</p>
   <article class="mp-card">
     <header class="mp-card__header">
       <span class="mp-icon-tile" data-size="sm" data-tone="fitness"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
-      <h3 class="mp-card__title">Opterećenje</h3>
-      <span class="mp-card__window">Poslednjih 90 dana</span>
-      <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Objašnjenje"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-info"/></svg></button>
+      <h3 class="mp-card__title">Load</h3>
+      <span class="mp-card__window">Last 90 days</span>
+      <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Explanation"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-info"/></svg></button>
     </header>
     <div class="mp-card__body">
       <div class="mp-chart" id="ch-lanes">
         <div class="mp-chart__canvas"></div>
-        <div class="mp-range" role="group" aria-label="Prozor">
+        <div class="mp-range" role="group" aria-label="Window">
           <button type="button" class="mp-range__item" aria-pressed="false">28 d</button>
           <button type="button" class="mp-range__item" aria-pressed="true">90 d</button>
-          <button type="button" class="mp-range__item" aria-pressed="false">1 g</button>
+          <button type="button" class="mp-range__item" aria-pressed="false">1 yr</button>
         </div>
       </div>
     </div>
@@ -75,22 +75,22 @@
 </div>
 
 <div class="sc-sub">
-  <h3>Nedeljna kilometraža i zone · <code class="sc-label">weeklyVolume · zonesStacked</code></h3>
-  <p>Limeta je samo za tvoje kilometre; tekuća nedelja svetli, plan je stepenasta linija. Zone slažu minute po nedelji i svaki segment ispisuje svoj broj.</p>
+  <h3>Weekly distance and zones · <code class="sc-label">weeklyVolume · zonesStacked</code></h3>
+  <p>Lime is only for your kilometres; the current week glows, the plan is a stepped line. The zones stack the minutes of a week and every segment prints its own number.</p>
   <div class="sc-grid" data-min="360">
     <article class="mp-card" data-tone="volume">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span>
-        <h3 class="mp-card__title">Kilometraža po nedelji</h3>
-        <span class="mp-card__window">12 nedelja</span>
-        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Detalji"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+        <h3 class="mp-card__title">Distance by week</h3>
+        <span class="mp-card__window">12 weeks</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Details"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-weekly">
           <div class="mp-chart__head">
             <div class="mp-chart__averages">
-              <span class="mp-chart__avg" data-tone="volume"><span class="mp-chart__avg-label">Ova nedelja</span><span class="mp-chart__avg-value mp-num">38,4<span class="mp-num__unit">km</span></span></span>
-              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Prosek 12 ned.</span><span class="mp-chart__avg-value mp-num">44,1<span class="mp-num__unit">km</span></span></span>
+              <span class="mp-chart__avg" data-tone="volume"><span class="mp-chart__avg-label">This week</span><span class="mp-chart__avg-value mp-num">38.4<span class="mp-num__unit">km</span></span></span>
+              <span class="mp-chart__avg"><span class="mp-chart__avg-label">12-week average</span><span class="mp-chart__avg-value mp-num">44.1<span class="mp-num__unit">km</span></span></span>
               <span class="mp-chart__avg"><span class="mp-chart__avg-label">Plan</span><span class="mp-chart__avg-value mp-num">50<span class="mp-num__unit">km</span></span></span>
             </div>
           </div>
@@ -101,9 +101,9 @@
     <article class="mp-card" data-tone="hr">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span>
-        <h3 class="mp-card__title">Vreme u zonama</h3>
-        <span class="mp-card__window">8 nedelja</span>
-        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Detalji"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+        <h3 class="mp-card__title">Time in zones</h3>
+        <span class="mp-card__window">8 weeks</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Details"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-zones">
@@ -115,21 +115,21 @@
 </div>
 
 <div class="sc-sub">
-  <h3>Poređenje i trend po mesecima · <code class="sc-label">weeklyVolume (prev) · trend</code></h3>
-  <p>Isti stubići za bilo koju meru (vreme, uspon, opterećenje) sa prethodnim periodom kao tačkastom stepenastom linijom; nedelja koju prozor seče je bleđa. Trend crta medijanu meseca sa srednjom polovinom kao pojasom, a broj ispod meseca kaže koliko je treninga iza tačke - prazan krug je mesec sa premalo treninga.</p>
+  <h3>Comparison, and a trend by month · <code class="sc-label">weeklyVolume (prev) · trend</code></h3>
+  <p>The same bars for any measure (time, climb, load) with the previous period as a dotted stepped line; a week cut by the window is paler. The trend draws the median of a month with the middle half as a band, and the number below a month says how many sessions are behind the point - a hollow circle is a month with too few sessions.</p>
   <div class="sc-grid" data-min="360">
     <article class="mp-card" data-tone="volume">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span>
-        <h3 class="mp-card__title">Kilometri po nedelji</h3>
-        <span class="mp-card__window">12 nedelja · prema prethodnih 12</span>
+        <h3 class="mp-card__title">Distance by week</h3>
+        <span class="mp-card__window">12 weeks · against the 12 before</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-weekly-prev">
           <div class="mp-chart__head">
             <div class="mp-chart__averages">
-              <span class="mp-chart__avg" data-tone="volume"><span class="mp-chart__avg-label">Prosek nedeljno</span><span class="mp-chart__avg-value mp-num">44,1<span class="mp-num__unit">km</span></span></span>
-              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Prethodnih 12 ned.</span><span class="mp-chart__avg-value mp-num">39,6<span class="mp-num__unit">km</span></span></span>
+              <span class="mp-chart__avg" data-tone="volume"><span class="mp-chart__avg-label">Weekly average</span><span class="mp-chart__avg-value mp-num">44.1<span class="mp-num__unit">km</span></span></span>
+              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Previous 12 wk</span><span class="mp-chart__avg-value mp-num">39.6<span class="mp-num__unit">km</span></span></span>
             </div>
           </div>
           <div class="mp-chart__canvas"></div>
@@ -139,27 +139,27 @@
     <article class="mp-card" data-tone="pace">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-gauge"/></svg></span>
-        <h3 class="mp-card__title">Tempo pri pulsu Z2</h3>
-        <span class="mp-card__window">12 meseci · 130–150 otk/min</span>
+        <h3 class="mp-card__title">Pace at Z2 heart rate</h3>
+        <span class="mp-card__window">12 months · 130–150 bpm</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-trend">
           <div class="mp-chart__canvas"></div>
         </div>
-        <p class="mp-card__note">Broj ispod meseca: trčanja u tom mesecu. Prazan krug: manje od 4.</p>
+        <p class="mp-card__note">The number below a month: runs in that month. A hollow circle: fewer than 4.</p>
       </div>
     </article>
   </div>
 </div>
 
 <div class="sc-sub">
-  <h3>Sezona do trke · <code class="sc-label">weeklyVolume (phases · marks)</code></h3>
-  <p>Ista nedeljna kilometraža kroz sezonu: blokovi plana su pojasevi u boji svoje vrste (gradnja, rasterećenje, vrh, smanjenje, trka, oporavak) sa imenom na vrhu, trka i događaji iz života su isprekidane linije kroz svoju nedelju sa kratkim imenom iznad. Plan je stepenasta linija, tekuća nedelja svetli; nedelje koje nisu počele nemaju stubić - nikad nulu.</p>
+  <h3>The season to the race · <code class="sc-label">weeklyVolume (phases · marks)</code></h3>
+  <p>The same weekly distance through a season: the blocks of the plan are bands in the colour of their kind (build, deload, peak, taper, race, recovery) with the name at the top, and the race and the events of life are dashed lines through their week with a short name above. The plan is a stepped line, the current week glows; weeks that have not started have no bar - never a zero.</p>
   <article class="mp-card" data-tone="fitness">
     <header class="mp-card__header">
       <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-stairs"/></svg></span>
-      <h3 class="mp-card__title">Sezona do trke</h3>
-      <span class="mp-card__window">10 nedelja · do 27. dec</span>
+      <h3 class="mp-card__title">The season to the race</h3>
+      <span class="mp-card__window">10 wk · 27 Dec</span>
     </header>
     <div class="mp-card__body">
       <div class="mp-chart" data-h="lg" id="ch-season">
@@ -170,14 +170,14 @@
 </div>
 
 <div class="sc-sub">
-  <h3>Jedna vežba kroz vreme · <code class="sc-label">liftProgress</code></h3>
-  <p>Jedna linija sa blagim prelivom ispod: procena maksimuma ili najbolja serija svakog treninga. Vreme teče ravnomerno, pa je pauza široka koliko je trajala; linija se nikad ne zaglađuje. Tačka na poslednjem treningu u boji snage, a najbolja stvarno podignuta serija perioda je zlatna tačka sa natpisom iznad - ili ispod, tamo gde linija prolazi iznad nje. Posle duge pauze linija se prekida; trening koji stoji sam je mala tačka.</p>
+  <h3>One exercise over time · <code class="sc-label">liftProgress</code></h3>
+  <p>One line with a soft gradient below it: the estimated max or the best set of every session. Time runs evenly, so a pause is as wide as it was long; the line is never smoothed. The dot on the last session is in the colour of strength, and the best set really lifted in the period is a gold dot with a label above it - or below it, where the line passes above. After a long pause the line breaks; a session that stands alone is a small dot.</p>
   <div class="sc-grid" data-min="360">
     <article class="mp-card" data-tone="strength">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
-        <h3 class="mp-card__title">Mrtvo dizanje · procena maksimuma</h3>
-        <span class="mp-card__window">6 meseci</span>
+        <h3 class="mp-card__title">Deadlift · estimated max</h3>
+        <span class="mp-card__window">6 months</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-lift-a"><div class="mp-chart__canvas"></div></div>
@@ -186,8 +186,8 @@
     <article class="mp-card" data-tone="strength">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
-        <h3 class="mp-card__title">Bench press · rekord ispod linije</h3>
-        <span class="mp-card__window">6 meseci</span>
+        <h3 class="mp-card__title">Bench press · record below the line</h3>
+        <span class="mp-card__window">6 months</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-lift-b"><div class="mp-chart__canvas"></div></div>
@@ -196,8 +196,8 @@
     <article class="mp-card" data-tone="strength">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
-        <h3 class="mp-card__title">Plank · pauza prekida liniju</h3>
-        <span class="mp-card__window">12 nedelja</span>
+        <h3 class="mp-card__title">Plank · a break in the line</h3>
+        <span class="mp-card__window">12 weeks</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-lift-c"><div class="mp-chart__canvas"></div></div>
@@ -206,8 +206,8 @@
     <article class="mp-card" data-tone="strength">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-line-up"/></svg></span>
-        <h3 class="mp-card__title">Zgibovi · kratak period</h3>
-        <span class="mp-card__window">4 nedelje</span>
+        <h3 class="mp-card__title">Pull-ups · a short period</h3>
+        <span class="mp-card__window">4 weeks</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-lift-d"><div class="mp-chart__canvas"></div></div>
@@ -217,13 +217,13 @@
 </div>
 
 <div class="sc-sub">
-  <h3>Jedan trening na jednoj osi · <code class="sc-label">hrTrace · paceWithGap · altitude · group</code></h3>
-  <p>Puls, tempo i visina na istoj osi kilometara: isti <code>group</code> pomera jedan pokazivač kroz sva tri grafikona (dodir ili miš), a isti <code>grid</code> drži ih poravnate. Visina nema nulu, pa osa kaže gde počinje.</p>
+  <h3>One session on one axis · <code class="sc-label">hrTrace · paceWithGap · altitude · group</code></h3>
+  <p>Heart rate, pace and altitude on the same axis of kilometres: the same <code>group</code> moves one pointer through all three charts (touch or mouse), and the same <code>grid</code> keeps them aligned. Altitude has no zero, so the axis says where it starts.</p>
   <article class="mp-card" data-tone="hr">
     <header class="mp-card__header">
       <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-pulse"/></svg></span>
-      <h3 class="mp-card__title">Puls, tempo i visina</h3>
-      <span class="mp-card__window">Brdski dugi · 18,4 km</span>
+      <h3 class="mp-card__title">HR, pace, altitude</h3>
+      <span class="mp-card__window">Hilly long run · 18.4 km</span>
     </header>
     <div class="mp-card__body flex flex-col gap-3">
       <div class="mp-chart" data-h="sm" id="ch-linked-hr"><div class="mp-chart__canvas"></div></div>
@@ -234,21 +234,21 @@
 </div>
 
 <div class="sc-sub">
-  <h3>Jedan trening · <code class="sc-label">hrTrace · paceWithGap · splitsBars</code></h3>
-  <p>Puls obojen zonom u kojoj je, sa granicama zona i prosekom. Tempo sa GAP-om (prilagođen nagibu) na obrnutoj osi - više je brže. Kilometri kao stubići: dužina je brzina, boja je zona pulsa, najbrži i najsporiji su označeni rečju.</p>
+  <h3>One session · <code class="sc-label">hrTrace · paceWithGap · splitsBars</code></h3>
+  <p>Heart rate in the colour of the zone it is in, with the zone limits and the average. Pace with GAP (grade-adjusted) on an inverted axis - higher is faster. Kilometres as bars: the length is speed, the colour is the heart-rate zone, the fastest and the slowest are marked with a word.</p>
   <div class="sc-grid" data-min="360">
     <article class="mp-card" data-tone="hr">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-heartbeat"/></svg></span>
-        <h3 class="mp-card__title">Puls</h3>
-        <span class="mp-card__window">Intervali · 6 × 1 km</span>
+        <h3 class="mp-card__title">Heart rate</h3>
+        <span class="mp-card__window">Intervals · 6 × 1 km</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-hr">
           <div class="mp-chart__head">
             <div class="mp-chart__averages">
-              <span class="mp-chart__avg" data-tone="hr"><span class="mp-chart__avg-label">Prosek</span><span class="mp-chart__avg-value mp-num">158<span class="mp-num__unit">otk/min</span></span></span>
-              <span class="mp-chart__avg" data-tone="zone-5"><span class="mp-chart__avg-label">Maks</span><span class="mp-chart__avg-value mp-num">181</span></span>
+              <span class="mp-chart__avg" data-tone="hr"><span class="mp-chart__avg-label">Average</span><span class="mp-chart__avg-value mp-num">158<span class="mp-num__unit">bpm</span></span></span>
+              <span class="mp-chart__avg" data-tone="zone-5"><span class="mp-chart__avg-label">Max</span><span class="mp-chart__avg-value mp-num">181</span></span>
               <span class="mp-chart__avg"><span class="mp-chart__avg-label">Z4+</span><span class="mp-chart__avg-value mp-num">24:10</span></span>
             </div>
           </div>
@@ -259,16 +259,16 @@
     <article class="mp-card" data-tone="pace">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-gauge"/></svg></span>
-        <h3 class="mp-card__title">Tempo i GAP</h3>
-        <span class="mp-card__window">Brdski dugi · 18,4 km</span>
+        <h3 class="mp-card__title">Pace and GAP</h3>
+        <span class="mp-card__window">Hilly long run · 18.4 km</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-pace">
           <div class="mp-chart__head">
             <div class="mp-chart__averages">
-              <span class="mp-chart__avg" data-tone="pace"><span class="mp-chart__avg-label">Tempo</span><span class="mp-chart__avg-value mp-num">5:41<span class="mp-num__unit">/km</span></span></span>
+              <span class="mp-chart__avg" data-tone="pace"><span class="mp-chart__avg-label">Pace</span><span class="mp-chart__avg-value mp-num">5:41<span class="mp-num__unit">/km</span></span></span>
               <span class="mp-chart__avg" data-tone="pace"><span class="mp-chart__avg-label">GAP</span><span class="mp-chart__avg-value mp-num">5:12<span class="mp-num__unit">/km</span></span></span>
-              <span class="mp-chart__avg" data-tone="climb"><span class="mp-chart__avg-label">Uspon</span><span class="mp-chart__avg-value mp-num">412<span class="mp-num__unit">m</span></span></span>
+              <span class="mp-chart__avg" data-tone="climb"><span class="mp-chart__avg-label">Climb</span><span class="mp-chart__avg-value mp-num">412<span class="mp-num__unit">m</span></span></span>
             </div>
           </div>
           <div class="mp-chart__canvas"></div>
@@ -278,8 +278,8 @@
     <article class="mp-card" data-tone="pace">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-bar"/></svg></span>
-        <h3 class="mp-card__title">Kilometri</h3>
-        <span class="mp-card__window">Tempo trčanje · 12,0 km</span>
+        <h3 class="mp-card__title">Kilometres</h3>
+        <span class="mp-card__window">Tempo run · 12.0 km</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" id="ch-splits">
@@ -290,28 +290,28 @@
     <article class="mp-card" data-tone="fatigue">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-calendar-dots"/></svg></span>
-        <h3 class="mp-card__title">Opterećenje po danima</h3>
-        <span class="mp-card__window">16 nedelja</span>
+        <h3 class="mp-card__title">Load by day</h3>
+        <span class="mp-card__window">16 weeks</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" id="ch-heat">
           <div class="mp-chart__canvas"></div>
         </div>
       </div>
-      <footer class="mp-card__footer"><span class="sc-note">Jedna boja, od tamne do pune. Danas ima limeta okvir. Prazan dan je prazna ćelija, ne nula.</span></footer>
+      <footer class="mp-card__footer"><span class="sc-note">One colour, from dark to full. Today has a lime frame. An empty day is an empty cell, not a zero.</span></footer>
     </article>
   </div>
 </div>
 
 <div class="sc-sub">
-  <h3>Ishrana i telo · <code class="sc-label">macroDonut · kcalVsGoal · weightTrend</code></h3>
-  <p>Proteini narandžasti, ugljeni hidrati tirkizni, masti ljubičaste - svuda. Dan preko cilja ostaje u boji kalorija, šrafiran - nikad crven; dan sa obrokom koji čeka obračun je bleđi i šrafiran, „≥“. Težina su tačke, prosek 7 dana je linija.</p>
+  <h3>Nutrition and body · <code class="sc-label">macroDonut · kcalVsGoal · weightTrend</code></h3>
+  <p>Protein orange, carbs turquoise, fat purple - everywhere. A day over the goal stays in the colour of calories, hatched - never red; a day with a meal waiting to be costed is paler and hatched, “≥”. Weight is dots, the 7-day average is a line.</p>
   <div class="sc-grid" data-min="360">
     <article class="mp-card" data-tone="kcal">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-bowl-food"/></svg></span>
-        <h3 class="mp-card__title">Makroi</h3>
-        <span class="mp-card__window">Danas</span>
+        <h3 class="mp-card__title">Macros</h3>
+        <span class="mp-card__window">Today</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" id="ch-donut">
@@ -322,16 +322,16 @@
     <article class="mp-card" data-tone="kcal">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fire"/></svg></span>
-        <h3 class="mp-card__title">Kalorije i cilj</h3>
-        <span class="mp-card__window">Ova nedelja</span>
+        <h3 class="mp-card__title">Calories and goal</h3>
+        <span class="mp-card__window">This week</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-kcal">
           <div class="mp-chart__head">
             <div class="mp-chart__averages">
-              <span class="mp-chart__avg" data-tone="kcal"><span class="mp-chart__avg-label">Prosek 6 dana</span><span class="mp-chart__avg-value mp-num">2.308<span class="mp-num__unit">kcal</span></span></span>
-              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Cilj</span><span class="mp-chart__avg-value mp-num">2.137<span class="mp-num__unit">kcal</span></span></span>
-              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Dana preko</span><span class="mp-chart__avg-value mp-num">4<span class="mp-num__unit">od 6</span></span></span>
+              <span class="mp-chart__avg" data-tone="kcal"><span class="mp-chart__avg-label">6-day average</span><span class="mp-chart__avg-value mp-num">2,308<span class="mp-num__unit">kcal</span></span></span>
+              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Goal</span><span class="mp-chart__avg-value mp-num">2,137<span class="mp-num__unit">kcal</span></span></span>
+              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Days over</span><span class="mp-chart__avg-value mp-num">4<span class="mp-num__unit">of 6</span></span></span>
             </div>
           </div>
           <div class="mp-chart__canvas"></div>
@@ -341,15 +341,15 @@
     <article class="mp-card" data-tone="weight">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-scales"/></svg></span>
-        <h3 class="mp-card__title">Težina</h3>
-        <span class="mp-card__window">Poslednjih 60 dana</span>
+        <h3 class="mp-card__title">Weight</h3>
+        <span class="mp-card__window">Last 60 days</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" data-h="md" id="ch-weight">
           <div class="mp-chart__head">
             <div class="mp-chart__averages">
-              <span class="mp-chart__avg" data-tone="weight"><span class="mp-chart__avg-label">Prosek 7 dana</span><span class="mp-chart__avg-value mp-num">73,4<span class="mp-num__unit">kg</span></span></span>
-              <span class="mp-chart__avg"><span class="mp-chart__avg-label">Pre 60 dana</span><span class="mp-chart__avg-value mp-num">75,1<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-chart__avg" data-tone="weight"><span class="mp-chart__avg-label">7-day average</span><span class="mp-chart__avg-value mp-num">73.4<span class="mp-num__unit">kg</span></span></span>
+              <span class="mp-chart__avg"><span class="mp-chart__avg-label">60 days ago</span><span class="mp-chart__avg-value mp-num">75.1<span class="mp-num__unit">kg</span></span></span>
             </div>
           </div>
           <div class="mp-chart__canvas"></div>
@@ -359,8 +359,8 @@
     <article class="mp-card" data-tone="recovery">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-bed"/></svg></span>
-        <h3 class="mp-card__title">San i HRV</h3>
-        <span class="mp-card__window">Poslednjih 28 dana</span>
+        <h3 class="mp-card__title">Sleep and HRV</h3>
+        <span class="mp-card__window">Last 28 days</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" id="ch-sleep">
@@ -372,14 +372,14 @@
 </div>
 
 <div class="sc-sub">
-  <h3>Predikcija trke · <code class="sc-label">MP.charts.racePrediction</code></h3>
-  <p>Svaka distanca ima svoju traku i svoju skalu: opseg procene kao traka, procena kao tačka sa oreolom, lični rekord kao romb.</p>
+  <h3>Race prediction · <code class="sc-label">MP.charts.racePrediction</code></h3>
+  <p>Every distance has its own lane and its own scale: the prediction range as a band, the prediction as a dot with a halo, the personal best as a diamond.</p>
   <div class="sc-grid" data-min="360">
     <article class="mp-card" data-tone="prediction">
       <header class="mp-card__header">
         <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-flag-checkered"/></svg></span>
-        <h3 class="mp-card__title">Procena</h3>
-        <span class="mp-card__window">Na osnovu 14 trčanja u 90 dana</span>
+        <h3 class="mp-card__title">Prediction</h3>
+        <span class="mp-card__window">Based on 14 runs in 90 days</span>
       </header>
       <div class="mp-card__body">
         <div class="mp-chart" id="ch-race">
@@ -391,8 +391,8 @@
       <article class="mp-card" data-tone="form">
         <header class="mp-card__header">
           <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-battery-charging"/></svg></span>
-          <h3 class="mp-card__title">Stanja</h3>
-          <span class="mp-card__window">učitava se · prazno</span>
+          <h3 class="mp-card__title">States</h3>
+          <span class="mp-card__window">loading · empty</span>
         </header>
         <div class="mp-card__body flex flex-col gap-3">
           <div class="mp-chart" data-h="sm" data-state="loading" aria-busy="true"><div class="mp-chart__canvas"></div></div>
@@ -401,15 +401,15 @@
       </article>
       <div class="mp-kpi-grid">
         <div class="mp-kpi" data-tone="pace">
-          <span class="mp-kpi__label">Tempo</span>
+          <span class="mp-kpi__label">Pace</span>
           <span class="mp-kpi__value mp-num">5:12<span class="mp-num__unit">/km</span></span>
-          <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04</span><span class="mp-delta__base">od proseka</span></span>
+          <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04</span><span class="mp-delta__base">vs average</span></span>
           <div class="mp-chart" data-h="xs" id="ch-spark-1" style="margin-top: 6px"><div class="mp-chart__canvas"></div></div>
         </div>
         <div class="mp-kpi" data-tone="recovery">
           <span class="mp-kpi__label">HRV</span>
           <span class="mp-kpi__value mp-num">56<span class="mp-num__unit">ms</span></span>
-          <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 6,7</span><span class="mp-delta__base">od proseka 7 dana</span></span>
+          <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 6.7</span><span class="mp-delta__base">vs 7-day average</span></span>
           <div class="mp-chart" data-h="xs" id="ch-spark-2" style="margin-top: 6px"><div class="mp-chart__canvas"></div></div>
         </div>
       </div>
@@ -429,13 +429,13 @@
     var d90 = days(90), fit = [], v = 48;
     for (var i = 0; i < 90; i++) { v += (r() - 0.42) * 1.6; v = Math.max(40, Math.min(70, v)); fit.push(Math.round(v * 10) / 10); }
     fit[89] = 64; fit[88] = 63.4;
-    C.area('#ch-area', { dates: d90, y: fit, range: { low: 52, high: 62, label: 'tvoj opseg 52–62' } }, { tone: 'fitness', name: 'Kondicija', window: 'Poslednjih 90 dana', fmt: function (x) { return C.fmt.num(x, 0); } });
+    C.area('#ch-area', { dates: d90, y: fit, range: { low: 52, high: 62, label: 'your range 52–62' } }, { tone: 'fitness', name: 'Fitness', window: 'Last 90 days', fmt: function (x) { return C.fmt.num(x, 0); } });
 
     // 1b. resting HR with a gap and an honest baseline
     var d28 = days(28), rhr = [];
     for (i = 0; i < 28; i++) rhr.push(i >= 12 && i <= 13 ? null : Math.round(52 + Math.sin(i / 3) * 2 + (r() - 0.5) * 3));
     rhr[27] = 52;
-    C.area('#ch-area-rhr', { dates: d28, y: rhr, goal: 50, goalLabel: 'prosek 28 dana' }, { tone: 'recovery', name: 'Puls u miru', unit: 'otk/min', fmt: function (x) { return C.fmt.num(x, 0); }, averages: [{ label: 'Jutros', value: '52', unit: 'otk/min', tone: 'recovery' }, { label: 'Prosek 28 dana', value: '53' }, { label: 'Najniže', value: '49' }] });
+    C.area('#ch-area-rhr', { dates: d28, y: rhr, goal: 50, goalLabel: '28-day average' }, { tone: 'recovery', name: 'Resting HR', unit: 'bpm', fmt: function (x) { return C.fmt.num(x, 0); }, averages: [{ label: 'This morning', value: '52', unit: 'bpm', tone: 'recovery' }, { label: '28-day average', value: '53' }, { label: 'Lowest', value: '49' }] });
 
     // 2. load lanes
     var ctl = 40, atl = 40, fitness = [], fatigue = [], form = [], load = [];
@@ -445,43 +445,43 @@
       ctl += (tss - ctl) / 42; atl += (tss - atl) / 7;
       fitness.push(Math.round(ctl)); fatigue.push(Math.round(atl)); form.push(Math.round((ctl - atl) * 10) / 10); load.push(tss ? Math.round(tss) : null);
     }
-    C.loadLanes('#ch-lanes', { dates: d90, fitness: fitness, fatigue: fatigue, form: form, load: load, formBand: { low: -10, high: 5, label: 'u ravnoteži −10 do +5' } }, { window: 'Poslednjih 90 dana' });
+    C.loadLanes('#ch-lanes', { dates: d90, fitness: fitness, fatigue: fatigue, form: form, load: load, formBand: { low: -10, high: 5, label: 'balanced −10 to +5' } }, { window: 'Last 90 days' });
 
     // 3. weekly volume
-    var weeks = [], labels = ['24. avg', '31. avg', '7. sep', '14. sep', '21. sep', '28. sep', '5. okt', '12. okt', '19. okt', '26. okt', '2. nov', '9. nov'];
+    var weeks = [], labels = ['24 Aug', '31 Aug', '7 Sept', '14 Sept', '21 Sept', '28 Sept', '5 Oct', '12 Oct', '19 Oct', '26 Oct', '2 Nov', '9 Nov'];
     var kms = [36.2, 41.8, 45.3, 30.1, 48.6, 52.4, 55.0, 40.2, 50.8, 54.1, 58.3, 38.4], plans = [38, 42, 46, 32, 48, 52, 55, 40, 50, 55, 58, 50];
-    for (i = 0; i < 12; i++) weeks.push({ label: labels[i], km: kms[i], plan: plans[i], title: 'Nedelja od ' + labels[i] });
-    C.weeklyVolume('#ch-weekly', { weeks: weeks, current: 11 }, { window: '12 nedelja' });
+    for (i = 0; i < 12; i++) weeks.push({ label: labels[i], km: kms[i], plan: plans[i], title: 'Week of ' + labels[i] });
+    C.weeklyVolume('#ch-weekly', { weeks: weeks, current: 11 }, { window: '12 weeks' });
 
     // 4. zones stacked
-    var zw = ['21. sep', '28. sep', '5. okt', '12. okt', '19. okt', '26. okt', '2. nov', '9. nov'], zones = [];
+    var zw = ['21 Sept', '28 Sept', '5 Oct', '12 Oct', '19 Oct', '26 Oct', '2 Nov', '9 Nov'], zones = [];
     for (i = 0; i < 8; i++) zones.push([Math.round(30 + r() * 30), Math.round(150 + r() * 90), Math.round(40 + r() * 40), Math.round(20 + r() * 30), Math.round(5 + r() * 18)]);
-    C.zonesStacked('#ch-zones', { weeks: zw, zones: zones, unit: 'min' }, { window: '8 nedelja' });
+    C.zonesStacked('#ch-zones', { weeks: zw, zones: zones, unit: 'min' }, { window: '8 weeks' });
 
     // 4b. weekly volume against the prior period (same days), the first week cut by the window
     var pw = [], prevKm = [33.0, 40.2, 38.8, 35.1, 41.0, 44.9, 39.2, 37.5, 42.3, 40.8, 41.6, 30.4];
-    for (i = 0; i < 12; i++) pw.push({ label: labels[i], km: i === 0 ? 12.4 : kms[i], prev: i === 0 ? 11.8 : prevKm[i], faint: i === 0, title: 'Nedelja od ' + labels[i] + (i === 0 ? ' · deo nedelje' : '') });
-    C.weeklyVolume('#ch-weekly-prev', { weeks: pw, current: 11 }, { window: '12 nedelja', prevName: 'Prethodnih 12 ned.' });
+    for (i = 0; i < 12; i++) pw.push({ label: labels[i], km: i === 0 ? 12.4 : kms[i], prev: i === 0 ? 11.8 : prevKm[i], faint: i === 0, title: 'Week of ' + labels[i] + (i === 0 ? ' · part of a week' : '') });
+    C.weeklyVolume('#ch-weekly-prev', { weeks: pw, current: 11 }, { window: '12 weeks', prevName: 'Previous 12 wk' });
 
     // 4b'. the season to the race: the plan's blocks as tinted bands, the race and a life event as marks
-    var sl = ['26. okt', '2. nov', '9. nov', '16. nov', '23. nov', '30. nov', '7. dec', '14. dec', '21. dec', '28. dec'];
+    var sl = ['26 Oct', '2 Nov', '9 Nov', '16 Nov', '23 Nov', '30 Nov', '7 Dec', '14 Dec', '21 Dec', '28 Dec'];
     var sKm = [27.9, 42.5, 29.1, null, null, null, null, null, null, null], sPlan = [44.5, 41.5, 45.5, 45.5, 28.8, 46.5, 57.9, 30.5, 35.1, 9];
-    var sw = []; for (i = 0; i < sl.length; i++) sw.push({ label: sl[i], km: sKm[i], plan: sPlan[i], title: 'Nedelja ' + (i + 1) + ' · od ' + sl[i] });
+    var sw = []; for (i = 0; i < sl.length; i++) sw.push({ label: sl[i], km: sKm[i], plan: sPlan[i], title: 'Week ' + (i + 1) + ' · from ' + sl[i] });
     C.weeklyVolume('#ch-season', { weeks: sw, current: 2,
-      phases: [{ from: 0, to: 3, tone: 'fitness', label: 'Gradnja' }, { from: 4, to: 4, tone: 'recovery', label: 'Rasterećenje' }, { from: 5, to: 5, tone: 'fitness', label: 'Gradnja' },
-               { from: 6, to: 6, tone: 'fatigue', label: 'Vrh' }, { from: 7, to: 7, tone: 'form', label: 'Smanjenje' }, { from: 8, to: 8, tone: 'prediction', label: 'Trka' }, { from: 9, to: 9, tone: 'recovery', label: 'Oporavak' }],
-      marks: [{ index: 3, label: 'Svadba', tone: 'time' }, { index: 5, label: 'Trka C', tone: 'prediction' }, { index: 8, label: 'Trka A', tone: 'prediction' }] },
-      { window: 'Sezona' });
+      phases: [{ from: 0, to: 3, tone: 'fitness', label: 'Build' }, { from: 4, to: 4, tone: 'recovery', label: 'Deload' }, { from: 5, to: 5, tone: 'fitness', label: 'Build' },
+               { from: 6, to: 6, tone: 'fatigue', label: 'Peak' }, { from: 7, to: 7, tone: 'form', label: 'Taper' }, { from: 8, to: 8, tone: 'prediction', label: 'Race' }, { from: 9, to: 9, tone: 'recovery', label: 'Recovery' }],
+      marks: [{ index: 3, label: 'Wedding', tone: 'time' }, { index: 5, label: 'Race C', tone: 'prediction' }, { index: 8, label: 'Race A', tone: 'prediction' }] },
+      { window: 'Season' });
 
     // 4c. trend: pace at the same heart rate, month by month (median, middle half, runs behind it)
-    var months = ['dec', 'jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov'];
+    var months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
     var med = [null, null, 372, 368, 366, 362, 360, 359, 356, 352, 351, 348], runs = [null, 0, 7, 9, 10, 11, 12, 10, 8, 3, 11, 3];
     C.trend('#ch-trend', {
       labels: months, y: med, n: runs,
       low: med.map(function (v) { return v === null ? null : v - 6; }), high: med.map(function (v) { return v === null ? null : v + 7; }),
       few: runs.map(function (k) { return k !== null && k > 0 && k < 4; }),
       titles: months.map(function (m, k) { return m + ' ' + (k === 0 ? '2025' : '2026'); })
-    }, { tone: 'pace', invert: true, step: 10, name: 'Tempo pri Z2', unit: '/km', fmt: function (s) { return C.fmt.pace(s); }, nName: 'Trčanja', window: '12 meseci', axisNote: function (m) { return 'Brže je gore · osa od ' + m; } });
+    }, { tone: 'pace', invert: true, step: 10, name: 'Pace at Z2', unit: '/km', fmt: function (s) { return C.fmt.pace(s); }, nName: 'Runs', window: '12 months', axisNote: function (m) { return 'Higher is faster · the axis starts at ' + m; } });
 
     // 4d. one lift over time: the rolling best estimate, the best real set in gold, a pause, a short window
     var liftEnd = new Date(2026, 10, 12), liftAll = days(183, liftEnd), kgFmt = function (v) { return C.fmt.num(v, v % 1 ? 1 : 0); }, estFmt = function (v) { return '≈ ' + C.fmt.num(Math.round(v)); };
@@ -491,16 +491,16 @@
     };
     var dl = [[6, 120, 5], [13, 122.5, 5], [20, 125, 5], [27, 127.5, 5], [34, 130, 5], [48, 130, 5], [55, 135, 3], [62, 110, 8], [69, 140, 3], [76, 140, 3], [80, 150, 1], [87, 160, 1], [118, 120, 5], [125, 130, 5], [132, 132.5, 5], [139, 135, 3], [153, 142.5, 3], [160, 140, 3], [167, 110, 5], [174, 140, 3]];
     C.liftProgress('#ch-lift-a', { dates: dl.map(function (x) { return liftAll[x[0]]; }), y: rolling(dl), mark: { date: liftAll[87], value: 160, label: '160 kg' } },
-      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, tipFmt: estFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
+      { tone: 'strength', name: 'Estimated max', unit: 'kg', fmt: kgFmt, tipFmt: estFmt, from: liftAll[0], to: liftAll[182], window: '6 months' });
     var bp = [[5, 75, 5], [12, 75, 5], [19, 77.5, 5], [26, 77.5, 5], [33, 80, 5], [47, 80, 5], [54, 80, 5], [61, 82.5, 5], [68, 82.5, 5], [82, 82.5, 5], [95, 90, 1], [103, 82.5, 5], [110, 82.5, 5], [117, 85, 5], [131, 85, 5], [145, 85, 5], [159, 85, 5], [166, 85, 5], [173, 85, 4], [180, 87.5, 5]];
     C.liftProgress('#ch-lift-b', { dates: bp.map(function (x) { return liftAll[x[0]]; }), y: rolling(bp), mark: { date: liftAll[95], value: 90, label: '90 kg' } },
-      { tone: 'strength', name: 'Procena maksimuma', unit: 'kg', fmt: kgFmt, tipFmt: estFmt, from: liftAll[0], to: liftAll[182], window: '6 meseci' });
+      { tone: 'strength', name: 'Estimated max', unit: 'kg', fmt: kgFmt, tipFmt: estFmt, from: liftAll[0], to: liftAll[182], window: '6 months' });
     var pl = [[104, 90], [150, 60], [157, 60], [164, 65], [171, 70], [179, 75]];
     C.liftProgress('#ch-lift-c', { dates: pl.map(function (x) { return liftAll[x[0]]; }), y: pl.map(function (x) { return x[1]; }), breaks: [false, true, false, false, false, false], mark: { date: liftAll[104], value: 90, label: '90 s' } },
-      { tone: 'strength', name: 'Najduže držanje', unit: 's', from: liftAll[98], to: liftAll[182], window: '12 nedelja' });
+      { tone: 'strength', name: 'Longest hold', unit: 's', from: liftAll[98], to: liftAll[182], window: '12 weeks' });
     var pu = [[156, 8], [161, 9], [168, 9], [175, 9], [182, 10]];   // the best on the last day: its label stays inside
-    C.liftProgress('#ch-lift-d', { dates: pu.map(function (x) { return liftAll[x[0]]; }), y: pu.map(function (x) { return x[1]; }), mark: { date: liftAll[182], value: 10, label: '10 ponavljanja' } },
-      { tone: 'strength', name: 'Najviše ponavljanja', from: liftAll[154], to: liftAll[182], window: '4 nedelje' });
+    C.liftProgress('#ch-lift-d', { dates: pu.map(function (x) { return liftAll[x[0]]; }), y: pu.map(function (x) { return x[1]; }), mark: { date: liftAll[182], value: 10, label: '10 reps' } },
+      { tone: 'strength', name: 'Most reps', from: liftAll[154], to: liftAll[182], window: '4 weeks' });
 
     // 5. hr trace: 6 x 1 km intervals
     var t = [], hr = [], T = 62 * 60;
@@ -512,7 +512,7 @@
       t.push(i); hr.push(Math.round(val));
     }
     hr[Math.round(hr.length * 0.55)] = 181;
-    C.hrTrace('#ch-hr', { t: t, hr: hr, zones: [136, 150, 162, 172] }, { window: 'Intervali · 6 × 1 km' });
+    C.hrTrace('#ch-hr', { t: t, hr: hr, zones: [136, 150, 162, 172] }, { window: 'Intervals · 6 × 1 km' });
 
     // 6. pace with GAP over a hilly 18.4 km
     var km = [], pace = [], gap = [];
@@ -521,7 +521,7 @@
       var base = 312 + (grade > 0 ? grade * 11 : grade * 4) + (r() - 0.5) * 10;
       km.push(x); pace.push(i >= 70 && i <= 74 ? null : Math.round(base)); gap.push(i >= 70 && i <= 74 ? null : Math.round(base - grade * 9 + (r() - 0.5) * 4));
     }
-    C.paceWithGap('#ch-pace', { km: km, pace: pace, gap: gap }, { window: 'Brdski dugi · 18,4 km' });
+    C.paceWithGap('#ch-pace', { km: km, pace: pace, gap: gap }, { window: 'Hilly long run · 18.4 km' });
 
     // 6b. the same 18.4 km on one axis: heart rate, pace + GAP, altitude (one pointer for all three)
     var lhr = [], lalt = [], lgr = [], h = 112;
@@ -530,7 +530,7 @@
       h += lg + (r() - 0.5) * 0.4; lalt.push(Math.round(h)); lgr.push(Math.round(lg * 10) / 10);
       lhr.push(i >= 70 && i <= 74 ? null : Math.round(146 + lg * 2.6 + lx * 0.5 + (r() - 0.5) * 3));
     }
-    var linked = { group: 'sc-linked', grid: { left: 44, right: 30, containLabel: false }, window: 'Brdski dugi · 18,4 km', legend: false };
+    var linked = { group: 'sc-linked', grid: { left: 44, right: 30, containLabel: false }, window: 'Hilly long run · 18.4 km', legend: false };
     C.hrTrace('#ch-linked-hr', { km: km, hr: lhr, zones: [136, 150, 162, 172] }, linked);
     C.paceWithGap('#ch-linked-pace', { km: km, pace: pace, gap: gap }, linked);
     C.altitude('#ch-linked-alt', { km: km, alt: lalt, grade: lgr }, linked);
@@ -538,43 +538,43 @@
     // 7. splits
     var sp = [], sz = [2, 2, 3, 3, 4, 4, 4, 3, 4, 4, 5, 3], spp = [322, 318, 305, 301, 292, 288, 290, 303, 289, 286, 281, 308];
     for (i = 0; i < 12; i++) sp.push({ km: i + 1, pace: spp[i], zone: sz[i], hr: 138 + sz[i] * 9, climb: Math.round((r() - 0.5) * 30) });
-    C.splitsBars('#ch-splits', { splits: sp }, { window: 'Tempo trčanje · 12,0 km' });
+    C.splitsBars('#ch-splits', { splits: sp }, { window: 'Tempo run · 12.0 km' });
 
     // 8. heatmap: 16 weeks ending today
     var hv = [], start = new Date(2026, 6, 27);
     for (i = 0; i < 112; i++) { var wd = i % 7; var lv = wd === 6 ? null : wd === 5 ? 90 + r() * 40 : wd === 2 ? 70 + r() * 40 : r() < 0.25 ? null : 20 + r() * 40; if (i > 108) lv = null; if (i >= 60 && i < 66) lv = null; hv.push(lv == null ? null : Math.round(lv)); }
     hv[108] = 64;
-    C.calendarHeatmap('#ch-heat', { start: start, values: hv, today: '2026-11-12' }, { tone: 'fatigue', name: 'Opterećenje', window: '16 nedelja' });
+    C.calendarHeatmap('#ch-heat', { start: start, values: hv, today: '2026-11-12' }, { tone: 'fatigue', name: 'Load', window: '16 weeks' });
 
     // 9. macro donut
-    C.macroDonut('#ch-donut', { protein: 164, carbs: 238, fat: 71, kcal: 2246, goal: 2137 }, { window: 'Danas' });
+    C.macroDonut('#ch-donut', { protein: 164, carbs: 238, fat: 71, kcal: 2246, goal: 2137 }, { window: 'Today' });
 
     // 10. kcal vs goal
     var d7 = days(7);
-    C.kcalVsGoal('#ch-kcal', { dates: d7, kcal: [2210, 1980, 2460, 2137, 2316, 2744, 1228], goal: 2137, floor: [false, false, false, false, false, false, true] }, { window: 'Ova nedelja' });
+    C.kcalVsGoal('#ch-kcal', { dates: d7, kcal: [2210, 1980, 2460, 2137, 2316, 2744, 1228], goal: 2137, floor: [false, false, false, false, false, false, true] }, { window: 'This week' });
 
     // 11. weight trend
     var d60 = days(60), w = [], wv = 75.1;
     for (i = 0; i < 60; i++) { wv -= 0.028 + (r() - 0.5) * 0.02; w.push(r() < 0.18 ? null : Math.round((wv + (r() - 0.5) * 0.9) * 10) / 10); }
     w[59] = 73.2;
-    C.weightTrend('#ch-weight', { dates: d60, weight: w }, { window: 'Poslednjih 60 dana' });
+    C.weightTrend('#ch-weight', { dates: d60, weight: w }, { window: 'Last 60 days' });
 
     // 12. sleep + hrv
     var hrv = [], sleep = [];
     for (i = 0; i < 28; i++) { hrv.push(i === 9 ? null : Math.round(56 + Math.sin(i / 2.2) * 6 + (r() - 0.5) * 8)); sleep.push(i === 9 ? null : Math.round((7.2 + Math.sin(i / 1.7) * 0.6 + (r() - 0.5) * 1.2) * 100) / 100); }
     hrv[27] = 56; sleep[27] = 7.85;
-    C.sleepHrv('#ch-sleep', { dates: d28, hrv: hrv, hrvRange: { low: 48, high: 64 }, sleep: sleep, sleepGoal: 7.5 }, { window: 'Poslednjih 28 dana' });
+    C.sleepHrv('#ch-sleep', { dates: d28, hrv: hrv, hrvRange: { low: 48, high: 64 }, sleep: sleep, sleepGoal: 7.5 }, { window: 'Last 28 days' });
 
     // 13. race prediction
     C.racePrediction('#ch-race', { targets: [
       { name: '5 km', km: 5, pred: 21 * 60 + 40, low: 21 * 60 + 5, high: 22 * 60 + 20, pb: 21 * 60 + 12 },
       { name: '10 km', km: 10, pred: 45 * 60 + 10, low: 44 * 60 + 5, high: 46 * 60 + 30, pb: 46 * 60 + 2 },
-      { name: 'Polumaraton', km: 21.1, pred: 100 * 60 + 35, low: 98 * 60 + 40, high: 103 * 60 + 10, pb: 102 * 60 + 10 },
-      { name: 'Maraton', km: 42.2, pred: 3 * 3600 + 31 * 60 + 20, low: 3 * 3600 + 26 * 60, high: 3 * 3600 + 40 * 60, basis: 'bez trke na ovoj distanci u 2 godine' }
-    ] }, { window: 'Na osnovu 14 trčanja u 90 dana' });
+      { name: 'Half marathon', km: 21.1, pred: 100 * 60 + 35, low: 98 * 60 + 40, high: 103 * 60 + 10, pb: 102 * 60 + 10 },
+      { name: 'Marathon', km: 42.2, pred: 3 * 3600 + 31 * 60 + 20, low: 3 * 3600 + 26 * 60, high: 3 * 3600 + 40 * 60, basis: 'no race at this distance in 2 years' }
+    ] }, { window: 'Based on 14 runs in 90 days' });
 
     // states
-    C.empty('#ch-empty', 'Nema merenja u ovom periodu');
+    C.empty('#ch-empty', 'No measurements in this period');
     C.sparkline('#ch-spark-1', { y: [318, 322, 315, 320, 312, 316, 310, 314, 309, 312] }, { tone: 'pace' });
     C.sparkline('#ch-spark-2', { y: [49, 52, 51, 55, 58, 54, 57, 60, 56, 56] }, { tone: 'recovery' });
   }

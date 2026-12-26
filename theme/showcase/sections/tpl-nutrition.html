@@ -1,0 +1,344 @@
+<!-- Template · Nutrition: the day's food - kcal against the goal with the three macros, meals by slot, and the add flow (search with autosuggest, the athlete's sentence, quick add) in a bottom sheet. Two phone frames + desktop. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Template · Nutrition</span>
+  <h2>The day in calories and three macros, meals by slot, three taps to log</h2>
+  <p>A calorie ring with the equation goal − food + exercise, macros in their own colours with a line for the plan, meals with what is waiting to be costed and what is planned. Adding is a bottom sheet: search with suggestions, a sentence in the athlete's own words, or a quick add of numbers. Over the goal is said in words - never red.</p>
+</div>
+
+<div class="sc-phones">
+  <figure>
+    <div class="mp-phone" data-size="tall">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <div class="mp-shell">
+          <div class="mp-shell__main">
+            <div class="mp-phone__status"><span>13:24</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-topbar">
+              <div class="mp-topbar__lead"></div>
+              <h1 class="mp-topbar__title">Nutrition<span class="mp-topbar__sub">Thursday 12 Nov</span></h1>
+              <div class="mp-topbar__actions">
+                <a class="mp-topbar__btn" href="#" aria-label="Meal plan"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-check"/></svg></a>
+                <button class="mp-topbar__btn" aria-label="Snap the label"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-camera"/></svg></button>
+              </div>
+            </header>
+            <main class="mp-page">
+              <div class="mp-daystrip">
+                <button class="mp-daystrip__day"><span class="mp-daystrip__name">Sat</span><span class="mp-daystrip__num mp-num">7</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+                <button class="mp-daystrip__day"><span class="mp-daystrip__name">Sun</span><span class="mp-daystrip__num mp-num">8</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i><i data-tone="run"></i></span></button>
+                <button class="mp-daystrip__day"><span class="mp-daystrip__name">Mon</span><span class="mp-daystrip__num mp-num">9</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+                <button class="mp-daystrip__day"><span class="mp-daystrip__name">Tue</span><span class="mp-daystrip__num mp-num">10</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i><i data-tone="strength"></i></span></button>
+                <button class="mp-daystrip__day"><span class="mp-daystrip__name">Wed</span><span class="mp-daystrip__num mp-num">11</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i><i data-tone="run"></i></span></button>
+                <button class="mp-daystrip__day" aria-current="date" aria-selected="true"><span class="mp-daystrip__name">Thu</span><span class="mp-daystrip__num mp-num">12</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+                <button class="mp-daystrip__day" data-state="future"><span class="mp-daystrip__name">Fri</span><span class="mp-daystrip__num mp-num">13</span><span class="mp-daystrip__dots"></span></button>
+                <button class="mp-daystrip__day" data-state="future"><span class="mp-daystrip__name">Sat</span><span class="mp-daystrip__num mp-num">14</span><span class="mp-daystrip__dots"></span></button>
+              </div>
+
+              <article class="mp-card">
+                <header class="mp-card__header">
+                  <span class="mp-icon-tile" data-size="sm" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fire"/></svg></span>
+                  <h3 class="mp-card__title">Calories</h3>
+                  <span class="mp-card__window">Today</span>
+                  <button class="mp-info" aria-label="How the goal is worked out">i</button>
+                </header>
+                <div class="mp-energy">
+                  <span class="mp-ring" data-size="md" data-tone="kcal" style="--mp-progress: .7" role="img" aria-label="651 kcal left"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mp-ring__track" cx="50" cy="50" r="44"/><circle class="mp-ring__fill" cx="50" cy="50" r="44" pathLength="100"/></svg><span class="mp-ring__label"><span class="mp-ring__value mp-num">651</span><span class="mp-ring__sub">left</span></span></span>
+                  <div class="mp-energy__eq">
+                    <span class="mp-energy__term"><span class="mp-energy__term-value mp-num">2,137</span><span class="mp-energy__term-label">Goal</span></span>
+                    <span class="mp-energy__term"><span class="mp-energy__term-value mp-num">− 1,486</span><span class="mp-energy__term-label">Food</span></span>
+                    <span class="mp-energy__term" data-tone="volume"><span class="mp-energy__term-value mp-num">+ 0</span><span class="mp-energy__term-label">Exercise</span></span>
+                    <span class="mp-energy__term" data-tone="kcal"><span class="mp-energy__term-value mp-num">= 651</span><span class="mp-energy__term-label">Remaining</span></span>
+                  </div>
+                  <span class="mp-energy__note">The goal is your base 2,137 kcal · today's 8 km are added once the watch logs the calories</span>
+                </div>
+                <div class="mp-macro-cols">
+                  <div class="mp-macro" data-tone="protein" style="--mp-progress: .72"><span class="mp-macro__label">Protein</span><span class="mp-macro__value"><b class="mp-num">118</b>/ 164 g</span><span class="mp-macro__bar" data-plan style="--mp-plan: .8"></span></div>
+                  <div class="mp-macro" data-tone="carbs" style="--mp-progress: .745"><span class="mp-macro__label">Carbs</span><span class="mp-macro__value"><b class="mp-num">152</b>/ 204 g</span><span class="mp-macro__bar" data-plan style="--mp-plan: .7"></span></div>
+                  <div class="mp-macro" data-tone="fat" style="--mp-progress: .66"><span class="mp-macro__label">Fat</span><span class="mp-macro__value"><b class="mp-num">49</b>/ 74 g</span><span class="mp-macro__bar" data-plan style="--mp-plan: .75"></span></div>
+                </div>
+              </article>
+
+              <div class="mp-alert" data-tone="watch" data-variant="compact" role="status">
+                <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning-circle"/></svg>
+                <div class="mp-alert__main"><span class="mp-alert__text"><span class="mp-num">2</span> meals are waiting to be costed - the total is a floor.</span></div>
+                <button class="mp-btn" data-variant="ghost" data-size="sm">Process</button>
+              </div>
+
+              <div class="mp-meal-list">
+                <section class="mp-meal">
+                  <header class="mp-meal__head"><h3 class="mp-meal__title">Breakfast<span class="mp-meal__time">7:40</span></h3><span class="mp-meal__kcal mp-num">612<span class="mp-num__unit">kcal</span></span></header>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Rolled oats</span><span class="mp-meal__serving">80 g</span><span class="mp-meal__item-kcal mp-num">303</span></a>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Greek yogurt</span><span class="mp-meal__item-macros"><span>200 g</span><span data-tone="protein">P 20</span><span data-tone="carbs">C 8</span><span data-tone="fat">F 10</span></span><span class="mp-meal__item-kcal mp-num">190</span></a>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Banana</span><span class="mp-meal__serving">1 pc · 120 g</span><span class="mp-meal__item-kcal mp-num">119</span></a>
+                  <button class="mp-meal__add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add</button>
+                </section>
+                <section class="mp-meal">
+                  <header class="mp-meal__head"><h3 class="mp-meal__title">Lunch<span class="mp-meal__time">13:10</span></h3><span class="mp-meal__kcal mp-num" data-state="floor">734<span class="mp-num__unit">kcal</span></span></header>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Chicken breast</span><span class="mp-meal__serving">200 g</span><span class="mp-meal__item-kcal mp-num">330</span></a>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Rice, cooked</span><span class="mp-meal__serving">200 g</span><span class="mp-meal__item-kcal mp-num">260</span></a>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Salad with olive oil</span><span class="mp-meal__serving">150 g + 10 g</span><span class="mp-meal__item-kcal mp-num">144</span></a>
+                  <a class="mp-meal__item" href="#" data-state="pending"><span class="mp-meal__name">“and one cheese roll from the bakery”</span><span class="mp-meal__serving">waiting to be costed · Process</span><span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span></a>
+                  <button class="mp-meal__add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add</button>
+                </section>
+                <section class="mp-meal">
+                  <header class="mp-meal__head"><h3 class="mp-meal__title">Snack</h3><span class="mp-meal__kcal mp-num">140<span class="mp-num__unit">kcal</span></span></header>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Apple</span><span class="mp-meal__serving">1 pc</span><span class="mp-meal__item-kcal mp-num">80</span></a>
+                  <a class="mp-meal__item" href="#"><span class="mp-meal__name">Almonds</span><span class="mp-meal__serving">10 g</span><span class="mp-meal__item-kcal mp-num">60</span></a>
+                  <button class="mp-meal__add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add</button>
+                </section>
+                <section class="mp-meal" data-state="empty">
+                  <header class="mp-meal__head"><h3 class="mp-meal__title">Dinner</h3><span class="mp-meal__kcal mp-num"><span class="mp-dash">—</span></span></header>
+                  <div class="mp-meal__item" data-state="planned">
+                    <span class="mp-meal__name" data-prefix="Planned:">salmon, potatoes, salad</span><span class="mp-meal__serving">from the meal plan · portion 2 of 4</span>
+                    <span class="mp-meal__item-kcal mp-num">640</span>
+                    <button class="mp-btn mp-meal__item-action" data-variant="soft" data-size="sm">Eaten</button>
+                  </div>
+                  <button class="mp-meal__add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add something else</button>
+                </section>
+              </div>
+            </main>
+          </div>
+          <button class="mp-fab" data-variant="extended" aria-label="Log meal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-fork-knife"/></svg>Log</button>
+          <nav class="mp-tabbar" aria-label="Main navigation">
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-house"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-house"/></svg>Today</a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-person-simple-run"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-person-simple-run"/></svg>Training</a>
+            <a class="mp-tabbar__item" href="#" aria-current="page"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-bowl-food"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-bowl-food"/></svg>Nutrition<span class="mp-tabbar__count">2</span></a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-chat-circle-dots"/></svg>Coach</a>
+            <a class="mp-tabbar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-calendar-dots"/></svg>Plan</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <figcaption>Nutrition · the day · ring, macros, meals by slot</figcaption>
+  </figure>
+
+  <figure>
+    <div class="mp-phone">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <div class="mp-shell">
+          <div class="mp-shell__main">
+            <div class="mp-phone__status"><span>13:24</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-topbar">
+              <div class="mp-topbar__lead"></div>
+              <h1 class="mp-topbar__title">Nutrition<span class="mp-topbar__sub">Thursday 12 Nov</span></h1>
+              <div class="mp-topbar__actions"><button class="mp-topbar__btn" aria-label="Snap the label"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-camera"/></svg></button></div>
+            </header>
+            <main class="mp-page">
+              <article class="mp-card">
+                <header class="mp-card__header">
+                  <span class="mp-icon-tile" data-size="sm" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fire"/></svg></span>
+                  <h3 class="mp-card__title">Calories</h3>
+                  <span class="mp-card__window">Today</span>
+                </header>
+                <div class="mp-energy">
+                  <span class="mp-ring" data-size="md" data-tone="kcal" style="--mp-progress: .7" role="img" aria-label="651 kcal left"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mp-ring__track" cx="50" cy="50" r="44"/><circle class="mp-ring__fill" cx="50" cy="50" r="44" pathLength="100"/></svg><span class="mp-ring__label"><span class="mp-ring__value mp-num">651</span><span class="mp-ring__sub">left</span></span></span>
+                  <div class="mp-energy__eq">
+                    <span class="mp-energy__term"><span class="mp-energy__term-value mp-num">2,137</span><span class="mp-energy__term-label">Goal</span></span>
+                    <span class="mp-energy__term"><span class="mp-energy__term-value mp-num">− 1,486</span><span class="mp-energy__term-label">Food</span></span>
+                    <span class="mp-energy__term" data-tone="kcal"><span class="mp-energy__term-value mp-num">= 651</span><span class="mp-energy__term-label">Remaining</span></span>
+                  </div>
+                </div>
+              </article>
+            </main>
+          </div>
+          <div class="mp-scrim"></div>
+          <div class="mp-sheet" role="dialog" aria-modal="true" aria-labelledby="nut-sheet-title">
+            <div class="mp-sheet__handle" aria-hidden="true"></div>
+            <header class="mp-sheet__header">
+              <span class="mp-icon-tile" data-tone="kcal" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fork-knife"/></svg></span>
+              <h3 class="mp-sheet__title" id="nut-sheet-title">Add to lunch<span class="mp-sheet__subtitle">three taps: type, pick, confirm</span></h3>
+              <button class="mp-btn" data-variant="ghost" aria-label="Close"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
+            </header>
+            <div class="mp-sheet__body">
+              <div class="mp-tabs" data-variant="pill" data-block role="tablist" aria-label="How to add">
+                <button class="mp-tabs__tab" role="tab" aria-selected="true">Search</button>
+                <button class="mp-tabs__tab" role="tab" aria-selected="false">Sentence</button>
+                <button class="mp-tabs__tab" role="tab" aria-selected="false">Numbers</button>
+              </div>
+              <div class="mp-search" style="position:relative; margin-top:12px">
+                <div class="mp-input-group" data-size="lg">
+                  <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-magnifying-glass"/></svg></span>
+                  <input class="mp-input" type="search" value="bee" placeholder="What did you eat?" role="combobox" aria-expanded="true" aria-controls="nut-menu" aria-autocomplete="list" aria-label="Search foods">
+                  <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Snap the label"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-camera"/></svg></button></span>
+                </div>
+                <ul class="mp-search__menu" id="nut-menu" role="listbox" style="position:static; margin-top:8px">
+                  <li class="mp-search__group">Recent</li>
+                  <li class="mp-search__item" role="option" aria-selected="true" data-recent><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock-counter-clockwise"/></svg><span class="mp-search__name">Beer, light</span><span class="mp-search__meta">0.5 l · 3 days ago</span><span class="mp-search__kcal mp-num">215<span class="mp-num__unit">kcal</span></span></li>
+                  <li class="mp-search__item" role="option" aria-selected="false" data-recent><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock-counter-clockwise"/></svg><span class="mp-search__name">Beer, light</span><span class="mp-search__meta">0.33 l</span><span class="mp-search__kcal mp-num">142<span class="mp-num__unit">kcal</span></span></li>
+                  <li class="mp-search__group">Pantry</li>
+                  <li class="mp-search__item" role="option" aria-selected="false"><span class="mp-icon-tile" data-tone="carbs" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-beer-bottle"/></svg></span><span class="mp-search__name">Beer, alcohol-free</span><span class="mp-search__meta">0.5 l · label</span><span class="mp-search__kcal mp-num">110<span class="mp-num__unit">kcal</span></span></li>
+                  <li class="mp-search__footer"><button class="mp-btn" data-variant="ghost" data-size="sm">Add “bee…” as a new food</button></li>
+                </ul>
+              </div>
+              <div class="mp-divider" style="margin-top:14px">or numbers without a food</div>
+              <form class="mp-quickadd" onsubmit="return false" style="margin-top:12px">
+                <div class="mp-quickadd__fields">
+                  <label class="mp-quickadd__field" data-tone="kcal"><span>kcal</span><input class="mp-quickadd__input" inputmode="decimal" value="420"></label>
+                  <label class="mp-quickadd__field" data-tone="protein"><span>Prot. g</span><input class="mp-quickadd__input" inputmode="decimal" value="28"></label>
+                  <label class="mp-quickadd__field" data-tone="carbs"><span>Carbs g</span><input class="mp-quickadd__input" inputmode="decimal" placeholder="—"></label>
+                  <label class="mp-quickadd__field" data-tone="fat"><span>Fat g</span><input class="mp-quickadd__input" inputmode="decimal" placeholder="—"></label>
+                </div>
+                <span class="mp-quickadd__hint">Decimal comma or point: 12.5. Empty means unknown, not zero.</span>
+              </form>
+            </div>
+            <footer class="mp-sheet__footer"><button class="mp-btn" data-variant="ghost">Cancel</button><button class="mp-btn" data-variant="primary">Log to lunch</button></footer>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Add to lunch · search with suggestions + quick add in a bottom sheet</figcaption>
+  </figure>
+</div>
+
+<div class="sc-sub">
+  <h3>Desktop · the day on the left, the week on the right</h3>
+  <p>Meals stay in one column (they are read from top to bottom); on the right are the week's calories against the goal, the macros as rows, and the body.</p>
+  <p class="sc-scrollhint"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-arrows-horizontal"/></svg>The desktop screen is 1,200 px wide - drag it sideways.</p>
+  <div class="sc-desktop">
+    <div class="sc-desktop__screen">
+      <div class="mp-shell">
+        <aside class="mp-sidebar">
+          <div class="mp-sidebar__logo"><a class="mp-logo" data-variant="horizontal" data-size="sm" href="#" aria-label="MyPerformance - home"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" aria-hidden="true"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></a></div>
+          <nav class="mp-sidebar__nav" aria-label="Main navigation">
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-house"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-house"/></svg><span class="mp-sidebar__label">Today</span><span class="mp-sidebar__kbd">1</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-person-simple-run"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-person-simple-run"/></svg><span class="mp-sidebar__label">Training</span><span class="mp-sidebar__kbd">2</span></a>
+            <a class="mp-sidebar__item" href="#" aria-current="page"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-bowl-food"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-bowl-food"/></svg><span class="mp-sidebar__label">Nutrition</span><span class="mp-sidebar__count">2</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-chat-circle-dots"/></svg><span class="mp-sidebar__label">Coach</span><span class="mp-sidebar__kbd">4</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon mp-tabbar__icon" data-weight="regular" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><svg class="mp-icon mp-tabbar__icon" data-weight="bold" aria-hidden="true"><use href="#ph-bold-calendar-dots"/></svg><span class="mp-sidebar__label">Plan</span><span class="mp-sidebar__kbd">5</span></a>
+            <span class="mp-sidebar__group mp-eyebrow">More</span>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg><span class="mp-sidebar__label">Statistics</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-barbell"/></svg><span class="mp-sidebar__label">Strength</span></a>
+            <a class="mp-sidebar__item" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-notebook"/></svg><span class="mp-sidebar__label">Diary</span></a>
+          </nav>
+          <span class="mp-sidebar__spacer"></span>
+          <div class="mp-sidebar__footer">
+            <a class="mp-sidebar__profile" href="#"><span class="mp-avatar" data-size="md" data-tone="accent">N</span><span class="mp-sidebar__profile-text"><span class="mp-sidebar__profile-name">Nikola</span><span class="mp-sidebar__profile-sub">73.4 kg · half marathon 1:42:10</span></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-gear"/></svg></a>
+          </div>
+        </aside>
+        <div class="mp-shell__main">
+          <header class="mp-topbar">
+            <div class="mp-topbar__lead"></div>
+            <h1 class="mp-topbar__title">Nutrition<span class="mp-topbar__sub">Thursday 12 Nov</span></h1>
+            <div class="mp-topbar__actions">
+              <a class="mp-btn" data-variant="ghost" data-size="sm" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-check"/></svg>Meal plan</a>
+              <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Log meal</button>
+            </div>
+          </header>
+          <main class="mp-page">
+            <div class="mp-daystrip">
+              <button class="mp-daystrip__day"><span class="mp-daystrip__name">Mon</span><span class="mp-daystrip__num mp-num">9</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+              <button class="mp-daystrip__day"><span class="mp-daystrip__name">Tue</span><span class="mp-daystrip__num mp-num">10</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i><i data-tone="strength"></i></span></button>
+              <button class="mp-daystrip__day"><span class="mp-daystrip__name">Wed</span><span class="mp-daystrip__num mp-num">11</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i><i data-tone="run"></i></span></button>
+              <button class="mp-daystrip__day" aria-current="date" aria-selected="true"><span class="mp-daystrip__name">Thu</span><span class="mp-daystrip__num mp-num">12</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+              <button class="mp-daystrip__day" data-state="future"><span class="mp-daystrip__name">Fri</span><span class="mp-daystrip__num mp-num">13</span><span class="mp-daystrip__dots"></span></button>
+              <button class="mp-daystrip__day" data-state="future"><span class="mp-daystrip__name">Sat</span><span class="mp-daystrip__num mp-num">14</span><span class="mp-daystrip__dots"></span></button>
+              <button class="mp-daystrip__day" data-state="future"><span class="mp-daystrip__name">Sun</span><span class="mp-daystrip__num mp-num">15</span><span class="mp-daystrip__dots"></span></button>
+            </div>
+            <div class="grid gap-4 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start">
+              <div class="flex flex-col gap-4 min-w-0">
+                <article class="mp-card">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="sm" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-fire"/></svg></span>
+                    <h3 class="mp-card__title">Calories</h3>
+                    <span class="mp-card__window">Today</span>
+                    <button class="mp-info" aria-label="How the goal is worked out">i</button>
+                  </header>
+                  <div class="mp-energy">
+                    <span class="mp-ring" data-size="lg" data-tone="kcal" style="--mp-progress: .7" role="img" aria-label="651 kcal left"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mp-ring__track" cx="50" cy="50" r="44"/><circle class="mp-ring__fill" cx="50" cy="50" r="44" pathLength="100"/></svg><span class="mp-ring__label"><span class="mp-ring__value mp-num">651</span><span class="mp-ring__sub">left</span></span></span>
+                    <div class="mp-energy__eq">
+                      <span class="mp-energy__term"><span class="mp-energy__term-value mp-num">2,137</span><span class="mp-energy__term-label">Goal</span></span>
+                      <span class="mp-energy__term"><span class="mp-energy__term-value mp-num">− 1,486</span><span class="mp-energy__term-label">Food</span></span>
+                      <span class="mp-energy__term" data-tone="volume"><span class="mp-energy__term-value mp-num">+ 0</span><span class="mp-energy__term-label">Exercise</span></span>
+                      <span class="mp-energy__term" data-tone="kcal"><span class="mp-energy__term-value mp-num">= 651</span><span class="mp-energy__term-label">Remaining</span></span>
+                    </div>
+                    <span class="mp-energy__note">Goal: your base 2,137 kcal · exercise is added when the watch logs it</span>
+                  </div>
+                  <div class="mp-macro-cols">
+                    <div class="mp-macro" data-tone="protein" style="--mp-progress: .72"><span class="mp-macro__label">Protein</span><span class="mp-macro__value"><b class="mp-num">118</b>/ 164 g</span><span class="mp-macro__bar" data-plan style="--mp-plan: .8"></span><span class="mp-macro__note">46 g left</span></div>
+                    <div class="mp-macro" data-tone="carbs" style="--mp-progress: .745"><span class="mp-macro__label">Carbs</span><span class="mp-macro__value"><b class="mp-num">152</b>/ 204 g</span><span class="mp-macro__bar" data-plan style="--mp-plan: .7"></span><span class="mp-macro__note">52 g left</span></div>
+                    <div class="mp-macro" data-tone="fat" style="--mp-progress: .66"><span class="mp-macro__label">Fat</span><span class="mp-macro__value"><b class="mp-num">49</b>/ 74 g</span><span class="mp-macro__bar" data-plan style="--mp-plan: .75"></span><span class="mp-macro__note">25 g left</span></div>
+                  </div>
+                </article>
+                <div class="mp-meal-list">
+                  <section class="mp-meal">
+                    <header class="mp-meal__head"><h3 class="mp-meal__title">Breakfast<span class="mp-meal__time">7:40</span></h3><span class="mp-meal__kcal mp-num">612<span class="mp-num__unit">kcal</span></span></header>
+                    <a class="mp-meal__item" href="#"><span class="mp-meal__name">Rolled oats</span><span class="mp-meal__item-macros"><span>80 g</span><span data-tone="protein">P 11</span><span data-tone="carbs">C 53</span><span data-tone="fat">F 6</span></span><span class="mp-meal__item-kcal mp-num">303</span></a>
+                    <a class="mp-meal__item" href="#"><span class="mp-meal__name">Greek yogurt</span><span class="mp-meal__item-macros"><span>200 g</span><span data-tone="protein">P 20</span><span data-tone="carbs">C 8</span><span data-tone="fat">F 10</span></span><span class="mp-meal__item-kcal mp-num">190</span></a>
+                    <a class="mp-meal__item" href="#"><span class="mp-meal__name">Banana</span><span class="mp-meal__item-macros"><span>120 g</span><span data-tone="protein">P 1</span><span data-tone="carbs">C 27</span><span data-tone="fat">F 0</span></span><span class="mp-meal__item-kcal mp-num">119</span></a>
+                    <button class="mp-meal__add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add</button>
+                  </section>
+                  <section class="mp-meal">
+                    <header class="mp-meal__head"><h3 class="mp-meal__title">Lunch<span class="mp-meal__time">13:10</span></h3><span class="mp-meal__kcal mp-num" data-state="floor">734<span class="mp-num__unit">kcal</span></span></header>
+                    <a class="mp-meal__item" href="#"><span class="mp-meal__name">Chicken breast</span><span class="mp-meal__item-macros"><span>200 g</span><span data-tone="protein">P 62</span><span data-tone="carbs">C 0</span><span data-tone="fat">F 7</span></span><span class="mp-meal__item-kcal mp-num">330</span></a>
+                    <a class="mp-meal__item" href="#"><span class="mp-meal__name">Rice, cooked</span><span class="mp-meal__item-macros"><span>200 g</span><span data-tone="protein">P 5</span><span data-tone="carbs">C 56</span><span data-tone="fat">F 1</span></span><span class="mp-meal__item-kcal mp-num">260</span></a>
+                    <a class="mp-meal__item" href="#"><span class="mp-meal__name">Salad with olive oil</span><span class="mp-meal__item-macros"><span>160 g</span><span data-tone="protein">P 2</span><span data-tone="carbs">C 6</span><span data-tone="fat">F 11</span></span><span class="mp-meal__item-kcal mp-num">144</span></a>
+                    <a class="mp-meal__item" href="#" data-state="pending"><span class="mp-meal__name">“and one cheese roll from the bakery”</span><span class="mp-meal__serving">waiting to be costed · Process</span><span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span></a>
+                    <button class="mp-meal__add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add</button>
+                  </section>
+                  <section class="mp-meal" data-state="empty">
+                    <header class="mp-meal__head"><h3 class="mp-meal__title">Dinner</h3><span class="mp-meal__kcal mp-num"><span class="mp-dash">—</span></span></header>
+                    <div class="mp-meal__item" data-state="planned"><span class="mp-meal__name" data-prefix="Planned:">salmon, potatoes, salad</span><span class="mp-meal__serving">from the meal plan · portion 2 of 4</span><span class="mp-meal__item-kcal mp-num">640</span><button class="mp-btn mp-meal__item-action" data-variant="soft" data-size="sm">Eaten</button></div>
+                    <button class="mp-meal__add"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add something else</button>
+                  </section>
+                </div>
+              </div>
+              <div class="flex flex-col gap-4 min-w-0">
+                <article class="mp-card" data-tone="kcal">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-bar"/></svg></span>
+                    <h3 class="mp-card__title">Calories and goal</h3>
+                    <span class="mp-card__window">This week</span>
+                  </header>
+                  <div class="mp-chart" data-h="sm" id="ch-nut-d-kcal">
+                    <div class="mp-chart__head"><div class="mp-chart__averages">
+                      <span class="mp-chart__avg" data-tone="kcal"><span class="mp-chart__avg-label">6-day average</span><span class="mp-chart__avg-value mp-num">2,308<span class="mp-num__unit">kcal</span></span></span>
+                      <span class="mp-chart__avg"><span class="mp-chart__avg-label">Goal</span><span class="mp-chart__avg-value mp-num">2,137<span class="mp-num__unit">kcal</span></span></span>
+                      <span class="mp-chart__avg"><span class="mp-chart__avg-label">Days over</span><span class="mp-chart__avg-value mp-num">4<span class="mp-num__unit">of 6</span></span></span>
+                    </div></div>
+                    <div class="mp-chart__canvas"></div>
+                  </div>
+                  <p class="mp-card__note">Four days over the goal, all four with a session - the week's average is 171 kcal above the base.</p>
+                </article>
+                <article class="mp-card">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="sm" data-tone="protein"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chart-pie-slice"/></svg></span>
+                    <h3 class="mp-card__title">Macros</h3>
+                    <span class="mp-card__window">Today</span>
+                  </header>
+                  <div class="mp-chart" data-h="md" id="ch-nut-d-donut"><div class="mp-chart__canvas"></div></div>
+                </article>
+                <article class="mp-card">
+                  <header class="mp-card__header">
+                    <span class="mp-icon-tile" data-size="sm" data-tone="weight"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-scales"/></svg></span>
+                    <h3 class="mp-card__title">Weight</h3>
+                    <span class="mp-card__window">28 days</span>
+                    <a class="mp-btn" data-variant="ghost" data-size="sm" href="#" aria-label="Details"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></a>
+                  </header>
+                  <div class="mp-bignum" data-layout="row" data-variant="tone" data-tone="weight" data-size="sm">
+                    <span class="mp-num">73.4<span class="mp-num__unit">kg</span></span>
+                    <div class="mp-bignum__row">
+                      <span class="mp-delta" data-dir="down" data-tone="neutral"><span class="mp-delta__value">▼ 0.8</span><span class="mp-delta__base">vs 28-day average</span></span>
+                      <span class="mp-bignum__base">this morning · 7-day average 73.6</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  function draw() {
+    var C = window.MP && MP.charts; if (!C || !window.echarts) return;
+    var dates = ['2026-11-06', '2026-11-07', '2026-11-08', '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12'];
+    if (document.querySelector('#ch-nut-d-kcal')) C.kcalVsGoal('#ch-nut-d-kcal', { dates: dates, kcal: [2210, 1980, 2460, 2137, 2316, 2744, null], goal: 2137 }, { window: 'This week' });
+    if (document.querySelector('#ch-nut-d-donut')) C.macroDonut('#ch-nut-d-donut', { protein: 118, carbs: 152, fat: 49, kcal: 1486, goal: 2137 }, { window: 'Today' });
+  }
+  function start() { if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw); else draw(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>

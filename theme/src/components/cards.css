@@ -8,8 +8,8 @@
      <article class="mp-card" data-tone="fitness">
        <header class="mp-card__header">
          <span class="mp-icon-tile" data-size="sm">icon</span>
-         <h3 class="mp-card__title">Kondicija</h3>
-         <span class="mp-card__window">Prošli mesec</span>
+         <h3 class="mp-card__title">Fitness</h3>
+         <span class="mp-card__window">Last month</span>
          <button class="mp-btn" data-variant="ghost" data-size="sm">caret</button>
        </header>
        <div class="mp-card__body">...</div>
@@ -253,11 +253,11 @@
   .mp-section[data-size="sm"] { min-height: 36px; padding: 4px 0 0; }
   .mp-section[data-size="sm"] .mp-section__title { font-size: var(--text-body); font-weight: 600; }
   /* rule: a label, then a hairline to the end of the row; a link after the line is quiet (the
-     row is a divider, the link a way to more of the same: "Mišići ─── Svi ›"). The row stays as
+     row is a divider, the link a way to more of the same: "Muscles ─── All ›"). The row stays as
      low as its label; the link keeps its 44 px target by reaching above and below the row.
        <div class="mp-section" data-variant="rule">
-         <div class="mp-section__text"><span class="mp-section__eyebrow">Mišići</span></div>
-         <a class="mp-section__action" href="#">Svi <svg class="mp-icon">caret-right</svg></a>
+         <div class="mp-section__text"><span class="mp-section__eyebrow">Muscles</span></div>
+         <a class="mp-section__action" href="#">All <svg class="mp-icon">caret-right</svg></a>
        </div> */
   .mp-section[data-variant="rule"] { gap: 12px; min-height: 20px; padding: 0; }
   .mp-section[data-variant="rule"] > .mp-section__text { flex: 0 1 auto; }
@@ -406,10 +406,10 @@
   .mp-divider[data-variant="inset"] { margin-inline: calc(-1 * var(--card-pad)); width: auto; }
 
   /* ---- Disclosure -------------------------------------------------------- */
-  /* "Još opcija": what few people change stays folded under one line of the card and opens in
+  /* "More options": what few people change stays folded under one line of the card and opens in
      place, so it is saved with the rest. The browser's own <details>: Enter and Space work.
        <details class="mp-disclosure">
-         <summary class="mp-disclosure__summary">Još opcija<svg class="mp-icon"><use href="#ph-regular-caret-down"/></svg></summary>
+         <summary class="mp-disclosure__summary">More options<svg class="mp-icon"><use href="#ph-regular-caret-down"/></svg></summary>
          <div class="mp-disclosure__body">fields</div>
        </details> */
   .mp-disclosure { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--border-1); }

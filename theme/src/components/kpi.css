@@ -6,9 +6,9 @@
 
    Anatomy
      <div class="mp-kpi" data-tone="pace">
-       <span class="mp-kpi__label">Tempo</span>
+       <span class="mp-kpi__label">Pace</span>
        <span class="mp-kpi__value mp-num">5:12<span class="mp-num__unit">/km</span></span>
-       <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04</span><span class="mp-delta__base">od proseka</span></span>
+       <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04</span><span class="mp-delta__base">vs average</span></span>
      </div>
    ========================================================================== */
 @layer components {
@@ -75,7 +75,7 @@
     white-space: nowrap;
   }
   .mp-kpi__value > .mp-num__unit { font-size: 0.45em; }
-  /* the number itself carries the tone (hero numbers, Statistika tiles) */
+  /* the number itself carries the tone (hero numbers, Statistics tiles) */
   .mp-kpi[data-variant="tone"] .mp-kpi__value { color: var(--tone); }
   .mp-kpi__sub { font-size: var(--text-caption); color: var(--text-3); }
   .mp-kpi > .mp-delta { margin-top: 2px; }
@@ -208,7 +208,7 @@
   .mp-bignum[data-state="empty"] > .mp-num,
   .mp-bignum[data-state="empty"] .mp-bignum__value { color: var(--text-disabled); }
 
-  /* a row of two or three big numbers that share a baseline (e.g. 18,2 / 38 km) */
+  /* a row of two or three big numbers that share a baseline (e.g. 18.2 / 38 km) */
   .mp-bignum-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; }
   .mp-bignum-row > .mp-bignum { padding: 0; }
 }

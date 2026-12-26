@@ -53,7 +53,7 @@
       opacity var(--dur-1) var(--ease-out);
   }
   .mp-btn > .mp-icon { width: 20px; height: 20px; vertical-align: 0; }
-  /* a number inside the label ("Upiši obrok · 612 kcal") stays part of one text run, not a third flex item with gaps around it */
+  /* a number inside the label ("Log meal · 612 kcal") stays part of one text run, not a third flex item with gaps around it */
   .mp-btn > .mp-num,
   .mp-btn__label > .mp-num { display: contents; }
   /* .mp-btn__label is the text of a button: one flex item (like the bare text it
@@ -228,7 +228,7 @@
   .mp-link[data-variant="danger"] { color: var(--danger); }
   .mp-link[data-variant="danger"]:hover { color: var(--danger); }
   .mp-link:disabled, .mp-link[aria-disabled="true"] { color: var(--text-disabled); pointer-events: none; }
-  /* a standalone link ("Ceo plan >", "Vidi sve") is a 44 px target on touch through an invisible
+  /* a standalone link ("Whole plan >", "See all") is a 44 px target on touch through an invisible
      hit area; inside running text (p, li, a bubble) the line height is the target, so no extender */
   .mp-link { position: relative; }
   @media (pointer: coarse) {

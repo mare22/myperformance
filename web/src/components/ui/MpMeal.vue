@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { isMissing } from '../../lib/format'
 import MpButton from './MpButton.vue'
@@ -9,7 +10,8 @@ import type { MealItemProps } from './types'
 /**
  * theme: `.mp-meal` (sport.css) - one meal slot of the food day. `kcal` null with nothing logged =
  * the empty slot; `floor` prints "≥" before the kcal and each macro (an uncosted item in the slot). Items: `pending` (the athlete's
- * own sentence, waiting to be costed; hatched), `planned` (from the meal plan, with an action),
+ * own sentence, waiting to be costed; hatched), `planned` (from the meal plan, with an action; the
+ * theme prints the word "Planned:" before its name from `data-prefix`),
  * `skipped`, `queued` (written offline, waiting to be sent). An item with `select` is a button
  * (emits `select` with its key: the edit sheet); with `select` AND `action` (a waiting sentence's
  * "Process") it is a `<div>` whose `.mp-meal__hit` button carries the edit and the action sits
@@ -34,6 +36,8 @@ defineProps<{
 }>()
 const emit = defineEmits<{ add: []; secondary: []; action: [key: string | number]; select: [key: string | number] }>()
 const router = useRouter()
+const { t } = useI18n()
+const prefix = (item: MealItemProps) => (item.state === 'planned' ? t('ui.meal.planned') : undefined)
 const MACROS = [
   { key: 'p', tone: 'protein', short: 'P' },
   { key: 'c', tone: 'carbs', short: 'UH' },
@@ -54,7 +58,7 @@ const MACROS = [
       <!-- tappable AND with its own action: a div, the edit through the stretched hit button -->
       <div v-if="item.select && item.action && !item.to" class="mp-meal__item" :data-state="item.state" :data-fresh="item.fresh ? '' : undefined">
         <button class="mp-meal__hit" type="button" :aria-label="item.label ?? item.name" @click="emit('select', item.key)" />
-        <span class="mp-meal__name">{{ item.name }}</span>
+        <span class="mp-meal__name" :data-prefix="prefix(item)">{{ item.name }}</span>
         <span v-if="item.serving" class="mp-meal__serving">{{ item.serving }}</span>
         <span class="mp-meal__item-kcal mp-num"><span v-if="isMissing(item.kcal)" class="mp-dash">—</span><template v-else>{{ item.kcal }}</template></span>
         <MpButton class="mp-meal__item-action" variant="soft" :tone="item.actionTone" size="sm" :icon="item.actionIcon" :loading="item.actionLoading" @click.stop="emit('action', item.key)">{{ item.action }}</MpButton>
@@ -70,7 +74,7 @@ const MACROS = [
         :data-fresh="item.fresh ? '' : undefined"
         @click="item.to ? ($event.preventDefault(), router.push(item.to)) : item.select && emit('select', item.key)"
       >
-        <span class="mp-meal__name">{{ item.name }}</span>
+        <span class="mp-meal__name" :data-prefix="prefix(item)">{{ item.name }}</span>
         <span v-if="item.macros" class="mp-meal__item-macros">
           <span v-if="item.serving">{{ item.serving }}</span><span data-tone="protein">{{ macroLabels?.p ?? 'P' }} {{ item.macros.p }}</span><span data-tone="carbs">{{ macroLabels?.c ?? 'UH' }} {{ item.macros.c }}</span><span data-tone="fat">{{ macroLabels?.f ?? 'M' }} {{ item.macros.f }}</span>
         </span>

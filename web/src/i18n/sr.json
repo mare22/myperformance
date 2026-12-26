@@ -600,6 +600,9 @@
       "attach": "Priloži sliku",
       "removeContext": "Ukloni kontekst"
     },
+    "meal": {
+      "planned": "Po planu:"
+    },
     "quickadd": {
       "kcal": "kcal",
       "protein": "Prot. g",
@@ -1983,6 +1986,7 @@
     "hr": "Puls",
     "hrZone": "Puls · Z{z}",
     "bpm": "otk/min",
+    "percent": "{v} %",
     "avgMark": "prosek {v}",
     "maxMark": "maks {v}",
     "hrAxis": "Osa pulsa od {lo} do {hi} {unit}",

@@ -19,7 +19,7 @@ mkdirSync(outDir, { recursive: true });
 
 const fragment = readFileSync(join(ROOT, 'dist/showcase.html'), 'utf8');
 const run = tempDir('shoot-');
-const doc = `<!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>${fragment}</body></html>`;
+const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>${fragment}</body></html>`;
 const file = join(run, 'index.html');
 writeFileSync(file, doc);
 
@@ -59,7 +59,7 @@ try {
     if (landing.y !== 0 || landing.focus) { bad++; console.warn(`  LANDING: scrollY ${landing.y}px, focus ${landing.focus || 'none'} - the page must open on the hero with nothing focused`); }
     // the first viewport (sticky nav + hero top) and the nav after a scroll into the templates
     await pg.screenshot({ path: join(outDir, `${w}-top.png`) });
-    await pg.evaluate(() => { const s = document.getElementById('sec-tpl-danas'); if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY + 40); });
+    await pg.evaluate(() => { const s = document.getElementById('sec-tpl-today'); if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY + 40); });
     await pg.waitForTimeout(600);
     await pg.screenshot({ path: join(outDir, `${w}-nav.png`), clip: { x: 0, y: 0, width: w, height: 120 } });
     await pg.evaluate(() => window.scrollTo(0, 0));

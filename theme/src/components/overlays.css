@@ -340,7 +340,7 @@
      Pictures full screen, one at a time (a meal's photos). Never a navigation to the raw file:
      the installed app has no back button, so the picture opens here and closes here.
      <div class="mp-viewer" role="dialog" aria-modal="true" aria-label="…">
-       <header class="mp-viewer__bar"><span class="mp-viewer__count mp-num">2 / 3</span><span class="mp-viewer__caption">…</span><button class="mp-btn" data-variant="ghost" aria-label="Zatvori">…</button></header>
+       <header class="mp-viewer__bar"><span class="mp-viewer__count mp-num">2 / 3</span><span class="mp-viewer__caption">…</span><button class="mp-btn" data-variant="ghost" aria-label="Close">…</button></header>
        <div class="mp-viewer__stage"><img class="mp-viewer__img" alt="…"></div>
        <button class="mp-viewer__nav" data-dir="prev" aria-label="…">…</button><button class="mp-viewer__nav" data-dir="next" aria-label="…">…</button>
        <footer class="mp-viewer__actions">…buttons…</footer>

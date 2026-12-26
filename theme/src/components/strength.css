@@ -14,10 +14,10 @@
 
   /* =====================================================================
      MUSCLES - a row of small rings with a name under each (the ones pinned to the page)
-     <div class="mp-muscles" data-tone="strength" role="group" aria-label="Mišići">
-       <button type="button" class="mp-muscles__item" aria-pressed="false" aria-label="Kvadriceps, pre 2 dana, teških serija: 8">
+     <div class="mp-muscles" data-tone="strength" role="group" aria-label="Muscles">
+       <button type="button" class="mp-muscles__item" aria-pressed="false" aria-label="Quadriceps, 2 days ago, hard sets: 8">
          <span class="mp-ring" data-variant="muscle" data-fade="fresh" style="--mp-progress: 1" aria-hidden="true">...</span>
-         <span class="mp-muscles__label">Kvadriceps</span>
+         <span class="mp-muscles__label">Quadriceps</span>
        </button> ...
      </div>
      A cell is the whole tap target (a button, or a link with aria-current); the chosen one is a
@@ -52,13 +52,13 @@
   /* =====================================================================
      MUSCLE LIST - every muscle in its group: a star, the name, how hard and how long ago
      <div class="mp-musclelist" data-tone="strength">
-       <p class="mp-musclelist__pins"><svg class="mp-icon">fill-star</svg>5 od 5 na početnoj</p>
-       <div class="mp-musclelist__cols" aria-hidden="true"><span></span><span>Mišić</span><span>Teške serije</span><span>Pre</span></div>
-       <div class="mp-section" data-variant="rule">...Noge...</div>
-       <ul class="mp-musclelist__group" aria-label="Noge">
+       <p class="mp-musclelist__pins"><svg class="mp-icon">fill-star</svg>5 of 5 on the page</p>
+       <div class="mp-musclelist__cols" aria-hidden="true"><span></span><span>Muscle</span><span>Hard sets</span><span>Ago</span></div>
+       <div class="mp-section" data-variant="rule">...Legs...</div>
+       <ul class="mp-musclelist__group" aria-label="Legs">
          <li class="mp-musclelist__row" data-fade="fresh">
-           <button type="button" class="mp-musclelist__star" aria-pressed="true" aria-label="Kvadriceps na početnoj"><svg class="mp-icon">fill-star</svg></button>
-           <button type="button" class="mp-musclelist__name"><span>Kvadriceps</span></button>
+           <button type="button" class="mp-musclelist__star" aria-pressed="true" aria-label="Quadriceps on the page"><svg class="mp-icon">fill-star</svg></button>
+           <button type="button" class="mp-musclelist__name"><span>Quadriceps</span></button>
            <span class="mp-musclelist__sets"><span class="mp-musclelist__meter" style="--mp-progress: 1"></span><span class="mp-musclelist__num mp-num">8</span></span>
            <span class="mp-musclelist__days mp-num">2<span class="mp-num__unit">d</span></span>
          </li>
@@ -137,15 +137,15 @@
      RECORD - a personal best, always in gold (a record is the gym's medal)
      the card of a strip (a new record: medal tile and date, the exercise, the set):
        <a class="mp-record" href="#">
-         <span class="mp-record__top"><span class="mp-icon-tile" data-size="sm" data-tone="gold"><svg class="mp-icon">duotone-medal</svg></span><span class="mp-record__date">21. dec</span></span>
-         <span class="mp-record__name">Čučanj</span>
+         <span class="mp-record__top"><span class="mp-icon-tile" data-size="sm" data-tone="gold"><svg class="mp-icon">duotone-medal</svg></span><span class="mp-record__date">21 Dec</span></span>
+         <span class="mp-record__name">Squat</span>
          <span class="mp-record__value mp-num">105<span class="mp-num__unit">kg</span><span class="mp-record__note">× 5</span></span>
        </a>
      a cell (one exercise's best at a rep count: the count in a pill, the weight, the date):
-       <div class="mp-record" data-variant="cell"><span class="mp-record__pill">× 5</span><span class="mp-record__value mp-num">132,5<span class="mp-num__unit">kg</span></span><span class="mp-record__date">3. nov</span></div>
+       <div class="mp-record" data-variant="cell"><span class="mp-record__pill">× 5</span><span class="mp-record__value mp-num">132.5<span class="mp-num__unit">kg</span></span><span class="mp-record__date">3 Nov</span></div>
      the wide one (an exercise with a single record: a hold, a carry, bodyweight repetitions; what a
      weight was carried or lifted for goes in .mp-record__note inside the value, as in the card):
-       <div class="mp-record" data-variant="wide"><span class="mp-icon-tile" data-size="md" data-tone="gold">...</span><span class="mp-record__value mp-num">90<span class="mp-num__unit">s</span></span><span class="mp-record__date">3. okt</span></div>
+       <div class="mp-record" data-variant="wide"><span class="mp-icon-tile" data-size="md" data-tone="gold">...</span><span class="mp-record__value mp-num">90<span class="mp-num__unit">s</span></span><span class="mp-record__date">3 Oct</span></div>
      .mp-records lays them out: a strip that scrolls sideways (default), or a grid of cells
      (data-variant="grid": as many columns as fit, or data-cols="2|4").
      ===================================================================== */
@@ -214,7 +214,7 @@
      unevenly: at most five in a row and the rows evened out (5 is one row, 7 is 4 + 3, 10 is
      5 + 5). The number's size follows the width one tile gets (the block is a size container),
      so five columns are set smaller than four and a narrow pane smaller than a wide one;
-     data-fit="tight" steps it down once more for long numbers ("142,5"). data-state on a tile:
+     data-fit="tight" steps it down once more for long numbers ("142.5"). data-state on a tile:
      "top" (the heaviest of the session, tinted in the tone) or "warmup" (dashed and quiet: it
      does not count).
      ===================================================================== */
@@ -249,7 +249,7 @@
   /* =====================================================================
      SET BARS - one small bar per set of a session, in a history row: taller is heavier
      (--mp-progress 0-1), and the heaviest (data-top) is the full tone
-     <span class="mp-setbars" data-tone="strength" role="img" aria-label="3 serije">
+     <span class="mp-setbars" data-tone="strength" role="img" aria-label="3 sets">
        <i style="--mp-progress: .35"></i><i style="--mp-progress: .8"></i><i data-top style="--mp-progress: 1"></i>
      </span>
      ===================================================================== */

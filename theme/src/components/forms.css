@@ -31,7 +31,7 @@
     line-height: 1.3;
   }
   .mp-field__optional { font-weight: 500; color: var(--text-3); }
-  /* a value read off the field ("34 god."), at the far end of the label's line */
+  /* a value read off the field ("34 yrs"), at the far end of the label's line */
   .mp-field__aside { margin-inline-start: auto; font-size: var(--text-label); font-weight: 500; line-height: 1.3; color: var(--text-2); white-space: nowrap; }
   .mp-field__aside + .mp-info { margin-inline-start: 0; }
   /* with no "i" and no badge on it the line is as tall as a bare label, so the field lines up with its neighbours in a row */
@@ -50,7 +50,7 @@
   .mp-field:has(:disabled) > .mp-field__label,
   .mp-field:has(:disabled) > .mp-field__head > .mp-field__label { color: var(--text-disabled); }
   /* a label that carries more than its words: a small badge beside it (what kind of value the
-     field holds: "procena") and the "i" at the end of the line, where the explanation lives */
+     field holds: "estimate") and the "i" at the end of the line, where the explanation lives */
   .mp-field__head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
   .mp-field__head > .mp-info { margin-inline-start: auto; }
   .mp-field-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
@@ -364,8 +364,8 @@
   @media (pointer: coarse) { .mp-segmented[data-size="sm"] > .mp-segmented__item::after { inset: -2px -1px; } }
   .mp-segmented[data-size="sm"] > .mp-segmented__item { padding: 0 10px; font-size: var(--text-caption); }
   .mp-segmented[data-block] { display: flex; width: 100%; }
-  /* full width: items share the room after their own label, so a long one ("Opterećenje") never
-     touches its edge on a phone while the short ones still split the rest evenly */
+  /* full width: items share the room after their own label, so a long one ("Opterećenje", Load
+     in Serbian) never touches its edge on a phone while the short ones still split the rest evenly */
   .mp-segmented[data-block] > .mp-segmented__item { flex: 1 1 auto; }
   .mp-segmented[data-shape="square"] { border-radius: var(--radius-sm); }
   .mp-segmented[data-shape="square"] > .mp-segmented__item { border-radius: 10px; }
@@ -477,7 +477,7 @@
   .mp-check-list { display: flex; flex-direction: column; }
   .mp-check-list > .mp-check { min-height: 52px; padding: 0 2px; }
   .mp-check-list > .mp-check + .mp-check { box-shadow: inset 0 1px 0 var(--border-1); }
-  /* a to-do list (Kupovina): a ticked row steps back - dimmed and struck - but keeps its place */
+  /* a to-do list (Shopping): a ticked row steps back - dimmed and struck - but keeps its place */
   .mp-check-list[data-variant="tasks"] > .mp-check { min-height: 56px; }
   .mp-check-list[data-variant="tasks"] .mp-check__box { width: 26px; height: 26px; }
   .mp-check-list[data-variant="tasks"] .mp-check__box > .mp-icon { width: 17px; height: 17px; }
@@ -507,7 +507,7 @@
   .mp-option__main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
   .mp-option__title { font-size: var(--text-body); font-weight: 600; color: var(--text-1); }
   .mp-option__sub { font-size: var(--text-caption); color: var(--text-3); }
-  /* one short figure the option stands for ("2.367 kcal"), beside the mark */
+  /* one short figure the option stands for ("2,367 kcal"), beside the mark */
   .mp-option__note { flex: none; font-size: var(--text-label); font-weight: 500; color: var(--text-2); white-space: nowrap; }
   .mp-option:has(> input:disabled) { cursor: default; }
   .mp-option:has(> input:disabled) .mp-option__title { color: var(--text-disabled); }
@@ -534,7 +534,7 @@
      to. Lines under each other keep their fields and results in columns; a line without a field
      (what is left over) is only its name and its result.
        <div class="mp-amount">
-         <label class="mp-amount__label" for="p">Proteini</label>
+         <label class="mp-amount__label" for="p">Protein</label>
          <div class="mp-input-group">input + g/kg</div>
          <span class="mp-amount__result mp-num">145 g</span>
          <span class="mp-field__error" role="alert">...</span>
@@ -736,7 +736,7 @@
   /* RPE 0-10: a 6 + 5 grid on phone (never a lone "10" on a third row), one row from lg */
   .mp-scale[data-count="11"] > .mp-scale__row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   @media (min-width: 1024px) { .mp-scale[data-count="11"] > .mp-scale__row { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
-  /* a 0 that is an answer of its own ("0 Ne boli"): it takes a whole row and says so in words,
+  /* a 0 that is an answer of its own ("0 No pain"): it takes a whole row and says so in words,
      1-10 follow in two rows of five at every width. The buttons are raised, so an unanswered
      scale reads as something to tap on a card as well as on the canvas. */
   .mp-scale[data-zero] { --_btn: var(--surface-2); --_btn-hover: var(--surface-3); --_ink: var(--text-1); }
@@ -799,7 +799,7 @@
   /* ---- Drop zone ----------------------------------------------------------
      A region that also takes a dropped (or pasted) picture. It looks like nothing until a file is
      dragged over it; then an accent dashed frame and one line say where to let go.
-     <div class="mp-dropzone" [data-state="active"]>…the form…<div class="mp-dropzone__hint" aria-hidden="true">icon Pusti sliku ovde</div></div> */
+     <div class="mp-dropzone" [data-state="active"]>…the form…<div class="mp-dropzone__hint" aria-hidden="true">icon Drop the picture here</div></div> */
   .mp-dropzone { position: relative; min-width: 0; }
   .mp-dropzone__hint {
     position: absolute;

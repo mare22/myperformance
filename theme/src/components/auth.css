@@ -9,7 +9,7 @@
        <div class="mp-auth__inner">
          <div class="mp-auth__brand">logo lockup slot</div>
          <section class="mp-auth__card">
-           <h1 class="mp-auth__title">Prijava</h1>
+           <h1 class="mp-auth__title">Sign in</h1>
            <p class="mp-auth__lead">...</p>
            ...core .mp-field / .mp-input / .mp-btn...
          </section>
@@ -144,7 +144,7 @@
 
   /* ---- Two-step setup: numbered steps, QR code, the key, recovery codes -- */
   /* <section class="mp-auth__step">
-       <h2 class="mp-auth__step-title"><span class="mp-auth__step-num">1</span>Dodaj nalog u aplikaciju</h2>
+       <h2 class="mp-auth__step-title"><span class="mp-auth__step-num">1</span>Add the account to your app</h2>
        <p class="mp-auth__lead">...</p>
        <div class="mp-auth__qr"><svg>…QR from the API…</svg></div>
        <code class="mp-auth__key">ABCD EFGH …</code>
@@ -166,7 +166,7 @@
     font-weight: 700;
   }
   .mp-auth__step > .mp-auth__lead { margin-top: -4px; }
-  /* a step's own action can be a sentence ("Na ovom telefonu? Otvori u aplikaciji"): it wraps
+  /* a step's own action can be a sentence ("On this phone? Open in the app"): it wraps
      inside the card, centred, instead of widening the card past the page gutter */
   .mp-auth__step > .mp-btn { white-space: normal; height: auto; min-height: var(--_h); padding-block: 10px; line-height: 1.25; text-align: center; }
   /* a QR code keeps a light quiet zone whatever the theme: scanners need it */
@@ -219,7 +219,7 @@
   .mp-auth__codes > li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---- 2FA code: six cells --------------------------------------------- */
-  /* <div class="mp-code" role="group" aria-label="Kod iz aplikacije">
+  /* <div class="mp-code" role="group" aria-label="Code from the app">
        <input class="mp-code__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code"> x6 (data-split on the 4th)
      </div> */
   .mp-code { display: flex; gap: 8px; justify-content: space-between; }
@@ -256,7 +256,7 @@
   @media (max-width: 379px) { .mp-code { gap: 6px; } .mp-code__cell { height: 52px; } }
 
   /* ---- Password strength meter ---------------------------------------- */
-  /* <div class="mp-strength" data-level="3" aria-live="polite"><span class="mp-strength__bar"><i></i><i></i><i></i><i></i></span><span class="mp-strength__text">Dobra</span></div> */
+  /* <div class="mp-strength" data-level="3" aria-live="polite"><span class="mp-strength__bar"><i></i><i></i><i></i><i></i></span><span class="mp-strength__text">Good</span></div> */
   .mp-strength { display: flex; align-items: center; gap: 10px; --_tone: var(--text-disabled); }
   .mp-strength__bar { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   .mp-strength__bar > i { height: 4px; border-radius: var(--radius-full); background: var(--surface-3); transition: background var(--dur-2) var(--ease-out); }
@@ -277,8 +277,8 @@
 
   /* ---- Device row (sessions screen) ---------------------------------- */
   /* <div class="mp-device" data-state="current"><span class="mp-icon-tile" data-size="md" data-tone="neutral">icon</span>
-       <span class="mp-device__main"><span class="mp-device__name">iPhone 15 · Safari</span><span class="mp-device__sub">Beograd · pre 2 min</span></span>
-       <span class="mp-device__badge">Ovaj uređaj</span> <button class="mp-btn" data-variant="ghost" data-size="sm">Odjavi</button></div> */
+       <span class="mp-device__main"><span class="mp-device__name">iPhone 15 · Safari</span><span class="mp-device__sub">London · 2 min ago</span></span>
+       <span class="mp-device__badge">This device</span> <button class="mp-btn" data-variant="ghost" data-size="sm">Sign out</button></div> */
   .mp-device {
     display: flex;
     align-items: center;

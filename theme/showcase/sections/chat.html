@@ -1,78 +1,78 @@
 <!-- Chat: coach thread, bubbles, chart in an answer, notice, sources, composer, suggestions, typing, memory. -->
 <div class="sc-section__head">
-  <span class="mp-eyebrow" data-tone="accent">Trener</span>
-  <h2>Razgovor koji opisuje, ne ocenjuje</h2>
-  <p>Trener je hladno-plav, bez zvezdica. Tvoje reči su u mono fontu desno; njegov odgovor levo sa grafikonom unutra kad pomaže, napomenom šta nije video i izvorom iz kog je čitao. Predložena pitanja dolaze sa ekrana podataka.</p>
+  <span class="mp-eyebrow" data-tone="accent">Coach</span>
+  <h2>A conversation that describes and does not judge</h2>
+  <p>The coach is cool blue, without sparkles. Your words are in the mono font on the right; its answer is on the left, with a chart inside when it helps, a notice of what it did not see and the source it read from. The suggested questions come from the data screen.</p>
 </div>
 
 <!-- ============ THREAD ============ -->
 <div class="sc-sub">
-  <h3>Nit</h3>
+  <h3>Thread</h3>
   <p><span class="sc-kbd">.mp-chat</span> · <span class="sc-kbd">.mp-bubble[data-role="user | coach"]</span> · <span class="sc-kbd">.mp-bubble__chart</span> · <span class="sc-kbd">.mp-bubble__notice</span> · <span class="sc-kbd">.mp-bubble__sources</span> · <span class="sc-kbd">.mp-typing</span>.</p>
   <div class="sc-grid" data-min="360">
     <div class="sc-specimen" data-on="canvas" style="padding: 8px 16px 0">
       <div class="mp-chat-screen" style="min-height:0">
         <div class="mp-chat">
-          <span class="mp-chat__day">Danas</span>
+          <span class="mp-chat__day">Today</span>
           <article class="mp-bubble" data-role="user">
-            <div class="mp-bubble__body">kako mi ide nedelja, jel preteram sa opterećenjem?</div>
+            <div class="mp-bubble__body">how is my week going, am i overdoing the load?</div>
             <span class="mp-bubble__time">9:41</span>
           </article>
           <article class="mp-bubble" data-role="coach">
             <span class="mp-bubble__avatar"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
             <div class="mp-bubble__content">
-              <span class="mp-bubble__name">Trener <span class="mp-bubble__time">9:41</span></span>
+              <span class="mp-bubble__name">Coach <span class="mp-bubble__time">9:41</span></span>
               <div class="mp-bubble__body">
-                <p>Nedelja ti je u <span data-tone="volume">18,2 od 38 km</span>, a tek je četvrtak - to je tempo koji vodi na 36-40 km, kao prošle nedelje. Umor je <span class="mp-bubble__figure" data-tone="fatigue">71 <small>▲ 9</small></span> od proseka 28 dana, i to je skok posle sredinih intervala, ne trend.</p>
-                <p>Jedna stvar vredi pomena: sredin trening je bio najveći u poslednjih 30 dana po distanci (12 km). To je jedino mesto gde istraživanja vide povećan rizik - zato današnjih 8 km drži lagano, puls do 155.</p>
+                <p>Your week is at <span data-tone="volume">18.2 of 38 km</span>, and it is only Thursday - that pace leads to 36-40 km, like last week. Fatigue is <span class="mp-bubble__figure" data-tone="fatigue">71 <small>▲ 9</small></span> vs the 28-day average, and that is a jump after Wednesday's intervals, not a trend.</p>
+                <p>One thing is worth a mention: Wednesday's session was the longest in the last 30 days (12 km). That is the only place where research sees a higher risk - so keep today's 8 km easy, HR up to 155.</p>
               </div>
               <div class="mp-bubble__chart">
-                <div class="mp-bubble__chart-head"><span class="mp-icon-tile" data-size="sm" data-tone="fatigue"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-lightning"/></svg></span>Opterećenje po danu<span class="mp-card__window">14 dana</span></div>
+                <div class="mp-bubble__chart-head"><span class="mp-icon-tile" data-size="sm" data-tone="fatigue"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-lightning"/></svg></span>Load by day<span class="mp-card__window">14 days</span></div>
                 <div class="mp-kpi-grid" data-cols="3">
-                  <div class="mp-kpi" data-size="sm" data-tone="fitness"><span class="mp-kpi__label">Kondicija</span><span class="mp-kpi__value mp-num">64</span></div>
-                  <div class="mp-kpi" data-size="sm" data-tone="fatigue"><span class="mp-kpi__label">Umor</span><span class="mp-kpi__value mp-num">71</span></div>
-                  <div class="mp-kpi" data-size="sm" data-tone="form"><span class="mp-kpi__label">Svežina</span><span class="mp-kpi__value mp-num">−0,7</span></div>
+                  <div class="mp-kpi" data-size="sm" data-tone="fitness"><span class="mp-kpi__label">Fitness</span><span class="mp-kpi__value mp-num">64</span></div>
+                  <div class="mp-kpi" data-size="sm" data-tone="fatigue"><span class="mp-kpi__label">Fatigue</span><span class="mp-kpi__value mp-num">71</span></div>
+                  <div class="mp-kpi" data-size="sm" data-tone="form"><span class="mp-kpi__label">Form</span><span class="mp-kpi__value mp-num">−0.7</span></div>
                 </div>
               </div>
               <div class="mp-bubble__notice" data-tone="watch">
                 <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-info"/></svg>
-                <span><b>Nemam san za ponedeljak i utorak</b> - sat nije sinhronizovao. Oporavak gledam samo po pulsu u miru.</span>
+                <span><b>I have no sleep for Monday and Tuesday</b> - the watch did not sync. I read recovery from resting HR only.</span>
               </div>
-              <div class="mp-bubble__sources">Izvor:
-                <a class="mp-bubble__source" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg>Opterećenje · 28 dana</a>
-                <a class="mp-bubble__source" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg>Plan · N2</a>
-                <a class="mp-bubble__source" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-notebook"/></svg>Dnevnik</a>
+              <div class="mp-bubble__sources">Source:
+                <a class="mp-bubble__source" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chart-line-up"/></svg>Load · 28 days</a>
+                <a class="mp-bubble__source" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg>Plan · W2</a>
+                <a class="mp-bubble__source" href="#"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-notebook"/></svg>Diary</a>
               </div>
               <div class="mp-bubble__actions">
-                <button class="mp-bubble__action" aria-label="Kopiraj"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg></button>
-                <button class="mp-bubble__action" aria-label="Dobar odgovor" aria-pressed="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-thumbs-up"/></svg></button>
-                <button class="mp-bubble__action" aria-label="Loš odgovor"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-thumbs-down"/></svg></button>
-                <button class="mp-bubble__action" aria-label="Ponovi"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg></button>
+                <button class="mp-bubble__action" aria-label="Copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg></button>
+                <button class="mp-bubble__action" aria-label="Good answer" aria-pressed="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-thumbs-up"/></svg></button>
+                <button class="mp-bubble__action" aria-label="Bad answer"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-thumbs-down"/></svg></button>
+                <button class="mp-bubble__action" aria-label="Retry"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg></button>
               </div>
             </div>
           </article>
           <article class="mp-bubble" data-role="user">
-            <div class="mp-bubble__body">ok. šta da jedem posle današnjeg?</div><span class="mp-bubble__attach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-image-square"/></svg>frizider.jpg</span>
+            <div class="mp-bubble__body">ok. what to eat after today's run?</div><span class="mp-bubble__attach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-image-square"/></svg>fridge.jpg</span>
             <span class="mp-bubble__time">9:43</span>
           </article>
           <article class="mp-bubble" data-role="coach">
             <span class="mp-bubble__avatar"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
             <div class="mp-bubble__content">
-              <span class="mp-bubble__name">Trener</span>
-              <span class="mp-typing" aria-label="Trener piše"><i></i><i></i><i></i><span class="mp-typing__text">čita sliku</span></span>
+              <span class="mp-bubble__name">Coach</span>
+              <span class="mp-typing" aria-label="The coach is typing"><i></i><i></i><i></i><span class="mp-typing__text">reading the photo</span></span>
             </div>
           </article>
         </div>
         <div class="mp-suggest">
-          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Koliko proteina mi fali danas?</button>
-          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Pomeri dugo na nedelju</button>
-          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Zašto mi je puls viši?</button>
+          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>How much protein am I missing today?</button>
+          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Move the long run to Sunday</button>
+          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Why is my heart rate higher?</button>
         </div>
         <form class="mp-composer" onsubmit="return false" style="position:static">
-          <button class="mp-composer__btn" type="button" aria-label="Priloži sliku"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-paperclip"/></svg></button>
-          <div class="mp-composer__field"><textarea class="mp-composer__input" rows="1" placeholder="Pitaj trenera…" aria-label="Poruka treneru"></textarea></div>
-          <button class="mp-composer__btn mp-composer__send" type="submit" aria-label="Pošalji"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-paper-plane-right"/></svg></button>
-          <span class="mp-composer__hint">Trener vidi tvoje podatke iz aplikacije. Ne zamenjuje lekara.</span>
+          <button class="mp-composer__btn" type="button" aria-label="Attach a photo"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-paperclip"/></svg></button>
+          <div class="mp-composer__field"><textarea class="mp-composer__input" rows="1" placeholder="Ask the coach…" aria-label="Message to the coach"></textarea></div>
+          <button class="mp-composer__btn mp-composer__send" type="submit" aria-label="Send"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-paper-plane-right"/></svg></button>
+          <span class="mp-composer__hint">The coach sees your data from the app. Not a doctor.</span>
         </form>
       </div>
     </div>
@@ -80,55 +80,55 @@
       <article class="mp-card mp-memory" data-tone="coach">
         <header class="mp-card__header">
           <span class="mp-icon-tile" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-brain"/></svg></span>
-          <h3 class="mp-card__title">Šta trener pamti</h3>
-          <span class="mp-card__window">6 beleški</span>
-          <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Dodaj belešku"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-plus"/></svg></button>
+          <h3 class="mp-card__title">Coach memory</h3>
+          <span class="mp-card__window">6 notes</span>
+          <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Add a note"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-plus"/></svg></button>
         </header>
         <div class="mp-memory__list">
           <div class="mp-memory__item" data-state="new">
             <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-note-pencil"/></svg>
-            <span class="mp-memory__text">Dugo trčanje radije nedeljom ujutru; subotom ide na planinu kad može.<span class="mp-memory__meta">Dodato danas · iz razgovora</span></span>
-            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Izmeni"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Obriši"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span>
+            <span class="mp-memory__text">Prefers the long run on Sunday morning; on Saturday goes to the mountains when possible.<span class="mp-memory__meta">Added today · from the chat</span></span>
+            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Edit"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span>
           </div>
           <div class="mp-memory__item">
             <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-note-pencil"/></svg>
-            <span class="mp-memory__text">Levo koleno: osetljivo na nizbrdo posle 15 km, nema bola u hodu.<span class="mp-memory__meta">28. okt · njegove reči</span></span>
-            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Izmeni"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button></span>
+            <span class="mp-memory__text">Left knee: sensitive downhill after 15 km, no pain when walking.<span class="mp-memory__meta">28 Oct · the athlete's words</span></span>
+            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Edit"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button></span>
           </div>
           <div class="mp-memory__item">
             <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-note-pencil"/></svg>
-            <span class="mp-memory__text">Cilj: polumaraton ispod 1:40 u martu; trka 21. nov je test na 10 km.<span class="mp-memory__meta">12. okt</span></span>
-            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Izmeni"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button></span>
+            <span class="mp-memory__text">Goal: a half marathon under 1:40 in March; the race on 21 Nov is a 10 km test.<span class="mp-memory__meta">12 Oct</span></span>
+            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Edit"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button></span>
           </div>
           <div class="mp-memory__item">
             <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-note-pencil"/></svg>
-            <span class="mp-memory__text">Kako da me treniraš<span class="mp-memory__meta" data-clamp>Četiri trčanja nedeljno, dugo nedeljom. Intervale radije na stazi nego na traci. Teretana utorkom i petkom, noge samo utorkom da nedeljno dugo trčanje ne strada. Posle lošeg sna lakši dan bez pitanja.</span></span>
-            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Izmeni"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Obriši"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span>
+            <span class="mp-memory__text">How to coach me<span class="mp-memory__meta" data-clamp>Four runs a week, the long one on Sunday. Intervals rather on the track than on the treadmill. Gym on Tuesday and Friday, legs only on Tuesday so that the long run on Sunday does not suffer. After bad sleep an easier day, no questions asked.</span></span>
+            <span class="mp-memory__edit"><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Edit"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-pencil-line"/></svg></button><button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg></button></span>
           </div>
         </div>
-        <div class="mp-memory__foot"><span>Ti odlučuješ šta pamti - svaka beleška se može obrisati.</span><a class="mp-link" href="#">Sve beleške</a></div>
+        <div class="mp-memory__foot"><span>You decide what it remembers - every note can be deleted.</span><a class="mp-link" href="#">All notes</a></div>
       </article>
       <div class="sc-specimen">
-        <div class="sc-label" style="margin-bottom:10px">.mp-composer · sa kontekstom ekrana · data-state="loading"</div>
+        <div class="sc-label" style="margin-bottom:10px">.mp-composer · with the context of the screen · data-state="loading"</div>
         <form class="mp-composer" data-state="loading" onsubmit="return false" style="position:static; margin-inline:0; padding-inline:0; border-top:0; background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none">
-          <div class="mp-composer__context"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-link"/></svg>Pitanje o: Intervali · 6 × 1 km<button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Ukloni kontekst"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button></div>
-          <button class="mp-composer__btn" type="button" aria-label="Priloži"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-paperclip"/></svg></button>
-          <div class="mp-composer__field"><textarea class="mp-composer__input" rows="1" aria-label="Poruka">Zašto mi je puls u 4. krugu bio viši nego u 2. iako je tempo isti? Da li je to zamor ili vrućina - bilo je 24 stepena.</textarea></div>
-          <button class="mp-composer__btn mp-composer__send" type="button" aria-label="Zaustavi"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-stop"/></svg></button>
+          <div class="mp-composer__context"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-link"/></svg>Question about: Intervals · 6 × 1 km<button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Remove context"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button></div>
+          <button class="mp-composer__btn" type="button" aria-label="Attach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-paperclip"/></svg></button>
+          <div class="mp-composer__field"><textarea class="mp-composer__input" rows="1" aria-label="Message">Why was my heart rate in lap 4 higher than in lap 2 when the pace was the same? Is it fatigue or the heat - it was 24 degrees.</textarea></div>
+          <button class="mp-composer__btn mp-composer__send" type="button" aria-label="Stop"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-stop"/></svg></button>
         </form>
       </div>
       <div class="sc-specimen">
-        <div class="sc-label" style="margin-bottom:10px">.mp-suggest[data-variant="wrap"] · na ekranu podataka · greška u odgovoru</div>
+        <div class="sc-label" style="margin-bottom:10px">.mp-suggest[data-variant="wrap"] · on a data screen · an error in the answer</div>
         <div class="mp-suggest" data-variant="wrap">
-          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Da li je ovo bio dobar trening?</button>
-          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Uporedi sa prošlim intervalima</button>
-          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Šta znači svežina −0,7?</button>
+          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Was this a good session?</button>
+          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>Compare with the last intervals</button>
+          <button class="mp-suggest__chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle"/></svg>What does a form of −0.7 mean?</button>
         </div>
         <article class="mp-bubble" data-role="coach" data-state="error" style="margin-top:14px">
           <span class="mp-bubble__avatar"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
           <div class="mp-bubble__content">
-            <div class="mp-bubble__body">Nisam uspeo da pročitam podatke - veza je pukla. Poruka je sačuvana, probaj ponovo.</div>
-            <div class="mp-bubble__actions"><button class="mp-bubble__action" aria-label="Ponovi"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg></button></div>
+            <div class="mp-bubble__body">I could not read the data - the connection broke. Your message is saved, try again.</div>
+            <div class="mp-bubble__actions"><button class="mp-bubble__action" aria-label="Retry"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg></button></div>
           </div>
         </article>
       </div>
@@ -138,84 +138,84 @@
 
 <!-- ============ STREAMING ANSWER ============ -->
 <div class="sc-sub">
-  <h3>Odgovor dok stiže · alati, Markdown, predlog</h3>
-  <p><span class="sc-kbd">.mp-bubble__tools</span> · <span class="sc-kbd">.mp-bubble__tool[data-state]</span> · <span class="sc-kbd">.mp-bubble__used</span> · Markdown u <span class="sc-kbd">.mp-bubble__body</span> (<span class="sc-kbd">.mp-bubble__table</span> klizi u svom balonu) · <span class="sc-kbd">.mp-bubble__caret</span> · <span class="sc-kbd">.mp-proposal</span> · <span class="sc-kbd">.mp-composer__meta</span>. Pročitano stoji u jednom redu koji se otvara, a ono što se upravo radi piše uz tri tačke.</p>
+  <h3>An answer while it arrives · tools, Markdown, a proposal</h3>
+  <p><span class="sc-kbd">.mp-bubble__tools</span> · <span class="sc-kbd">.mp-bubble__tool[data-state]</span> · <span class="sc-kbd">.mp-bubble__used</span> · Markdown in <span class="sc-kbd">.mp-bubble__body</span> (<span class="sc-kbd">.mp-bubble__table</span> scrolls inside its bubble) · <span class="sc-kbd">.mp-bubble__caret</span> · <span class="sc-kbd">.mp-proposal</span> · <span class="sc-kbd">.mp-composer__meta</span>. What was read stands in one row that opens, and what is being done right now is written next to three dots.</p>
   <div class="sc-grid" data-min="360">
     <div class="sc-specimen" data-on="canvas" style="padding: 8px 16px 0">
       <div class="mp-chat-screen" style="min-height:0">
         <div class="mp-chat">
           <article class="mp-bubble" data-role="user">
-            <div class="mp-bubble__body">da li da pomerim tempo zbog puta u četvrtak?</div>
+            <div class="mp-bubble__body">should i move the tempo because i travel on thursday?</div>
             <span class="mp-bubble__time">9:41</span>
           </article>
           <article class="mp-bubble" data-role="coach" aria-busy="true">
             <span class="mp-bubble__avatar"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
             <div class="mp-bubble__content">
-              <span class="mp-bubble__name">Trener</span>
-              <details class="mp-bubble__used"><summary><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-wrench"/></svg>Pročitano: Plan, Opterećenje<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></summary></details>
+              <span class="mp-bubble__name">Coach</span>
+              <details class="mp-bubble__used"><summary><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-wrench"/></svg>Read: Plan, Load<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></summary></details>
               <div class="mp-bubble__body">
-                <h3>Kratak pregled</h3>
-                <p>Ove nedelje si na <strong>31,4 km</strong> od planiranih 42, a tempo je <em>ključni</em> trening. Pomeri ga, ne briši<span class="mp-bubble__caret" aria-hidden="true"></span></p>
+                <h3>A short overview</h3>
+                <p>This week you are at <strong>31.4 km</strong> of the planned 42, and the tempo is the <em>key</em> session. Move it, do not delete it<span class="mp-bubble__caret" aria-hidden="true"></span></p>
               </div>
-              <span class="mp-typing" aria-label="Trener radi"><i></i><i></i><i></i><span class="mp-typing__text">Čitam treninge…</span></span>
+              <span class="mp-typing" aria-label="The coach is working"><i></i><i></i><i></i><span class="mp-typing__text">Reading your sessions…</span></span>
             </div>
           </article>
           <article class="mp-bubble" data-role="coach">
             <span class="mp-bubble__avatar"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
             <div class="mp-bubble__content">
-              <span class="mp-bubble__name">Trener <span class="mp-bubble__time">9:42</span></span>
+              <span class="mp-bubble__name">Coach <span class="mp-bubble__time">9:42</span></span>
               <details class="mp-bubble__used">
-                <summary><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-wrench"/></svg>Pročitano: Plan<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></summary>
+                <summary><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-wrench"/></svg>Read: Plan<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></summary>
                 <div class="mp-bubble__tools" role="list">
-                  <span class="mp-bubble__tool" role="listitem" data-state="ok"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-check"/></svg>Plan<span class="mp-bubble__tool-ms">0,2 s</span></span>
-                  <span class="mp-bubble__tool" role="listitem" data-state="error"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-warning-circle"/></svg>Ishrana · dan<span class="mp-bubble__tool-ms">nije uspelo</span></span>
-                  <span class="mp-bubble__tool" role="listitem" data-state="refused"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-prohibit"/></svg>Odbijen alat: Bash</span>
+                  <span class="mp-bubble__tool" role="listitem" data-state="ok"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-check"/></svg>Plan<span class="mp-bubble__tool-ms">0.2 s</span></span>
+                  <span class="mp-bubble__tool" role="listitem" data-state="error"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-warning-circle"/></svg>Food · day<span class="mp-bubble__tool-ms">failed</span></span>
+                  <span class="mp-bubble__tool" role="listitem" data-state="refused"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-prohibit"/></svg>Tool refused: Bash</span>
                 </div>
               </details>
               <div class="mp-bubble__body">
-                <p>Predlažem da tempo pređe na <strong>petak</strong>, a subotnji dugi skratiš sa 20 na 16 km:</p>
+                <p>I suggest moving the tempo to <strong>Friday</strong>, and cutting the long run on Saturday from 20 to 16 km:</p>
                 <div class="mp-bubble__table"><table>
-                  <thead><tr><th>Dan</th><th>Trening</th><th data-align="right">km</th><th data-align="right">Opterećenje</th></tr></thead>
-                  <tbody><tr><td>Pet</td><td>Tempo 3 × 3 km</td><td data-align="right">13,0</td><td data-align="right">90</td></tr><tr><td>Sub</td><td>Dugo, lagano</td><td data-align="right">16,0</td><td data-align="right">100</td></tr></tbody>
+                  <thead><tr><th>Day</th><th>Training</th><th data-align="right">km</th><th data-align="right">Load</th></tr></thead>
+                  <tbody><tr><td>Fri</td><td>Tempo 3 × 3 km</td><td data-align="right">13.0</td><td data-align="right">90</td></tr><tr><td>Sat</td><td>Long, easy</td><td data-align="right">16.0</td><td data-align="right">100</td></tr></tbody>
                 </table></div>
-                <ol><li>tempo ostaje ključni trening nedelje</li><li>dugi gubi 4 km, a sa njima i deo obima</li></ol>
-                <pre><code>pet: 2 km zagrevanje · 3 × 3 km @ 4:35 · 2 km</code></pre>
-                <p>Detalji su u <a href="#">planu</a>.</p>
+                <ol><li>the tempo stays the key session of the week</li><li>the long run loses 4 km, and some of the volume with them</li></ol>
+                <pre><code>Fri: 2 km warm-up · 3 × 3 km @ 4:35 · 2 km</code></pre>
+                <p>The details are in the <a href="#">plan</a>.</p>
               </div>
               <section class="mp-proposal" data-state="pending" aria-labelledby="sc-prop-1">
                 <header class="mp-proposal__head">
                   <span class="mp-icon-tile" data-size="sm" data-tone="coach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-calendar-dots"/></svg></span>
-                  <h4 class="mp-proposal__title" id="sc-prop-1">Predlog izmene plana<small>Polumaraton · 9 nedelja</small></h4>
-                  <span class="mp-status" data-tone="coach" data-size="sm">Čeka</span>
+                  <h4 class="mp-proposal__title" id="sc-prop-1">Proposed plan change<small>Half marathon · 9 weeks</small></h4>
+                  <span class="mp-status" data-tone="coach" data-size="sm">Waiting</span>
                 </header>
-                <p class="mp-proposal__text">Tempo na petak, dugi kraći.</p>
+                <p class="mp-proposal__text">Tempo on Friday, the long run shorter.</p>
                 <ol class="mp-proposal__changes">
-                  <li class="mp-proposal__change"><span class="mp-proposal__op">Pomeri</span><span class="mp-proposal__diff"><span class="mp-proposal__before" data-struck>čet 11. jun · Tempo</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-right"/></svg><span class="mp-proposal__after">pet 12. jun</span></span></li>
-                  <li class="mp-proposal__change"><span class="mp-proposal__op">Izmeni</span><span class="mp-proposal__diff"><span class="mp-proposal__before">sub 13. jun · Dugo</span><span class="mp-proposal__before" data-struck>20km</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-right"/></svg><span class="mp-proposal__after">16km</span></span></li>
+                  <li class="mp-proposal__change"><span class="mp-proposal__op">Move</span><span class="mp-proposal__diff"><span class="mp-proposal__before" data-struck>Thu 11 Jun · Tempo</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-right"/></svg><span class="mp-proposal__after">Fri 12 Jun</span></span></li>
+                  <li class="mp-proposal__change"><span class="mp-proposal__op">Change</span><span class="mp-proposal__diff"><span class="mp-proposal__before">Sat 13 Jun · Long</span><span class="mp-proposal__before" data-struck>20km</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-right"/></svg><span class="mp-proposal__after">16km</span></span></li>
                 </ol>
-                <p class="mp-proposal__text"><b>Odustaješ od:</b> 4 km obima ove nedelje.</p>
-                <div class="mp-proposal__actions"><button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm">Prihvati</button><button class="mp-btn" data-variant="ghost" data-size="sm">Odbij</button></div>
+                <p class="mp-proposal__text"><b>You give up:</b> 4 km of this week's volume.</p>
+                <div class="mp-proposal__actions"><button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm">Accept</button><button class="mp-btn" data-variant="ghost" data-size="sm">Reject</button></div>
               </section>
               <section class="mp-proposal" data-state="accepted" aria-labelledby="sc-prop-2">
                 <header class="mp-proposal__head">
                   <span class="mp-icon-tile" data-size="sm" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-bowl-food"/></svg></span>
-                  <h4 class="mp-proposal__title" id="sc-prop-2">Predlog izmene plana ishrane<small>9-15. jun</small></h4>
+                  <h4 class="mp-proposal__title" id="sc-prop-2">Proposed meal plan change<small>9-15 Jun</small></h4>
                 </header>
-                <div class="mp-proposal__result"><span class="mp-status" data-tone="ok" data-size="sm">Prihvaćeno</span>Plan ishrane je izmenjen: 1 dodato.</div>
+                <div class="mp-proposal__result"><span class="mp-status" data-tone="ok" data-size="sm">Accepted</span>The meal plan was changed: 1 added.</div>
               </section>
               <div class="mp-bubble__actions">
-                <button class="mp-bubble__action" aria-label="Kopiraj"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg></button>
-                <button class="mp-bubble__action" aria-label="Ponovi odgovor"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg></button>
+                <button class="mp-bubble__action" aria-label="Copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg></button>
+                <button class="mp-bubble__action" aria-label="Ask again"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg></button>
               </div>
             </div>
           </article>
         </div>
         <form class="mp-composer" data-state="loading" onsubmit="return false" style="position:relative;bottom:auto">
-          <div class="mp-composer__field"><textarea class="mp-composer__input" rows="1" placeholder="Pitaj trenera…" aria-label="Poruka treneru"></textarea></div>
-          <button class="mp-composer__btn mp-composer__send" type="submit" aria-label="Zaustavi"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-stop"/></svg></button>
+          <div class="mp-composer__field"><textarea class="mp-composer__input" rows="1" placeholder="Ask the coach…" aria-label="Message to the coach"></textarea></div>
+          <button class="mp-composer__btn mp-composer__send" type="submit" aria-label="Stop"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-stop"/></svg></button>
           <div class="mp-composer__meta">
-            <button class="mp-composer__model" type="button" aria-haspopup="dialog">Sonnet 5.5 · srednje<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-down"/></svg></button>
-            <span class="mp-composer__hint">Ne zamenjuje lekara.</span>
+            <button class="mp-composer__model" type="button" aria-haspopup="dialog">Sonnet 5.5 · medium<svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-down"/></svg></button>
+            <span class="mp-composer__hint">Not a doctor.</span>
           </div>
         </form>
       </div>
@@ -225,37 +225,37 @@
 
 <!-- ============ THE COACH ASKS ============ -->
 <div class="sc-sub">
-  <h3>Trener pita · obrazac u odgovoru</h3>
-  <p><span class="sc-kbd">.mp-question</span> · <span class="sc-kbd">.mp-question__steps</span> · <span class="sc-kbd">.mp-option</span> (radio, ili checkbox kad može više odgovora) · <span class="sc-kbd">.mp-question__done</span> · <span class="sc-kbd">.mp-answers</span>. Jedno pitanje na ekranu, koraci pokazuju na šta je odgovoreno, a dalje se ide dugmetom. Posle slanja obrazac postaje jedan red, a izbori su sledeća poruka sportiste.</p>
+  <h3>The coach asks · a form in the answer</h3>
+  <p><span class="sc-kbd">.mp-question</span> · <span class="sc-kbd">.mp-question__steps</span> · <span class="sc-kbd">.mp-option</span> (radio, or checkbox when more than one answer is allowed) · <span class="sc-kbd">.mp-question__done</span> · <span class="sc-kbd">.mp-answers</span>. One question on the screen, the steps show what has been answered, and a button moves on. Once sent, the form becomes one row, and the choices are the athlete's next message.</p>
   <div class="sc-grid" data-min="360" style="align-items:start">
-    <form class="mp-question" aria-label="Pitanja trenera" onsubmit="return false">
+    <form class="mp-question" aria-label="The coach's questions" onsubmit="return false">
       <div class="mp-question__steps">
-        <button class="mp-question__step" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg>Dani</button>
-        <button class="mp-question__step" type="button" aria-current="step">Teren</button>
-        <button class="mp-question__step" type="button">Cilj</button>
+        <button class="mp-question__step" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg>Days</button>
+        <button class="mp-question__step" type="button" aria-current="step">Terrain</button>
+        <button class="mp-question__step" type="button">Goal</button>
       </div>
       <fieldset class="mp-question__set">
-        <legend class="mp-question__legend">Gde možeš da trčiš uzbrdo?</legend>
-        <p class="mp-question__hint">Pitanje 2 od 3 · može više odgovora</p>
-        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q" checked><span class="mp-option__main"><span class="mp-option__title">Planina vikendom</span><span class="mp-option__sub">600 m uspona i više</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
-        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q" checked><span class="mp-option__main"><span class="mp-option__title">Brdo u gradu</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
-        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q"><span class="mp-option__main"><span class="mp-option__title">Traka sa nagibom</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
-        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q"><span class="mp-option__main"><span class="mp-option__title">Nešto drugo</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+        <legend class="mp-question__legend">Where can you run uphill?</legend>
+        <p class="mp-question__hint">Question 2 of 3 · choose any that apply</p>
+        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q" checked><span class="mp-option__main"><span class="mp-option__title">Mountains at the weekend</span><span class="mp-option__sub">600 m of climb or more</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q" checked><span class="mp-option__main"><span class="mp-option__title">City hill</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q"><span class="mp-option__main"><span class="mp-option__title">Treadmill with an incline</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
+        <label class="mp-option" data-tone="coach"><input type="checkbox" name="sc-q"><span class="mp-option__main"><span class="mp-option__title">Something else</span></span><span class="mp-option__mark"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span></label>
       </fieldset>
-      <div class="mp-question__foot"><button class="mp-btn" data-variant="ghost" type="button">Preskoči</button><button class="mp-btn" data-variant="primary" type="submit">Dalje</button></div>
+      <div class="mp-question__foot"><button class="mp-btn" data-variant="ghost" type="button">Skip</button><button class="mp-btn" data-variant="primary" type="submit">Next</button></div>
     </form>
     <div class="sc-specimen" data-on="canvas">
       <div class="mp-chat">
         <article class="mp-bubble" data-role="coach">
           <span class="mp-bubble__avatar"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
           <div class="mp-bubble__content">
-            <span class="mp-bubble__name">Trener <span class="mp-bubble__time">9:41</span></span>
-            <div class="mp-bubble__body"><p>Pre nego što napišem plan treba mi još tri stvari.</p></div>
-            <p class="mp-question__done"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg>3 pitanja · odgovoreno</p>
+            <span class="mp-bubble__name">Coach <span class="mp-bubble__time">9:41</span></span>
+            <div class="mp-bubble__body"><p>Before I write the plan I need three more things.</p></div>
+            <p class="mp-question__done"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg>3 questions · answered</p>
           </div>
         </article>
         <article class="mp-bubble" data-role="user">
-          <div class="mp-bubble__body"><dl class="mp-answers"><dt>Dani</dt><dd>5 dana</dd><dt>Teren</dt><dd>Planina vikendom, Brdo u gradu</dd><dt>Cilj</dt><dd data-state="skipped">preskočeno</dd></dl></div>
+          <div class="mp-bubble__body"><dl class="mp-answers"><dt>Days</dt><dd>5 days</dd><dt>Terrain</dt><dd>Mountains at the weekend, City hill</dd><dt>Goal</dt><dd data-state="skipped">skipped</dd></dl></div>
           <span class="mp-bubble__time">9:42</span>
         </article>
       </div>
@@ -265,79 +265,79 @@
 
 <!-- ============ THE COACH DRAFTS A PLAN ============ -->
 <div class="sc-sub">
-  <h3>Nacrt plana · ceo plan u razgovoru</h3>
-  <p><span class="sc-kbd">.mp-plandraft[data-state]</span> · <span class="sc-kbd">data-fold</span> · <span class="sc-kbd">.mp-plandraft__facts</span> · <span class="sc-kbd">.mp-planweeks</span> · <span class="sc-kbd">.mp-planweek[data-changed]</span> · <span class="sc-kbd">.mp-planweek__chip[data-tone][data-strong]</span>. Ceo plan koji je trener napisao vidi se bez otvaranja: red je nedelja, kolona je dan, boja je sport, a puno polje je ključni trening. Tačka je dan odmora, a prazno je dan van plana. Pritisnuta nedelja ispisuje svoje treninge. Dugmad, a posle odluke potvrda, ostaju iznad polja za poruku dok se plan čita; šta da se promeni piše se u to polje. Dok se ne prihvati, plan ne postoji.</p>
+  <h3>Plan draft · the whole plan in the conversation</h3>
+  <p><span class="sc-kbd">.mp-plandraft[data-state]</span> · <span class="sc-kbd">data-fold</span> · <span class="sc-kbd">.mp-plandraft__facts</span> · <span class="sc-kbd">.mp-planweeks</span> · <span class="sc-kbd">.mp-planweek[data-changed]</span> · <span class="sc-kbd">.mp-planweek__chip[data-tone][data-strong]</span>. The whole plan the coach wrote is visible without opening it: a row is a week, a column is a day, the colour is the sport, and a solid field is a key session. A dot is a day of rest, and empty is a day outside the plan. A pressed week lists its sessions. The buttons, and after the decision the confirmation, stay above the message field while the plan is being read; what should change is written into that field. Until it is accepted, the plan does not exist.</p>
   <div class="flex flex-col gap-4" style="max-width:760px">
     <section class="mp-plandraft" data-state="pending" aria-labelledby="sc-draft-1">
-      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Nacrt plana · verzija 2</span><span class="mp-status" data-tone="coach" data-size="sm">Čeka tebe</span></header>
-      <div><h4 class="mp-plandraft__title" id="sc-draft-1">Pet nedelja do planinske trke</h4><p class="mp-plandraft__sub">5 nedelja · 1. feb – 6. mar · Planinska trka 60 km, 6. mar</p></div>
-      <p class="mp-plandraft__text"><b>Šta je promenjeno:</b> Treća nedelja ima dva duga dana zaredom, a snaga je u petak.</p>
-      <dl class="mp-plandraft__facts"><div><dt>Treninga nedeljno</dt><dd>4–5</dd></div><div><dt>Najveća nedelja</dt><dd>50 km<small>3. nedelja</small></dd></div><div><dt>Najduži trening</dt><dd>22 km<small>13. feb</small></dd></div></dl>
+      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Plan draft · version 2</span><span class="mp-status" data-tone="coach" data-size="sm">Waiting for you</span></header>
+      <div><h4 class="mp-plandraft__title" id="sc-draft-1">Five weeks to the mountain race</h4><p class="mp-plandraft__sub">5 weeks · 1 Feb – 6 Mar · Mountain race 60 km, 6 Mar</p></div>
+      <p class="mp-plandraft__text"><b>What changed:</b> The third week has two long days in a row, and strength is on Friday.</p>
+      <dl class="mp-plandraft__facts"><div><dt>Sessions a week</dt><dd>4–5</dd></div><div><dt>Biggest week</dt><dd>50 km<small>week 3</small></dd></div><div><dt>Longest session</dt><dd>22 km<small>13 Feb</small></dd></div></dl>
       <div>
-        <div class="mp-plandraft__season-head">Kilometara po nedelji</div>
-        <div class="mp-splitbars" data-size="sm" role="img" aria-label="Kilometara po nedelji: 38, 42, 50, 28, 12"><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.76"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.84"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 1"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="recovery" style="--mp-progress: 0.56"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="prediction" style="--mp-progress: 0.24"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span></div>
-        <div class="mp-plandraft__legend"><span data-tone="fitness">Gradnja</span><span data-tone="recovery">Rasterećenje</span><span data-tone="prediction">Trka</span></div>
+        <div class="mp-plandraft__season-head">Kilometres per week</div>
+        <div class="mp-splitbars" data-size="sm" role="img" aria-label="Kilometres per week: 38, 42, 50, 28, 12"><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.76"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.84"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 1"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="recovery" style="--mp-progress: 0.56"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="prediction" style="--mp-progress: 0.24"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span></div>
+        <div class="mp-plandraft__legend"><span data-tone="fitness">Build</span><span data-tone="recovery">Deload</span><span data-tone="prediction">Race</span></div>
       </div>
       <div class="mp-planweeks">
-        <div class="mp-planweeks__top"><span class="mp-planweeks__legend"><span data-tone="run">Trčanje</span><span data-tone="strength">Teretana</span><span data-tone="run" data-strong>Ključni trening</span><span data-tone="prediction" data-strong>Trka</span></span><button class="mp-btn" data-variant="ghost" data-size="sm">Prikaži opise treninga</button></div>
-        <div class="mp-planweeks__head" style="position:relative;top:auto" aria-hidden="true"><span class="mp-planweeks__days"><span>Pon</span><span>Uto</span><span>Sre</span><span>Čet</span><span>Pet</span><span>Sub</span><span>Ned</span></span><span class="mp-planweeks__total">Ukupno</span></div>
-        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="true"><span class="mp-planweek__n">1</span><span class="mp-planweek__name"><span class="mp-planweek__title">Osnova i brda</span><span class="mp-planweek__sub">1.–7. feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>19 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">38 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
+        <div class="mp-planweeks__top"><span class="mp-planweeks__legend"><span data-tone="run">Run</span><span data-tone="strength">Gym</span><span data-tone="run" data-strong>Key session</span><span data-tone="prediction" data-strong>Race</span></span><button class="mp-btn" data-variant="ghost" data-size="sm">Show every session</button></div>
+        <div class="mp-planweeks__head" style="position:relative;top:auto" aria-hidden="true"><span class="mp-planweeks__days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></span><span class="mp-planweeks__total">Total</span></div>
+        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="true"><span class="mp-planweek__n">1</span><span class="mp-planweek__name"><span class="mp-planweek__title">Base and hills</span><span class="mp-planweek__sub">1–7 Feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>19 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">38 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button>
           <div class="mp-planweek__body">
-            <p class="mp-planweek__purpose">Obim raste polako, po terenu sličnom trci.</p>
-            <div class="mp-planweek__session" data-tone="run"><span class="mp-planweek__when">Uto</span><span><span class="mp-planweek__what">Lagano trčanje</span><span class="mp-planweek__detail">Puls do 145.</span></span><span class="mp-planweek__dose">8 km</span></div>
-            <div class="mp-planweek__session" data-tone="strength"><span class="mp-planweek__when">Sre</span><span><span class="mp-planweek__what">Snaga</span><span class="mp-planweek__detail">Čučanj i iskorak, po 3 serije od 6.</span></span><span class="mp-planweek__dose">45 min</span></div>
-            <div class="mp-planweek__session" data-tone="run"><span class="mp-planweek__when">Čet</span><span><span class="mp-planweek__what">Brda · ključni</span><span class="mp-planweek__detail">6 puta 3 min uzbrdo jako, nazad lagano.</span></span><span class="mp-planweek__dose">11 km</span></div>
-            <div class="mp-planweek__session" data-tone="run"><span class="mp-planweek__when">Sub</span><span><span class="mp-planweek__what">Dugo po stazi · ključni</span><span class="mp-planweek__detail">Uzbrdo hodaj, jedi na svakih 30 minuta.</span></span><span class="mp-planweek__dose">19 km</span></div>
+            <p class="mp-planweek__purpose">The volume grows slowly, on terrain like the race.</p>
+            <div class="mp-planweek__session" data-tone="run"><span class="mp-planweek__when">Tue</span><span><span class="mp-planweek__what">Easy run</span><span class="mp-planweek__detail">HR up to 145.</span></span><span class="mp-planweek__dose">8 km</span></div>
+            <div class="mp-planweek__session" data-tone="strength"><span class="mp-planweek__when">Wed</span><span><span class="mp-planweek__what">Strength</span><span class="mp-planweek__detail">Squat and lunge, 3 sets of 6 each.</span></span><span class="mp-planweek__dose">45 min</span></div>
+            <div class="mp-planweek__session" data-tone="run"><span class="mp-planweek__when">Thu</span><span><span class="mp-planweek__what">Hills · key</span><span class="mp-planweek__detail">6 times 3 min hard uphill, easy back down.</span></span><span class="mp-planweek__dose">11 km</span></div>
+            <div class="mp-planweek__session" data-tone="run"><span class="mp-planweek__when">Sat</span><span><span class="mp-planweek__what">Long on trail · key</span><span class="mp-planweek__detail">Walk the uphills, eat every 30 minutes.</span></span><span class="mp-planweek__dose">19 km</span></div>
           </div></section>
-        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">2</span><span class="mp-planweek__name"><span class="mp-planweek__title">Osnova i brda</span><span class="mp-planweek__sub">8.–14. feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">9 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>22 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">42 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
-        <section class="mp-planweek" data-tone="fitness" data-changed><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">3</span><span class="mp-planweek__name"><span class="mp-planweek__title">Dva duga dana</span><span class="mp-planweek__sub">15.–21. feb</span><span class="mp-planweek__mark">promenjeno</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>10 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">30 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>20 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">10–12 km</span></span></span><span class="mp-planweek__sum">50 km<small>30 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
-        <section class="mp-planweek" data-tone="recovery"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">4</span><span class="mp-planweek__name"><span class="mp-planweek__title">Rasterećenje</span><span class="mp-planweek__sub">22.–28. feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">16 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">28 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
-        <section class="mp-planweek" data-tone="prediction"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">5</span><span class="mp-planweek__name"><span class="mp-planweek__title">Nedelja trke</span><span class="mp-planweek__sub">1.–6. mar</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="prediction" data-strong>60 km</span></span><span class="mp-planweek__day" data-state="out"></span></span><span class="mp-planweek__sum">12 km<small>+ trka</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">2</span><span class="mp-planweek__name"><span class="mp-planweek__title">Base and hills</span><span class="mp-planweek__sub">8–14 Feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">9 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>22 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">42 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="fitness" data-changed><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">3</span><span class="mp-planweek__name"><span class="mp-planweek__title">Two long days</span><span class="mp-planweek__sub">15–21 Feb</span><span class="mp-planweek__mark">changed</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>10 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">30 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>20 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">10–12 km</span></span></span><span class="mp-planweek__sum">50 km<small>30 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="recovery"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">4</span><span class="mp-planweek__name"><span class="mp-planweek__title">Deload</span><span class="mp-planweek__sub">22–28 Feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">16 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">28 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="prediction"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">5</span><span class="mp-planweek__name"><span class="mp-planweek__title">Race week</span><span class="mp-planweek__sub">1–6 Mar</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="prediction" data-strong>60 km</span></span><span class="mp-planweek__day" data-state="out"></span></span><span class="mp-planweek__sum">12 km<small>+ race</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
       </div>
-      <p class="mp-plandraft__text"><b>Zašto ovako:</b> Poslednje četiri nedelje su bile oko 36 km, pa prva liči na ono što već trčiš.</p>
-      <p class="mp-plandraft__text"><b>Odustaješ od:</b> Brzinu na ravnom; do trke nema tempa.</p>
+      <p class="mp-plandraft__text"><b>Why this way:</b> The last four weeks were around 36 km, so the first one looks like what you already run.</p>
+      <p class="mp-plandraft__text"><b>You give up:</b> Speed on the flat; there is no tempo before the race.</p>
       <div class="mp-plandraft__foot"><div class="mp-plandraft__actions">
-        <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg><span class="mp-btn__label">Prihvati plan</span></button>
-        <button class="mp-btn" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Traži izmene</span></button>
-        <button class="mp-btn" data-variant="ghost">Odbij</button>
+        <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg><span class="mp-btn__label">Accept plan</span></button>
+        <button class="mp-btn" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Ask for changes</span></button>
+        <button class="mp-btn" data-variant="ghost">Reject</button>
       </div></div>
     </section>
     <section class="mp-plandraft" data-state="superseded" data-fold aria-labelledby="sc-draft-2">
-      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Nacrt plana · verzija 1</span><span class="mp-status" data-size="sm">Zamenjen</span></header>
-      <div><h4 class="mp-plandraft__title" id="sc-draft-2">Pet nedelja do planinske trke</h4></div>
+      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Plan draft · version 1</span><span class="mp-status" data-size="sm">Replaced</span></header>
+      <div><h4 class="mp-plandraft__title" id="sc-draft-2">Five weeks to the mountain race</h4></div>
     </section>
     <section class="mp-plandraft" data-state="accepted" aria-labelledby="sc-draft-3">
-      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Nacrt plana · verzija 2</span><span class="mp-status" data-tone="ok" data-size="sm">Prihvaćeno</span></header>
-      <div><h4 class="mp-plandraft__title" id="sc-draft-3">Pet nedelja do planinske trke</h4></div>
-      <div class="mp-plandraft__foot"><div class="mp-plandraft__result" role="status"><span>Plan je sačuvan. Počinje 1. feb</span><button class="mp-btn" data-variant="secondary" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><span class="mp-btn__label">Otvori plan</span></button></div></div>
+      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Plan draft · version 2</span><span class="mp-status" data-tone="ok" data-size="sm">Accepted</span></header>
+      <div><h4 class="mp-plandraft__title" id="sc-draft-3">Five weeks to the mountain race</h4></div>
+      <div class="mp-plandraft__foot"><div class="mp-plandraft__result" role="status"><span>The plan is saved. It starts on 1 Feb</span><button class="mp-btn" data-variant="secondary" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-dots"/></svg><span class="mp-btn__label">Open the plan</span></button></div></div>
     </section>
   </div>
   <div style="max-width:360px;margin-top:16px">
     <section class="mp-plandraft" data-state="pending" aria-labelledby="sc-draft-4">
-      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Nacrt plana · verzija 2</span><span class="mp-status" data-tone="coach" data-size="sm">Čeka tebe</span></header>
-      <div><h4 class="mp-plandraft__title" id="sc-draft-4">Pet nedelja do planinske trke</h4><p class="mp-plandraft__sub">5 nedelja · 1. feb – 6. mar · Planinska trka 60 km, 6. mar</p></div>
-      <p class="mp-plandraft__text"><b>Šta je promenjeno:</b> Treća nedelja ima dva duga dana zaredom, a snaga je u petak.</p>
-      <dl class="mp-plandraft__facts"><div><dt>Treninga nedeljno</dt><dd>4–5</dd></div><div><dt>Najveća nedelja</dt><dd>50 km<small>3. nedelja</small></dd></div><div><dt>Najduži trening</dt><dd>22 km<small>13. feb</small></dd></div></dl>
+      <header class="mp-plandraft__head"><span class="mp-plandraft__eyebrow">Plan draft · version 2</span><span class="mp-status" data-tone="coach" data-size="sm">Waiting for you</span></header>
+      <div><h4 class="mp-plandraft__title" id="sc-draft-4">Five weeks to the mountain race</h4><p class="mp-plandraft__sub">5 weeks · 1 Feb – 6 Mar · Mountain race 60 km, 6 Mar</p></div>
+      <p class="mp-plandraft__text"><b>What changed:</b> The third week has two long days in a row, and strength is on Friday.</p>
+      <dl class="mp-plandraft__facts"><div><dt>Sessions a week</dt><dd>4–5</dd></div><div><dt>Biggest week</dt><dd>50 km<small>week 3</small></dd></div><div><dt>Longest session</dt><dd>22 km<small>13 Feb</small></dd></div></dl>
       <div>
-        <div class="mp-plandraft__season-head">Kilometara po nedelji</div>
-        <div class="mp-splitbars" data-size="sm" role="img" aria-label="Kilometara po nedelji: 38, 42, 50, 28, 12"><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.76"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.84"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 1"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="recovery" style="--mp-progress: 0.56"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="prediction" style="--mp-progress: 0.24"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span></div>
-        <div class="mp-plandraft__legend"><span data-tone="fitness">Gradnja</span><span data-tone="recovery">Rasterećenje</span><span data-tone="prediction">Trka</span></div>
+        <div class="mp-plandraft__season-head">Kilometres per week</div>
+        <div class="mp-splitbars" data-size="sm" role="img" aria-label="Kilometres per week: 38, 42, 50, 28, 12"><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.76"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 0.84"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="fitness" style="--mp-progress: 1"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="recovery" style="--mp-progress: 0.56"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span><span class="mp-splitbars__bar" data-tone="prediction" style="--mp-progress: 0.24"><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span></span></div>
+        <div class="mp-plandraft__legend"><span data-tone="fitness">Build</span><span data-tone="recovery">Deload</span><span data-tone="prediction">Race</span></div>
       </div>
       <div class="mp-planweeks">
-        <div class="mp-planweeks__top"><span class="mp-planweeks__legend"><span data-tone="run">Trčanje</span><span data-tone="strength">Teretana</span><span data-tone="run" data-strong>Ključni trening</span><span data-tone="prediction" data-strong>Trka</span></span><button class="mp-btn" data-variant="ghost" data-size="sm">Prikaži opise treninga</button></div>
-        <div class="mp-planweeks__head" style="position:relative;top:auto" aria-hidden="true"><span class="mp-planweeks__days"><span>Pon</span><span>Uto</span><span>Sre</span><span>Čet</span><span>Pet</span><span>Sub</span><span>Ned</span></span><span class="mp-planweeks__total">Ukupno</span></div>
-        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">1</span><span class="mp-planweek__name"><span class="mp-planweek__title">Osnova i brda</span><span class="mp-planweek__sub">1.–7. feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>19 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">38 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
-        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">2</span><span class="mp-planweek__name"><span class="mp-planweek__title">Osnova i brda</span><span class="mp-planweek__sub">8.–14. feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">9 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>22 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">42 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
-        <section class="mp-planweek" data-tone="fitness" data-changed><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">3</span><span class="mp-planweek__name"><span class="mp-planweek__title">Dva duga dana</span><span class="mp-planweek__sub">15.–21. feb</span><span class="mp-planweek__mark">promenjeno</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>10 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">30 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>20 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">10–12 km</span></span></span><span class="mp-planweek__sum">50 km<small>30 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
-        <section class="mp-planweek" data-tone="recovery"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">4</span><span class="mp-planweek__name"><span class="mp-planweek__title">Rasterećenje</span><span class="mp-planweek__sub">22.–28. feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">16 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">28 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
-        <section class="mp-planweek" data-tone="prediction"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">5</span><span class="mp-planweek__name"><span class="mp-planweek__title">Nedelja trke</span><span class="mp-planweek__sub">1.–6. mar</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="prediction" data-strong>60 km</span></span><span class="mp-planweek__day" data-state="out"></span></span><span class="mp-planweek__sum">12 km<small>+ trka</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <div class="mp-planweeks__top"><span class="mp-planweeks__legend"><span data-tone="run">Run</span><span data-tone="strength">Gym</span><span data-tone="run" data-strong>Key session</span><span data-tone="prediction" data-strong>Race</span></span><button class="mp-btn" data-variant="ghost" data-size="sm">Show every session</button></div>
+        <div class="mp-planweeks__head" style="position:relative;top:auto" aria-hidden="true"><span class="mp-planweeks__days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></span><span class="mp-planweeks__total">Total</span></div>
+        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">1</span><span class="mp-planweek__name"><span class="mp-planweek__title">Base and hills</span><span class="mp-planweek__sub">1–7 Feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>19 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">38 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="fitness"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">2</span><span class="mp-planweek__name"><span class="mp-planweek__title">Base and hills</span><span class="mp-planweek__sub">8–14 Feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">9 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>11 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>22 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">42 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="fitness" data-changed><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">3</span><span class="mp-planweek__name"><span class="mp-planweek__title">Two long days</span><span class="mp-planweek__sub">15–21 Feb</span><span class="mp-planweek__mark">changed</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">8 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>10 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="strength">30 min</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run" data-strong>20 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">10–12 km</span></span></span><span class="mp-planweek__sum">50 km<small>30 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="recovery"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">4</span><span class="mp-planweek__name"><span class="mp-planweek__title">Deload</span><span class="mp-planweek__sub">22–28 Feb</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span><span class="mp-planweek__chip" data-tone="strength">45 min</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">16 km</span></span><span class="mp-planweek__day" data-state="rest"></span></span><span class="mp-planweek__sum">28 km<small>45 min</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
+        <section class="mp-planweek" data-tone="prediction"><button class="mp-planweek__row" type="button" aria-expanded="false"><span class="mp-planweek__n">5</span><span class="mp-planweek__name"><span class="mp-planweek__title">Race week</span><span class="mp-planweek__sub">1–6 Mar</span></span><span class="mp-planweeks__days"><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">7 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="run">5 km</span></span><span class="mp-planweek__day" data-state="rest"></span><span class="mp-planweek__day"><span class="mp-planweek__chip" data-tone="prediction" data-strong>60 km</span></span><span class="mp-planweek__day" data-state="out"></span></span><span class="mp-planweek__sum">12 km<small>+ race</small></span><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg></button></section>
       </div>
-      <p class="mp-plandraft__text"><b>Zašto ovako:</b> Poslednje četiri nedelje su bile oko 36 km, pa prva liči na ono što već trčiš.</p>
-      <p class="mp-plandraft__text"><b>Odustaješ od:</b> Brzinu na ravnom; do trke nema tempa.</p>
+      <p class="mp-plandraft__text"><b>Why this way:</b> The last four weeks were around 36 km, so the first one looks like what you already run.</p>
+      <p class="mp-plandraft__text"><b>You give up:</b> Speed on the flat; there is no tempo before the race.</p>
       <div class="mp-plandraft__foot"><div class="mp-plandraft__actions">
-        <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg><span class="mp-btn__label">Prihvati plan</span></button>
-        <button class="mp-btn" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Traži izmene</span></button>
-        <button class="mp-btn" data-variant="ghost">Odbij</button>
+        <button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg><span class="mp-btn__label">Accept plan</span></button>
+        <button class="mp-btn" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Ask for changes</span></button>
+        <button class="mp-btn" data-variant="ghost">Reject</button>
       </div></div>
     </section>
   </div>
@@ -345,85 +345,85 @@
 
 <!-- ============ PROCESSING: THE COACH TURNS ONE WAITING SENTENCE INTO NUMBERS ============ -->
 <div class="sc-sub">
-  <h3>Obradi · trener obrađuje rečenicu tamo gde stoji</h3>
-  <p>Obrok koji čeka obračun ili trening snage koji čeka obradu: dugme <span class="sc-kbd">Obradi</span> (soft, ton trenera) i traka <span class="sc-kbd">.mp-processing</span> koja kaže dokle se stiglo - na redu, u toku (tiho svetlo po donjoj ivici, red ostaje šrafiran), pitanje na koje samo ti znaš odgovor, ili zašto nije uspelo i „Pokušaj ponovo“. U kartici je mirno polje u boji trenera; ispod reda (<span class="sc-kbd">data-variant="inline"</span>) je samo podnožje tog reda.</p>
+  <h3>Process · the coach works on a sentence where it stands</h3>
+  <p>A meal waiting to be costed or a gym session waiting to be processed: the button <span class="sc-kbd">Process</span> (soft, the coach's tone) and the strip <span class="sc-kbd">.mp-processing</span> that says how far it has got - in line, running (a quiet light along the bottom edge, the row stays hatched), a question only you can answer, or why it did not work with “Try again”. In a card it is a calm field in the coach's colour; below a row (<span class="sc-kbd">data-variant="inline"</span>) it is only the footer of that row.</p>
   <div class="sc-grid" data-min="360" style="align-items:start">
     <section class="mp-meal">
-      <header class="mp-meal__head"><h3 class="mp-meal__title">Ručak</h3><span class="mp-meal__kcal mp-num" data-state="floor">330<span class="mp-num__unit">kcal</span></span></header>
-      <button class="mp-meal__item" type="button"><span class="mp-meal__name">Pileći file</span><span class="mp-meal__serving">200 g</span><span class="mp-meal__item-kcal mp-num">330</span></button>
+      <header class="mp-meal__head"><h3 class="mp-meal__title">Lunch</h3><span class="mp-meal__kcal mp-num" data-state="floor">330<span class="mp-num__unit">kcal</span></span></header>
+      <button class="mp-meal__item" type="button"><span class="mp-meal__name">Chicken breast</span><span class="mp-meal__serving">200 g</span><span class="mp-meal__item-kcal mp-num">330</span></button>
       <div class="mp-meal__item" data-state="pending">
-        <button class="mp-meal__hit" type="button" aria-label="Izmeni: i jedna kifla sa sirom iz pekare"></button>
-        <span class="mp-meal__name">i jedna kifla sa sirom iz pekare</span><span class="mp-meal__serving">čeka obračun</span>
+        <button class="mp-meal__hit" type="button" aria-label="Edit: and one cheese roll from the bakery"></button>
+        <span class="mp-meal__name">and one cheese roll from the bakery</span><span class="mp-meal__serving">waiting to be costed</span>
         <span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span>
-        <button class="mp-btn mp-meal__item-action" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Obradi</span></button>
+        <button class="mp-btn mp-meal__item-action" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Process</span></button>
       </div>
       <div class="mp-meal__item" data-state="pending">
-        <button class="mp-meal__hit" type="button" aria-label="Izmeni: 2 jaja, parče hleba, kafa sa mlekom"></button>
-        <span class="mp-meal__name">2 jaja, parče hleba, kafa sa mlekom</span><span class="mp-meal__serving">čeka obračun</span>
+        <button class="mp-meal__hit" type="button" aria-label="Edit: 2 eggs, toast, coffee with milk"></button>
+        <span class="mp-meal__name">2 eggs, toast, coffee with milk</span><span class="mp-meal__serving">waiting to be costed</span>
         <span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span>
       </div>
       <div class="mp-processing" data-variant="inline" data-state="running" role="status">
         <span class="mp-processing__icon"><span class="mp-spinner" data-size="sm" aria-hidden="true"></span></span>
-        <span class="mp-processing__text">Trener obračunava…</span>
-        <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Zaustavi</span></button>
+        <span class="mp-processing__text">The coach is costing it…</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Stop</span></button>
       </div>
       <div class="mp-meal__item" data-state="pending">
-        <button class="mp-meal__hit" type="button" aria-label="Izmeni: pasulj sa kobasicom"></button>
-        <span class="mp-meal__name">pasulj sa kobasicom</span><span class="mp-meal__serving">čeka tvoj odgovor</span>
+        <button class="mp-meal__hit" type="button" aria-label="Edit: bean stew with sausage"></button>
+        <span class="mp-meal__name">bean stew with sausage</span><span class="mp-meal__serving">waiting for your answer</span>
         <span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span>
       </div>
       <form class="mp-processing" data-variant="inline" data-state="needs_input" onsubmit="return false">
-        <p class="mp-processing__question"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg><span>Koliko je bilo pasulja - jedan tanjir ili dva?</span></p>
+        <p class="mp-processing__question"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg><span>How much stew was it - one plate or two?</span></p>
         <div class="mp-processing__answer">
-          <input class="mp-input mp-mono" data-size="sm" aria-label="Tvoj odgovor" placeholder="npr. jedan pun tanjir">
-          <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm" type="submit"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-paper-plane-right"/></svg><span class="mp-btn__label">Pošalji</span></button>
+          <input class="mp-input mp-mono" data-size="sm" aria-label="Your answer" placeholder="e.g. one full plate">
+          <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm" type="submit"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-paper-plane-right"/></svg><span class="mp-btn__label">Send</span></button>
         </div>
       </form>
-      <button class="mp-meal__item" type="button" data-fresh><span class="mp-meal__name">Kifla sa sirom</span><span class="mp-meal__serving">procena · 1 kom</span><span class="mp-meal__item-kcal mp-num">310</span></button>
-      <button class="mp-meal__add" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Dodaj hranu</button>
+      <button class="mp-meal__item" type="button" data-fresh><span class="mp-meal__name">Cheese roll</span><span class="mp-meal__serving">estimate · 1 pc</span><span class="mp-meal__item-kcal mp-num">310</span></button>
+      <button class="mp-meal__add" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add food</button>
     </section>
     <div class="flex flex-col gap-3">
       <article class="mp-card">
         <header class="mp-card__header">
           <span class="mp-icon-tile" data-size="sm" data-tone="strength"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-notebook"/></svg></span>
-          <h3 class="mp-card__title">Tvojim rečima</h3>
+          <h3 class="mp-card__title">In your words</h3>
         </header>
-        <p class="mp-card__note mp-mono">čučanj 5x5 80</p>
-        <p class="mp-card__note mp-mono">zgibovi 3x8</p>
+        <p class="mp-card__note mp-mono">squat 5x5 80</p>
+        <p class="mp-card__note mp-mono">pull-ups 3x8</p>
         <div class="mp-processing" data-state="queued" role="status">
           <span class="mp-processing__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock"/></svg></span>
-          <span class="mp-processing__text">Na redu · <b>2.</b> - trener obrađuje jednu po jednu</span>
-          <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Otkaži</span></button>
+          <span class="mp-processing__text">In line · <b>2.</b> - the coach takes one at a time</span>
+          <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Cancel</span></button>
         </div>
       </article>
       <div class="mp-processing" data-state="idle">
         <span class="mp-processing__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
-        <span class="mp-processing__text">Trener može da je upiše u serije.</span>
-        <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Obradi</span></button>
+        <span class="mp-processing__text">The coach can turn it into sets.</span>
+        <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Process</span></button>
       </div>
       <div class="mp-processing" data-state="running" role="status">
         <span class="mp-processing__icon"><span class="mp-spinner" data-size="sm" aria-hidden="true"></span></span>
-        <span class="mp-processing__text">Trener upisuje serije…</span>
-        <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Zaustavi</span></button>
+        <span class="mp-processing__text">The coach is writing the sets…</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Stop</span></button>
       </div>
       <div class="mp-processing" data-state="failed" role="status">
         <span class="mp-processing__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-warning-circle"/></svg></span>
-        <span class="mp-processing__text">Nije obrađeno: tvoj ključ je odbijen. Proveri ga u Podešavanjima.</span>
-        <button class="mp-btn" data-variant="ghost" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg><span class="mp-btn__label">Pokušaj ponovo</span></button>
+        <span class="mp-processing__text">Not processed: your key was refused. Check it in Settings.</span>
+        <button class="mp-btn" data-variant="ghost" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg><span class="mp-btn__label">Try again</span></button>
       </div>
       <div class="mp-list" data-variant="plain">
         <a class="mp-row" href="#">
           <span class="mp-icon-tile" data-tone="strength" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
-          <span class="mp-row__main"><span class="mp-row__title">čučanj 5x5 80, zgibovi 3x8</span><span class="mp-row__sub">Čet 12. nov · samostalno</span></span>
+          <span class="mp-row__main"><span class="mp-row__title">squat 5x5 80, pull-ups 3x8</span><span class="mp-row__sub">Thu 12 Nov · on my own</span></span>
           <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
         </a>
         <div class="mp-processing" data-variant="inline" data-state="idle">
-          <span class="mp-processing__text">Čeka obradu</span>
-          <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Obradi</span></button>
+          <span class="mp-processing__text">Waiting to be processed</span>
+          <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Process</span></button>
         </div>
         <a class="mp-row" href="#">
           <span class="mp-icon-tile" data-tone="strength" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
-          <span class="mp-row__main"><span class="mp-row__title">Čučanj, bench, veslanje</span><span class="mp-row__sub">Uto 10. nov · 14 serija</span></span>
+          <span class="mp-row__main"><span class="mp-row__title">Squat, bench, rows</span><span class="mp-row__sub">Tue 10 Nov · 14 sets</span></span>
           <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
         </a>
       </div>
