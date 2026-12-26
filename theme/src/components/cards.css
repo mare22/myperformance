@@ -271,13 +271,17 @@
   /* bar: a title that counts what follows, and what can be done with all of it: ghost buttons whose
      words end on the row's edge (the one with an icon is the action, one without it only changes
      the view), or while editing Cancel and Save. One height in both, so nothing below moves.
+     The count is there only where it fits: it wraps to a second line, which is cut off, so the
+     title itself is never shortened for it.
+     data-sticky (Cancel and Save): it stays under the top bar while what it saves is scrolled, and
+     the page's colour around it covers what goes by beneath.
        <div class="mp-section" data-variant="bar">
          <div class="mp-section__text"><h2 class="mp-section__title"><span>7 exercises</span><span class="mp-section__count">31 sets</span></h2></div>
          <button class="mp-btn" data-variant="ghost">Open all</button>
          <button class="mp-btn" data-variant="ghost"><svg class="mp-icon">pencil-simple</svg>Edit</button>
        </div> */
   .mp-section[data-variant="bar"] { gap: 10px; min-height: var(--control-h); padding: 0; }
-  .mp-section[data-variant="bar"] .mp-section__title { align-items: baseline; gap: 10px; white-space: nowrap; }
+  .mp-section[data-variant="bar"] .mp-section__title { flex-wrap: wrap; align-items: baseline; gap: 10px; max-height: calc(1em * var(--text-title--line-height)); overflow: hidden; white-space: nowrap; }
   .mp-section__count { flex: none; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--text-2); }
   .mp-section[data-variant="bar"] > .mp-btn { flex: none; }
   .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"] { --_px: 10px; --_fs: 0.875rem; gap: 6px; }
@@ -286,6 +290,7 @@
   .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"] + .mp-btn[data-variant="ghost"] { margin-inline-start: -10px; }
   .mp-section[data-variant="bar"] > .mp-btn[data-variant="ghost"]:last-child { margin-inline-end: -10px; }
   .mp-section[data-variant="bar"] > .mp-btn[data-variant="primary"] { min-width: 140px; }
+  .mp-section[data-sticky] { position: sticky; top: calc(var(--topbar-h) + var(--safe-t) + 8px); z-index: var(--z-sticky); background: var(--surface-0); box-shadow: 0 0 0 8px var(--surface-0); }
 
   /* ---- The "i" button -------------------------------------------------- */
   /* Inline beside a title: a 24 px ring; the tap target is extended to 44 px. */

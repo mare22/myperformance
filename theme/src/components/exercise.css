@@ -207,6 +207,8 @@
   .mp-exercise__num { display: flex; align-items: baseline; min-width: 0; font-size: 1.125rem; font-weight: 600; line-height: 26px; letter-spacing: -0.01em; white-space: nowrap; }
   .mp-exercise__cell:nth-child(3) > .mp-exercise__field { justify-content: flex-end; }
   .mp-exercise__cell:nth-child(3) .mp-exercise__num { font-weight: 700; }
+  /* to be read, a weight wider than its column grows towards the count: every weight ends on one line, the medal stands before it */
+  .mp-exercise__table:not([data-variant="edit"]) .mp-exercise__cell:nth-child(3) .mp-exercise__num { flex: none; }
   .mp-exercise__num > .mp-exercise__medal { width: 15px; height: 15px; }
 
   /* the two ways on from an open card */

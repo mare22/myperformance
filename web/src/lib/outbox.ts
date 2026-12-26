@@ -17,14 +17,18 @@
  *   one) is never sent after a newer one of the same value: the ones waiting merge into the
  *   newest, and one that was on its way when a newer one was made is dropped instead of being
  *   tried again, because by then it would overwrite the newer choice with the older.
- * - A DELETE drops the PATCHes (and PUTs) waiting for the same resource (they would only find it gone), and
- *   a DELETE that answers 404 counts as done (it is gone already).
+ * - A DELETE drops the PATCHes (and PUTs) waiting for the same resource or for something under it
+ *   (they would only find it gone), and a DELETE that answers 404 counts as done (it is gone already).
  * - Entries go out in the order they were made, one at a time; a network error, a 5xx, a 429, a
  *   401/419 (signed out, CSRF) or a 403 `password_change_required` stops
  *   the round and retries later with exponential backoff (2 s, 4 s ... capped at 5 min, jittered);
  *   any other 4xx (422, 409, 403, 404 on a write that is not a DELETE) is a permanent failure: the
  *   entry is kept as `failed` (with the API's code) for the screen to show and discard, and the
  *   round goes on.
+ * - While an entry waits for its next try, later ones overtake it, so one write the server cannot
+ *   answer never holds up the rest. Except in a `lane`: writes that build on each other (a session
+ *   made offline, then its exercises; a session deleted, then the one written in its place) go out
+ *   strictly in order, and a new one of the lane has the waiting ones tried again at once.
  * - An entry the app no longer makes (`known` says which it does: a browser can hold a write that
  *   an earlier build of the app kept, for a screen this build does not have) is deleted when the
  *   store is read: it is never sent, never counted, and nothing waits behind it.
@@ -57,10 +61,17 @@ export interface OutboxRequest {
    * delivered is then dropped, never sent after the newer one (see the rules above).
    */
   replaces?: boolean
+  /** Writes of the same lane never overtake each other (see the rules above): what they all write to. */
+  lane?: string
   /** TanStack query keys to refetch once the write lands (the app instance does it) */
   invalidate?: unknown[][]
   /** a short human description for the "waiting" list ("Ovsene pahuljice, 60 g") */
   label?: string
+  /**
+   * What the screen draws while the write waits, when the body does not say it (a body names an
+   * exercise by its id only). Kept with the entry, never sent; plain data, IndexedDB copies it.
+   */
+  view?: unknown
   /**
    * Where the answer carries the row's new version (`'meal.updated_at'`). When the write lands,
    * the PATCHes still waiting for the same resource that were made against the version this one
@@ -273,10 +284,15 @@ export function createOutbox(options: OutboxOptions): Outbox {
     return Math.round(raw * (0.75 + random() * 0.5))
   }
 
+  /** Whether an earlier write of the entry's lane still waits: this one goes after it. */
+  function behind(entry: OutboxEntry): boolean {
+    return entry.lane !== undefined && list.some((e) => e.lane === entry.lane && e.state === 'pending' && mine(e) && e.createdAt < entry.createdAt)
+  }
+
   function schedule(): void {
     if (timer !== null) clearTimer(timer)
     timer = null
-    const due = list.filter((e) => e.state === 'pending' && mine(e)).map((e) => e.nextAt)
+    const due = list.filter((e) => e.state === 'pending' && mine(e) && !behind(e)).map((e) => e.nextAt)
     if (!due.length) return
     const wait = Math.max(0, Math.min(...due) - now())
     timer = setTimer(() => {
@@ -314,11 +330,21 @@ export function createOutbox(options: OutboxOptions): Outbox {
     }
     if (request.method === 'DELETE') {
       // the edits waiting for a row that is about to go would only find it gone
-      const doomed = list.filter((e) => e.state === 'pending' && mine(e) && (e.method === 'PATCH' || e.method === 'PUT') && e.url === request.url)
+      const under = `${request.url}/`
+      const doomed = list.filter((e) => e.state === 'pending' && mine(e) && (e.method === 'PATCH' || e.method === 'PUT') && (e.url === request.url || e.url.startsWith(under)))
       for (const d of doomed) {
         list = list.filter((e) => e.id !== d.id)
         await options.store.delete(d.id)
         settle(d.id, { status: 'dropped', entry: d })
+      }
+    }
+    // what waits before it in its lane is what stands in its way: tried again now, not when its turn comes
+    if (request.lane !== undefined) {
+      for (const e of list) {
+        if (e.lane !== request.lane || e.state !== 'pending' || !mine(e) || e.nextAt <= now()) continue
+        const next: OutboxEntry = { ...e, nextAt: now() }
+        list = list.map((x) => (x.id === e.id ? next : x))
+        await options.store.put(next)
       }
     }
     const key = coalesceKey(request)
@@ -334,6 +360,7 @@ export function createOutbox(options: OutboxOptions): Outbox {
           ...twin,
           body: merged,
           label: request.label ?? twin.label,
+          view: request.view ?? twin.view,
           invalidate: mergeKeys(twin.invalidate, request.invalidate),
           nextAt: Math.min(twin.nextAt, now()),
         }
@@ -381,7 +408,7 @@ export function createOutbox(options: OutboxOptions): Outbox {
       notify()
       try {
         for (;;) {
-          const entry = list.find((e) => e.state === 'pending' && mine(e) && !inFlight.has(e.id) && (force || e.nextAt <= now()))
+          const entry = list.find((e) => e.state === 'pending' && mine(e) && !inFlight.has(e.id) && (force || e.nextAt <= now()) && !behind(e))
           if (!entry) break
           inFlight.add(entry.id)
           let result: SendResult

@@ -12,7 +12,8 @@ import { useAction } from './useAction'
  * `size="sm"`: eyebrow only. `variant="rule"`: the eyebrow, a hairline to the end of the row and the
  * action as a quiet link after it ("Mišići ─── Svi ›"); it takes an eyebrow, not a title.
  * `variant="bar"`: a title with what it counts in grey (`count`: "7 exercises" "31 sets") and slot
- * `action` with MpButtons: ghost ones ("Open all", "Edit"), or Cancel and Save while editing.
+ * `action` with MpButtons: ghost ones ("Open all", "Edit"), or Cancel and Save while editing;
+ * `sticky` keeps those two under the top bar while what they save is scrolled.
  */
 const props = defineProps<{
   eyebrow?: string
@@ -26,6 +27,7 @@ const props = defineProps<{
   actionTo?: RouteLocationRaw
   size?: 'sm'
   variant?: 'rule' | 'bar'
+  sticky?: boolean
   titleTag?: 'h2' | 'h3'
 }>()
 const emit = defineEmits<{ info: []; action: [] }>()
@@ -38,7 +40,7 @@ function act(event: MouseEvent): void {
 </script>
 
 <template>
-  <div class="mp-section" :data-size="size" :data-variant="variant">
+  <div class="mp-section" :data-size="size" :data-variant="variant" :data-sticky="sticky ? '' : undefined">
     <div class="mp-section__text">
       <span v-if="eyebrow" class="mp-section__eyebrow" :data-tone="eyebrowTone">{{ eyebrow }}</span>
       <component :is="titleTag ?? 'h2'" v-if="title" class="mp-section__title">

@@ -13,8 +13,11 @@ import ActivityEfforts from './activity/ActivityEfforts.vue'
 import ActivityHero from './activity/ActivityHero.vue'
 import ActivityMetrics from './activity/ActivityMetrics.vue'
 import ActivitySplits from './activity/ActivitySplits.vue'
-import ActivityStrength from './activity/ActivityStrength.vue'
 import ActivityZones from './activity/ActivityZones.vue'
+import ExerciseEditorDialogs from './exercises/ExerciseEditorDialogs.vue'
+import ExerciseEditorScreen from './exercises/ExerciseEditorScreen.vue'
+import ExercisesSection from './exercises/ExercisesSection.vue'
+import { provideExercises } from './exercises/useExercises'
 import { useTrainingWords } from './shared'
 import { isGym } from '../../lib/sport'
 import RpeCard from '../wellness/rpe/RpeCard.vue'
@@ -22,7 +25,9 @@ import { useInboxQuery } from '../../api/wellness'
 
 /**
  * One session (theme tpl-aktivnost), `/trening/:id`: the route map hero with a one-tap map/numbers
- * switch (`?view=stats`), the headline numbers, the medals, then two columns from 1024 px - the
+ * switch (`?view=stats`), the headline numbers, the medals, the exercises of a gym session across the
+ * whole width (their editor, `?edit=exercises`, stands in place of this page on the phone, which is
+ * only hidden meanwhile and found again as it was left), then two columns from 1024 px - the
  * kilometres, the heart rate / pace / altitude charts on one pointer that moves a marker on the map,
  * the laps; and the zones, best efforts, metrics with their explanations, how it felt and that day.
  * Older / newer sessions at the bottom. Keyed by id: the next session never shows the previous one's
@@ -71,6 +76,9 @@ const back = computed<RouteLocationRaw>(() => {
 })
 const title = computed(() => (a.value ? words.title(a.value) : t('screens.activity.title')))
 const sub = computed(() => (a.value ? `${words.when(a.value)} · ${words.sport(a.value.sport_type)}` : undefined))
+const gym = computed(() => !!payload.value && isGym(payload.value.activity.sport_type))
+const exercises = provideExercises(() => id.value, () => gym.value)
+const phoneEditor = computed(() => exercises.editing.value && !exercises.desktop.value)
 /** "Izmeni": a treadmill session's name, distance and climb, from its display. */
 const editOpen = ref(false)
 watch(id, () => (editOpen.value = false))
@@ -78,56 +86,60 @@ const neighbour = (n: number | null | undefined) => (n ? { name: 'activity', par
 </script>
 
 <template>
-  <PageDetail :title="title" :sub="sub" :back="back">
-    <template v-if="payload" #actions>
-      <MpButton v-if="payload.edit.editable" variant="ghost" size="sm" icon="regular-pencil-simple" @click="editOpen = true">{{ t('screens.activity.edit.button') }}</MpButton>
-      <div class="hidden lg:flex items-center gap-2">
-        <MpButton variant="ghost" size="sm" icon="regular-caret-left" :to="neighbour(payload.neighbours.prev_id)" :disabled="!payload.neighbours.prev_id">{{ t('screens.activity.nav.prev') }}</MpButton>
-        <MpButton variant="ghost" size="sm" icon-end="regular-caret-right" :to="neighbour(payload.neighbours.next_id)" :disabled="!payload.neighbours.next_id">{{ t('screens.activity.nav.next') }}</MpButton>
-      </div>
-    </template>
-
-    <template #hero>
-      <template v-if="query.isPending.value">
-        <MpSkeleton shape="card" />
-        <MpSkeleton shape="row" />
+  <div :class="phoneEditor ? 'hidden' : 'contents'">
+    <PageDetail :title="title" :sub="sub" :back="back">
+      <template v-if="payload" #actions>
+        <MpButton v-if="payload.edit.editable" variant="ghost" size="sm" icon="regular-pencil-simple" @click="editOpen = true">{{ t('screens.activity.edit.button') }}</MpButton>
+        <div class="hidden lg:flex items-center gap-2">
+          <MpButton variant="ghost" size="sm" icon="regular-caret-left" :to="neighbour(payload.neighbours.prev_id)" :disabled="!payload.neighbours.prev_id">{{ t('screens.activity.nav.prev') }}</MpButton>
+          <MpButton variant="ghost" size="sm" icon-end="regular-caret-right" :to="neighbour(payload.neighbours.next_id)" :disabled="!payload.neighbours.next_id">{{ t('screens.activity.nav.next') }}</MpButton>
+        </div>
       </template>
-      <MpEmpty v-else-if="notFound" variant="card" tone="run" icon="duotone-path" :title="t('screens.activity.notFound.title')" :text="t('screens.activity.notFound.text')">
-        <template #actions><MpButton variant="secondary" :to="{ name: 'feed' }">{{ t('screens.activity.notFound.back') }}</MpButton></template>
-      </MpEmpty>
-      <MpEmpty v-else-if="query.isError.value" variant="card" tone="danger" icon="duotone-wifi-slash" :title="t('screens.activity.error.title')" :text="t('screens.activity.error.text')">
-        <template #actions><MpButton variant="secondary" icon="regular-arrow-clockwise" @click="query.refetch()">{{ t('screens.activity.error.retry') }}</MpButton></template>
-      </MpEmpty>
-      <ActivityHero v-else-if="payload" v-model:view="view" :payload="payload" :marker="marker" />
-    </template>
 
-    <template v-if="payload" #headline>
-      <MpAlert v-if="payload.derived.pending" tone="info" variant="compact" :text="t('screens.activity.pending')" />
-      <ActivityEfforts :efforts="payload.best_efforts" part="medals" />
-    </template>
+      <template #hero>
+        <template v-if="query.isPending.value">
+          <MpSkeleton shape="card" />
+          <MpSkeleton shape="row" />
+        </template>
+        <MpEmpty v-else-if="notFound" variant="card" tone="run" icon="duotone-path" :title="t('screens.activity.notFound.title')" :text="t('screens.activity.notFound.text')">
+          <template #actions><MpButton variant="secondary" :to="{ name: 'feed' }">{{ t('screens.activity.notFound.back') }}</MpButton></template>
+        </MpEmpty>
+        <MpEmpty v-else-if="query.isError.value" variant="card" tone="danger" icon="duotone-wifi-slash" :title="t('screens.activity.error.title')" :text="t('screens.activity.error.text')">
+          <template #actions><MpButton variant="secondary" icon="regular-arrow-clockwise" @click="query.refetch()">{{ t('screens.activity.error.retry') }}</MpButton></template>
+        </MpEmpty>
+        <ActivityHero v-else-if="payload" v-model:view="view" :payload="payload" :marker="marker" />
+      </template>
 
-    <template v-if="payload">
-      <ActivityStrength v-if="isGym(payload.activity.sport_type)" :activity-id="id" />
-      <RpeCard v-if="rpeFirst" :activity-id="id" />
-      <ActivitySplits :payload="payload" />
-      <ActivityCharts :payload="payload" @marker="(p) => (marker = p)" />
-      <MpCard v-if="payload.activity.description" size="sm">
-        <MpCardNote>{{ payload.activity.description }}</MpCardNote>
-      </MpCard>
-    </template>
+      <template v-if="payload" #headline>
+        <MpAlert v-if="payload.derived.pending" tone="info" variant="compact" :text="t('screens.activity.pending')" />
+        <ActivityEfforts :efforts="payload.best_efforts" part="medals" />
+        <ExercisesSection v-if="gym" />
+      </template>
 
-    <template v-if="payload" #aside>
-      <ActivityZones :zones="payload.zones.hr" kind="hr" />
-      <ActivityZones :zones="payload.zones.pace" kind="pace" />
-      <ActivityEfforts :efforts="payload.best_efforts" part="list" />
-      <ActivityMetrics :payload="payload" />
-      <RpeCard v-if="rpePlaced && !rpeFirst" :activity-id="id" />
-      <ActivityDay :payload="payload" part="day" />
-      <div class="grid grid-cols-2 gap-2" role="navigation" :aria-label="t('screens.activity.nav.label')">
-        <MpButton variant="secondary" icon="regular-caret-left" :to="neighbour(payload.neighbours.prev_id)" :disabled="!payload.neighbours.prev_id">{{ t('screens.activity.nav.prev') }}</MpButton>
-        <MpButton variant="secondary" icon-end="regular-caret-right" :to="neighbour(payload.neighbours.next_id)" :disabled="!payload.neighbours.next_id">{{ t('screens.activity.nav.next') }}</MpButton>
-      </div>
-      <ActivityEditSheet v-if="payload.edit.editable" v-model:open="editOpen" :payload="payload" />
-    </template>
-  </PageDetail>
+      <template v-if="payload">
+        <RpeCard v-if="rpeFirst" :activity-id="id" />
+        <ActivitySplits :payload="payload" />
+        <ActivityCharts :payload="payload" @marker="(p) => (marker = p)" />
+        <MpCard v-if="payload.activity.description" size="sm">
+          <MpCardNote>{{ payload.activity.description }}</MpCardNote>
+        </MpCard>
+      </template>
+
+      <template v-if="payload" #aside>
+        <ActivityZones :zones="payload.zones.hr" kind="hr" />
+        <ActivityZones :zones="payload.zones.pace" kind="pace" />
+        <ActivityEfforts :efforts="payload.best_efforts" part="list" />
+        <ActivityMetrics :payload="payload" />
+        <RpeCard v-if="rpePlaced && !rpeFirst" :activity-id="id" />
+        <ActivityDay :payload="payload" part="day" />
+        <div class="grid grid-cols-2 gap-2" role="navigation" :aria-label="t('screens.activity.nav.label')">
+          <MpButton variant="secondary" icon="regular-caret-left" :to="neighbour(payload.neighbours.prev_id)" :disabled="!payload.neighbours.prev_id">{{ t('screens.activity.nav.prev') }}</MpButton>
+          <MpButton variant="secondary" icon-end="regular-caret-right" :to="neighbour(payload.neighbours.next_id)" :disabled="!payload.neighbours.next_id">{{ t('screens.activity.nav.next') }}</MpButton>
+        </div>
+        <ActivityEditSheet v-if="payload.edit.editable" v-model:open="editOpen" :payload="payload" />
+      </template>
+    </PageDetail>
+  </div>
+  <ExerciseEditorScreen v-if="phoneEditor" />
+  <ExerciseEditorDialogs v-if="gym" />
 </template>

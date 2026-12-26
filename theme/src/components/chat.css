@@ -758,7 +758,7 @@
   .mp-obradi__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; color: var(--coach); }
   .mp-obradi__icon > .mp-icon { width: 18px; height: 18px; }
   .mp-obradi__icon > .mp-spinner { color: var(--coach); }
-  .mp-obradi__text { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; }
+  .mp-obradi__text { flex: 1 1 10em; min-width: 0; overflow-wrap: anywhere; }
   .mp-obradi__text > b { font-weight: 600; color: var(--text-1); }
   .mp-obradi > .mp-btn { flex: none; margin-inline-start: auto; }
   /* waiting its turn: quiet */

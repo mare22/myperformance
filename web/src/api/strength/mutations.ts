@@ -2,9 +2,11 @@
  * The strength writes as TanStack mutations. Every one goes
  * through `enqueue()` (./outbox.ts), which hands it to the shared offline outbox.
  *
- * - A session is created from a typed sentence for a gym activity. The create mints its
- *   `client_id` the first time it runs and keeps it on the variables, so a retry sends the same
- *   body and the server answers with the row it made the first time.
+ * - A session is created for a gym activity, from a typed sentence or from its exercises. The
+ *   create mints its `client_id` the first time it runs and keeps it on the variables, so a retry
+ *   sends the same body and the server answers with the row it made the first time.
+ * - The exercises of a session are replaced as a whole: one PUT with all of them. Several saves
+ *   made offline become the last one.
  * - An edit sends only the fields that changed plus the `version` it was made against (pass the
  *   session's `version`); a 409 `stale` comes back with `current`.
  * - A session write answers with the whole session (SessionWriteResult): it becomes the session
@@ -13,7 +15,7 @@
  * - A session in a path is its id or its client id (RowRef): an edit may follow a create that
  *   has not reached the server yet.
  * - Offline, a write waits in the outbox and the mutation resolves with null (no answer yet):
- *   the screen draws what waits from the outbox's entries (`keptSentence`, ./writes.ts); the
+ *   the screen draws what waits from the outbox's entries (`keptSession`, ./writes.ts); the
  *   outbox refetches REFETCH once it lands.
  * - The pinned muscles are a setting, not a row: one PUT replaces the whole choice, the cached
  *   page shows it at once and takes the answer as it is (no refetch), and is put back if the
@@ -21,12 +23,15 @@
  */
 
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/vue-query'
-import { enqueue, newClientId } from './outbox'
+import { enqueue, enqueueEmpty, newClientId } from './outbox'
 import { strengthKeys, type RowRef } from './queries'
-import type { ActivityStrengthPayload, Muscle, MuscleBoard, SessionCreateInput, SessionPatch, SessionWriteResult, StrengthOverviewPayload } from './types'
+import type { ActivityStrengthPayload, ExerciseCard, Muscle, MuscleBoard, SessionCreateInput, SessionExercisesInput, SessionPatch, SessionWriteResult, StrengthOverviewPayload } from './types'
 
 /** The keys a session write refetches once it lands (also when it landed later, from the outbox). */
 const REFETCH: unknown[][] = [[...strengthKeys.activities()], [...strengthKeys.exercises()], [...strengthKeys.overview()]]
+
+/** The session of one activity: what is written to it goes out in the order it was written. */
+const laneOf = (activityId: number) => `strength/activity/${activityId}`
 
 /**
  * Put a written session into its activity's block and refetch everything that reads sessions.
@@ -45,15 +50,67 @@ function applySession(qc: QueryClient, result: SessionWriteResult | null): void 
 
 // ------------------------------------------------------------------------------- sessions
 
-/** POST /strength/sessions: a gym activity's session as a typed sentence (stored verbatim, pending). */
+/**
+ * POST /strength/sessions: a gym activity's session, as a typed sentence (stored verbatim, pending)
+ * or as its exercises. `cards` draws the exercises while the write waits offline.
+ */
 export function useCreateSessionMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (input: SessionCreateInput) => {
+    mutationFn: ({ input, cards }: { input: SessionCreateInput; cards?: ExerciseCard[] }) => {
       input.client_id ??= newClientId()
-      return enqueue<SessionWriteResult>({ module: 'strength', invalidate: REFETCH, method: 'POST', url: '/strength/sessions', body: { ...input }, clientId: input.client_id })
+      return enqueue<SessionWriteResult>({
+        module: 'strength',
+        invalidate: REFETCH,
+        method: 'POST',
+        url: '/strength/sessions',
+        body: { ...input },
+        clientId: input.client_id,
+        lane: laneOf(input.activity_id),
+        view: { activity_id: input.activity_id, cards },
+      })
     },
     onSuccess: (data) => applySession(qc, data),
+  })
+}
+
+/** PUT /strength/sessions/{id}/exercises: every exercise with its sets, in order, in place of what is there. */
+export function useReplaceExercisesMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input, activityId, cards }: { id: RowRef; input: SessionExercisesInput; activityId: number; cards: ExerciseCard[] }) => {
+      const url = `/strength/sessions/${id}/exercises`
+      return enqueue<SessionWriteResult>({
+        module: 'strength',
+        invalidate: REFETCH,
+        method: 'PUT',
+        url,
+        body: { ...input },
+        versionPath: 'session.version',
+        coalesce: `PUT ${url}`,
+        replaces: true,
+        lane: laneOf(activityId),
+        view: { activity_id: activityId, cards },
+      })
+    },
+    onSuccess: (data) => applySession(qc, data),
+  })
+}
+
+/**
+ * DELETE /strength/sessions/{id}: the session with its exercises, sets and sentence; the activity
+ * stays and can be written again. Resolves with false while it waits offline.
+ */
+export function useDeleteSessionMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, version, activityId }: { id: RowRef; version: number; activityId: number }) =>
+      enqueueEmpty({ module: 'strength', invalidate: REFETCH, method: 'DELETE', url: `/strength/sessions/${id}`, body: { version }, lane: laneOf(activityId), view: { activity_id: activityId } }),
+    onSuccess: (gone, { activityId }) => {
+      if (!gone) return
+      qc.setQueryData<ActivityStrengthPayload>(strengthKeys.activity(activityId), (block) => (block ? { ...block, session: null, can_log: true } : block))
+      for (const key of REFETCH) void qc.invalidateQueries({ queryKey: key })
+    },
   })
 }
 

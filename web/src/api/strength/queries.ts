@@ -4,11 +4,11 @@
  * (one activity's sets under another's title would be a lie). Parameters may be refs or getters.
  */
 
-import { useInfiniteQuery, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/vue-query'
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { nextOffset } from '../../lib/strengthPage'
 import { http } from '../http'
-import type { ActivityStrengthPayload, ExerciseProgressPayload, StrengthOverviewPayload } from './types'
+import type { ActivityStrengthPayload, ExercisePickerPayload, ExerciseProgressPayload, StrengthOverviewPayload } from './types'
 
 type Query = Record<string, string>
 
@@ -34,6 +34,8 @@ export const strengthKeys = {
   overview: () => ['strength', 'overview'] as const,
   /** under `exercises()`, so a strength write refetches the open exercise screen too */
   progress: (id: RowRef) => ['strength', 'exercises', 'progress', String(id)] as const,
+  /** the picker's rows for a search; also under `exercises()`: what was just trained moves to the top */
+  picker: (q: string) => ['strength', 'exercises', 'picker', q] as const,
 }
 
 async function get<T>(path: string, params: Query, signal?: AbortSignal): Promise<T> {
@@ -56,6 +58,24 @@ export function useActivityStrengthQuery(id: MaybeRefOrGetter<number | null | un
     queryKey: key,
     queryFn: ({ queryKey, signal }) => fetchActivityStrength(queryKey[2], signal),
     enabled: () => (toValue(id) ?? 0) > 0,
+  })
+}
+
+/** How many rows the picker asks for: the trained ones, or what a search finds. */
+const PICKER_ROWS = 50
+
+/**
+ * The exercise picker: without a search the trained exercises, most recent first; with one what it
+ * finds in the athlete's book and in the catalogue. The rows of the previous search stay while the
+ * next ones load.
+ */
+export function useExercisePickerQuery(q: MaybeRefOrGetter<string>, enabled: MaybeRefOrGetter<boolean> = true) {
+  const key = computed(() => strengthKeys.picker(toValue(q).trim()))
+  return useQuery({
+    queryKey: key,
+    queryFn: ({ queryKey, signal }) => get<ExercisePickerPayload>('/strength/exercises', toQuery({ q: queryKey[3], limit: PICKER_ROWS }), signal),
+    enabled: () => toValue(enabled),
+    placeholderData: keepPreviousData,
   })
 }
 

@@ -2033,21 +2033,101 @@
     },
     "activity": {
       "title": "Exercises",
-      "pending": "Written in words, waiting to be processed.",
       "candidates": "A session without a watch is logged that day; if it is this one, tie it: | {n} sessions without a watch are logged that day; tie the one that is this:",
       "tie": "Tie",
-      "setsShort": "set | sets",
-      "noExercises": "No exercises in this session yet.",
-      "tonnage": "tonnage {kg} kg",
-      "tonnageFloor": "tonnage at least {kg} kg"
+      "noExercises": "No exercises in this session yet."
+    },
+    "card": {
+      "openAll": "Open all",
+      "closeAll": "Close all",
+      "edit": "Edit",
+      "editTitle": "Edit exercises",
+      "history": "History",
+      "words": "What you wrote",
+      "record": "Record",
+      "cancel": "Cancel",
+      "save": "Save",
+      "undo": "Undo",
+      "byHand": "Add by hand",
+      "add": "Add exercise",
+      "addSet": "Add set",
+      "set": "Set",
+      "weight": "Weight",
+      "count": {
+        "reps": "Reps",
+        "time": "Time",
+        "distance": "Distance"
+      },
+      "countShort": {
+        "reps": "Reps",
+        "time": "Time",
+        "distance": "Distance"
+      },
+      "countMenu": "What the sets are counted in",
+      "per": {
+        "leg": "{what} per leg",
+        "arm": "{what} per arm",
+        "side": "{what} per side"
+      },
+      "reps": "{n} rep | {n} reps",
+      "repsUnit": "rep | reps",
+      "load": {
+        "bodyweight": "Body weight",
+        "band": "Band"
+      },
+      "more": "More for {name}",
+      "change": "Change exercise",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "deleteSet": "Delete set {n}",
+      "setDeleted": "Set {n} deleted",
+      "removed": "{name} removed",
+      "deleteAll": "Delete all exercises",
+      "delete": {
+        "title": "Delete all exercises?",
+        "text": "{what} will be deleted. The activity stays.",
+        "textWords": "{what} and what you wrote will be deleted. The activity stays.",
+        "go": "Delete"
+      },
+      "discard": {
+        "title": "Discard changes?",
+        "text": "What you changed here is not saved.",
+        "keep": "Keep editing",
+        "drop": "Discard"
+      },
+      "conflict": {
+        "changed": "The session changed meanwhile",
+        "deleted": "The session was deleted meanwhile",
+        "text": {
+          "changed": "Your numbers are still here. Save writes them over it.",
+          "deleted": "Your numbers are still here. Save writes them as a new one."
+        },
+        "take": "Take the new one"
+      },
+      "refused": {
+        "sets": "Your exercises were not saved",
+        "sentence": "Your sentence was not saved",
+        "delete": "The exercises were not deleted",
+        "text": "The session changed while you were offline.",
+        "open": "Open mine",
+        "drop": "Discard"
+      },
+      "picker": {
+        "search": "Search exercises",
+        "new": "Add “{name}”",
+        "english": "No such exercise. A new one is named in English, without č, ć, š, ž and đ.",
+        "none": "Search for the first exercise by its name.",
+        "error": "The exercises did not load",
+        "recent": "No signal: only your recent exercises are here",
+        "offline": "The exercises load once there is a signal"
+      }
     },
     "sentence": {
       "label": "What you did",
       "placeholder": "squat 3 × 5 at 80, split squat 2 × 10 with 20 kg, plank 3 × 60 s",
-      "save": "Save the sentence",
       "cancel": "Cancel",
-      "edit": "Edit the sentence",
-      "question": "Question: {q}"
+      "process": "Save and process"
     },
     "status": {
       "pending": "Waiting to be processed",
@@ -2059,11 +2139,7 @@
       "sets": "{n} set | {n} sets"
     },
     "set": {
-      "perSide": "per side",
-      "warmup": "warm-up",
-      "dropset": "drop set",
-      "failure": "to failure",
-      "bodyweight": "bodyweight"
+      "perSide": "per side"
     },
     "units": {
       "kg": "kg",
@@ -2094,6 +2170,13 @@
       "activity_taken": "This watch session has its exercises already.",
       "stale": "It was changed on another device meanwhile. Refresh and try again.",
       "sentence_locked": "The sentence was processed meanwhile.",
+      "set_empty": "A set needs a number.",
+      "too_big": "That is more than can be saved.",
+      "name_not_english": "Name a new exercise in English, without č, ć, š, ž and đ.",
+      "ambiguous": "Several exercises have that name: choose one.",
+      "not_found": "That exercise is no longer there: choose it again.",
+      "invalid": "That exercise name cannot be saved: choose another.",
+      "exists": "An exercise with that name is there already: choose it.",
       "failed": "The change was not saved. Try again."
     }
   },

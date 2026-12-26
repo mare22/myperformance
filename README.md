@@ -29,7 +29,7 @@ opens every day:
 | Screen | What you get |
 | --- | --- |
 | **Today** | Readiness from a one-minute morning check-in (sleep, HRV, resting heart rate, how you feel) against your own average, freshness from your training load, today's planned session, the week so far and what is still waiting to be written down. |
-| **Training** | Every activity with its route on a map, splits, heart-rate and pace zones, effort and notes. A gym session is typed as one sentence on its activity, and the coach turns it into exercises and sets. |
+| **Training** | Every activity with its route on a map, splits, heart-rate and pace zones, effort and notes. A gym session is typed as one sentence on its activity, and the coach turns it into exercises and sets; each can be changed, added or removed there, and all of it written by hand. |
 | **Statistics** | Running volume, training load (fitness, fatigue and form), time in zones, aerobic efficiency, strength and nutrition, over the weeks or months you pick. |
 | **Records** | Best efforts from 400 m up, critical speed and a time prediction for your next race. |
 | **Plan** | A training plan you write as a text file: weeks with a purpose and a load target, planned against done as plain counts, and a season view with your races. |
@@ -98,10 +98,12 @@ nothing was sent to Anthropic for these pictures.
     <td align="center"><sub>Time in zones</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src=".github/readme/desktop-strength.png" alt="Strength on a desktop: the muscles and the days since each was trained, the last gym session and the new records in a column, and beside it one exercise with its last sets, its records and its estimated maximum over six months" width="100%"></td>
+    <td><img src=".github/readme/desktop-gym.png" alt="A gym session on a desktop: the headline figures, its exercises with the trained muscle, the sets and the heaviest weight of each, and beside them the sets of the chosen one, with a medal on the record" width="100%"></td>
+    <td><img src=".github/readme/desktop-strength.png" alt="Strength on a desktop: the muscles and the days since each was trained, the last gym session and the new records in a column, and beside it one exercise with its last sets, its records and its estimated maximum over six months" width="100%"></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub>Strength</sub></td>
+    <td align="center"><sub>A gym session</sub></td>
+    <td align="center"><sub>Strength</sub></td>
   </tr>
 </table>
 
