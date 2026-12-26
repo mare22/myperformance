@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
  *   php artisan mp:user-create you@example.com          (asks for the password, in a terminal)
  *   ... --locale=en --timezone=Europe/Paris             (the language and the time zone it starts
  *                                                       with: sr and UTC unless given; both are
- *                                                       changed later under Podešavanja)
+ *                                                       changed later under Settings)
  *
  * The app is one person's: once a real account exists this refuses to make another
  * (mp:user-reset-password and mp:user-reset-2fa are the ways back into the existing one). The

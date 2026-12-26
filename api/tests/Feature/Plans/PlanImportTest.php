@@ -607,16 +607,16 @@ it('reads a plan as upcoming, then active, then archived as the days pass, witho
         return [
             'plan' => [$names[$plan['plan']['id']], $plan['plan']['status']],
             'season' => [$names[$season['plan']['id']], $season['plan']['status']],
-            'danas' => $this->getJson('/api/v1/training/today')->assertOk()->json('week_strip.plan.status'),
+            'today' => $this->getJson('/api/v1/training/today')->assertOk()->json('week_strip.plan.status'),
             'all' => collect($plan['plans'])->mapWithKeys(fn ($p) => [$names[$p['id']] => $p['status']])->sortKeys()->all(),
         ];
     };
 
-    expect($on('2026-06-17'))->toBe(['plan' => ['now', 'active'], 'season' => ['now', 'active'], 'danas' => 'active', 'all' => ['next' => 'upcoming', 'now' => 'active']])
+    expect($on('2026-06-17'))->toBe(['plan' => ['now', 'active'], 'season' => ['now', 'active'], 'today' => 'active', 'all' => ['next' => 'upcoming', 'now' => 'active']])
         // the first plan has ended: it is not shown as the plan in force, the next one is ahead
-        ->and($on('2026-07-03'))->toBe(['plan' => ['next', 'upcoming'], 'season' => ['next', 'upcoming'], 'danas' => null, 'all' => ['next' => 'upcoming', 'now' => 'archived']])
-        ->and($on('2026-07-16'))->toBe(['plan' => ['next', 'active'], 'season' => ['next', 'active'], 'danas' => 'active', 'all' => ['next' => 'active', 'now' => 'archived']])
-        ->and($on('2026-08-10'))->toBe(['plan' => ['next', 'archived'], 'season' => ['next', 'archived'], 'danas' => null, 'all' => ['next' => 'archived', 'now' => 'archived']])
+        ->and($on('2026-07-03'))->toBe(['plan' => ['next', 'upcoming'], 'season' => ['next', 'upcoming'], 'today' => null, 'all' => ['next' => 'upcoming', 'now' => 'archived']])
+        ->and($on('2026-07-16'))->toBe(['plan' => ['next', 'active'], 'season' => ['next', 'active'], 'today' => 'active', 'all' => ['next' => 'active', 'now' => 'archived']])
+        ->and($on('2026-08-10'))->toBe(['plan' => ['next', 'archived'], 'season' => ['next', 'archived'], 'today' => null, 'all' => ['next' => 'archived', 'now' => 'archived']])
         // nothing was written along the way: the rows say what they said at import
         ->and($stored())->toBe($before);
 

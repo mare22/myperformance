@@ -12,9 +12,9 @@ use Tests\Unit\Analytics\Golden;
 | expenditure/credited, and eight synthetic people through Mifflin-St Jeor, the base,
 | macro targets and the daily target with and without training and food.
 |
-| The reference outputs hold sentences beside the numbers (basis, note, scale, caveats); the app
-| returns keys instead, so those fields are compared by meaning: `scale` by mapping, a missing
-| goal by its reason being set, caveats by count. Every number is compared. Tolerance: Golden.
+| The reference outputs hold sentences beside the numbers (basis, note, caveats); the app
+| returns keys instead, so those fields are compared by meaning: a missing goal by its reason
+| being set, caveats by count. Every number is compared. Tolerance: Golden.
 */
 
 /**
@@ -57,8 +57,7 @@ it('credits training to a day like the reference credited', function () {
         $actual = Energy::credited($f['credited_days'], $spend, $case['mode'], (float) $case['pct']);
         foreach ($case['expected'] as $day => $want) {
             $got = $actual[$day];
-            $scale = $want['scale'] === 'taj dan' ? 'day' : 'trailing_7_mean';
-            expect($got['scale'])->toBe($scale);
+            expect($got['scale'])->toBe($want['scale']);
             Golden::assertMatches(withoutKeys($want, 'scale', 'basis'), withoutKeys($got, 'scale', 'days_with_training'),
                 "{$case['mode']} {$case['pct']} {$day}");
         }

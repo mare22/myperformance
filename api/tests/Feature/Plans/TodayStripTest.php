@@ -9,10 +9,10 @@ use Tests\Feature\Plans\PlanFixture;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Danas's week strip (GET /training/today, week_strip) carries the plan screen's own statuses:
+| Today's week strip (GET /training/today, week_strip) carries the plan screen's own statuses:
 | the whole plan is matched once with PlanMatcher, as GET /plan matches it, so a session skipped
 | by hand, one done a day later by flex, or one whose flex window is still open never reads as
-| missed on Danas while Plan says otherwise. And a session moved by hand into another week
+| missed on Today while Plan says otherwise. And a session moved by hand into another week
 | leaves a trace in the week it left (week.moved_out, the strip day's moved_out).
 */
 
@@ -35,36 +35,36 @@ function stripPlanned(array $strip): array
     return $out;
 }
 
-it('says skipped and moved on Danas exactly as the plan does, never missed', function () {
+it('says skipped and moved on Today exactly as the plan does, never missed', function () {
     // Saturday of week 1: Monday done, Tuesday's key run missed (no flex), Thursday's run done on
     // Friday by flex, and Sunday's long run skipped ahead of time by hand
     $this->travelTo(CarbonImmutable::parse('2026-06-13 08:00:00', 'UTC'));
     $block = PlanFixture::block($this->user);
     $s = $block['s'];
     $s['thu']->update(['skip_reason' => null]);
-    $s['sat']->update(['skip_reason' => 'travel']); // skipped by hand (Plan: Preskoči)
+    $s['sat']->update(['skip_reason' => 'travel']); // skipped by hand (Plan: Skip)
 
     $this->actingAs($this->user);
     $plan = collect($this->getJson('/api/v1/plan?week=1')->assertOk()->json('week.sessions'))->keyBy('id');
     $strip = $this->getJson('/api/v1/training/today')->assertOk()->json('week_strip');
-    $danas = stripPlanned($strip);
+    $today = stripPlanned($strip);
 
     expect($strip['matched'])->toBeTrue();
     foreach ([$s['mon'], $s['tue'], $s['thu'], $s['sat'], $s['sun']] as $session) {
-        expect($danas[$session->id]['status'])->toBe($plan[$session->id]['status'])
-            ->and($danas[$session->id]['day_offset'])->toBe($plan[$session->id]['day_offset']);
+        expect($today[$session->id]['status'])->toBe($plan[$session->id]['status'])
+            ->and($today[$session->id]['day_offset'])->toBe($plan[$session->id]['day_offset']);
     }
-    expect($danas[$s['thu']->id]['status'])->toBe('moved')
-        ->and($danas[$s['thu']->id]['day_offset'])->toBe(1)
-        ->and($danas[$s['sat']->id]['status'])->toBe('skipped')
-        ->and($danas[$s['sun']->id]['status'])->toBe('skipped'); // illness, from the fixture
+    expect($today[$s['thu']->id]['status'])->toBe('moved')
+        ->and($today[$s['thu']->id]['day_offset'])->toBe(1)
+        ->and($today[$s['sat']->id]['status'])->toBe('skipped')
+        ->and($today[$s['sun']->id]['status'])->toBe('skipped'); // illness, from the fixture
 
     // Friday's run is Thursday's session's, not an extra
     $friday = collect($strip['days'])->firstWhere('date', '2026-06-12');
     expect($friday['activities'][0]['session_id'])->toBe($s['thu']->id)
         ->and(collect($strip['days'])->firstWhere('date', '2026-06-11')['statuses'])->toBe(['moved']);
     // the one missed session is the key run Plan calls missed too
-    expect(collect($danas)->where('status', 'missed')->keys()->all())->toBe([$s['tue']->id]);
+    expect(collect($today)->where('status', 'missed')->keys()->all())->toBe([$s['tue']->id]);
 });
 
 it('keeps a past session whose flex window is open as pending (open), and an extra activity outside the plan', function () {
@@ -131,13 +131,13 @@ it('draws a run done on Monday by flex for last week\'s Sunday on both strips al
         // the week's actual sums count it too
         ->and($plan['actual']['run_distance_m'])->toEqual(7000.0);
 
-    // Danas draws the same: the same activities with the same sessions, the same statuses, every day
+    // Today draws the same: the same activities with the same sessions, the same statuses, every day
     $strip = $this->getJson('/api/v1/training/today')->assertOk()->json('week_strip');
     $look = fn (array $acts) => collect($acts)->mapWithKeys(fn ($a) => [($a['activity_id'] ?? $a['id']) => $a['session_id']])->sortKeys()->all();
     foreach ($plan['days'] as $day) {
-        $danas = collect($strip['days'])->firstWhere('date', $day['date']);
-        expect($look($danas['activities']))->toBe($look($day['activities']), $day['date'])
-            ->and($danas['statuses'])->toBe($day['statuses'], $day['date']);
+        $today = collect($strip['days'])->firstWhere('date', $day['date']);
+        expect($look($today['activities']))->toBe($look($day['activities']), $day['date'])
+            ->and($today['statuses'])->toBe($day['statuses'], $day['date']);
     }
 });
 
@@ -156,7 +156,7 @@ it('shows today a run done for yesterday\'s session of the week before', functio
         ->and($block['day']['activities'][0]['counted_for'])->toMatchArray(['session_id' => $s['sun']->id, 'date' => '2026-06-14']);
 });
 
-it('puts on Danas the plan the plan screen shows when two plans meet in one week', function () {
+it('puts on Today the plan the plan screen shows when two plans meet in one week', function () {
     // the block is active and covers today; a second plan, upcoming, starts on Saturday of this week
     $this->travelTo(CarbonImmutable::parse(F::NOW_UTC, 'UTC'));
     $a = PlanFixture::block($this->user);

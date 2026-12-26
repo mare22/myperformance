@@ -614,7 +614,7 @@ export function useAttachPhotosMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ mealId, photos }: { mealId: number; photos: PhotoRef[] }) =>
-      write<MealPhotosResult>({ method: 'POST', url: `/nutrition/meals/${mealId}/photos`, body: { photos }, invalidate: DIARY_LANDS, label: 'Fotografija' }),
+      write<MealPhotosResult>({ method: 'POST', url: `/nutrition/meals/${mealId}/photos`, body: { photos }, invalidate: DIARY_LANDS, label: 'Photo' }),
     onSuccess: (outcome) => {
       if (outcome.status === 'sent') landDay(qc, outcome.data.day)
     },

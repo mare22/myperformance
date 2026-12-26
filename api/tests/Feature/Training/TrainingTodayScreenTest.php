@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| What the Danas screen reads from GET /api/v1/training/today beyond the brief: this week's runs on
+| What the Today screen reads from GET /api/v1/training/today beyond the brief: this week's runs on
 | their own (`week_runs`: kilometres never add a ride to a run), the morning recovery against the
 | user's own 28 days (`recovery`), and the last activity with the feed card's zone shares and medals.
 | Synthetic data only; another user's rows never reach any of it.

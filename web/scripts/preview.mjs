@@ -52,11 +52,11 @@ const has = (k) => args.includes(k);
 
 /** Synthetic users only (the fictional runner Nikola). */
 const USERS = {
-  user: { id: 2, name: 'Nikola Primer', email: 'nikola@primer.test', locale: 'sr', timezone: 'Europe/Belgrade', week_start: 'monday', two_factor_enabled: true, password_change_required: false, onboarded: true },
+  user: { id: 2, name: 'Nikola Primer', email: 'nikola@example.com', locale: 'sr', timezone: 'Europe/Belgrade', week_start: 'monday', two_factor_enabled: true, password_change_required: false, onboarded: true },
   // two-factor off, an own password: the app is open, and /setup-2fa can be opened from Podešavanja
-  setup: { id: 4, name: 'Novi Korisnik', email: 'novi@primer.test', locale: 'sr', timezone: 'Europe/Belgrade', week_start: 'monday', two_factor_enabled: false, password_change_required: false, onboarded: true },
+  setup: { id: 4, name: 'Novi Korisnik', email: 'novi@example.com', locale: 'sr', timezone: 'Europe/Belgrade', week_start: 'monday', two_factor_enabled: false, password_change_required: false, onboarded: true },
   // a temporary password still to replace: every screen leads to /setup-password
-  password: { id: 5, name: 'Novi Korisnik', email: 'novi@primer.test', locale: 'sr', timezone: 'Europe/Belgrade', week_start: 'monday', two_factor_enabled: false, password_change_required: true, onboarded: true },
+  password: { id: 5, name: 'Novi Korisnik', email: 'novi@example.com', locale: 'sr', timezone: 'Europe/Belgrade', week_start: 'monday', two_factor_enabled: false, password_change_required: true, onboarded: true },
 };
 
 /* ---- build --------------------------------------------------------------------------------- */

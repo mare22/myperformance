@@ -22,7 +22,7 @@ function fakeQr(size = 29) {
 
 export default {
   'POST /api/v1/user/two-factor-authentication': { status: 200, body: {} },
-  'GET /api/v1/user/two-factor-qr-code': { svg: fakeQr(), url: 'otpauth://totp/MyPerformance:novi%40primer.test?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MyPerformance' },
+  'GET /api/v1/user/two-factor-qr-code': { svg: fakeQr(), url: 'otpauth://totp/MyPerformance:novi%40example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=MyPerformance' },
   'GET /api/v1/user/two-factor-secret-key': { secretKey: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP' },
   'GET /api/v1/user/two-factor-recovery-codes': [
     'k3j9x0p2qa-7d1m4n8r5t', 'p0q8w7e6r5-t4y3u2i1o9', 'a1s2d3f4g5-h6j7k8l9z0', 'm9n8b7v6c5-x4z3l2k1j0',

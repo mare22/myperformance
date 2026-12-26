@@ -2131,7 +2131,7 @@ what you pass and does only what is still missing.
                                                                                    Serbian machine
   --timezone ZONE      the time zone its days are counted in,     MP_SETUP_TIMEZONE  this machine's
                        by name (Europe/Paris, America/New_York)                    (UTC if unknown)
-                       Both are changed later in the app, under Podešavanja (Settings).
+                       Both are changed later in the app, under Settings (Podešavanja).
   --yes, -y            ask nothing
   --adopt              use the volumes of a stack of that name that this folder never started
 
@@ -2309,7 +2309,7 @@ setup_account() {
   local email="$1" password_file="$2" locale="$3" zone="$4" answer
   if [ "$(account_count)" != 0 ]; then
     echo "An account exists already: nothing to create."
-    [ -z "$locale$zone" ] || echo "Its language and time zone are changed in the app, under Podešavanja (Settings): --locale and --timezone are for a new account."
+    [ -z "$locale$zone" ] || echo "Its language and time zone are changed in the app, under Settings (Podešavanja): --locale and --timezone are for a new account."
     ACCOUNT_NOTE="the account you already have"
     return 0
   fi
@@ -2371,7 +2371,7 @@ setup_account() {
   else
     mv -f "$dir/password" secrets/first-password.txt
     ACCOUNT_NOTE="$email, with the password in secrets/first-password.txt (made for you: change it
-           under Podešavanja (Settings), then delete the file)"
+           under Settings (Podešavanja), then delete the file)"
   fi
   ACCOUNT_STARTS="$locale $zone"
   rm -rf "$dir"
@@ -2619,7 +2619,7 @@ setup() {
     case "${ACCOUNT_STARTS%% *}" in sr) starts="Serbian" ;; *) starts="English" ;; esac
     starts="
            The app starts in $starts, in the time zone ${ACCOUNT_STARTS#* }; both are changed
-           under Podešavanja (Settings)."
+           under Settings (Podešavanja)."
   fi
 
   # The run that made the account asks, on a terminal, one thing more: where its activities come
@@ -2675,7 +2675,7 @@ MyPerformance is running.
 
   Open     $MP_URL   (exactly this address: the app knows itself by it)
   Sign in  $ACCOUNT_NOTE$starts
-           Two-step verification is off until you turn it on under Podešavanja (Settings).
+           Two-step verification is off until you turn it on under Settings (Podešavanja).
            Locked out later: ./mp artisan mp:user-reset-password (a temporary password) and
            ./mp artisan mp:user-reset-2fa (two-step verification off) let you back in.
 
