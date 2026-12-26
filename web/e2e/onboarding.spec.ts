@@ -98,7 +98,7 @@ interface Goal {
   paces: Array<{ key: string; kcal: number }>
 }
 
-test('a new account opens on the first-run setup, "Preskoči sve" opens Danas, and a reload stays there', async ({ page }) => {
+test('a new account opens on the first-run setup, "Skip all" opens Today, and a reload stays there', async ({ page }) => {
   test.skip(!email || !passwordFile, 'set E2E_FIRST_RUN_EMAIL and E2E_FIRST_RUN_PASSWORD_FILE (./mp e2e does it all)')
   await useLocalBuild(page.context())
   const temporaryPassword = readFileSync(passwordFile, 'utf8').trim()
@@ -199,7 +199,7 @@ test('a new account opens on the first-run setup, "Preskoči sve" opens Danas, a
   expect(pageErrors, 'uncaught page errors').toEqual([])
 })
 
-test('a new account walks the first-run setup to its end, and what "Dalje" accepted is on file', async ({ page }) => {
+test('a new account walks the first-run setup to its end, and what "Next" accepted is on file', async ({ page }) => {
   test.skip(!saveEmail || !savePasswordFile, 'set E2E_FIRST_RUN_SAVE_EMAIL and E2E_FIRST_RUN_SAVE_PASSWORD_FILE (./mp e2e does it all)')
   await useLocalBuild(page.context())
   const temporaryPassword = readFileSync(savePasswordFile, 'utf8').trim()
@@ -260,8 +260,8 @@ test('a new account walks the first-run setup to its end, and what "Dalje" accep
   await expect(page).toHaveURL(/^[^?]*\/onboarding\/zones$/)
   await expect(heading('onboarding.steps.zones.title')).toBeVisible()
   const before = (await apiGet<Training>(page, '/profile/training')).body
-  expect(before?.anchors.max_hr, 'no maximum is on file before "Dalje"').toBeNull()
-  expect(before?.zones.hr.valid_from, 'no zones are on file before "Dalje"').toBeNull()
+  expect(before?.anchors.max_hr, 'no maximum is on file before "Next"').toBeNull()
+  expect(before?.zones.hr.valid_from, 'no zones are on file before "Next"').toBeNull()
   const today = before?.today ?? ''
   const age = Number(today.slice(0, 4)) - Number(BORN.slice(0, 4)) - (today.slice(5) < BORN.slice(5) ? 1 : 0)
   expect(before?.max_hr_estimate).toEqual({ bpm: 220 - age, age })

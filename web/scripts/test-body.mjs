@@ -54,7 +54,7 @@ test('days are counted without a clock, across a month and a year', () => {
   assert.equal(clampDay('2027-01-08', null, null), '2027-01-08')
 })
 
-test('a day block is headed "Danas · date", "Juče · date", otherwise the date alone', () => {
+test('a day block is headed "Today · date", "Yesterday · date", otherwise the date alone', () => {
   assert.equal(relativeDay(TODAY, TODAY), 'today')
   assert.equal(relativeDay('2027-01-11', TODAY), 'yesterday')
   assert.equal(relativeDay('2027-01-10', TODAY), null)
