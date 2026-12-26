@@ -8,9 +8,9 @@ import CoachPlanDraft from '../coach/CoachPlanDraft.vue'
 import CoachProposal from '../coach/CoachProposal.vue'
 
 /**
- * The coach's plan changes waiting for Prihvati / Odbij, outside the chat: on Danas every kind, in
- * Plan ishrane the meal plan's (`kind`). Each is the same proposal block the chat draws
- * (CoachProposal: the diff in words, why, what it gives up, Prihvati / Odbij), so a proposal looks
+ * The coach's plan changes waiting for Accept / Reject, outside the chat: on Today every kind, on
+ * the Meal plan screen the meal plan's (`kind`). Each is the same proposal block the chat draws
+ * (CoachProposal: the diff in words, why, what it gives up, Accept / Reject), so a proposal looks
  * and acts the same wherever it is decided; a whole plan's draft is a short card that leads to its
  * conversation, where it is read and changed. One decided here stays in place with what became of it
  * until the screen is left (the pending list no longer has it). Nothing is drawn while none waits.

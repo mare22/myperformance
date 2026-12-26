@@ -8,8 +8,8 @@ import ProfileZoneSets from './ProfileZoneSets.vue'
 import { useHrZonesForm, type MoreHeartRate } from './hrZonesForm'
 
 /**
- * Profil i zone -> Puls i zone: the maximum heart rate with the zones that follow it (or the
- * zones typed by hand), and under "Još opcija" the resting and the threshold heart rate, which
+ * Profile and zones -> Heart rate and zones: the maximum heart rate with the zones that follow it (or the
+ * zones typed by hand), and under "More options" the resting and the threshold heart rate, which
  * the load of a session is computed with and the zones are not. One button saves all of it; the
  * older zone sets are listed under it once there is more than one.
  */
@@ -20,7 +20,7 @@ const unit = computed(() => t('screens.feed.units.hr'))
 
 const more = ref(false)
 const info = ref<MoreHeartRate | null>(null)
-// a field under "Još opcija" that has an error is never left folded away
+// a field under "More options" that has an error is never left folded away
 watch(
   () => form.errors.value.resting_hr ?? form.errors.value.lthr,
   (error) => {

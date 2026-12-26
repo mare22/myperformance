@@ -9,7 +9,7 @@ import { sportIcon, sportTone } from '../../../lib/sport'
 import { medalTone, useTrainingWords } from '../shared'
 
 /**
- * One session of the feed as the theme's activity card (tpl-trening): sport tile, title and when,
+ * One session of the feed as the theme's activity card (tpl-training): sport tile, title and when,
  * the workout-type badge, the route picture with the best medal on it, three numbers on phone
  * (five on a wide card), the heart-rate zone bar and the foot line. A figure the sport cannot have
  * (`not_applicable`) is left out; a missing one is a dash. No route picture (treadmill, gym,

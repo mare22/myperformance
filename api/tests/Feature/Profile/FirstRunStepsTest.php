@@ -11,10 +11,10 @@ use Tests\Feature\Training\TrainingFixture as F;
 
 /*
 | The two steps of the first-run setup that write through the profile's own endpoints, as the
-| screen sends them. "Dalje" accepts what is on the screen: on the heart-rate step the estimate
+| screen sends them. "Next" accepts what is on the screen: on the heart-rate step the estimate
 | from the age becomes the maximum heart rate with the five zones it gives, on the nutrition-goal
 | step the goal that is chosen ("keep my weight" when untouched) becomes the first goal.
-| "Preskoči" sends nothing. The end of the setup says "saved" or "skipped" for the two from what
+| "Skip" sends nothing. The end of the setup says "saved" or "skipped" for the two from what
 | the API holds afterwards: `zones.hr.valid_from` of GET /profile/training and `goal` of
 | GET /profile/nutrition-goal, both null until something was written. Synthetic athletes only.
 */
@@ -70,7 +70,7 @@ it('takes the estimate as the maximum heart rate with the five zones it gives', 
     $max = $offered['max_hr_estimate']['bpm'];
     $zones = firstRunZones($max, $offered['zones']['hr']['scheme']['shares']);
 
-    // "Dalje": the maximum, named with the profile as it was read, then the set
+    // "Next": the maximum, named with the profile as it was read, then the set
     $this->putJson('/api/v1/profile/anchors', ['max_hr' => $max, 'updated_at' => $offered['anchors']['updated_at']])->assertOk()
         ->assertJsonPath('anchors.max_hr', 185)
         ->assertJsonPath('zones.hr.valid_from', null);

@@ -9,10 +9,10 @@ import { stravaView } from './strava'
 import { ago } from './when'
 
 /**
- * Podešavanja: the doorways to each activity source (Strava, and Garmin once the server offers
- * it) and to Obaveštenja, each with its state in a line and one word (the screens behind them
- * say the rest). A source's row reads alike for both: when it last synced or "Nije povezano",
- * and Povezano / Isključeno / Greška. Only one source is connected at a time.
+ * Settings: the doorways to each activity source (Strava, and Garmin once the server offers
+ * it) and to Notifications, each with its state in a line and one word (the screens behind them
+ * say the rest). A source's row reads alike for both: when it last synced or "Not connected",
+ * and Connected / Off / Error. Only one source is connected at a time.
  */
 const { t } = useI18n()
 type Line = { text: string; sub: string; tone?: Exclude<Tone, 'danger' | 'worse'> }

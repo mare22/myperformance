@@ -3,8 +3,8 @@ import { date, time, toDate, type DateInput } from '../../lib/format'
 type Translate = (key: string, values?: Record<string, unknown>) => string
 
 /**
- * A past moment in words for the settings screens ("pre 12 min", "danas u 7:42", "juče u 22:10",
- * "12. nov u 7:42"); null in, null out (the caller draws its own "never"). Numbers go through
+ * A past moment in words for the settings screens ("12 min ago", "today at 7:42", "yesterday at 22:10",
+ * "12 Nov at 7:42"); null in, null out (the caller draws its own "never"). Numbers go through
  * lib/format.ts like everywhere else.
  */
 export function ago(value: DateInput, t: Translate, now: Date = new Date()): string | null {
@@ -20,7 +20,7 @@ export function ago(value: DateInput, t: Translate, now: Date = new Date()): str
   return t('when.dateAt', { date: date(d), time: time(d) })
 }
 
-/** A coming moment ("u 14:45", "sutra u 1:00"): when a Strava window resets. */
+/** A coming moment ("at 14:45", "tomorrow at 1:00"): when a Strava window resets. */
 export function at(value: DateInput, t: Translate, now: Date = new Date()): string | null {
   const d = toDate(value)
   if (!d) return null

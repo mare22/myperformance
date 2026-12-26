@@ -8,8 +8,8 @@ import GoalFields from './GoalFields.vue'
 import { useGoalForm, type GoalField } from './goalForm'
 
 /**
- * The card "Cilj ishrane": what the athlete wants and what it comes to (GoalFields), and under
- * "Još opcija" the settings few people change, each a row that says what it is set to and opens in
+ * The card "Nutrition goal": what the athlete wants and what it comes to (GoalFields), and under
+ * "More options" the settings few people change, each a row that says what it is set to and opens in
  * place: the macro goal, how training is credited, what a day without training takes, and until
  * when. One button saves all of it. The server writes it to today's row, so earlier days keep the
  * goal they had.

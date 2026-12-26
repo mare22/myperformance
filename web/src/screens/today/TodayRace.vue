@@ -6,7 +6,7 @@ import { MpBignum, MpCard } from '../../components/ui'
 import { dateFull, distance, num } from '../../lib/format'
 import { capital } from './today'
 
-/** The next race as a doorway to Rekordi (its prediction and caveats live there). */
+/** The next race as a doorway to Records (its prediction and caveats live there). */
 const props = defineProps<{ race: TargetRace }>()
 const { t } = useI18n()
 

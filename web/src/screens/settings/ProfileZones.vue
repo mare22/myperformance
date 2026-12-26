@@ -27,10 +27,10 @@ import { zoneBoundText, zoneTone } from '../training/shared'
 import ProfileZoneSets from './ProfileZoneSets.vue'
 
 /**
- * Profil i zone -> Tempo: the pace zone sets. The set in force is listed as the Zone tab prints
- * it; "Izmeni zone" opens the editor: the bounds between neighbouring zones (where each zone
+ * Profile and zones -> Pace: the pace zone sets. The set in force is listed as the Zones tab prints
+ * it; "Edit zones" opens the editor: the bounds between neighbouring zones (where each zone
  * above the slowest starts), the number of zones, the server's suggestion from the threshold pace
- * on file ("Popuni iz pragova": it fills the fields and saves nothing) and, when a set exists,
+ * on file ("Fill from thresholds": it fills the fields and saves nothing) and, when a set exists,
  * whether the bounds hold from today or correct the set in force. Older sets are listed by date
  * and can be deleted while another set remains. (Heart-rate zones are edited in place, in
  * HrZonesFields.)

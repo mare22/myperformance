@@ -9,7 +9,7 @@ import type { Tone } from './types'
 import { useOverlay } from './useOverlay'
 
 /**
- * theme: `.mp-sheet` (overlays.css) - every secondary flow on phone: logging, the "i" explanation, "još opcija". Bottom sheet on phone, a centred 520 px dialog from 1024 px. `variant`: `info` (holds MpInfoSheet) or `menu` (MpMenuItem rows); `size="full"`.
+ * theme: `.mp-sheet` (overlays.css) - every secondary flow on phone: logging, the "i" explanation, "more options". Bottom sheet on phone, a centred 520 px dialog from 1024 px. `variant`: `info` (holds MpInfoSheet) or `menu` (MpMenuItem rows); `size="full"`.
  * v-model:open. `info` puts the "i" beside the title (its accessible name; emits `info`). Slots: default (the body, scrolls), `footer` (buttons stretch; `footerAlign="end"`
  * keeps them natural, `footerStack` stacks them), `header` (replaces the title row).
  */

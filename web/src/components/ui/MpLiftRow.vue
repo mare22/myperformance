@@ -9,11 +9,11 @@ import { useAction } from './useAction'
 /**
  * theme: `.mp-row[data-variant="lift"]` (lists.css) - an exercise in a list: its `title` (and a
  * second line `sub`: how long ago), a small trend line, and the best set - `value` with its
- * `unit`, and under it what it was done for (`valueSub`: "× 5", "ponavljanja", "40 m"). Strings
+ * `unit`, and under it what it was done for (`valueSub`: "× 5", "reps", "40 m"). Strings
  * arrive formatted; a null value is the dash.
  * The line is drawn from `trend` (numbers oldest first, null = a gap) only when `direction` says
  * where it goes: up is the "better" tone, level grey, down the "worse" tone, and `trendLabel` is
- * that in words for assistive technology ("raste"). Without a direction the column stays empty,
+ * that in words for assistive technology ("rising"). Without a direction the column stays empty,
  * so the values of a list still line up. `selected` raises the row (the exercise open beside the
  * list on a wide screen). A row with `to`/`href` is a link, `as="button"` a button.
  */

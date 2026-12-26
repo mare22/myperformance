@@ -16,23 +16,23 @@ import { readRefusal } from './body/refusal'
 import { bodyIcon, bodyTone, useBodyWords } from './body/words'
 
 /**
- * Telo (/body, GET /wellness/body): what is still going on, then the diary.
+ * Body (/body, GET /wellness/body): what is still going on, then the diary.
  *
- * "Još traje": every open injury and illness as a card with its last rating and two weeks of
+ * "Still ongoing": every open injury and illness as a card with its last rating and two weeks of
  * day bars; a card asks "is it over?" when the API says so (body/OpenCard.vue). Nothing closes by
- * itself: "Prošlo je" opens the closing sheet, "Pratim još" / "Pitaj me za N dana" put the
+ * itself: "It is over" opens the closing sheet, "Still watching" / "Ask me in N days" put the
  * question off by the API's `snooze_days`. While nothing is open and nothing was ever written the
  * page introduces itself instead.
  *
- * While today's morning check-in is not in, the page begins with its row ("Jutro: još nije
- * upisano"), the doorway to the check-in at any hour of the day.
+ * While today's morning check-in is not in, the page begins with its row ("Morning: not in
+ * yet"), the doorway to the check-in at any hour of the day.
  *
- * "Dnevnik": the last 14 days, newest first, one block a day: that morning's check-in in one row
+ * "Diary": the last 14 days, newest first, one block a day: that morning's check-in in one row
  * (sleep, pulse, weight; a doorway to the check-in, the only place weight is typed) and what was
  * written for that day: a row of a record with its rating, a closing or a reopening, a note. One
- * button filters it (`?filter=`); "Starije" reaches 28 days further back, until the API answers a
+ * button filters it (`?filter=`); "Older" reaches 28 days further back, until the API answers a
  * window that begins later than asked (its limit). The closed records are one row at the end;
- * "Upis" is the floating button (the chooser). From 1024 px what is open sits in the side column.
+ * "Entry" is the floating button (the chooser). From 1024 px what is open sits in the side column.
  */
 const { t } = useI18n()
 const route = useRoute()
@@ -63,7 +63,7 @@ const morningTodo = computed(() => morningMissing(body.value))
 function older(): void {
   if (body.value) from.value = shiftDay(body.value.from, -28)
 }
-/** the answer begins later than the day asked for: the API reaches no further back, so "Starije" has nothing more to bring */
+/** the answer begins later than the day asked for: the API reaches no further back, so "Older" has nothing more to bring */
 const reachedLimit = computed(() => !!body.value && from.value !== null && !query.isPlaceholderData.value && body.value.from > from.value)
 
 // ---- "is it over?": the closing sheet, and putting the question off

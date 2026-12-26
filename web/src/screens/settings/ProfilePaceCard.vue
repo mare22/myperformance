@@ -7,7 +7,7 @@ import ProfileZones from './ProfileZones.vue'
 import { useAnchorsForm } from './profileForm'
 
 /**
- * Profil i zone -> Tempo: the threshold pace, typed as min:s per km and stored as seconds per
+ * Profile and zones -> Pace: the threshold pace, typed as min:s per km and stored as seconds per
  * km, whether pace zones are judged on grade-adjusted pace, and the pace zone sets under them.
  * Both are the derive's anchors: a change recomputes every session.
  */

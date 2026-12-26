@@ -6,12 +6,12 @@ import { MpInfoSheet, MpLink, MpList, MpRow, MpSheet } from '../../../components
 import { grams, kcal, kg, num, pct } from '../../../lib/format'
 
 /**
- * The "i" of Dnevnik's two cards. `energy`: where the day's goal comes from - the user's own base
+ * The "i" of the diary's two cards. `energy`: where the day's goal comes from - the user's own base
  * (which outranks any estimate) or Mifflin-St Jeor x the activity factor with its range, the goal
  * row's adjustment, today's training netted at the base's per-minute rate, the inputs and what is
  * missing, and every caveat the API sent. `macros`: how the goal row sets the three macros (or that
  * it sets none). Everything comes from DiaryPayload.goal / .macros, put into words; the link
- * under either goes to where the goal is set (Podešavanja -> Profil i zone).
+ * under either goes to where the goal is set (Settings -> Profile and zones).
  */
 const props = defineProps<{ day: DiaryPayload | undefined; kind: 'energy' | 'macros' | null }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -166,7 +166,7 @@ const macroCaveats = computed(() => {
         </MpList>
       </template>
     </MpInfoSheet>
-    <!-- the base, the adjustment and the macro goal are set in Podešavanja -> Profil i zone -->
+    <!-- the base, the adjustment and the macro goal are set in Settings -> Profile and zones -->
     <div v-if="day" class="mt-4">
       <MpLink :to="{ name: 'settings-profile' }" icon="bold-arrow-right">{{ t('nutrition.diary.info.goalSettings') }}</MpLink>
     </div>

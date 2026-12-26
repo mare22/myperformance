@@ -161,7 +161,7 @@ function createProcessing(): ProcessingContext {
     else if (failed.length > 1) toast({ title: t('processing.toast.failedMany', { n: failed.length }, failed.length), tone: 'watch' })
   }
 
-  /** why it failed, as a sentence of its own (the reasons are written to follow "Nije obrađeno:") */
+  /** why it failed, as a sentence of its own (the reasons are written to follow "Not processed:") */
   function reasonText(run: AiRun | null): string {
     const reason = run?.processing?.reason ?? run?.error?.kind ?? 'internal'
     const text = te(`processing.reason.${reason}`) ? t(`processing.reason.${reason}`) : t('processing.reason.internal')

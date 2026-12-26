@@ -17,7 +17,7 @@ use Tests\Feature\Ai\McpFixture;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Podešavanja -> Profil i zone, the anchors: GET /api/v1/profile/training shows what is on file
+| Settings -> Profile and zones, the anchors: GET /api/v1/profile/training shows what is on file
 | (null where nothing is) and PUT /api/v1/profile/anchors writes field by field, within the
 | ranges the database enforces, under the row's updated_at. A changed derive anchor marks every
 | activity for a new derive and queues it. Synthetic athletes only.

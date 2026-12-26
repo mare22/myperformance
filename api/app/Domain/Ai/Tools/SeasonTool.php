@@ -9,7 +9,7 @@ use App\Domain\Ai\Tools\Support\Args;
 use App\Domain\Plans\Payloads\SeasonPayload;
 use App\Models\AiRunToken;
 
-/** The Sezona screen's twin (GET /api/v1/plan/season, SeasonPayload): the season week by week. */
+/** The Season screen's twin (GET /api/v1/plan/season, SeasonPayload): the season week by week. */
 final class SeasonTool extends McpTool
 {
     protected string $name = 'season';
@@ -17,7 +17,7 @@ final class SeasonTool extends McpTool
     protected string $title = 'Season';
 
     protected string $description = <<<'TXT'
-        The season as the Sezona screen shows it: one row per week from the plan's first week (or this week) to the goal race and past it to the season's end (`until` extends it). Each week: the plan's kind (build/deload/peak/taper/race/recovery), purpose, planned km/load/time (floors when a load is a dash, never a zero), what happened (all sports; runs apart), the plan-vs-actual counts (never a percentage), the races that week and the life events the athlete added (weddings, travel, work - what they adjust the plan around). Also the goal race with its countdown, every race from the window on with priority, distance, climb and a prediction when the race is predictable (a backyard race is not), the plan's phases, focus_index (this week's row) and a Tier C fitness projection over the plan's own loads that stops where the plan gives no load and at the plan's end: describe it, never present it as a forecast or a verdict.
+        The season as the Season screen shows it: one row per week from the plan's first week (or this week) to the goal race and past it to the season's end (`until` extends it). Each week: the plan's kind (build/deload/peak/taper/race/recovery), purpose, planned km/load/time (floors when a load is a dash, never a zero), what happened (all sports; runs apart), the plan-vs-actual counts (never a percentage), the races that week and the life events the athlete added (weddings, travel, work - what they adjust the plan around). Also the goal race with its countdown, every race from the window on with priority, distance, climb and a prediction when the race is predictable (a backyard race is not), the plan's phases, focus_index (this week's row) and a Tier C fitness projection over the plan's own loads that stops where the plan gives no load and at the plan's end: describe it, never present it as a forecast or a verdict.
         TXT;
 
     public function scopes(): array

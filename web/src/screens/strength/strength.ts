@@ -4,12 +4,12 @@ import type { IconName } from '../../components/ui'
 import { DASH, currentLocale, date, dateLong, num } from '../../lib/format'
 
 /**
- * What the strength screens share: a weight as a lifter writes it (80, 82,5, 1,25 - no trailing
+ * What the strength screens share: a weight as a lifter writes it (80, 82.5, 1.25 - no trailing
  * zeros), a movement's name and tile, a session in one line, and the muscle names. Display only:
  * nothing here is a value.
  */
 
-/** 80 · 82,5 · 1,25 (the user's locale; a dash when missing). */
+/** 80 · 82.5 · 1.25 (the user's locale; a dash when missing). */
 export function liftKg(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return DASH
   const digits = Number.isInteger(value) ? 0 : Number.isInteger(value * 10) ? 1 : 2
@@ -30,7 +30,7 @@ export function liftName(m: { name: string; name_sr: string | null }): string {
   if (!sr || currentLocale() !== 'sr') return m.name
   return sr.charAt(0).toLocaleUpperCase('sr-Latn') + sr.slice(1)
 }
-/** "3. nov", with the year when it is not this one ("3. nov 2025"). */
+/** "3 Nov", with the year when it is not this one ("3 Nov 2025"). */
 export function liftDate(iso: string | null | undefined, today = new Date().toISOString().slice(0, 10)): string {
   if (!iso) return DASH
   return iso.slice(0, 4) === today.slice(0, 4) ? date(iso) : dateLong(iso)
@@ -57,7 +57,7 @@ export function sessionLine(s: { status: string; sentence: string; movements?: A
 export function useStrengthWords() {
   const { t } = useI18n()
 
-  /** a muscle as a row's label ("Zadnja loža"; the catalogue's words are lower case) */
+  /** a muscle as a row's label ("Hamstrings"; the catalogue's words are lower case) */
   const muscleLabel = (m: Muscle) => {
     const w = t(`strength.muscles.${m}`)
     return w.charAt(0).toLocaleUpperCase(currentLocale() === 'sr' ? 'sr-Latn' : 'en-GB') + w.slice(1)

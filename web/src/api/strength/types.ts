@@ -355,7 +355,7 @@ export interface OverviewExercise extends LiftExercise {
    * direction.
    */
   trend: number[] | null
-  /** belongs in the main list (the rest go under "Ostalo") */
+  /** belongs in the main list (the rest go under "Other") */
   regular: boolean
 }
 

@@ -58,9 +58,9 @@ export interface MorningPreview {
   body: string
   /** where a tap opens: '/checkin' or '/?inbox=open' */
   path: string
-  /** the Za upis count on the icon; null when the inbox could not be read */
+  /** the To log count on the icon; null when the inbox could not be read */
   badge: number | null
-  /** why it would not go out today: the check-in is already logged, or closed in Za upis */
+  /** why it would not go out today: the check-in is already logged, or closed in To log */
   silent: 'checked_in' | 'checkin_closed' | null
   parts: { pending: number | null; session: string | null; rest: boolean }
 }

@@ -25,7 +25,7 @@ import { sportIcon, sportTone } from '../../../lib/sport'
 import { useTrainingWords } from '../shared'
 
 /**
- * The month view of the feed (theme tpl-trening's calendar card): sport dots per day, the day
+ * The month view of the feed (theme tpl-training's calendar card): sport dots per day, the day
  * tinted by its load against the user's own quartiles (the server's `heat`), the month's numbers,
  * and the chosen day's sessions as rows. The same filters as the list, minus the window. A
  * future or before-the-data day has no numbers; a rest day is a real zero.

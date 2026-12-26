@@ -33,14 +33,14 @@ import {
 import { toast } from '../../lib/toast'
 import { errorText } from './profileForm'
 
-/** The heart rates saved beside the maximum by the same button (the card's "Još opcija"). */
+/** The heart rates saved beside the maximum by the same button (the card's "More options"). */
 export type MoreHeartRate = 'resting_hr' | 'lthr'
 const MORE: MoreHeartRate[] = ['resting_hr', 'lthr']
 
 const text = (value: number | null): string => (value === null ? '' : String(value))
 
 /**
- * The form of "Puls i zone": the maximum heart rate and the five zones that follow it, or the
+ * The form of "Heart rate and zones": the maximum heart rate and the five zones that follow it, or the
  * zones typed by hand. The Settings card and the first-run step both use it with HrZonesFields,
  * each with its own button.
  *

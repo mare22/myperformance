@@ -4,7 +4,7 @@ import { MpInfoSheet, MpSheet } from '../../components/ui'
 import type { InfoContent } from './stats'
 
 /**
- * The "i" of a Statistika card: one sheet per tab, its content picked by the card that opened it.
+ * The "i" of a Statistics card: one sheet per tab, its content picked by the card that opened it.
  * Everything in it comes from the payload (bands, thresholds, tiers, caveats) put into words.
  */
 defineProps<{ content: InfoContent | null }>()

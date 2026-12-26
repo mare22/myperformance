@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * One sync run of a user's activity source (App\Domain\Sources\SourceSync) on the long queue.
  * Strava keeps its own StravaSyncJob (the jobs already queued name it); Garmin's runs come
- * through here: from the connect, "Sinhronizuj" and mp:garmin-sync.
+ * through here: from the connect, "Sync now" and mp:garmin-sync.
  *
  * Unique per user and provider until it starts; the run's own lock keeps two runs apart.
  * Refusals (not enabled, not connected) end it quietly: the status screen says why.

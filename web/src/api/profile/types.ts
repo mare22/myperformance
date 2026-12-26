@@ -1,6 +1,6 @@
 import type { HrZoneBound, PaceZoneBound } from '../training/types'
 
-/** GET/PUT /api/v1/profile/about: the "O meni" text the coach reads. */
+/** GET/PUT /api/v1/profile/about: the "About me" text the coach reads. */
 export interface AboutPayload {
   /** the whole Markdown text (`##` sections); '' when nothing was written */
   text: string

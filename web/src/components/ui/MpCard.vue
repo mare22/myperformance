@@ -27,7 +27,7 @@ const props = defineProps<{
   size?: 'sm' | 'lg'
   state?: 'empty' | 'loading'
   selected?: boolean
-  /** the "i" button's accessible name ("Šta je kondicija"); emits `info` */
+  /** the "i" button's accessible name ("What fitness is"); emits `info` */
   info?: string
   infoOpen?: boolean
   actionLabel?: string

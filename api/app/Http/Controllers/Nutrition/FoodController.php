@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Namirnice and the add flow's lookups. {food} resolves through the shared-or-owned scope: one's
+ * Foods and the add flow's lookups. {food} resolves through the shared-or-owned scope: one's
  * own and the shared catalogue are found, another user's food is a 404; a shared food is
  * read-only (403 on a write) - editing it is a copy of one's own (POST foods/{food}/copy).
  */

@@ -9,9 +9,9 @@ import { statsLink } from '../../router/links'
 import { card } from './today'
 
 /**
- * "Brojevi" (theme tpl-danas): the key metrics as doorways - fitness and fatigue with their
- * 42-day trend (to Statistika -> Opterećenje), this week's time and load against the same days of
- * last week (time to Trčanje, load to Opterećenje). Every pill names its baseline; load-family
+ * "Numbers" (theme tpl-today): the key metrics as doorways - fitness and fatigue with their
+ * 42-day trend (to Statistics -> Load), this week's time and load against the same days of
+ * last week (time to Running, load to Load). Every pill names its baseline; load-family
  * changes are described (`better: 'none'`), never judged.
  */
 const props = defineProps<{ data: TodayPayload }>()

@@ -9,7 +9,7 @@ import type { Tone } from './types'
  * tone. `values` are numbers in one unit (kg, seconds or repetitions; null = a set without one);
  * `max` is what the heights are measured against, so that the rows of a list compare (the heaviest
  * set of every session shown) - without it each session is measured against itself. `label` is the
- * accessible reading ("3 serije").
+ * accessible reading ("3 sets").
  */
 const props = withDefaults(
   defineProps<{

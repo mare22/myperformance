@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** theme: `.mp-divider` (cards.css) - a hairline, or a labelled one ("Juče"); `dashed` / `inset`. */
+/** theme: `.mp-divider` (cards.css) - a hairline, or a labelled one ("Yesterday"); `dashed` / `inset`. */
 defineProps<{ label?: string; variant?: 'dashed' | 'inset' }>()
 </script>
 

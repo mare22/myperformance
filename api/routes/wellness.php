@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | The wellness API, under /api/v1/wellness (included from routes/api.php): the morning check-in,
-| session RPE, the journal and Za upis. Behind auth:sanctum and
+| session RPE, the journal and the To log sheet. Behind auth:sanctum and
 | the global gates; every query goes through the user scope, so another user's id is a 404.
 | A check-in is addressed by its date and a rating by its activity (a repeated PUT is the same
 | write); a journal entry is created with a client_id, and so is a row under it (an injury or an

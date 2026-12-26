@@ -8,7 +8,7 @@ import type { Tone } from '../../../components/ui'
 import { currentLocale, dateLong, grams as fmtGrams, num } from '../../../lib/format'
 
 /**
- * What Namirnice and Recepti share: the words for a source, a slot and a unit, the energy split of
+ * What Foods and Recipes share: the words for a source, a slot and a unit, the energy split of
  * the three macros, the amounts a food can be counted in, and the optimistic star / heart on
  * every cached list. Numbers stay numbers here; the screens format them at render time.
  */
@@ -59,7 +59,7 @@ export function macrosOf(row: { protein_g: number | null; carb_g: number | null;
   return { protein: row?.protein_g ?? null, carbs: row?.carb_g ?? null, fat: row?.fat_g ?? null }
 }
 
-/** A gram figure with one decimal under 10 g (2,6 g), whole above (23 g). */
+/** A gram figure with one decimal under 10 g (2.6 g), whole above (23 g). */
 export function gramsText(value: number | null | undefined): string {
   return value !== null && value !== undefined && Math.abs(value) < 10 ? num(value, 1) : fmtGrams(value)
 }
@@ -140,9 +140,9 @@ export function usePantryWords() {
     source: (s: FoodSource | null | undefined) => (s ? t(`nutrition.pantry.source.${s}`) : t('nutrition.pantry.source.unknown')),
     /** the open dataset a food came from, by name ("Open Food Facts"); '' for one made in the app */
     dataset: (p: FoodProvenance | null | undefined) => (p ? t(`nutrition.provenance.dataset.${p.dataset}`) : ''),
-    /** "Izvor: Open Food Facts (ODbL)" - the attribution its licence asks for */
+    /** "Source: Open Food Facts (ODbL)" - the attribution its licence asks for */
     provenance: (p: FoodProvenance | null | undefined) => (p ? t(`nutrition.provenance.line.${p.dataset}`) : ''),
-    /** the release as the reader writes dates: a dump date formatted ("13. nov 2026."), "SR Legacy 2018-04" as it is */
+    /** the release as the reader writes dates: a dump date formatted ("13 Nov 2026"), "SR Legacy 2018-04" as it is */
     release: (p: FoodProvenance | null | undefined) => releaseText(p?.version ?? null),
     slot: (s: MealSlot | null | undefined) => t(`nutrition.pantry.slot.${s ?? 'none'}`),
     /** a unit in the reader's language when it is one of the common ones (kom, kašika...), else the pantry's own word */

@@ -48,7 +48,7 @@ import { plainMarkdown, refusal, sessionIcon, sessionMinutes, sessionState, sess
  * sessions in full with what the athlete may do by hand: move to another day of the week, skip with a
  * reason (undo), edit a dose or a note, link an activity. Plan against actual is counts - never
  * an adherence percentage; "unknown" (not synced) is never drawn as missed; nothing scolds.
- * A plan comes in as text ("Uvezi plan", PlanImportSheet): from the empty state when there is
+ * A plan comes in as text ("Import a plan", PlanImportSheet): from the empty state when there is
  * none, and from the side column when one exists (a new version of it, or another plan).
  */
 const props = defineProps<{ n?: string }>()

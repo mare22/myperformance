@@ -5,8 +5,8 @@ import { aiKeys, useRunQuery, useSetAiSecretMutation, useTestAiMutation, type Ai
 import { toApiError } from '../../api/errors'
 
 /**
- * The coach's credential as it is pasted and proved, in Podešavanja -> AI and in the first-run
- * setup: storing the pasted token or key (write-only: it is never shown again) and "Test veze",
+ * The coach's credential as it is pasted and proved, in Settings -> AI and in the first-run
+ * setup: storing the pasted token or key (write-only: it is never shown again) and "Test connection",
  * a tiny real run through the whole path that is followed until it ends. A refusal to store is
  * left in `secretError`, in words; a test that could not start answers its reason.
  */

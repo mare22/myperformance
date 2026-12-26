@@ -8,8 +8,8 @@ import { dateRange, kcal, weekday } from '../../../lib/format'
 /**
  * The day's week beside it (desktop side column): one bar per day, eaten against that day's goal
  * (the tick), from DiaryPayload.week. A day with nothing logged is a dash - a gap, never 0; a day with
- * a meal still waiting prints "≥"; a day ahead has no goal. Counts only, no average here (Statistika
- * -> Ishrana keeps the means over whole days).
+ * a meal still waiting prints "≥"; a day ahead has no goal. Counts only, no average here (Statistics
+ * -> Nutrition keeps the means over whole days).
  */
 const props = defineProps<{ day: DiaryPayload }>()
 const { t } = useI18n()

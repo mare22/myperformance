@@ -8,8 +8,8 @@ import { zoneTone } from '../training/shared'
 import type { HrZonesForm } from './hrZonesForm'
 
 /**
- * The fields of "Puls i zone", given the form (`useHrZonesForm`): the maximum heart rate, the
- * switch "Izmeni zone ručno", a thin bar of the zones and their list. With the switch off the list
+ * The fields of "Heart rate and zones", given the form (`useHrZonesForm`): the maximum heart rate, the
+ * switch "Edit zones by hand", a thin bar of the zones and their list. With the switch off the list
  * reads the zones the maximum gives, as it is typed; with it on every zone but the top one ends in
  * a field for its last beat. Explanations are behind the "i" buttons; under the fields there are
  * only errors. The button that saves belongs to whoever shows these fields.

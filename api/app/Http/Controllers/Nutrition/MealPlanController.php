@@ -13,7 +13,7 @@ use App\Models\ShoppingListItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Plan ishrane, the wish list and Kupovina. Another user's id is a 404. */
+/** The meal plan, the wish list and the shopping list. Another user's id is a 404. */
 class MealPlanController extends NutritionController
 {
     /** GET /api/v1/nutrition/plan?week=YYYY-MM-DD (any day of the week; default this week) */

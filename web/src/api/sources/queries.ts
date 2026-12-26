@@ -12,7 +12,7 @@ async function fetchSourcesStatus(signal?: AbortSignal): Promise<SourcesStatus> 
 }
 
 /**
- * Podešavanja -> Izvor aktivnosti. While Garmin's run is going or its backfill is pending the
+ * Settings -> the activity source. While Garmin's run is going or its backfill is pending the
  * status is polled every 20 s, like Strava's.
  */
 export function useSourcesQuery() {

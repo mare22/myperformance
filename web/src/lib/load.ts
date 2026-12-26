@@ -4,17 +4,17 @@ import { DASH, num, signed } from './format'
 
 /**
  * How the load family (fitness CTL, fatigue ATL, form TSB) is printed, wherever it is printed:
- * Danas and Statistika -> Opterećenje read the same numbers, so they share one precision for form,
+ * Today and Statistics -> Load read the same numbers, so they share one precision for form,
  * one decimal for every change, one way to say its baseline - and no verdict: a change of fitness,
  * fatigue or form is described (`better: 'none'`), never green or red.
  */
 
-/** Form (TSB) with one decimal near zero, whole numbers further out: −0,7 · +4,2 · −13. */
+/** Form (TSB) with one decimal near zero, whole numbers further out: −0.7 · +4.2 · −13. */
 function formDigits(tsb: number): number {
   return Math.abs(tsb) < 10 ? 1 : 0
 }
 
-/** Form as text, always signed (+4,2 · −13), the em-dash when missing. */
+/** Form as text, always signed (+4.2 · −13), the em-dash when missing. */
 export function formText(tsb: number | null | undefined): string {
   return typeof tsb === 'number' && Number.isFinite(tsb) ? signed(tsb, formDigits(tsb)) : DASH
 }

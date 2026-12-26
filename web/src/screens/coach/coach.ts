@@ -21,13 +21,13 @@ import { sportName } from '../../lib/sport'
 import { usePlanWords } from '../plan/plan'
 
 /**
- * The coach chat's words (Trener): what each tool call is called while it
+ * The coach chat's words: what each tool call is called while it
  * runs and after, why a run failed in plain words and what the athlete can do about it, the model
  * picker's label, a proposal's changes as a diff, and the empty screen's questions drawn from the
  * athlete's own situation. Nothing here talks to the server.
  */
 
-/** The app tools the coach can call (App\Domain\Ai\Tools); any other name reads as "podaci". */
+/** The app tools the coach can call (App\Domain\Ai\Tools); any other name reads as "data". */
 const TOOLS = [
   'athlete_profile', 'training_today', 'activities', 'activity', 'stats', 'readiness_load', 'zone_time', 'wellness_journal',
   'season', 'inbox', 'plan', 'food_day', 'food_week', 'pantry_search', 'strength',
@@ -38,7 +38,7 @@ const isKnown = (name: string | null): boolean => (TOOLS as readonly string[]).i
 /** The tools that make something the answer shows itself (a proposal, a form): not "read". */
 const MAKES = new Set(['propose_plan_change', 'propose_meal_plan_change', 'propose_training_plan', 'ask_athlete'])
 
-/** Error kinds whose fix is in Podešavanja -> AI (the credential, the budget, the switch). */
+/** Error kinds whose fix is in Settings -> AI (the credential, the budget, the switch). */
 const SETTINGS_KINDS = new Set(['ai_not_configured', 'auth_failed', 'budget', 'budget_exceeded', 'confinement'])
 /** Error kinds a second try can fix. */
 const RETRY_KINDS = new Set(['rate_limited', 'timeout', 'internal', 'agent_unreachable', 'agent_refused', 'not_started', 'max_turns', 'network', 'stream', 'cancelled', 'refused'])
@@ -84,7 +84,7 @@ export function useCoachWords() {
       })
   }
   /**
-   * What the coach read, as one line ("Pročitano: Plan, Statistika"). When it read nothing: how many
+   * What the coach read, as one line ("Read: Plan, Stats"). When it read nothing: how many
    * tools it used if one of them did not work, else null - what it made stands in the answer itself.
    */
   function read(blocks: MessageBlock[]): string | null {
@@ -156,7 +156,7 @@ export function useCoachWords() {
     if (!v) return t('coach.proposal.session')
     return plainTitle(v.title) || sport(v.sport_type) || t('coach.proposal.session')
   }
-  /** A dose as the plan screens print it ("8 km", "9,5 km", "6–8 km", "60–90 min"); a text the plan file would not read stays as written. */
+  /** A dose as the plan screens print it ("8 km", "9.5 km", "6–8 km", "60–90 min"); a text the plan file would not read stays as written. */
   function dose(v: string | null | undefined): string | undefined {
     if (!v) return undefined
     const parts = parseDose(v)

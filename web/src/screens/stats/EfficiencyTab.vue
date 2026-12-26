@@ -30,7 +30,7 @@ import StatsTabs from './StatsTabs.vue'
 import { useViewParam, type InfoContent } from './stats'
 
 /**
- * Statistika -> Efikasnost (`/stats/efficiency`, theme tpl-statistika): month by month over
+ * Statistics -> Efficiency (`/stats/efficiency`, theme tpl-stats): month by month over
  * ordinary runs (no race, long-run or workout tag, 30 minutes or more), the pace at a fixed heart-
  * rate band (a zone of the user's own set), the efficiency factor with its middle half, and the
  * decoupling - each point a median with the number of runs behind it printed under its month, a

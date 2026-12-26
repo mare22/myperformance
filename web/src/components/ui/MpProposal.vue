@@ -10,8 +10,8 @@ import type { ProposalChange, Tone } from './types'
  * theme: `.mp-proposal` (chat.css) - a plan change the coach proposed, inside its answer: the head
  * (icon tile, title with a sub line, a status), the summary, the diff (one row per change: the
  * operation, the subject, the old value struck, an arrow, the new one; `problem` marks a change the
- * plan has moved away from), `notes` ("Zašto", "Odustaješ od"), then slot `actions` (Prihvati /
- * Odbij) or, once decided, slot `result`. Nothing changes until the athlete taps Prihvati.
+ * plan has moved away from), `notes` ("Why", "You give up"), then slot `actions` (Accept /
+ * Reject) or, once decided, slot `result`. Nothing changes until the athlete taps Accept.
  */
 defineProps<{
   title: string

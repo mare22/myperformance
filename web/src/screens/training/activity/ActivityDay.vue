@@ -16,7 +16,7 @@ import { DESKTOP, useMedia } from '../useMedia'
  */
 const props = defineProps<{ payload: ActivityPayload; part: 'rpe' | 'day' }>()
 const { t } = useI18n()
-/** The check-in tiles: 3 across in the desktop aside, 2 on a phone (a 3-up tile is ~95 px there and breaks "Raspoloženje" mid-word). */
+/** The check-in tiles: 3 across in the desktop aside, 2 on a phone (a 3-up tile is ~95 px there and breaks "Raspoloženje", the Serbian "Mood", mid-word). */
 const desktop = useMedia(DESKTOP)
 
 const rpe = computed(() => props.payload.rpe)

@@ -9,7 +9,7 @@ import { medalTone, useTrainingWords } from '../shared'
 /**
  * Best efforts (Strava): the medals Strava gave when the session was run (gold = a personal best
  * then, silver and bronze the second and third) as tappable medals that open that distance's
- * history on Rekordi, then every effort of the session with its time, pace and its place today
+ * history on Records, then every effort of the session with its time, pace and its place today
  * among all efforts of that distance on file. `medals` renders the row alone (the headline area),
  * `list` the card.
  */
@@ -24,7 +24,7 @@ function place(e: ActivityBestEffort): string | undefined {
   if (e.rank !== null) return t('screens.activity.efforts.rank', { rank: num(e.rank), of: num(e.of) })
   return undefined
 }
-/** Rekordi opens on that distance's history (`?d=`). */
+/** Records opens on that distance's history (`?d=`). */
 const to = (e: ActivityBestEffort) => ({ name: 'records', query: { d: e.name } })
 </script>
 

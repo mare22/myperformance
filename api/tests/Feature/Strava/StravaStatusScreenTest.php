@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Tests\Support\MockStrava;
 
 /*
-| What Podešavanja -> Strava draws beyond the connection: the backfill's progress (its
+| What Settings -> Strava draws beyond the connection: the backfill's progress (its
 | denominators beside `pending`) and Strava's rate limit in words (ok / waiting / blocked and
 | until when, never the raw counts). Each user sees only their own activities.
 */

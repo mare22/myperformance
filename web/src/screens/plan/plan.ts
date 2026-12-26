@@ -7,11 +7,11 @@ import { planDayLook, type DayActivity } from '../../lib/planDay'
 import { isFoot, sportIcon, sportName, sportTone } from '../../lib/sport'
 
 /**
- * Pure helpers of Plan and Sezona. Nothing here makes a number up: a dose the
+ * Pure helpers of Plan and Season. Nothing here makes a number up: a dose the
  * plan does not give is null (the dash), a dash load is never a zero, and no function returns an
  * adherence percentage - plan against actual is counts, plus a session's own figures beside what
  * was planned, with the direction said in words. `unknown` (the watch has not synced past the day)
- * is never drawn as missed, and "missed" is said neutrally ("nije urađeno").
+ * is never drawn as missed, and "missed" is said neutrally ("not done").
  */
 
 /** A week's kind as a tone (the season chart's bands, the kind chips): the theme holds no kind of its own. */
@@ -47,7 +47,7 @@ function daysBetween(a: string, b: string): number {
   return Math.round((y.getTime() - x.getTime()) / 86_400_000)
 }
 
-/** "Pon" for a strip or a day column (the short weekday without its full stop). */
+/** "Mon" for a strip or a day column (the short weekday without its full stop). */
 export function shortDay(iso: string): string {
   return capital(weekday(iso)).replace(/\.$/, '')
 }
@@ -63,7 +63,7 @@ export function refusal(error: unknown): { codes: string[]; fields: Record<strin
 const isRest = (s: Pick<PlanSession, 'is_rest' | 'sport_type'>) => s.is_rest || s.sport_type === 'Rest'
 export { isRest }
 
-/** Planned km the same way on every plan screen: whole when whole, else one decimal ("45", "41,5"). */
+/** Planned km the same way on every plan screen: whole when whole, else one decimal ("45", "41.5"). */
 export function plannedKm(m: number): string {
   return distance(m, m % 1000 === 0 ? 0 : 1)
 }
@@ -112,7 +112,7 @@ export function usePlanWords() {
     return k && te(`plan.kind.${k}`) ? t(`plan.kind.${k}`) : null
   }
 
-  /** When a day is, in words: Danas, Sutra, Juče, or "sub 14. nov". */
+  /** When a day is, in words: Today, Tomorrow, Yesterday, or "Sat 14 Nov". */
   function when(iso: string, today: string): string {
     const d = daysBetween(today, iso)
     if (d === 0) return t('plan.day.today')
@@ -121,7 +121,7 @@ export function usePlanWords() {
     return capital(dateWeekday(iso))
   }
 
-  /** One activity's figures on one line: 11,6 km · 5:16 /km · 1:01:30. */
+  /** One activity's figures on one line: 11.6 km · 5:16 /km · 1:01:30. */
   function figures(a: Pick<PlanActivity, 'sport_type' | 'distance_m' | 'moving_time_s' | 'load'>, withLoad = false): string {
     const parts: string[] = []
     if (a.distance_m !== null) parts.push(`${distance(a.distance_m)} km`)
@@ -133,7 +133,7 @@ export function usePlanWords() {
 
   /**
    * What happened against what was asked, in words and the session's own numbers (never a
-   * percentage): "11,6 km od planiranih 10 km · više od plana", "78 min · u opsegu 60–90 min".
+   * percentage): "11.6 km of 10 km planned · more than planned", "78 min · inside 60–90 min".
    */
   function comparison(s: PlanSession): string | null {
     const a = s.actual
@@ -192,7 +192,7 @@ export function usePlanWords() {
     return out
   }
 
-  /** What was done, in the session's own measure: "urađeno 11,6 km", "urađeno 78 min". */
+  /** What was done, in the session's own measure: "did 11.6 km", "did 78 min". */
   function did(s: PlanSession): string | null {
     const a = s.actual
     if (!a || isRest(s)) return null
@@ -202,7 +202,7 @@ export function usePlanWords() {
     return null
   }
 
-  /** A day's activities done for a session planned on another day, as list rows: "Za: Ned 14. jun · 11,6 km · 1:01:30" (which day first: a phone cuts the end). */
+  /** A day's activities done for a session planned on another day, as list rows: "For: Sun 14 Jun · 11.6 km · 1:01:30" (which day first: a phone cuts the end). */
   function elsewhere(day: PlanDay | null | undefined) {
     return countedElsewhere(day).map((a) => ({
       id: a.activity_id,
@@ -259,7 +259,7 @@ export function sessionMinutes(s: PlanSession): string | undefined {
 
 /**
  * The day strip: planned against done per day, in the theme's states, from the sessions' own
- * statuses (lib/planDay.ts, the mapping Danas's strip uses too). A session moved by hand leaves an
+ * statuses (lib/planDay.ts, the mapping the strip on Today uses too). A session moved by hand leaves an
  * arrow on the day it was first planned, into another week too (`week.moved_out`).
  */
 export function stripDays(week: PlanWeek, selected: string | null, byId: Map<number, PlanSession>): WeekDay[] {
@@ -287,7 +287,7 @@ export function stripDays(week: PlanWeek, selected: string | null, byId: Map<num
 /**
  * Every activity that happened on a day, as the server attributes it (`day.activities`): whichever
  * session of the block took it - last week's Sunday run done here by flex included - or none. The
- * same list, with the same `session_id`, Danas's strip reads.
+ * same list, with the same `session_id`, the strip on Today reads.
  */
 function dayActivities(day: PlanDay): DayActivity[] {
   return day.activities.map((a) => ({ sport_type: a.sport_type, distance_m: a.distance_m, moving_time_s: a.moving_time_s, planned: a.session_id !== null }))

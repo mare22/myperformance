@@ -167,13 +167,13 @@ export interface SetStyle {
 export interface SetWords {
   /** a count, seconds or metres */
   num: (value: number) => string
-  /** kilograms as a lifter writes them ("87,5") */
+  /** kilograms as a lifter writes them ("87.5") */
   kg: (value: number) => string
-  /** "kg", "s", "m", and for repetitions their short word ("pon.") */
+  /** "kg", "s", "m", and for repetitions their short word ("reps", in Serbian "pon.") */
   unit: (unit: LiftUnit) => string
-  /** the whole word for that many repetitions ("ponavljanje", "ponavljanja") */
+  /** the whole word for that many repetitions ("rep", "reps"; in Serbian "ponavljanje", "ponavljanja") */
   reps: (count: number) => string
-  /** "po nozi", "po ruci", and "po strani" for the trunk */
+  /** "per leg", "per arm", and "per side" for the trunk */
   per: (limb: Limb) => string
 }
 
@@ -186,10 +186,10 @@ export function kgText(value: number, added: boolean | undefined, words: Pick<Se
  * A set in the parts a screen draws. The weight is the large number whenever there is one and the
  * set is counted in repetitions or metres; a hold is its seconds with the weight beside them;
  * without a weight the count, the seconds or the metres stand alone.
- * Done on each side: "× 8/8" or "8/8" where there is no room for words, "× 8 po nozi" where
- * there is; a count that stands alone says it with the short word ("pon. po nozi"), so that the
- * line under the number is no wider than a row's value column and a list's trend lines stay in
- * one column.
+ * Done on each side: "× 8/8" or "8/8" where there is no room for words, "× 8 per leg" where
+ * there is; a count that stands alone says it with the short word ("reps per leg", in Serbian
+ * "pon. po nozi"), so that the line under the number is no wider than a row's value column and a
+ * list's trend lines stay in one column.
  */
 export function setParts(set: LiftSet | null | undefined, style: SetStyle, words: SetWords): SetParts {
   if (!set) return { value: null }

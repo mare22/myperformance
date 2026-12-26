@@ -8,7 +8,7 @@ import { useAuthStore } from '../../stores/auth'
 import { describeCommonError } from './describeError'
 import { useAuthScreen } from './useAuthScreen'
 
-/** Prijava (theme tpl-prijava): email + password, "remember me"; a code follows on a new device. */
+/** Sign in (theme tpl-login): email + password, "remember me"; a code follows on a new device. */
 const { t, locales, locale, tagline, legal } = useAuthScreen()
 const auth = useAuthStore()
 const route = useRoute()

@@ -62,7 +62,7 @@ export interface MealItem {
   confidence: Confidence | null
   /** a costed sentence (processing): the words of the sentence this item answers, verbatim */
   line: string | null
-  /** what the costing assumed, in the user's language ("parče ~45 g, nije mereno") */
+  /** what the costing assumed, in the user's language ("a piece ~45 g, not weighed") */
   assumption: string | null
   updated_at: string | null
 }
@@ -87,7 +87,7 @@ export interface Meal {
   local_date: string
   /** HH:MM, when it was written (not necessarily eaten) */
   time: string | null
-  /** what the user chose; never derived from the time; null = "Bez obroka" */
+  /** what the user chose; never derived from the time; null = "No meal" */
   slot: MealSlot | null
   status: ParseStatus
   kind: MealKind
@@ -109,7 +109,7 @@ export interface Meal {
   updated_at: string | null
   /** client only: drawn before the server answered (mutations.ts) */
   optimistic?: boolean
-  /** client only: kept in the outbox, not on the server yet ("čeka slanje") */
+  /** client only: kept in the outbox, not on the server yet ("waiting to be sent") */
   queued?: boolean
 }
 
@@ -855,7 +855,7 @@ export interface ShoppingPayload {
   has_plan: boolean
   plan_id: number | null
   generated: boolean
-  /** the plan changed since the list was made: offer "Osveži" (regenerate) */
+  /** the plan changed since the list was made: offer "Refresh" (regenerate) */
   stale: boolean
   counts: { items: number; checked: number; open: number }
   groups: ShoppingGroup[]
@@ -883,7 +883,7 @@ export type AddMealBody =
   | (MealCreateBase & { kind: 'food'; food_id: number; amount: number; unit?: string; portion_id?: number })
   | (MealCreateBase & { kind: 'quick'; kcal: number; protein_g?: number | null; carb_g?: number | null; fat_g?: number | null; label?: string })
   | (MealCreateBase & { kind: 'recipe'; recipe_id: number; servings?: number; grams?: number })
-  /** the sentence may be '' when photos are given (a photo of the plate, a label and "pola ovoga") */
+  /** the sentence may be '' when photos are given (a photo of the plate, a label and "half of this") */
   | (MealCreateBase & { kind: 'sentence'; sentence: string })
 
 // ------------------------------------------------------------------------------- photos
@@ -967,7 +967,7 @@ export interface MealItemPatch {
 
 export interface CopySlotBody extends CreateBase {
   from_date: string
-  /** a slot, null = "Bez obroka", 'all' = the whole day (slots kept) */
+  /** a slot, null = "No meal", 'all' = the whole day (slots kept) */
   from_slot: MealSlot | null | 'all'
   to_date?: string
   to_slot?: MealSlot | null

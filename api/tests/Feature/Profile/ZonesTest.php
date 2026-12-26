@@ -25,7 +25,7 @@ use Tests\Feature\Derive\DeriveFixture;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Podešavanja -> Profil i zone, the zone sets: PUT /api/v1/profile/zones/{hr|pace} writes a whole
+| Settings -> Profile and zones, the zone sets: PUT /api/v1/profile/zones/{hr|pace} writes a whole
 | set of explicit bounds (a new one from today, or the one in force rewritten), DELETE removes a
 | set that is not the only one. What is written is what ZoneSets, TrainingProfiles and the
 | coach's athlete_profile tool read, and the activities the set judges are derived again.

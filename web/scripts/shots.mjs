@@ -174,8 +174,8 @@ try {
       });
       ctx.setDefaultTimeout(timeout);
       await ctx.addInitScript((l) => { try { localStorage.setItem('mp.locale', l); } catch { /* blocked */ } }, locale);
-      // Za upis would open by itself over every route (a seeded season always has something waiting);
-      // an --act module that wants it opens it (`?inbox=open`), or sets 'on' and reloads (this runs
+      // The To log sheet would open by itself over every route (a seeded season always has something
+      // waiting); an --act module that wants it opens it (`?inbox=open`), or sets 'on' and reloads (this runs
       // on every load, so it only fills an empty key)
       await ctx.addInitScript(() => { try { if (localStorage.getItem('mp.inbox.auto') === null) localStorage.setItem('mp.inbox.auto', 'off'); } catch { /* blocked */ } });
       const page = await ctx.newPage();

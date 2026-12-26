@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 import type { IconName } from '../components/ui/icons'
 
 /**
- * Toasts: confirming a write, undo, "stigao trening", an offline notice. `MpToastStack` (in the app
+ * Toasts: confirming a write, undo, "a session arrived", an offline notice. `MpToastStack` (in the app
  * layout) draws them. `toast({ title, text?, tone?, icon?, action?, duration? })` returns a function that
  * dismisses it; `duration` 0 keeps it until dismissed (default 5 s, or 8 s with an action).
  */

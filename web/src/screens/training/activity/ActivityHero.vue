@@ -24,9 +24,9 @@ import { DESKTOP, useMedia } from '../useMedia'
 import ActivityMap from './ActivityMap.vue'
 
 /**
- * The top of one session (theme tpl-aktivnost): the route map hero and the headline numbers.
+ * The top of one session (theme tpl-activity): the route map hero and the headline numbers.
  *
- * - Map: MapLibre over the app's own tiles. On phone it starts inert behind "Pomeraj mapu" so a
+ * - Map: MapLibre over the app's own tiles. On phone it starts inert behind "Move the map" so a
  *   finger on it scrolls the page; from 1024 px with a mouse it can be dragged at once. Wheel zoom
  *   is never on (the page scrolls); zoom is the buttons. No route (treadmill, gym, no GPS) = no map
  *   at all, never an empty frame. If WebGL or the archive fails, the route is drawn as SVG.

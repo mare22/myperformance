@@ -6,9 +6,9 @@ import { dateWeekday, kcal, num } from '../../../lib/format'
 import { capital, dayPlannedText, weekRange, usePlanWords } from './plan'
 
 /**
- * Nedelja: the week's seven days, one row each - what the meals are, what the user cooks that day, the
+ * The week's seven days, one row each - what the meals are, what the user cooks that day, the
  * plan's kcal and what was eaten - and the plan's statuses as counts only (never a percentage, and
- * a planned meal the user did not log is "nije upisano", never "missed"). A tap opens the day.
+ * a planned meal the user did not log is "not logged", never "missed"). A tap opens the day.
  */
 const props = defineProps<{ plan: MealPlanPayload; selected: string }>()
 const emit = defineEmits<{ select: [date: string] }>()

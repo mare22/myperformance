@@ -3,7 +3,7 @@ import MpIcon from './MpIcon.vue'
 import type { IconName } from './icons'
 import type { Tone } from './types'
 
-/** theme: `.mp-badge` (chips.css) - sport, zone, PB, source, "Danas". Not interactive. */
+/** theme: `.mp-badge` (chips.css) - sport, zone, PB, source, "Today". Not interactive. */
 defineProps<{
   tone?: Tone
   variant?: 'solid' | 'outline' | 'eyebrow'

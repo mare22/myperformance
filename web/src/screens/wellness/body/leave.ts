@@ -3,7 +3,7 @@ import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { toast, type Toast } from '../../../lib/toast'
 
 /**
- * Telo's forms are full pages, and a form ends on the screen it was opened from: the Body page,
+ * The Body page's forms are full pages, and a form ends on the screen it was opened from: the Body page,
  * a record's page, the closed list. That screen is one step back in the history, or two when the
  * chooser stood in between; the count travels in the history entry's state (`steps`), so it
  * survives a reload. A form opened directly (a pasted link) has nothing behind it and ends on

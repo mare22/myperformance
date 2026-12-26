@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Namirnice (the pantry): the foods a user can log - their own and the shared catalogue - with
+ * Foods (the pantry): the foods a user can log - their own and the shared catalogue - with
  * composition per 100 g, portions (unit -> grams, a separate table: the error in a portion and
  * in a composition behave differently), source, favourite star and how often they were used.
  * Search here and in FoodSearchPayload folds diacritics both ways (`đ` = `dj`).

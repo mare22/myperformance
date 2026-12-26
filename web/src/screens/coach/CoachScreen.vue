@@ -57,16 +57,16 @@ import CoachModelSheet from './CoachModelSheet.vue'
 import CoachThreadList from './CoachThreadList.vue'
 
 /**
- * Trener (/coach, /coach/:id): the coach chat, built to feel like Claude's. A thread full-screen
+ * Coach (/coach, /coach/:id): the coach chat, built to feel like Claude's. A thread full-screen
  * with the composer pinned above the tab bar (and above the keyboard), the conversations behind a
  * button on a phone and in a side column on a desktop. An answer streams in as it is written
  * (useRunStream over SSE): the tools it reads as live chips that fold away afterwards, Markdown
- * with a caret, Stop, "Ponovi", copy, the plan changes it proposed with Prihvati / Odbij, and every
- * failure in plain words with the way out (Podešavanja -> AI, try again). The empty screen asks
+ * with a caret, Stop, "Retry", copy, the plan changes it proposed with Accept / Reject, and every
+ * failure in plain words with the way out (Settings -> AI, try again). The empty screen asks
  * 3-4 questions drawn from the athlete's own situation. Model and effort sit small under the field.
  * The coach may ask with a form in its answer, and draft a whole plan, printed in the answer: it is
  * accepted there, or what to change in it is written in the same field and a new version comes.
- * The coach only reads, and a plan changes only on Prihvati.
+ * The coach only reads, and a plan changes only on Accept.
  */
 const props = defineProps<{ id?: string }>()
 const { t } = useI18n()
@@ -398,7 +398,7 @@ const rows = computed<Row[]>(() => {
   return out
 })
 
-/** "Ponovi" goes on the thread's last answer once it has ended (not once a change it proposed was accepted). */
+/** "Retry" goes on the thread's last answer once it has ended (not once a change it proposed was accepted). */
 const regenerateKey = computed(() => {
   const last = rows.value[rows.value.length - 1]
   if (!last || last.kind !== 'coach' || busy.value || !canWrite.value || ready.value !== true) return null
@@ -419,7 +419,7 @@ const setup = computed(() => {
   return { title: t('coach.setup.title'), text: t(s.provider === 'disabled' ? 'coach.setup.off' : 'coach.setup.noSecret') }
 })
 
-// the empty screen's questions: from Danas and today's diary (the same cache those screens fill)
+// the empty screen's questions: from the Today screen and today's diary (the same cache those screens fill)
 const todayQ = useQuery({ queryKey: trainingKeys.today(), queryFn: ({ signal }) => fetchToday(signal), enabled: () => empty.value && ready.value === true })
 const diaryQ = useQuery({ queryKey: nutritionKeys.diary(null), queryFn: ({ signal }) => fetchDiary(null, signal), enabled: () => empty.value && ready.value === true })
 const suggestions = computed(() => {
@@ -521,7 +521,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
             <MpSkeleton shape="card" />
           </template>
 
-          <!-- no AI set up: what the coach is and the way to Podešavanja -> AI -->
+          <!-- no AI set up: what the coach is and the way to Settings -> AI -->
           <MpEmpty v-else-if="empty && setup" class="my-auto" variant="card" tone="coach" icon="duotone-plugs-connected" :title="setup.title" :text="setup.text">
             <template #actions>
               <MpButton variant="primary" icon="regular-gear" :to="{ name: 'settings-ai' }">{{ t('coach.setup.go') }}</MpButton>

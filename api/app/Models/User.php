@@ -35,7 +35,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, TwoFactorAuthenticatable;
 
-    /** A new account's zone until its owner says where they live (./mp setup asks; Podešavanja changes it). */
+    /** A new account's zone until its owner says where they live (./mp setup asks; Settings changes it). */
     public const DEFAULT_TIMEZONE = 'UTC';
 
     /**

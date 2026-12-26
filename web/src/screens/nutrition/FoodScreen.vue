@@ -56,7 +56,7 @@ import {
 /**
  * One food (`/nutrition/foods/:id`): what 100 g of it is (kcal, the three macros and their
  * energy split, where the numbers come from), the portions it can be counted in, and where it was
- * used lately - then "Upiši u dnevnik" one tap away. `?edit=1` turns the page into the form (a view
+ * used lately - then "Add to diary" one tap away. `?edit=1` turns the page into the form (a view
  * is a search parameter: the back button leaves the form). A food from the shared catalogue says
  * where it came from (dataset, release, licence, its record there) and is never changed: its form
  * saves the user's own copy (copy on write), and once there is one the pencil opens that copy. A

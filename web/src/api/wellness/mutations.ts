@@ -11,8 +11,8 @@
  *   kind (one per form, per card, per opening of a sheet) under its entry's URL and edited with
  *   its own `version`; closing and reopening are rows too, so one write moves the entry with
  *   them and the answer carries both;
- * - Za upis: Save writes the data (check-in or rating) AND then the mark - two writes, both in the
- *   outbox; Skip writes the mark; Vrati (undo) deletes it; Close writes nothing.
+ * - To log: Save writes the data (check-in or rating) AND then the mark - two writes, both in the
+ *   outbox; Skip writes the mark; Undo deletes it; Close writes nothing.
  * A write resolves as { status: 'sent', data } or { status: 'queued' } (offline); a refusal (422
  * codes per field, 409 `stale` with `current`) rejects with OutboxRejected.
  */
@@ -37,10 +37,10 @@ import type {
 
 export type WriteOutcome<T> = { status: 'sent'; data: T } | { status: 'queued' }
 
-/** What a wellness write refetches once it lands (Danas reads the check-in and the ratings). */
+/** What a wellness write refetches once it lands (Today reads the check-in and the ratings). */
 const LANDS: unknown[][] = [[...wellnessKeys.all], ['training', 'today']]
 /**
- * A journal write also changes the day block of that day's activities. Telo, an entry's page and
+ * A journal write also changes the day block of that day's activities. The Body page, an entry's page and
  * the closed list are wellness keys, so the prefix above already covers them.
  */
 const JOURNAL_LANDS: unknown[][] = [...LANDS, ['training', 'activities', 'detail']]
@@ -98,7 +98,7 @@ export type NewJournalEntry = JournalBody & { client_id: string }
 /**
  * POST /wellness/journal (idempotent by client_id). An injury or an illness may carry `first`:
  * the first row of its thread, written with it in the same request. A plain function, so an undo
- * that outlives its screen (a toast's "Vrati") can write too.
+ * that outlives its screen (a toast's "Undo") can write too.
  */
 export function addJournalEntry(body: NewJournalEntry): Promise<WriteOutcome<JournalWriteResult>> {
   return write<JournalWriteResult>({ method: 'POST', url: '/wellness/journal', body: { ...body }, clientId: body.client_id, invalidate: JOURNAL_LANDS })
@@ -153,7 +153,7 @@ export function useDeleteFollowupMutation() {
 }
 
 /**
- * Za upis marks: `close` (saved | skipped) and `reopen` (the undo). The item key is the API's
+ * To log marks: `close` (saved | skipped) and `reopen` (the undo). The item key is the API's
  * ('activity/<id>' | 'checkin/<date>'). The answer carries the inbox as it now is.
  */
 export function useInboxMarkMutation() {

@@ -1,4 +1,4 @@
-// Unit tests of the time-zone helpers behind Podešavanja (src/lib/timezone.ts), node's own runner:
+// Unit tests of the time-zone helpers behind Settings (src/lib/timezone.ts), node's own runner:
 //   node --test scripts/test-timezone.mjs      (from web/; Node 22.18+ strips the types itself)
 // The list, the search and the labels are the browser's Intl, which Node has as well.
 import { test } from 'node:test'

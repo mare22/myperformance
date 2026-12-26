@@ -13,7 +13,7 @@ use App\Models\Activity;
 
 /**
  * An activity's streams cut down for charts (GET .../activities/{id}/streams): the stored
- * per-second samples (often 5.000, up to 70.000 and more) averaged into at most `points` bins of
+ * per-second samples (often 5,000, up to 70,000 and more) averaged into at most `points` bins of
  * equal sample count, one column per channel. Read from the raw store on request; nothing is
  * written. Kept off the activity payload itself because reading a long stream file costs more
  * than everything else on that screen together.

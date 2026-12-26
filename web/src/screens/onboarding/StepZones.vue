@@ -8,14 +8,14 @@ import { useHrZonesForm } from '../settings/hrZonesForm'
 import { useWizardStep } from './wizardStep'
 
 /**
- * Step 2 of the first-run setup, "Zone pulsa": the maximum heart rate and the zones that follow
- * it, or the zones typed by hand. It is the form of Podešavanja -> Profil i zone -> Puls i zone
- * without that card's other heart rates, its older sets and its button: "Dalje" is the save.
+ * Step 2 of the first-run setup, "Heart-rate zones": the maximum heart rate and the zones that follow
+ * it, or the zones typed by hand. It is the form of Settings -> Profile and zones -> Heart rate and zones
+ * without that card's other heart rates, its older sets and its button: "Next" is the save.
  *
- * "Dalje" accepts what is on the screen. With a date of birth and no maximum on file the field
- * opens on the estimate from the age, and "Dalje" writes it as the maximum together with its
+ * "Next" accepts what is on the screen. With a date of birth and no maximum on file the field
+ * opens on the estimate from the age, and "Next" writes it as the maximum together with its
  * zones; with a maximum on file and no zones it writes the zones; with nothing typed and nothing
- * to estimate from it writes nothing and moves on. "Preskoči" writes nothing in every case.
+ * to estimate from it writes nothing and moves on. "Skip" writes nothing in every case.
  * `profile` is the training profile as loaded (GET /profile/training); it follows every save.
  */
 const props = defineProps<{ profile: TrainingProfilePayload }>()

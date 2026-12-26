@@ -19,7 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Plan, Sezona, the season's life events and the races. Thin: the payloads
+ * Plan, Season, the season's life events and the races. Thin: the payloads
  * and writes live in App\Domain\Plans. Every read and write goes through the user scope; another user's id
  * is a 404 at route-model binding and changes nothing.
  */

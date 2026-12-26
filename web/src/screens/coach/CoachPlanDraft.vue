@@ -9,11 +9,11 @@ import { useDraftWords } from './draft'
 
 /**
  * A whole training plan the coach drafted, printed in the answer that made it: the idea, the season
- * at a glance, every week with its days, why it is so and what it costs. Prihvati plan makes it a
- * plan; what should be different is written to the coach (Traži izmene emits `ask`: the composer
- * takes it from there), who prints a new version. No plan exists before Prihvati.
+ * at a glance, every week with its days, why it is so and what it costs. "Accept plan" makes it a
+ * plan; what should be different is written to the coach ("Ask for changes" emits `ask`: the composer
+ * takes it from there), who prints a new version. No plan exists before it is accepted.
  * `busy`: the coach is answering in this conversation, maybe with a new version, so nothing is
- * decided meanwhile. `elsewhere` (Danas, Plan): a short card that leads to the conversation.
+ * decided meanwhile. `elsewhere` (Today, Plan): a short card that leads to the conversation.
  */
 const props = defineProps<{ proposal: PlanDraftProposal; busy?: boolean; elsewhere?: boolean }>()
 const emit = defineEmits<{ ask: [] }>()

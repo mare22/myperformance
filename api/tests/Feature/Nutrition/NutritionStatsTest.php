@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Nutrition\NutritionFixture as F;
 
 /*
-| Statistika -> Ishrana: GET /api/v1/nutrition/stats. Unlogged days are absent from every mean
+| Statistics -> Nutrition: GET /api/v1/nutrition/stats. Unlogged days are absent from every mean
 | (a gap, never a zero), a day with a meal waiting and today are left out of the balance and
 | counted, the weight's rolling mean skips missing days, and the window follows the training
 | presets, clamped to the first logged meal.

@@ -11,12 +11,12 @@
  * dose_format...; 409 stale with `current`) rejects with OutboxRejected.
  *
  * A session write answers with the plan payload of the session's week: it lands in the cache of
- * that week, and every plan, season and Danas query refetches.
+ * that week, and every plan, season and Today query refetches.
  *
  * A race write has no client_id and no integer version: the API answers the same race again with
  * the row it already made, and an edit carries the `updated_at` it was made against (the outbox's
  * default version field). Once it lands, everything that shows a race refetches: the plan and
- * season queries, Danas, Rekordi and the load screen's target race. An edit or a delete first
+ * season queries, Today, Records and the load screen's target race. An edit or a delete first
  * sends what the outbox still holds, so it cannot overtake a create whose answer was lost (the
  * create sent again after the edit would no longer be the same race, and would make a second).
  */
@@ -41,7 +41,7 @@ import type {
 
 export type WriteOutcome<T> = { status: 'sent'; data: T } | { status: 'queued' }
 
-/** What a plan write refetches once it lands (Danas draws the week strip from the plan too). */
+/** What a plan write refetches once it lands (Today draws the week strip from the plan too). */
 const LANDS: unknown[][] = [[...planKeys.all], ['training', 'today']]
 
 /** What a race write refetches once it lands. */

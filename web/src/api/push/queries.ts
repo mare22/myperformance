@@ -13,12 +13,12 @@ async function fetchPush(signal?: AbortSignal): Promise<PushPayload> {
   return (await http.get<PushPayload>('/push', { signal })).data
 }
 
-/** Podešavanja -> Obaveštenja: the server key, this account's devices and the morning settings. */
+/** Settings -> Notifications: the server key, this account's devices and the morning settings. */
 export function usePushQuery() {
   return useQuery({ queryKey: pushKeys.settings(), queryFn: ({ signal }) => fetchPush(signal) })
 }
 
-/** What the morning notification would say now (the caller's Za upis and today's session). */
+/** What the morning notification would say now (the caller's To log items and today's session). */
 export function useMorningPreviewQuery(enabled: () => boolean = () => true) {
   return useQuery({
     queryKey: pushKeys.preview(),

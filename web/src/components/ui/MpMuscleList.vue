@@ -6,12 +6,12 @@ import { bool } from './types'
 import type { MuscleGroup, MuscleRow, Tone } from './types'
 
 /**
- * theme: `.mp-musclelist` (strength.css) - every muscle in its group, for the sheet "Mišići": a
+ * theme: `.mp-musclelist` (strength.css) - every muscle in its group, for the sheet "Muscles": a
  * star that pins the muscle to the page, its name, a meter with the number of hard sets and the
- * days since. `heads` are the three column heads, `pins` the line above them ("5 od 5 na
- * početnoj"). A row: `sets` and `days` formatted (null = a muscle never trained: dashes),
- * `progress` 0-1 the meter, `fade` how old the work is, `starLabel` the star's name ("Kvadriceps
- * na početnoj"), `label` the whole reading of the row for its name button.
+ * days since. `heads` are the three column heads, `pins` the line above them ("5 of 5 on
+ * the page"). A row: `sets` and `days` formatted (null = a muscle never trained: dashes),
+ * `progress` 0-1 the meter, `fade` how old the work is, `starLabel` the star's name ("Quadriceps
+ * on the page"), `label` the whole reading of the row for its name button.
  * A tap on a star emits `pin` with the key and the wanted state; with `full` (no more can be
  * pinned) the stars of unpinned muscles are aria-disabled and emit nothing. A tap on a name emits
  * `select`.

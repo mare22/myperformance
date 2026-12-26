@@ -9,7 +9,7 @@ import type { DeltaProps, Tone } from './types'
 import { useRouter } from 'vue-router'
 
 /**
- * theme: `.mp-readiness` (sport.css) - the Danas hero: a tone card with the big number (slot
+ * theme: `.mp-readiness` (sport.css) - the Today hero: a tone card with the big number (slot
  * `number`: an MpBignum), readiness put into words (slot `words`, the key phrase in <strong>), and
  * three doorway tiles (sleep, HRV, resting HR). `base` is printed once above the tiles; then their
  * pills hide their own baseline.

@@ -5,7 +5,7 @@ import { MpBignum, MpCard } from '../../components/ui'
 import { dateFull, distance, num } from '../../lib/format'
 import { capital, usePlanWords } from './plan'
 
-/** The race the plan leads to: its countdown (the API's and nothing else), a doorway to Sezona. */
+/** The race the plan leads to: its countdown (the API's and nothing else), a doorway to Season. */
 const props = defineProps<{ race: PlanGoalRace }>()
 const { t } = usePlanWords()
 

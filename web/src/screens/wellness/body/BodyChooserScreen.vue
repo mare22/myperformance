@@ -12,7 +12,7 @@ import { cameFromApp, formLink, useLeave } from './leave'
 import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
- * "Upis" (/body/new): what the athlete is about to write about. What is still open comes first
+ * "Entry" (/body/new): what the athlete is about to write about. What is still open comes first
  * (a tap opens a new row in that record, and each says whether today already has one), then what
  * can be started: an injury, an illness, a note. Each choice opens one full-page form, which ends
  * on the screen this chooser was opened from.

@@ -1,6 +1,6 @@
 /**
- * Time zones for the setting in Podešavanja: the names this browser knows, a search over them and
- * what a zone looks like on the screen. A zone is its IANA name ("Europe/Belgrade"), which is
+ * Time zones for the setting on the Settings screen: the names this browser knows, a search over
+ * them and what a zone looks like on the screen. A zone is its IANA name ("Europe/Belgrade"), which is
  * what the account stores and the server checks against PHP's own list; the names are English
  * everywhere, so the search folds case, accents and the punctuation of the name and nothing more.
  */

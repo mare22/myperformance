@@ -11,18 +11,18 @@ import { unprovedCredential } from './unproved'
 import { useWizardStep, type WizardFoot } from './wizardStep'
 
 /**
- * Step 5 of the first-run setup, "AI trener": whose account runs the coach (a Claude
+ * Step 5 of the first-run setup, "AI coach": whose account runs the coach (a Claude
  * subscription's token, or an API key), the credential, and the proof that it works. The logic
- * is the one of Podešavanja -> AI (`useAiCredential`); here "Poveži" is all of it in one press:
+ * is the one of Settings -> AI (`useAiCredential`); here "Connect" is all of it in one press:
  * the kind of account is stored (only now: a new kind wipes the credential on file), then the
- * credential, then "Test veze" runs and is followed to its end. The coach is connected when the
+ * credential, then "Test connection" runs and is followed to its end. The coach is connected when the
  * test answered. A credential Claude refused is forgotten again, so the account never holds one
  * that is known not to work; any other failure keeps it and says why. The shell's ways out wait
  * only while the credential is being stored. The test can take long (it waits for the worker), so
  * the step can be left while it runs, and a step that is left then takes the unproved credential
  * with it. One that is on file unproved is not a connected coach: the form stays open.
- * The step is done by its own button, so it has "Preskoči" until the coach is connected and
- * "Dalje" after.
+ * The step is done by its own button, so it has "Skip" until the coach is connected and
+ * "Next" after.
  */
 type Kind = 'subscription' | 'api_key'
 const props = defineProps<{ settings: AiSettingsPayload }>()
@@ -38,7 +38,7 @@ const secret = ref('')
 const error = ref('')
 const phase = ref<'idle' | 'saving' | 'testing'>('idle')
 const busy = computed(() => phase.value !== 'idle')
-/** "Promeni" on the connected coach: the form is open again */
+/** "Change" on the connected coach: the form is open again */
 const changing = ref(false)
 const info = ref(false)
 
@@ -96,7 +96,7 @@ watch(credential.testState, async (state) => {
     try {
       await forget.mutateAsync()
     } catch {
-      // it stays on file; Podešavanja -> AI shows it and can forget it
+      // it stays on file; Settings -> AI shows it and can forget it
     }
   } else {
     error.value = t('aiSettings.test.failed', { why: credential.errorText(credential.testRun.data.value) })

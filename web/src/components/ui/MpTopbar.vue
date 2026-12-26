@@ -5,7 +5,7 @@ import MpTopbarButton from './MpTopbarButton.vue'
 
 /**
  * theme: `.mp-topbar` (shell.css) - the 56 px glass bar with the screen's one h1. `back` puts the
- * back arrow in the lead; slot `actions` holds MpTopbarButtons. `variant="greeting"` (Danas): the
+ * back arrow in the lead; slot `actions` holds MpTopbarButtons. `variant="greeting"` (Today): the
  * date `eyebrow`, the h1 with the name in slot `title` (wrap the accent part in <em>), the avatar
  * in `actions`. `variant="plain"`: not sticky, no glass (a screen that opens with a hero).
  * `variant="edit"`: a screen being edited: slot `lead` holds a ghost MpButton with a word ("Cancel")

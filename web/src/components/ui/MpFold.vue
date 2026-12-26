@@ -10,7 +10,7 @@ import { bool } from './types'
  * what it is set to (`value`, already in words). A tap opens its fields (the slot) in place, so they
  * are saved with the rest of the card; the value gives way to the "i" (`info`, emits `info`).
  * v-model:open, so a field inside that has an error can be shown.
- * `variant="rows"`: the fold closes the rest of a list of rows (the "Ostalo" of the exercise list):
+ * `variant="rows"`: the fold closes the rest of a list of rows (the "Other" of the exercise list):
  * a quiet title, and the slot is rows that continue the list's hairlines.
  * `variant="card"` with an `icon`: the fold stands among MpExercise cards, on their edges ("What you
  * wrote"); the slot is an MpCardNote with `words`.

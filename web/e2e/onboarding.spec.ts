@@ -9,14 +9,14 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
  *
  * Out of it: an account that has not been through the first-run setup signs in with its temporary
  * password and replaces it; the app then opens on /onboarding whatever screen was asked for; a
- * step is in the address, so a reload stays on it; "Preskoči sve" marks the setup done and opens
- * Danas; a reload stays there; and the setup is from then on only a screen that opens by its
+ * step is in the address, so a reload stays on it; "Skip all" marks the setup done and opens
+ * Today; a reload stays there; and the setup is from then on only a screen that opens by its
  * address.
  *
  * Through it: another such account fills step 1, accepts the estimated maximum heart rate with
  * its zones, chooses to lose weight, skips the two steps that would reach a third party (Garmin
  * or Strava, the AI), types into one box of the last step and reads at the end what was saved and
- * what was skipped; "Otvori aplikaciju" opens Danas, and the API then holds what "Dalje" accepted.
+ * what was skipped; "Open the app" opens Today, and the API then holds what "Next" accepted.
  *
  * Each walk finishes the setup of its account, so each needs a throwaway of its own: WITHOUT
  * two-factor, with a temporary password, not yet through the setup, as
@@ -50,8 +50,8 @@ const APP_DIR = process.env.E2E_APP_DIR ? resolve(process.env.E2E_APP_DIR) : ''
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' }
 
 async function useLocalBuild(context: BrowserContext): Promise<void> {
-  // Za upis opens by itself when something waits (a new account's morning check-in, 04-14 h) and
-  // would cover Danas when the setup lets go: off on this browser (web/src/lib/inbox.ts AUTO_KEY)
+  // The To log sheet opens by itself when something waits (a new account's morning check-in, 04-14 h) and
+  // would cover Today when the setup lets go: off on this browser (web/src/lib/inbox.ts AUTO_KEY)
   await context.addInitScript(() => {
     try {
       localStorage.setItem('mp.inbox.auto', 'off')
@@ -152,7 +152,7 @@ test('a new account opens on the first-run setup, "Preskoči sve" opens Danas, a
   await expect(page).toHaveURL(/^[^?]*\/onboarding$/)
   await expect(welcome).toBeVisible()
 
-  // 4. "Počni" opens step 1; the step is in the address, so a reload stays on it. "Preskoči" moves
+  // 4. "Start" opens step 1; the step is in the address, so a reload stays on it. "Skip" moves
   // on and saves nothing; the arrow goes back.
   await page.getByRole('link', { name: str('onboarding.welcome.start') }).click()
   await expect(page).toHaveURL(/^[^?]*\/onboarding\/profile$/)
@@ -170,7 +170,7 @@ test('a new account opens on the first-run setup, "Preskoči sve" opens Danas, a
   await page.getByRole('link', { name: str('ui.back'), exact: true }).click()
   await expect(page).toHaveURL(/^[^?]*\/onboarding$/)
 
-  // 5. "Preskoči sve": the setup is marked done on the account and Danas opens.
+  // 5. "Skip all": the setup is marked done on the account and Today opens.
   await page.getByRole('button', { name: str('onboarding.skipAll'), exact: true }).click()
   await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/)
   await expect(nav).toBeVisible()
@@ -240,7 +240,7 @@ test('a new account walks the first-run setup to its end, and what "Dalje" accep
   await expect(page).toHaveURL(/^[^?]*\/onboarding$/)
   await page.getByRole('link', { name: str('onboarding.welcome.start') }).click()
 
-  // 2. Step 1, "O tebi": the name and the body, saved by "Dalje". The date field is a native
+  // 2. Step 1, "About you": the name and the body, saved by "Next". The date field is a native
   // one and takes yyyy-mm-dd; the weight is typed with the decimal comma of the screen's language.
   await expect(page).toHaveURL(/^[^?]*\/onboarding\/profile$/)
   await expect(heading('onboarding.steps.profile.title')).toBeVisible()
@@ -254,7 +254,7 @@ test('a new account walks the first-run setup to its end, and what "Dalje" accep
   await page.getByLabel(str('profileSettings.basics.weight'), { exact: true }).fill('61,5')
   await next.click()
 
-  // 3. Step 2, "Zone pulsa": nothing is on file, so the field opens on the estimate from the age
+  // 3. Step 2, "Heart-rate zones": nothing is on file, so the field opens on the estimate from the age
   // (marked as one) with the five zones it gives. The numbers are the API's: its day, its
   // estimate, its shares of the maximum.
   await expect(page).toHaveURL(/^[^?]*\/onboarding\/zones$/)
@@ -282,7 +282,7 @@ test('a new account walks the first-run setup to its end, and what "Dalje" accep
   expect(await overflow(), 'horizontal overflow on the zones step at 390 px').toBeLessThanOrEqual(0)
   await next.click()
 
-  // 4. Step 3, "Cilj ishrane": "Da smršam" starts on the middle pace.
+  // 4. Step 3, "Nutrition goal": "Lose weight" starts on the middle pace.
   await expect(page).toHaveURL(/^[^?]*\/onboarding\/goal$/)
   await expect(heading('onboarding.steps.goal.title')).toBeVisible()
   await page.getByRole('radio', { name: str('profileSettings.goal.want.lose'), exact: true }).check()
@@ -306,7 +306,7 @@ test('a new account walks the first-run setup to its end, and what "Dalje" accep
   await page.getByLabel(str('onboarding.about.goals.label'), { exact: true }).fill(GOALS)
   await button('onboarding.finish').click()
 
-  // 7. The end says what the API holds: saved for what "Dalje" wrote, skipped for the two in between.
+  // 7. The end says what the API holds: saved for what "Next" wrote, skipped for the two in between.
   await expect(page).toHaveURL(/^[^?]*\/onboarding\/done$/)
   await expect(heading('onboarding.done.title')).toBeVisible()
   const row = (step: string) => page.getByRole('listitem').filter({ hasText: str(`onboarding.steps.${step}.name`) })
@@ -318,7 +318,7 @@ test('a new account walks the first-run setup to its end, and what "Dalje" accep
   }
   expect((await apiUser(page)).body?.data?.onboarded, 'walking the steps does not finish the setup').toBe(false)
 
-  // 8. "Otvori aplikaciju" marks the setup done and opens Danas.
+  // 8. "Open the app" marks the setup done and opens Today.
   await button('onboarding.done.open').click()
   await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/)
   await expect(page.getByRole('navigation', { name: str('nav.main') })).toBeVisible()
@@ -326,8 +326,8 @@ test('a new account walks the first-run setup to its end, and what "Dalje" accep
   expect(me?.onboarded).toBe(true)
   expect(me?.name).toBe(NAME)
 
-  // 9. What "Dalje" accepted is on file: the body, the estimate as the maximum with its five
-  // zones, the goal at the middle pace, and the typed box as a section of "O meni".
+  // 9. What "Next" accepted is on file: the body, the estimate as the maximum with its five
+  // zones, the goal at the middle pace, and the typed box as a section of "About me".
   const training = (await apiGet<Training>(page, '/profile/training')).body
   expect(training?.anchors).toMatchObject({ sex: 'F', birthdate: BORN, height_cm: 168, weight_kg: 61.5, max_hr: bpm, hr_basis: 'max_hr' })
   expect(training?.zones.hr.valid_from).not.toBeNull()

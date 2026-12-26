@@ -9,7 +9,7 @@ use Tests\Feature\Ai\McpFixture;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| "O meni": the text the athlete writes about themselves and the coach reads through the
+| "About me": the text the athlete writes about themselves and the coach reads through the
 | athlete_profile tool. Read and replaced whole by its owner only, under the about_version lock,
 | stored as typed (line ends and control characters apart) and limited in size so the tool's
 | answer stays under its cap. Synthetic text only.

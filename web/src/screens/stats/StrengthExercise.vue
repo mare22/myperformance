@@ -14,7 +14,7 @@ import type { InfoContent } from './stats'
 import { STRENGTH_TAB, sessionLink, useLiftWords } from './strengthTab'
 
 /**
- * One exercise (theme tpl-snaga): its last session as set tiles, its records (real sets, in
+ * One exercise (theme tpl-strength): its last session as set tiles, its records (real sets, in
  * gold), the line over time with a range switch, and the sessions before the last as rows of
  * bars. A weighed lift's line is the estimated maximum, headed by "≈" and explained behind the
  * "i"; a hold, a carry and a bodyweight exercise draw their top set in their own unit and have no
@@ -44,7 +44,7 @@ watch(name, (value) => emit('named', value), { immediate: true })
 watch(() => exercise.value?.user_exercise_id ?? null, (id) => emit('shown', id), { immediate: true })
 
 const today = computed(() => data.value?.today ?? '')
-/** "uto 3. nov", and the plain date with its year for a session of another year. */
+/** "Tue 3 Nov", and the plain date with its year for a session of another year. */
 const day = (iso: string) => (iso.slice(0, 4) === today.value.slice(0, 4) ? dateWeekday(iso) : dateLong(iso))
 
 /* ---- the last session ------------------------------------------------------------------------------ */

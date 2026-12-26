@@ -100,6 +100,8 @@ in `agent/`. CI (`.github/workflows/ci.yml`) runs the same on a fresh install, t
 - **Both languages.** Every string goes through vue-i18n with `sr` and `en` filled
   (`lint:i18n`). Numbers and dates are formatted with `Intl` (`sr-Latn-RS`, `en-GB`) at render
   time only; a formatted number never goes back into data, a URL or a chart value.
+  Addresses, file names, code, stored values and comments are English; Serbian lives in `sr.json`,
+  `api/lang/sr` and the data people type.
 - **Data principles.** Missing is not zero: `null` in the database and the API, a dash on
   screen, and never in a mean. SI units in the database. Dates are the user's local dates and
   weeks start on the user's `week_start`. Zones are explicit bounds per user, never percentages

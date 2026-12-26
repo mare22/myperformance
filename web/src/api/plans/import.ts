@@ -73,7 +73,7 @@ export interface PlanImportCheck {
   } | null
   /** other plans in force on the same days; both stay */
   overlaps: Array<{ id: number; title: string; status: PlanStatus; start_date: string; end_date: string }>
-  /** the plan Plan and Danas show today once this one is on file */
+  /** the plan the Plan and Today screens show today once this one is on file */
   shown: { id: number | null; title: string; this: boolean } | null
   /** the athlete's races from the plan's start on, when the goal race named is not one of them */
   races: Array<{ slug: string; name: string; date: string }>
@@ -104,7 +104,7 @@ export function useCheckPlanMutation() {
   })
 }
 
-/** Save a plan text; every plan, season and Danas query refetches once it lands. */
+/** Save a plan text; every plan, season and Today query refetches once it lands. */
 export function useSavePlanMutation() {
   const qc = useQueryClient()
   return useMutation({

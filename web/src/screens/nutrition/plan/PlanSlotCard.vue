@@ -7,9 +7,9 @@ import { kcal } from '../../../lib/format'
 import { MACROS, g, plannedLimit, plannedRingText, plannedText, signedKcal, usePlanWords } from './plan'
 
 /**
- * One meal slot of the day on Plan ishrane: what is planned (the dish), a small ring of what was
+ * One meal slot of the day on the meal plan: what is planned (the dish), a small ring of what was
  * eaten against what was planned, the macros as chips - and, by itself, what the user logged in
- * Dnevnik with this slot. There is no button that confirms a meal; the card
+ * the diary with this slot. There is no button that confirms a meal; the card
  * only says the two numbers and their difference, never a grade. A tap opens the detail (eaten vs
  * planned per macro, the plan's lines, the logged foods).
  */
@@ -50,7 +50,7 @@ const ring = computed(() => {
   }
 })
 
-/** the kcal line: "pojedeno 734 od 640 kcal · +94" / "u planu 311 kcal" / "upisano, čeka obradu" */
+/** the kcal line: "734 of 640 kcal eaten · +94" / "311 kcal planned" / "logged, waiting to be processed" */
 const line = computed(() => {
   if (!e.value) return p.value ? t('nutrition.plan.card.planned', { kcal: plannedText(p.value) }) : ''
   if (!costed.value) return p.value ? t('nutrition.plan.card.pendingWithPlan', { kcal: plannedText(p.value) }) : t('nutrition.plan.card.pending')
@@ -77,7 +77,7 @@ const logged = computed(() => {
   return names.length > 3 ? `${shown} ${t('nutrition.plan.card.more', { n: names.length - 3 })}` : shown
 })
 
-/** the plan's own words when nothing is eaten yet: "porcija 2 od 5" */
+/** the plan's own words when nothing is eaten yet: "portion 2 of 5" */
 const info = computed(() => {
   if (e.value || props.entries.length !== 1) return null
   const x = props.entries[0]!

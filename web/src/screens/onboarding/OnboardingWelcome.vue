@@ -10,8 +10,8 @@ import { stageRoute, STEP_LOOK, STEPS } from './steps'
 
 /**
  * The first screen of the first-run setup: the language (the account's own, changed at once),
- * the six steps by name, "Počni", and "Preskoči sve" for whoever would rather set things up in
- * Podešavanja (`leave`: the shell marks the setup done and opens Danas).
+ * the six steps by name, "Start", and "Skip all" for whoever would rather set things up in
+ * Settings (`leave`: the shell marks the setup done and opens Today).
  */
 defineProps<{ leaving: boolean; error: string }>()
 defineEmits<{ leave: [] }>()

@@ -17,7 +17,7 @@ use App\Models\Meal;
 use App\Models\WellnessCheckin;
 
 /**
- * Statistika -> Ishrana: kcal against the goal per day and per week, what the eating was made of,
+ * Statistics -> Nutrition: kcal against the goal per day and per week, what the eating was made of,
  * and the body weight beside it, over the training screens' window presets (`range`, `start`,
  * `end`; default 12 weeks; a window before the first logged meal is clamped to it).
  *

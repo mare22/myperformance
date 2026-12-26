@@ -113,7 +113,7 @@ function screen(Closure $build): array
     return McpFixture::json(UserScope::actingAs($user, fn () => $build(Context::for($user))));
 }
 
-it('answers training_today exactly as Danas', function () {
+it('answers training_today exactly as Today', function () {
     expect(McpFixture::read($this->token, 'training_today'))->toBe(screen(fn ($ctx) => TodayPayload::build($ctx)));
 });
 
@@ -142,7 +142,7 @@ it('answers activity exactly as the detail screen, without coordinates', functio
     expect($gym['strength']['exercises'])->toHaveCount(2);
 });
 
-it('answers stats views exactly as Statistika and Rekordi', function () {
+it('answers stats views exactly as Statistics and Records', function () {
     expect(McpFixture::read($this->token, 'stats', ['range' => '12w', 'bucket' => 'week', 'compare' => 'last_year']))
         ->toBe(screen(fn ($ctx) => VolumePayload::build($ctx, ['range' => '12w', 'bucket' => 'week', 'compare' => 'last_year'])))
         ->and(McpFixture::read($this->token, 'stats', ['view' => 'records']))
@@ -151,7 +151,7 @@ it('answers stats views exactly as Statistika and Rekordi', function () {
         ->toBe(screen(fn ($ctx) => EfficiencyPayload::build($ctx, ['months' => '6'])));
 });
 
-it('answers readiness_load exactly as Opterećenje, 90 days by default', function () {
+it('answers readiness_load exactly as Load, 90 days by default', function () {
     expect(McpFixture::read($this->token, 'readiness_load'))->toBe(screen(fn ($ctx) => LoadPayload::build($ctx, ['range' => '90d'])))
         ->and(McpFixture::read($this->token, 'readiness_load', ['range' => '30d']))->toBe(screen(fn ($ctx) => LoadPayload::build($ctx, ['range' => '30d'])));
 
@@ -171,7 +171,7 @@ it('answers zone_time exactly as Zone', function () {
         ->toBe(screen(fn ($ctx) => ZonesPayload::build($ctx, ['model' => 'hr', 'range' => '8w'])));
 });
 
-it('answers food_day and food_week exactly as Dnevnik, Statistika -> Ishrana and Plan ishrane', function () {
+it('answers food_day and food_week exactly as Diary, Statistics -> Nutrition and Meal plan', function () {
     $day = McpFixture::read($this->token, 'food_day');
     expect($day)->toBe(screen(fn ($ctx) => DiaryPayload::build($ctx, '2026-06-17')))
         ->and($day['pending_ids'])->toHaveCount(1)
@@ -179,7 +179,7 @@ it('answers food_day and food_week exactly as Dnevnik, Statistika -> Ishrana and
 
     expect(McpFixture::read($this->token, 'food_week'))->toBe(['stats' => screen(fn ($ctx) => StatsPayload::build($ctx, ['range' => '7d']))]);
 
-    // the meal plan: the week as a projection of Plan ishrane's own payload, a day in full
+    // the meal plan: the week as a projection of the Meal plan screen's own payload, a day in full
     $plan = screen(fn ($ctx) => MealPlanPayload::build($ctx, '2026-06-17'));
     $week = McpFixture::read($this->token, 'food_week', ['meal_plan' => true]);
     expect($week)->toBe(['meal_plan' => FoodWeekTool::week($plan)])
@@ -261,7 +261,7 @@ it('answers strength views with the strength payloads themselves', function () {
     expect(McpFixture::error($this->token, 'strength', ['view' => 'session']))->toContain('needs id');
 });
 
-it('answers athlete_profile with anchors, the zones in force, races and the O meni text marked as data', function () {
+it('answers athlete_profile with anchors, the zones in force, races and the "About me" text marked as data', function () {
     $out = McpFixture::read($this->token, 'athlete_profile');
     $zones = UserScope::actingAs($this->user, fn () => ZoneSets::load()->on('hr', '2026-06-17'));
     expect($out['anchors'])->toMatchArray(['max_hr' => 190, 'lthr' => 172, 'age' => 35, 'sex' => 'M'])
@@ -404,7 +404,7 @@ it('answers plan exactly as the Plan screen: sessions matched, counts, a null lo
         ->and(McpFixture::error($this->token, 'plan', ['week_index' => 9]))->toContain('not_found');
 });
 
-it('answers season and inbox exactly as Sezona and the Za upis sheet', function () {
+it('answers season and inbox exactly as Season and the To log sheet', function () {
     expect(McpFixture::read($this->token, 'season'))->toBe(screen(fn ($ctx) => SeasonPayload::build($ctx, [])));
     $inbox = McpFixture::read($this->token, 'inbox');
     $sheet = screen(fn ($ctx) => Inbox::build($ctx));

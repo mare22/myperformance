@@ -18,7 +18,7 @@ use App\Models\PlanProposal;
  * Draft a whole training plan: stored as a proposal that is printed whole in the chat, where the
  * athlete accepts it or writes what to change. No plan is made here (PlanDraft, ProposalDecisions).
  * The draft is checked as the plan it would become before it is stored, so what the athlete is
- * shown is something Prihvati can write.
+ * shown is something accepting it can write.
  */
 final class ProposeTrainingPlanTool extends McpTool
 {
@@ -85,7 +85,7 @@ final class ProposeTrainingPlanTool extends McpTool
         $base = null;
         $version = 1;
         if (isset($args['base_proposal_id'])) {
-            // locked: a Prihvati under way is seen, so a plan already made is not drafted again
+            // locked: an acceptance under way is seen, so a plan already made is not drafted again
             $from = PlanProposal::query()->whereKey((int) $args['base_proposal_id'])->lockForUpdate()->first();
             if ($from === null || ! PlanDraft::in($from)) {
                 throw ToolError::of('not_found', 'No plan draft with that id for this athlete (see plan_draft).');

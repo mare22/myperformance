@@ -8,7 +8,7 @@ import { kcal as fmtKcal } from '../../../lib/format'
 import { gramsText, MACROS, usePantryWords, type MacroGrams } from './pantry'
 
 /**
- * "Dodaj u dnevnik" for a food or a recipe: how much (the default slot: a stepper or an amount with
+ * "Add to diary" for a food or a recipe: how much (the default slot: a stepper or an amount with
  * its unit), which day (today or yesterday - people log in batches), then one tap on the meal slot
  * logs it. The slot is the user's choice, never derived from the clock, so there is no default:
  * the four slot buttons are the submit. The preview is what the server will freeze, worked out the

@@ -11,7 +11,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * "O meni": the Markdown the athlete writes about themselves (`athlete_profiles.about_md`, `##`
+ * "About me": the Markdown the athlete writes about themselves (`athlete_profiles.about_md`, `##`
  * sections), which the coach reads through the `athlete_profile` tool. Only the athlete writes
  * it, here; the whole text is replaced at once under the `about_version` optimistic lock.
  */

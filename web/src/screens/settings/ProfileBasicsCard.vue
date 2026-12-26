@@ -7,7 +7,7 @@ import { date, kg } from '../../lib/format'
 import { numberText, useAnchorsForm } from './profileForm'
 
 /**
- * Profil i zone -> Osnovno: sex, date of birth, height and the profile weight. The profile
+ * Profile and zones -> Basics: sex, date of birth, height and the profile weight. The profile
  * weight is the one the calculations use (the calorie estimate, the macros per kilogram, the
  * ratio of a strength max to body weight, the coach's profile); weights logged in the morning
  * check-in are a series of their own, so the last of them is shown beside the field and can be

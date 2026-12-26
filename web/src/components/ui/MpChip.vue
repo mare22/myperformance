@@ -17,7 +17,7 @@ const props = withDefaults(
     size?: 'sm'
     disabled?: boolean
     removable?: boolean
-    /** remove button's name; default "Ukloni filter <text>" needs `text` */
+    /** remove button's name; default "Remove filter <text>" needs `text` */
     removeLabel?: string
     /** the chip's words when the slot is not used (also used in the remove label) */
     text?: string

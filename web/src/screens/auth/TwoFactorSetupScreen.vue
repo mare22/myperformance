@@ -28,7 +28,7 @@ import { useAuthScreen } from './useAuthScreen'
 import { useCopy } from './useCopy'
 
 /**
- * Turning two-factor on (opened from Podešavanja): the password -> secret -> QR code (and the
+ * Turning two-factor on (opened from Settings): the password -> secret -> QR code (and the
  * key, and an otpauth:// link for the phone the app is on) -> confirm with a code -> the recovery
  * codes, shown once. Fortify wants a recent password confirmation for these calls and signing in
  * is not one: a 423 asks for the password and carries on. Leaving before the code is confirmed

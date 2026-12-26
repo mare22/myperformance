@@ -27,7 +27,7 @@ use App\Models\StrengthSet;
  * - `heaviest` is the heaviest set ever; `heaviest_differs` when it is not the single, and the
  *   caveat `heavier_set` when it is heavier than the single (the max is at least that, the
  *   percentages run low).
- * - Percentages of the one-rep max, 40-100 % in 5 % steps, rounded to the nearest 2,5 kg (exact
+ * - Percentages of the one-rep max, 40-100 % in 5 % steps, rounded to the nearest 2.5 kg (exact
  *   kilograms beside), plates per side of a 20 kg bar on a barbell lift.
  * - `heavy`: the last set at 80 % of the max or more, and the heaviest since when that was more
  *   than a week ago (one heavy set a week holds strength).

@@ -5,8 +5,8 @@ import { MpButton, MpField, MpInput, MpScale } from '../../../components/ui'
 
 /**
  * How hard a session was: Borg CR10 0-10 as one big scale with its words (the reading names the
- * number: "7 Vrlo teško"), and a note one tap away (open by itself when there is one). Shared by
- * the "Kako je bilo?" card on an activity and the Za upis sheet. v-model:rpe (number or null:
+ * number: "7 Very hard"), and a note one tap away (open by itself when there is one). Shared by
+ * the "How was it?" card on an activity and the To log sheet. v-model:rpe (number or null:
  * not rated, never 0) and v-model:note.
  */
 const props = defineProps<{ error?: string }>()

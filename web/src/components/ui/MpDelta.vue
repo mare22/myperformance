@@ -5,7 +5,7 @@ import type { Direction } from './types'
 
 /**
  * theme: `.mp-delta` (chips.css) - a change and what it is compared to. `base` is
- * required: a pill without its baseline is a bug ("od proseka 28 dana"); `baseParent` hides it only
+ * required: a pill without its baseline is a bug ("vs the 28-day average"); `baseParent` hides it only
  * where the parent prints the baseline once for every pill (MpReadiness).
  *
  * Either pass the pieces (`dir`, `tone`, `value` without its sign), or a number: `change` +

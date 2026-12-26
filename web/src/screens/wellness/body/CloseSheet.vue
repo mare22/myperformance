@@ -12,12 +12,12 @@ import { readRefusal } from './refusal'
 import { useBodyWords } from './words'
 
 /**
- * "Prošlo je": closing an injury or an illness. Asks since when it is fine (today preselected,
+ * "It is over": closing an injury or an illness. Asks since when it is fine (today preselected,
  * never before the newest row the screen knows of: the API refuses a closing that stands before
  * what is written) and, optionally, what helped; writes a `closed` row under the record
  * (POST …/followups), which closes it. Each opening of the sheet is one closing: its client_id is
  * made as it opens, so a second tap or a retry writes no second row. Nothing is deleted: the
- * thread stays and "Vratilo se" continues it. The toast that confirms it is queued here; `closed`
+ * thread stays and "It came back" continues it. The toast that confirms it is queued here; `closed`
  * tells the screen it happened.
  */
 const props = defineProps<{

@@ -14,8 +14,8 @@ async function fetchStravaStatus(signal?: AbortSignal): Promise<StravaStatus> {
 }
 
 /**
- * Podešavanja -> Strava. While a run is going or a backfill is pending the status is polled
- * every 20 s, so "Sinhronizujem..." and the pending counts move without a reload.
+ * Settings -> Strava. While a run is going or a backfill is pending the status is polled
+ * every 20 s, so "Syncing…" and the pending counts move without a reload.
  */
 export function useStravaStatusQuery() {
   return useQuery({

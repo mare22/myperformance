@@ -8,7 +8,7 @@ import { isFoot, sportIcon, sportName, sportTone } from '../../lib/sport'
 import { card, capital, planTitle, plannedKm, plannedMinutes, plannedWeekKm, sessionLook, stripDay, work } from './today'
 
 /**
- * "Ova nedelja" (theme tpl-danas): this week's running kilometres against the same days of last
+ * "This week" (theme tpl-today): this week's running kilometres against the same days of last
  * week, the plan's running kilometres as the goal when a plan covers the week, and the week strip
  * with today inside it (Runna). Tapping a day lists what was done and what was planned on it;
  * each session is a doorway to its activity. Each planned session carries the plan screen's own
@@ -52,7 +52,7 @@ const window = computed(() => {
 
 const day = computed(() => strip.value.days.find((d) => d.date === selected.value) ?? null)
 
-/** The plan screen's status in its words (plan.status.*), "Planirano" while it is ahead. */
+/** The plan screen's status in its words (plan.status.*), "Planned" while it is ahead. */
 function stateLabel(p: PlannedSession): string {
   const s = p.status
   if (!s || s === 'pending') return p.open && p.window_closes ? t('screens.today.week.openUntil', { day: dateWeekday(p.window_closes) }) : t('screens.today.week.planned')

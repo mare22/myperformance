@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Training\Payloads;
 
 /**
- * Statistika -> Trčanje / volume:
+ * Statistics -> Running (volume):
  * window totals under the full filter contract
  * (default runs over 12 weeks), the same filter over a comparison window (prior, last_year,
  * two_years, none) with every delta naming its baseline, the window bucketed by day, week or

@@ -1,7 +1,7 @@
 /**
  * TanStack Query hooks for the training read API.
  *
- * Keying rule: a query keyed by a view or filter (the feed's filters and sort, a Statistika
+ * Keying rule: a query keyed by a view or filter (the feed's filters and sort, a Statistics
  * window, a zone model) keeps showing the previous answer while the next one loads
  * (keepPreviousData), so a filter change never blanks the screen. A query keyed by an id or a
  * date (one activity, its streams, one distance's history, a calendar month) never does: showing
@@ -80,7 +80,7 @@ const fetchEffortHistory = (name: string, signal?: AbortSignal) =>
 
 // ------------------------------------------------------------------------------- hooks
 
-/** Danas. */
+/** The Today screen. */
 export function useTodayQuery() {
   return useQuery({
     queryKey: trainingKeys.today(),
@@ -157,7 +157,7 @@ export function useActivityStreamsQuery(
   })
 }
 
-/** Statistika -> volume (totals, comparison, buckets, by sport, this week, cumulative). */
+/** Statistics -> volume (totals, comparison, buckets, by sport, this week, cumulative). */
 export function useVolumeQuery(params: MaybeRefOrGetter<VolumeParams>) {
   const key = computed(() => trainingKeys.volume(toQuery(toValue(params))))
   return useQuery({
@@ -167,7 +167,7 @@ export function useVolumeQuery(params: MaybeRefOrGetter<VolumeParams>) {
   })
 }
 
-/** Statistika -> load lanes, recovery, spikes, fitness change, target race. */
+/** Statistics -> load lanes, recovery, spikes, fitness change, target race. */
 export function useLoadQuery(params: MaybeRefOrGetter<LoadParams> = {}) {
   const key = computed(() => trainingKeys.load(toQuery(toValue(params))))
   return useQuery({
@@ -177,7 +177,7 @@ export function useLoadQuery(params: MaybeRefOrGetter<LoadParams> = {}) {
   })
 }
 
-/** Statistika -> time in zone, in total and per week or month. */
+/** Statistics -> time in zone, in total and per week or month. */
 export function useZonesQuery(params: MaybeRefOrGetter<ZonesParams> = {}) {
   const key = computed(() => trainingKeys.zones(toQuery(toValue(params))))
   return useQuery({
@@ -187,7 +187,7 @@ export function useZonesQuery(params: MaybeRefOrGetter<ZonesParams> = {}) {
   })
 }
 
-/** Statistika -> efficiency by month (EF, decoupling, pace at a fixed HR band). */
+/** Statistics -> efficiency by month (EF, decoupling, pace at a fixed HR band). */
 export function useEfficiencyQuery(params: MaybeRefOrGetter<EfficiencyParams> = {}) {
   const key = computed(() => trainingKeys.efficiency(toQuery(toValue(params))))
   return useQuery({
@@ -197,7 +197,7 @@ export function useEfficiencyQuery(params: MaybeRefOrGetter<EfficiencyParams> = 
   })
 }
 
-/** Rekordi: bests, progression, races with predictions. */
+/** Records: bests, progression, races with predictions. */
 export function useRecordsQuery(params: MaybeRefOrGetter<RecordsParams> = {}) {
   const key = computed(() => trainingKeys.records(toQuery(toValue(params))))
   return useQuery({

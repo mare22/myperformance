@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The signed-in user's "O meni" text. Never takes a user id: the row is the caller's own.
+ * The signed-in user's "About me" text. Never takes a user id: the row is the caller's own.
  */
 class AboutController extends Controller
 {
@@ -30,7 +30,7 @@ class AboutController extends Controller
         if (! array_key_exists('text', $body)) {
             Input::fail('text', 'required');
         }
-        // an empty text (it clears "O meni") arrives as null: the request middleware trims strings
+        // an empty text (it clears "About me") arrives as null: the request middleware trims strings
         // and turns empty ones into null
         $text = $body['text'] ?? '';
         if (! is_string($text)) {

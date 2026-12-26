@@ -35,7 +35,7 @@ import StatsTabs from './StatsTabs.vue'
 import { WINDOWS, meanOf, useFreshnessWords, useViewParam, useWindowWords, windowRange, type InfoContent, type StatsWindow } from './stats'
 
 /**
- * Statistika -> Opterećenje (`/stats/load`, theme tpl-statistika): fitness, fatigue and
+ * Statistics -> Load (`/stats/load`, theme tpl-stats): fitness, fatigue and
  * form as separate lanes on one date axis (never one scale) over the daily load; the acute:chronic
  * ratio, the ramp, monotony and strain, each with its evidence tier and the lines the API sends,
  * described and never judged; and the one comparison with strong evidence behind it - a session
@@ -77,7 +77,7 @@ const kpis = computed(() => {
   const c = cur.value
   const p = data.value
   const atlWeek = c ? rowOn(addDays(c.as_of, -7)) : undefined
-  // the same changes Danas shows (lib/load.ts): one decimal, described, "od pre N dana"
+  // the same changes the Today screen shows (lib/load.ts): one decimal, described, "vs N days ago"
   const atlDelta: DeltaProps | undefined = c && c.atl !== null && atlWeek && atlWeek.atl !== null ? loadDelta(c.atl - atlWeek.atl, 7) : undefined
   const ctlDelta: DeltaProps | undefined = p ? loadDelta(p.fitness.change_28d, 28) : undefined
   const band = c?.tsb_band?.key as TsbBandKey | undefined
@@ -121,7 +121,7 @@ const lanesData = computed(() => {
 const lanesOpts = computed<ChartOptions>(() => ({
   names: { fitness: t('screens.stats.loadTab.lanes.fitness'), fatigue: t('screens.stats.loadTab.lanes.fatigue'), form: t('screens.stats.loadTab.lanes.form'), load: t('screens.stats.loadTab.lanes.load') },
   num: (v: number, d: number) => num(v, d),
-  // each lane's current value and tooltip in the precision every screen prints it (form −13 · +4,2)
+  // each lane's current value and tooltip in the precision every screen prints it (form −13 · +4.2)
   valueText: (key: 'fitness' | 'fatigue' | 'form' | 'load', v: number | null) => loadValueText(key, v),
   window: windows.long(range.value),
   height: desktop.value ? 460 : 400,

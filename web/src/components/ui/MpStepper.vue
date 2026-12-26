@@ -12,7 +12,7 @@ import { flag, type Tone } from './types'
  */
 const props = withDefaults(
   defineProps<{
-    /** accessible name of the value ("Kilogrami") */
+    /** accessible name of the value ("Kilograms") */
     label: string
     step?: number
     min?: number
@@ -24,7 +24,7 @@ const props = withDefaults(
     size?: 'lg'
     block?: boolean
     readonly?: boolean
-    /** drop trailing zeros: up to `digits` decimals only when the value has them (80 · 82,5) */
+    /** drop trailing zeros: up to `digits` decimals only when the value has them (80 · 82.5) */
     trim?: boolean
   }>(),
   { step: 1, digits: 0 },

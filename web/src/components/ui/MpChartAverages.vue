@@ -3,7 +3,7 @@ import { isMissing } from '../../lib/format'
 import type { Tone } from './types'
 
 /**
- * theme: `.mp-chart__averages` (charts.css) - the averages row above a chart ("Prosek 28 dana
+ * theme: `.mp-chart__averages` (charts.css) - the averages row above a chart ("28-day average
  * 5:12 /km"); every label names its baseline. Values already formatted; null = the dash. Put it in
  * MpChart's `head` slot.
  */

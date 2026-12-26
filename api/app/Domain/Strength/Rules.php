@@ -29,7 +29,7 @@ final class Rules
 
     public const PERCENT_STEP = 5;
 
-    /** The percentages are rounded to the nearest 2,5 kg (a pair of 1,25 kg plates), halves up. */
+    /** The percentages are rounded to the nearest 2.5 kg (a pair of 1.25 kg plates), halves up. */
     public const ROUND_STEP_KG = 2.5;
 
     /** Plates per side of a standard bar, for a barbell lift's percentage rows. Arithmetic, not a model. */
@@ -150,7 +150,7 @@ final class Rules
     public const REGULAR_RECENT_DAYS = 28;
 
     /**
-     * A hard set ("teška serija") is one near the limit. With a logged RPE: this or more.
+     * A hard set is one near the limit. With a logged RPE: this or more.
      * Judgement: on the repetitions-in-reserve scale a six is about four repetitions left, the
      * same line as HARD_REPS_LEFT.
      */

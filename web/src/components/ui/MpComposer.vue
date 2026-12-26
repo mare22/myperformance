@@ -24,7 +24,7 @@ const props = defineProps<{
   attach?: boolean
   disabled?: boolean
   maxlength?: number
-  /** the model picker's text: the model and how long it thinks ("Sonnet 5.5 · srednje") */
+  /** the model picker's text: the model and how long it thinks ("Sonnet 5.5 · medium") */
   picker?: string
   /** the picker's accessible name */
   pickerLabel?: string

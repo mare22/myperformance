@@ -2,13 +2,13 @@
 //
 //   ./mp shots meal-photos --act web/scripts/acts/meal-photos.mjs /nutrition
 //
-// On today's Dnevnik of the seeded throwaway: opens "Dodaj hranu" for Večera (the phone's sheet at
-// 390, the side column at 1440), goes to Rečenica and adds pictures the three ways the screen
+// On today's diary of the seeded throwaway: opens "Add food" for Dinner (the phone's sheet at
+// 390, the side column at 1440), goes to Sentence and adds pictures the three ways the screen
 // takes them - the file input (Playwright's setInputFiles: what the iPhone's picker hands over),
 // a paste into the textarea (a ClipboardEvent carrying an image file) and, on desktop, a drop on
-// the panel - marks one as a nutrition label, types "pola ovoga" and saves. Then it asserts the
-// meal came back with its photos (GET diary: kinds in order, the picture served to its owner as an
-// image), and shoots: the panel with its squares, the day with the meal's strip, the viewer, and
+// the panel - marks one as a nutrition label, types "pola ovoga" (half of this) and saves. Then
+// it asserts the meal came back with its photos (GET diary: kinds in order, the picture served to its
+// owner as an image), and shoots: the panel with its squares, the day with the meal's strip, the viewer, and
 // the meal's edit sheet (a kind switched there and saved through PATCH /photos/{id}).
 // The pictures are drawn in the page on a canvas: no picture file is in the repo. Any failed
 // assertion is thrown, so shots reports it as `act: ...` and exits 1.
@@ -93,7 +93,7 @@ export default async function act(page, { route, width, shot, api }) {
   const t = m.nutrition;
   const pics = await draw(page);
 
-  // ---- the add panel, Rečenica ----------------------------------------------------------------
+  // ---- the add panel, Sentence ----------------------------------------------------------------
   let panel;
   if (phone) {
     const dinner = page.locator('.mp-meal', { has: page.locator('.mp-meal__title', { hasText: t.diary.slot.dinner }) });

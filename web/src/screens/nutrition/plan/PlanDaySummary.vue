@@ -6,8 +6,8 @@ import { grams, kcal } from '../../../lib/format'
 import { MACROS, dayPlannedText, usePlanWords } from './plan'
 
 /**
- * The day on Plan ishrane, as Dnevnik draws it: Cilj − Hrana + Trening =
- * Ostalo with the ring, then protein, carbs and fat in three columns against the goal - with the
+ * The day on the meal plan, as the diary draws it: Goal − Food + Exercise =
+ * Remaining with the ring, then protein, carbs and fat in three columns against the goal - with the
  * plan as a hairline across the ring and each bar. The numbers are the day's diary
  * (DiaryPayload: the same equation, the same floor and over), the hairlines the plan's day. A day
  * still ahead has nothing eaten: it shows what the plan holds against the base goal instead.
@@ -106,7 +106,7 @@ const note = computed(() => {
     if (en.goal_source === 'athlete' && en.goal_kcal !== null) parts.push(t('nutrition.plan.day.goalOwn'))
     else if (en.goal_kcal !== null && en.goal_low !== null && en.goal_high !== null && en.goal_low !== en.goal_high)
       parts.push(t('nutrition.plan.day.goalRange', { low: kcal(en.goal_low), high: kcal(en.goal_high) }))
-    // goal_kcal already holds the adjustment: name it, so "your base" is not read as the 2.200
+    // goal_kcal already holds the adjustment: name it, so "your base" is not read as the 2,200
     const adj = props.diary?.goal.adjustment_kcal ?? 0
     if (en.goal_kcal !== null && adj) parts.push(t('nutrition.diary.energy.noteAdjust', { kcal: (adj > 0 ? '+' : MINUS) + kcal(Math.abs(adj)) }))
   }

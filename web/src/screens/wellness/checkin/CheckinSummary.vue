@@ -8,12 +8,12 @@ import { betterOf } from '../../../lib/polarity'
 
 /**
  * What a saved morning says against the 30 days before it:
- * each answered field as a tile with a delta that names its baseline ("od proseka 30 dana"), the
+ * each answered field as a tile with a delta that names its baseline ("vs the 30-day average"), the
  * five scales' sum when all five are answered, and in words how many mornings the baseline is
  * made of - each field has its own n (a morning can skip a field), so the note says the range and
  * a tile whose n is not the most says its own. Under `registry.baseline.min_n` mornings no delta
  * is drawn - the tile says so. A delta is coloured by the field's polarity from the registry
- * (`betterOf`, the same rule as Danas's tiles): a shorter sleep, a lower HRV, a
+ * (`betterOf`, the same rule as the tiles on Today): a shorter sleep, a lower HRV, a
  * higher resting pulse or a lower 1-5 answer (5 is always good) is red, the other way green;
  * weight has no polarity and is never judged.
  */
@@ -89,7 +89,7 @@ const composite = computed(() => {
   return { value: num(r.composite), goal: `/ ${props.payload.registry.composite.max}`, delta }
 })
 
-/** "Prosek je iz 23 jutra (15. okt – 13. nov)", or "iz 17–23 jutara" when the fields differ. */
+/** "The average is from 23 mornings (15 Oct – 13 Nov)", or "from 17–23 mornings" when the fields differ. */
 const basis = computed(() => {
   const b = props.payload.baseline.composite ?? props.payload.baseline.fatigue ?? Object.values(props.payload.baseline)[0]
   if (!b) return null

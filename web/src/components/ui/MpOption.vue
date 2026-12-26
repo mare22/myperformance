@@ -13,7 +13,7 @@ const props = defineProps<{
   value: string | number
   title: string
   sub?: string
-  /** one short figure the option stands for, already formatted ("2.367 kcal") */
+  /** one short figure the option stands for, already formatted ("2,367 kcal") */
   note?: string
   icon?: IconName
   tone?: Tone

@@ -12,11 +12,11 @@ import { takeRating } from '../carry'
 import RpeFields from './RpeFields.vue'
 
 /**
- * "Kako je bilo?" on an activity (GET/PUT /wellness/rpe/{activity}): the session's effort on the
+ * "How was it?" on an activity (GET/PUT /wellness/rpe/{activity}): the session's effort on the
  * Borg CR10 scale with its words, a note, and the load the rating gives (sRPE = RPE x minutes,
  * the server's number, arbitrary units). Strava's perceived exertion is shown as the number in
  * force until the athlete rates it themselves (the badge says where it came from). Save sends only
- * what changed, with the debrief's version, through the outbox. A rating entered in Za upis and left
+ * what changed, with the debrief's version, through the outbox. A rating entered in To log and left
  * unsaved on the way here to type the gym session's exercises is taken over, still unsaved.
  */
 const props = defineProps<{ activityId: number }>()

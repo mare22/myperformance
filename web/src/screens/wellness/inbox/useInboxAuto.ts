@@ -9,7 +9,7 @@ import { outbox } from '../../../lib/useOutbox'
 let launched = false
 
 /**
- * Za upis opens by itself:
+ * The To log sheet opens by itself:
  *
  * - on launch, once per document load; a page loaded out of sight (a desktop restoring its tabs)
  *   launches when it is first looked at, or `seen` would record a question nobody saw;

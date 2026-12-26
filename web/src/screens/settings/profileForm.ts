@@ -55,7 +55,7 @@ export function errorText(t: Translate, te: (key: string) => boolean, code: stri
 }
 
 /**
- * One card's part of the anchors (Podešavanja -> Profil i zone): the text of each of its fields,
+ * One card's part of the anchors (Settings -> Profile and zones): the text of each of its fields,
  * which of them differ from what is on file, their errors, and the save. A save sends only the
  * changed fields with the profile's `updated_at`; when the profile changed elsewhere in between
  * (409) the new values are loaded under the fields that were not touched and the typed ones stay

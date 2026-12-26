@@ -1,6 +1,6 @@
 /**
- * The AI API, as TypeScript: settings (Podešavanja -> AI), runs and their live
- * events, the coach chat (Trener), processing and the plan proposals. A field added to a payload in
+ * The AI API, as TypeScript: settings (Settings -> AI), runs and their live
+ * events, the coach chat, processing and the plan proposals. A field added to a payload in
  * api/app/Domain/Ai is added here in the same change.
  */
 
@@ -397,7 +397,7 @@ interface ProposalBase {
   run_id: number | null
   /** the coach's message that made it */
   message_id: number | null
-  /** pending only: Prihvati would apply it now (problems is empty) */
+  /** pending only: Accept would apply it now (problems is empty) */
   applicable: boolean | null
   problems: ProposalProblem[]
   created_at: string | null
@@ -449,7 +449,7 @@ export interface DraftWeek {
   sessions: DraftSession[]
 }
 
-/** A whole training plan the coach drafted: no plan exists until Prihvati. */
+/** A whole training plan the coach drafted: no plan exists until Accept. */
 export interface PlanDraftPayload {
   version: number
   /** 1, then one more for each version the coach made of it */

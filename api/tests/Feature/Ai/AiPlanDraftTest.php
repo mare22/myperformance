@@ -18,7 +18,7 @@ use Tests\Feature\Ai\McpFixture;
 /*
 | A whole training plan the coach drafts (propose_training_plan): stored as a proposal and checked
 | as the plan it would become, read back by the coach, sent again as a new version with only the
-| weeks that change, and made into a plan by Prihvati alone.
+| weeks that change, and made into a plan by Accept alone.
 */
 
 uses(RefreshDatabase::class);
@@ -66,7 +66,7 @@ function draft(array $with = []): int
     return (int) $out['proposal_id'];
 }
 
-it('stores a whole plan as a waiting draft and makes nothing before Prihvati', function () {
+it('stores a whole plan as a waiting draft and makes nothing before it is accepted', function () {
     $out = McpFixture::read($this->token, 'propose_training_plan', draftArgs());
     expect($out)->toMatchArray(['weeks' => 3, 'sessions' => 5, 'rest_days' => 16])->not->toHaveKey('payload')
         ->and(TrainingPlan::forUser($this->user)->count())->toBe(0);
@@ -87,7 +87,7 @@ it('stores a whole plan as a waiting draft and makes nothing before Prihvati', f
         ->and($draft['weeks'][0]['sessions'][2])->toMatchArray(['name' => 'Dugo trčanje.', 'distance_max_m' => 20000]);
 });
 
-it('makes the plan on Prihvati, rest days and tags with it, and points the proposal at it', function () {
+it('makes the plan when it is accepted, rest days and tags with it, and points the proposal at it', function () {
     $id = draft();
     $this->postJson("/api/v1/ai/proposals/{$id}/accept")->assertOk()
         ->assertJsonPath('proposal.status', 'accepted')->assertJsonPath('applied', ['weeks' => 3, 'sessions' => 5]);
@@ -157,7 +157,7 @@ it('refuses a draft the app could not make into a plan and says what to correct'
     'a dose it cannot read' => [['weeks' => [['date' => '2026-06-15', 'sessions' => [['date' => '2026-06-16', 'sport_type' => 'Run', 'dose' => 'about 8', 'text' => 'Lagano.']]]]], 'invalid_arguments', 'dose'],
 ]);
 
-it('is refused on Prihvati once its first week is over', function () {
+it('cannot be accepted once its first week is over', function () {
     $id = draft();
     $this->travelTo(CarbonImmutable::parse('2026-06-23 07:00', 'UTC'));
     $this->getJson("/api/v1/ai/proposals/{$id}")->assertJsonPath('proposal.applicable', false)->assertJsonPath('proposal.problems.0.problem', 'day_is_over');

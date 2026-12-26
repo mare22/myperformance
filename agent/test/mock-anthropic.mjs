@@ -199,7 +199,7 @@ const SCENARIOS = {
   // It streams slowly enough (about 5 s) for a screen to show "running".
   processing: (req) => processingSteps(req),
 
-  // The coach chat as a model would play it, for Trener's end-to-end checks (./mp shots against a
+  // The coach chat as a model would play it, for the coach's end-to-end checks (./mp shots against a
   // throwaway). Picked by [[scenario:coach]] or, with no marker, by Laravel's chat prompt itself
   // (chatScenario). Slow on purpose (about 12 s): it "thinks", reads two tools in parallel (each
   // stays running on screen for a while), reads a third, then streams a long Markdown answer -

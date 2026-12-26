@@ -25,7 +25,7 @@ export interface User {
   password_change_required: boolean
   /**
    * The first-run setup has been finished or skipped. While it is false the app opens on that
-   * setup (`/onboarding`) instead of on Danas; the API itself gates nothing on it.
+   * setup (`/onboarding`) instead of on Today; the API itself gates nothing on it.
    */
   onboarded: boolean
 }

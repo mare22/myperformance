@@ -6,7 +6,7 @@ use App\Http\Controllers\Profile\TrainingController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| The athlete's profile, under /api/v1/profile (included from routes/api.php): the "O meni" text
+| The athlete's profile, under /api/v1/profile (included from routes/api.php): the "About me" text
 | the coach reads, the anchors and zone sets the training analytics judge by, and the nutrition
 | goal's settings. Behind auth:sanctum and the global gates; no route takes a user id - every
 | row is the caller's own. The text is replaced whole and answers 409 when `version` is stale;

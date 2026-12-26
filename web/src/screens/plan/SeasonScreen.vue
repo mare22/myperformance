@@ -16,7 +16,7 @@ import SeasonTimeline from './SeasonTimeline.vue'
 import { capital, usePlanWords } from './plan'
 
 /**
- * Sezona (`/plan/season`; GET /api/v1/plan/season): the weeks to the goal race
+ * Season (`/plan/season`; GET /api/v1/plan/season): the weeks to the goal race
  * and past it, with every race and the life events the athlete adds. The goal race comes first (countdown,
  * today's prediction), then on the phone a vertical timeline that opens on this week (the weeks
  * behind it one tap away), on the desktop one wide chart of the season (blocks in their kind's
@@ -97,7 +97,7 @@ function openRace(r: Race | null): void {
 }
 /**
  * A race tapped on the timeline: the season's row names it, the list holds what the form edits.
- * A race the list does not have (it is older than the season's answer) leads to Rekordi instead.
+ * A race the list does not have (it is older than the season's answer) leads to Records instead.
  */
 function openRaceById(id: number): void {
   const r = races.value.find((x) => x.id === id)

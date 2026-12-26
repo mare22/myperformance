@@ -7,7 +7,7 @@ import { useAuthStore } from '../stores/auth'
  * Who may open which screen (route meta `access`):
  *  - 'guest'     login: signed-out only
  *  - 'challenge' the two-factor code after a correct password: signed-out, with a pending login
- *  - 'setup'     turning two-factor on (from Podešavanja): signed in, two-factor off
+ *  - 'setup'     turning two-factor on (from Settings): signed in, two-factor off
  *  - 'password'  replacing a temporary password: signed in, password_change_required
  *  - 'user'      (default) everything else: signed in with an own password
  * Signed out -> /login; signed in with a temporary password -> /setup-password. The API enforces

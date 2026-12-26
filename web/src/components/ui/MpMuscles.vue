@@ -7,8 +7,8 @@ import type { MuscleRing, Tone } from './types'
  * theme: `.mp-muscles` (strength.css) - a row of muscle rings with a name under each (the muscles
  * pinned to the page). Each item: `value` 0-1 is the arc (how hard the muscle worked; null = never
  * trained, a dash), `display` the days since, already formatted, with the row's `unit` ("d"),
- * `fade` how old that is, `label` the whole reading for assistive technology ("Kvadriceps, pre 2
- * dana, 8 teških serija"). A cell is a button: a tap emits `select` with its key, and the cell
+ * `fade` how old that is, `label` the whole reading for assistive technology ("Quadriceps, 2
+ * days ago, hard sets: 8"). A cell is a button: a tap emits `select` with its key, and the cell
  * whose key is `selected` is drawn raised (aria-pressed). `label` names the group.
  */
 withDefaults(

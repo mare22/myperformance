@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Rekordi: personal bests, one distance's history, races with predictions. */
+/** The Records screen: personal bests, one distance's history, races with predictions. */
 class RecordsController extends Controller
 {
     /** GET /api/v1/training/records */

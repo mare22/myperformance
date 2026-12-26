@@ -10,7 +10,7 @@ use App\Models\Recipe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Recepti: the recipe book and the heart (a wish for next week). Another user's id is a 404. */
+/** The recipe book and the heart (a wish for next week). Another user's id is a 404. */
 class RecipeController extends NutritionController
 {
     /** GET /api/v1/nutrition/recipes */

@@ -8,10 +8,10 @@ import RecipePickerSheet from './RecipePickerSheet.vue'
 import { usePlanWords } from './plan'
 
 /**
- * Želje za sledeću nedelju: the dishes the user wants in the next plan, each with its servings and what
- * it comes to (costed on the server from a recipe or from the pantry; "nije obračunato" otherwise).
+ * "Wishes for next week": the dishes the user wants in the next plan, each with its servings and what
+ * it comes to (costed on the server from a recipe or from the pantry; "not costed" otherwise).
  * Two ways to add one - a sentence in their own words, or a recipe from the book (the heart on a
- * recipe does the same). A removed wish comes back with "Vrati". The notes they left for the planner
+ * recipe does the same). A removed wish comes back with "Undo". The notes they left for the planner
  * are listed under it.
  */
 const props = defineProps<{ plan: MealPlanPayload }>()

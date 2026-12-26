@@ -8,7 +8,7 @@ import { generate } from 'otplib'
 /**
  * Signing in, end to end, on a phone viewport against a real deployment: sign in with a temporary
  * password, which must be replaced first (the new one is made here, never printed); the app is
- * then open without two-factor; two-factor turned on from Podešavanja (the password again, a
+ * then open without two-factor; two-factor turned on from Settings (the password again, a
  * TOTP computed here, the recovery codes); sign out, sign in again with the new password and a
  * TOTP; the session surviving a reload and a browser restart ("remember me"); the language saved
  * to the account (en and back to sr); the time zone changed by searching for a city and put back
@@ -46,7 +46,7 @@ const APP_DIR = process.env.E2E_APP_DIR ? resolve(process.env.E2E_APP_DIR) : ''
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' }
 
 async function useLocalBuild(context: BrowserContext): Promise<void> {
-  // Za upis opens by itself when something waits (a new account's morning check-in, 04-14 h) and
+  // The To log sheet opens by itself when something waits (a new account's morning check-in, 04-14 h) and
   // would cover the screens this spec taps through: off on this browser (web/src/lib/inbox.ts AUTO_KEY)
   await context.addInitScript(() => {
     try {
@@ -198,7 +198,7 @@ test('sign in, replace the temporary password, two-factor on and off, session pe
   await page.goto('/settings')
   await expect(page).toHaveURL(/\/setup-password\?redirect=(%2F|\/)settings$/)
 
-  // 3. The new password. Nobody is sent to a two-factor setup: Podešavanja opens.
+  // 3. The new password. Nobody is sent to a two-factor setup: Settings opens.
   await page.locator('#new-password-current').fill(temporaryPassword)
   await page.locator('#new-password-new').fill(password)
   await page.locator('#new-password-again').fill(password)
@@ -214,7 +214,7 @@ test('sign in, replace the temporary password, two-factor on and off, session pe
   expect((await patchUser(page, { locale: 'sr' })).status).toBe(200)
   await expect(page.getByText(str(sr, 'settings.twoFactorOffSub'), { exact: true })).toBeVisible()
 
-  // 4. Two-factor is turned on from Podešavanja, and asks for the password first: signing in is
+  // 4. Two-factor is turned on from Settings, and asks for the password first: signing in is
   // not a confirmation.
   await page.getByRole('link', { name: str(sr, 'settings.twoFactorTurnOn'), exact: true }).click()
   await expect(page).toHaveURL(/\/setup-2fa\?redirect=(%2F|\/)settings$/)
@@ -236,7 +236,7 @@ test('sign in, replace the temporary password, two-factor on and off, session pe
   await page.locator('#setup-code').fill(await totp(secret))
   await page.getByRole('button', { name: str(sr, 'auth.setup.confirm'), exact: true }).click()
 
-  // 5. Recovery codes, shown once; "Gotovo" only after "I saved them". Then back to Podešavanja.
+  // 5. Recovery codes, shown once; "Done" only after "I saved them". Then back to Settings.
   await expect(page.getByText(str(sr, 'auth.setup.enabled'))).toBeVisible()
   const codes = page.getByRole('list', { name: str(sr, 'auth.setup.codesList') }).getByRole('listitem')
   await expect(codes).toHaveCount(8)
@@ -319,7 +319,7 @@ test('sign in, replace the temporary password, two-factor on and off, session pe
   await restarted.close()
 
   // 10. Language: English, saved to the account, survives a reload; then back to Serbian.
-  // On a phone the tab bar holds the five modules; Settings is behind the account avatar on Danas
+  // On a phone the tab bar holds the five modules; Settings is behind the account avatar on Today
   // (and in the sidebar's footer on desktop), so it is opened by its address here.
   await page.goto('/settings')
   await expect(page).toHaveURL(/^[^?]*\/settings$/)
@@ -377,7 +377,7 @@ test('sign in, replace the temporary password, two-factor on and off, session pe
   await expect(page).toHaveURL(/\/two-factor/)
   expect((await apiUser(page)).status).toBe(401)
 
-  // 13. Two-factor is turned off in Podešavanja with the password and a code, every time: a wrong
+  // 13. Two-factor is turned off in Settings with the password and a code, every time: a wrong
   // password changes nothing, the right proof does, and then the password alone signs in.
   await page.locator('#challenge-code').fill(await totp(secret))
   await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/)

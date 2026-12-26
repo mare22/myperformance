@@ -2,7 +2,7 @@
 import { MpPage } from '../../components/ui'
 
 /**
- * Page template "Dashboard" (theme tpl-danas): the greeting top bar (slot `topbar`: an MpTopbar
+ * Page template "Dashboard" (theme tpl-today): the greeting top bar (slot `topbar`: an MpTopbar
  * variant="greeting"), the hero (slot `hero`: MpReadiness), then two columns from 1024 px - the
  * day (default slot: today's session in the week, the doorways) and the side (slot `aside`:
  * recovery, quick log). On phone they stack in that order. Screens fill the slots; the template

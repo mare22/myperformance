@@ -4,7 +4,7 @@ import type { Tone } from './types'
 /**
  * theme: `.mp-band` (charts.css) - a value against its normal range: HRV, resting HR, sleep, weight.
  * `low`/`high` light the range and `value` places the marker (all 0-1 along the track between the
- * `start` and `end` labels); `note` says where the value is in words ("2 iznad tvog opsega"), never
+ * `start` and `end` labels); `note` says where the value is in words ("2 above your range"), never
  * a colour change. `value` null = no marker, the note in the disabled tier.
  */
 defineProps<{

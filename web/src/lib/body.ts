@@ -1,5 +1,5 @@
 /**
- * Telo's rules that need no screen: what a record is called, how a day of the diary is labelled,
+ * The Body page's rules that need no screen: what a record is called, how a day of the diary is labelled,
  * how a series of daily ratings becomes bars, which word a row of a thread carries, where the
  * thread has days nobody wrote about, which days a row or a closing may carry, what the diary's
  * filter keeps, what a row's form sends (and keeps when the row changed elsewhere) and what the
@@ -51,7 +51,7 @@ export function relativeDay(date: string, today: string): RelativeDay {
   return back === 0 ? 'today' : back === 1 ? 'yesterday' : null
 }
 
-/** A day block's heading: "Danas · uto 12. jan", "Juče · pon 11. jan", otherwise the date alone. */
+/** A day block's heading: "Today · Tue 12 Jan", "Yesterday · Mon 11 Jan", otherwise the date alone. */
 export function dayLabel(date: string, today: string, words: { today: string; yesterday: string; date: (iso: string) => string }): string {
   const rel = relativeDay(date, today)
   const text = words.date(date)

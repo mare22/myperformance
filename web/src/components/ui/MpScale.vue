@@ -7,16 +7,16 @@ import type { Tone } from './types'
  * theme: `.mp-scale` (forms.css) - session RPE (count 11: 0-10, Borg CR10) or a 1-5 Likert row
  * (count 5: 5 is always good). v-model is the number or null (not entered: a dash in the reading).
  * `previous` marks the answer of the day before with a faint dot (`data-previous`) and
- * `previousText` names it at the end of the reading ("juče 4 · Svež").
+ * `previousText` names it at the end of the reading ("yesterday 4 · Fresh").
  * `zeroLabel` (count 11 only) makes 0 a full-width button with those words above 1-10 in two rows of
- * five, for a rating whose 0 is an answer of its own ("0 Ne boli"). Under it stands one caption: both
+ * five, for a rating whose 0 is an answer of its own ("0 No pain"). Under it stands one caption: both
  * ends of the legend, then `previousText`; the reading line is drawn only when `reading` is given.
  */
 const props = withDefaults(
   defineProps<{
     label: string
     count?: 11 | 5
-    /** the two ends of the legend ("Odmor", "Maksimalno") */
+    /** the two ends of the legend ("Rest", "Maximal") */
     legend?: [string, string]
     /** the words for the chosen value, shown in the reading line */
     reading?: (value: number) => string
@@ -26,7 +26,7 @@ const props = withDefaults(
     previous?: number | null
     /** its words at the end of the reading */
     previousText?: string
-    /** the words of a full-width 0 ("Ne boli"); only with count 11 */
+    /** the words of a full-width 0 ("No pain"); only with count 11 */
     zeroLabel?: string
   }>(),
   { count: 11 },

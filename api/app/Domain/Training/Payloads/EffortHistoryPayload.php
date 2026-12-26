@@ -7,7 +7,7 @@ namespace App\Domain\Training\Payloads;
 use App\Domain\Training\Analytics\Predict;
 
 /**
- * Every best effort of one standard distance over time (Rekordi -> one distance): each effort's
+ * Every best effort of one standard distance over time (Records -> one distance): each effort's
  * time and pace, Strava's PR rank at the time, its rank today among all of them, and whether it
  * set a new best when it was run. An unknown name is answered, not refused: an empty history
  * with the names on file and a spelling hint.

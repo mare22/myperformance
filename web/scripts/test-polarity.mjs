@@ -1,6 +1,6 @@
 // Unit tests of the morning fields' colour rule (src/lib/polarity.ts), node's own test runner:
 //   node --test scripts/test-polarity.mjs      (from web/; Node 22.18+ strips the types itself)
-// Danas and the check-in summary colour a sleep / HRV / resting-HR / 1-5 change by the polarity the
+// Today and the check-in summary colour a sleep / HRV / resting-HR / 1-5 change by the polarity the
 // API ships, through one helper, so the two screens cannot disagree.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -12,7 +12,7 @@ test('both spellings the API ships read the same way', () => {
   // the wellness registry (check-in fields, composite)
   assert.equal(betterOf('higher_is_better'), 'higher')
   assert.equal(betterOf('lower_is_better'), 'lower')
-  // the Danas recovery block
+  // the Today recovery block
   assert.equal(betterOf('higherIsBetter'), 'higher')
   assert.equal(betterOf('lowerIsBetter'), 'lower')
 })

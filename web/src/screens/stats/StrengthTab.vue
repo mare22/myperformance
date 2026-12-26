@@ -14,7 +14,7 @@ import StrengthExercise from './StrengthExercise.vue'
 import { STRENGTH_TAB } from './strengthTab'
 
 /**
- * Statistika -> Snaga (`/stats/strength`, theme tpl-snaga) and one exercise
+ * Statistics -> Strength (`/stats/strength`, theme tpl-strength) and one exercise
  * (`/strength/exercises/:id`): both addresses are this one screen, so what was typed and opened on the
  * page is still there when an exercise is left.
  * On a phone the exercise is a screen of its own, and its back arrow returns to wherever it was

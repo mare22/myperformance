@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * One Strava sync run for one user (App\Domain\Strava\StravaSync), on the long queue: a run may
  * fetch dozens of activities and their streams. Queued by the connect, by a webhook event, by
- * "Sinhronizuj" and every 15 minutes by mp:strava-sync while a backfill is pending.
+ * "Sync now" and every 15 minutes by mp:strava-sync while a backfill is pending.
  *
  * Unique per user until it starts (a burst of webhook events is one run); StravaSync's own lock
  * keeps two runs of one user apart. Refusals (not connected, not configured) end

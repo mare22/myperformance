@@ -311,7 +311,7 @@ it('takes photo changes on an imported meal like on any other', function () {
     $this->deleteJson("/api/v1/photos/{$photo->id}")->assertOk();
 });
 
-it('lets a deleted meal\'s photos go for a day, so "Vrati" can put them back', function () {
+it('lets a deleted meal\'s photos go for a day, so "Restore" can put them back', function () {
     $this->actingAs($this->user);
     $id = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
     $meal = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => 'tanjir', 'photos' => [['id' => $id]]])->json('meal.id');

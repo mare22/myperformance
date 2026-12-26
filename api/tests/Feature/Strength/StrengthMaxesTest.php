@@ -74,7 +74,7 @@ it('reads the one-rep max from a single on file and prints 40-100 % rounded to 2
         ->and(array_column($card['percentages'], 'pct'))->toBe(range(40, 100, 5))
         ->and($card['percentages'][0])->toMatchArray(['pct' => 40, 'kg' => 47.5, 'exact_kg' => 48.0, 'heavy' => false])
         ->and($card['percentages'][12])->toMatchArray(['pct' => 100, 'kg' => 120, 'heavy' => true])
-        ->and($card['percentages'][8]['plates'])->toEqual([25, 10, 2.5])   // 80 %: 96 -> 95 kg = 20 + 2 x 37,5
+        ->and($card['percentages'][8]['plates'])->toEqual([25, 10, 2.5])   // 80 %: 96 -> 95 kg = 20 + 2 x 37.5
         ->and($card['heavy']['threshold_kg'])->toEqual(96.0)
         ->and($card['heavy']['last']['local_date'])->toBe('2026-06-05')
         ->and($card['caveats'])->toBe([]);

@@ -14,7 +14,7 @@ use App\Domain\Training\Payloads\VolumePayload;
 use App\Models\AiRunToken;
 
 /**
- * Statistika (volume and comparisons), efficiency at a fixed heart rate, and Rekordi (bests,
+ * Statistics (volume and comparisons), efficiency at a fixed heart rate, and Records (bests,
  * races with predictions, one distance's history): VolumePayload, EfficiencyPayload,
  * RecordsPayload, EffortHistoryPayload - the screens' own answers.
  */
@@ -25,7 +25,7 @@ final class StatsTool extends McpTool
     protected string $title = 'Statistics and records';
 
     protected string $description = <<<'TXT'
-        Training statistics as the Statistika and Rekordi screens compute them. view=volume (default): totals and buckets (day/week/month) over a filtered window (default runs over 12 weeks) with a comparison (prior window, last year, two years ago, or none) whose baseline is named; deltas carry better only for pace and GAP (volume is described, never judged); missing counts and caveats. view=efficiency: monthly efficiency factor and decoupling, and pace at a fixed heart-rate band (months, band_zone) - the honest answer to "is my pace at the same heart rate improving". view=records: best efforts with progression, critical speed, and races upcoming (with predictions: always a range, and a race with no predictable finish says why - report the reason, never extrapolate) and past (result against goal). view=efforts: every effort of one standard distance (name, e.g. 5k, 10k, half_marathon).
+        Training statistics as the Statistics and Records screens compute them. view=volume (default): totals and buckets (day/week/month) over a filtered window (default runs over 12 weeks) with a comparison (prior window, last year, two years ago, or none) whose baseline is named; deltas carry better only for pace and GAP (volume is described, never judged); missing counts and caveats. view=efficiency: monthly efficiency factor and decoupling, and pace at a fixed heart-rate band (months, band_zone) - the honest answer to "is my pace at the same heart rate improving". view=records: best efforts with progression, critical speed, and races upcoming (with predictions: always a range, and a race with no predictable finish says why - report the reason, never extrapolate) and past (result against goal). view=efforts: every effort of one standard distance (name, e.g. 5k, 10k, half_marathon).
         TXT;
 
     public function scopes(): array

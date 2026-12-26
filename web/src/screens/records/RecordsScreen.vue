@@ -13,7 +13,7 @@ import RecordsRace from './RecordsRace.vue'
 import { bestEffortName, defaultDistance, effortList } from './records'
 
 /**
- * Rekordi (page template PageAnalytics): three numbers (the next race's countdown, critical
+ * Records (page template PageAnalytics): three numbers (the next race's countdown, critical
  * speed, new records lately), the personal bests as medals (Strava), one distance's history
  * (the distance is a view: `?d=5K`), the next race with today's prediction and its caveats, and
  * the past races against their goals. One payload (GET /training/records) plus the chosen

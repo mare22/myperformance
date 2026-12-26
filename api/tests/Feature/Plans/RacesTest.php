@@ -10,11 +10,11 @@ use Tests\Feature\Plans\PlanFixture;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Races added and edited on Sezona (/api/v1/plan/races): the list with every field, a create that
+| Races added and edited on Season (/api/v1/plan/races): the list with every field, a create that
 | is idempotent by the race itself, edits field by field (409 when `updated_at` is stale), a
 | delete that leaves the plan and the result standing; nulls stay null, units are SI, the slug
 | never changes, a request never reaches another user's race or the result link, and what was
-| written is what Sezona, Rekordi, Danas and the coach's profile tool read. Synthetic races only.
+| written is what Season, Records, Today and the coach's profile tool read. Synthetic races only.
 */
 
 uses(RefreshDatabase::class);
@@ -343,7 +343,7 @@ it('deletes a race and leaves the plan that named it standing without a goal rac
     $this->deleteJson("/api/v1/plan/races/{$block['race']->id}")->assertNotFound();
 });
 
-it('deletes a race that has a result: the activity stays, Rekordi no longer lists the race', function () {
+it('deletes a race that has a result: the activity stays, Records no longer lists the race', function () {
     $run = F::run($this->user, '2026-05-10', ['distance_m' => 10000.0]);
     $race = Race::factory()->for($this->user)->create(['local_date' => '2026-05-10', 'name' => 'Synthetic 10K', 'status' => 'done',
         'activity_id' => $run->id, 'distance_m' => 10000.0]);
@@ -357,7 +357,7 @@ it('deletes a race that has a result: the activity stays, Rekordi no longer list
     $this->getJson('/api/v1/training/records')->assertOk()->assertJsonCount(0, 'races.past');
 });
 
-it('writes what Sezona, Rekordi, Danas and the coach\'s profile tool read', function () {
+it('writes what Season, Records, Today and the coach\'s profile tool read', function () {
     $this->actingAs($this->user);
     $made = $this->postJson('/api/v1/plan/races', ['name' => 'Synthetic Autumn Half', 'date' => '2026-10-11', 'start_time' => '10:00',
         'sport_type' => 'Run', 'distance_m' => 21097.5, 'elevation_gain_m' => 120, 'goal_time_s' => 5850, 'goal_note' => 'Under 1:37:30.',
@@ -385,7 +385,7 @@ it('writes what Sezona, Rekordi, Danas and the coach\'s profile tool read', func
         'status' => 'planned', 'notes' => 'Synthetic notes.', 'predictable_finish' => true, 'result_activity_id' => null])
         ->and($tool[$yard['id']])->toMatchArray(['format' => 'backyard', 'predictable_finish' => false, 'lap_distance_m' => 6706, 'goal_laps' => 12]);
 
-    // cancelled, it leaves Sezona and Danas, stays on file for the coach and the list, and comes back
+    // cancelled, it leaves Season and Today, stays on file for the coach and the list, and comes back
     $this->patchJson("/api/v1/plan/races/{$made['id']}", ['status' => 'cancelled'])->assertOk();
     expect(array_column($this->getJson('/api/v1/plan/season')->json('races'), 'id'))->toBe([$yard['id']])
         ->and($this->getJson('/api/v1/training/today')->json('next_race.id'))->toBe($yard['id'])

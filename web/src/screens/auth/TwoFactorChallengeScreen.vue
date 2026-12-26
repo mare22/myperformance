@@ -8,7 +8,7 @@ import { useAuthStore } from '../../stores/auth'
 import { describeCommonError } from './describeError'
 import { useAuthScreen } from './useAuthScreen'
 
-/** Potvrda prijave (theme tpl-prijava, second frame): the six-digit code, or a recovery code. */
+/** Confirm sign-in (theme tpl-login, second frame): the six-digit code, or a recovery code. */
 const { t, locales, locale, legal } = useAuthScreen()
 const auth = useAuthStore()
 const route = useRoute()

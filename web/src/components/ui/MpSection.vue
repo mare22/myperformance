@@ -10,7 +10,7 @@ import { useAction } from './useAction'
  * the "i" (`info`, emits `info`) and an action (`actionLabel`: a link with `actionTo`, a button that
  * emits `action` without it) or slot `action`.
  * `size="sm"`: eyebrow only. `variant="rule"`: the eyebrow, a hairline to the end of the row and the
- * action as a quiet link after it ("Mišići ─── Svi ›"); it takes an eyebrow, not a title.
+ * action as a quiet link after it ("Muscles ─── All ›"); it takes an eyebrow, not a title.
  * `variant="bar"`: a title with what it counts in grey (`count`: "7 exercises" "31 sets") and slot
  * `action` with MpButtons: ghost ones ("Open all", "Edit"), or Cancel and Save while editing;
  * `sticky` keeps those two under the top bar while what they save is scrolled.

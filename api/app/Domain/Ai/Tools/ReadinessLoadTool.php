@@ -10,7 +10,7 @@ use App\Domain\Training\Analytics\Spike;
 use App\Domain\Training\Payloads\LoadPayload;
 use App\Models\AiRunToken;
 
-/** Statistika -> Opterećenje (GET /api/v1/training/stats/load, LoadPayload). */
+/** Statistics -> Load (GET /api/v1/training/stats/load, LoadPayload). */
 final class ReadinessLoadTool extends McpTool
 {
     protected string $name = 'readiness_load';
@@ -18,7 +18,7 @@ final class ReadinessLoadTool extends McpTool
     protected string $title = 'Load and readiness';
 
     protected string $description = <<<'TXT'
-        Training load and readiness as the Opterećenje screen shows them, over a window (default 90 days; for a longer window ask without the daily rows and the spike sessions): daily load (every sport; partial = a session that day has no computable load, so the day is a floor), fitness (CTL), fatigue (ATL), form (TSB = yesterday's CTL - ATL), ACWR, ramp, monotony and strain per day and per week, the current position as sentences of the same shape in every band, metric tiers (A load; B CTL/ATL/TSB; C ACWR, ramp, monotony, strain - describe a Tier C number, never judge it or call it an injury risk) and the thresholds, morning recovery against the athlete's own 28-day baseline, the spike rule (each session against the biggest of the 30 days before: the only load signal with strong evidence, with the study's bands and hazard ratios; time and descent are descriptions), and the next A race. Fitness, fatigue, form and daily load are separate lanes: never put them on one scale. Check freshness: stale curves describe an earlier date.
+        Training load and readiness as the Load screen shows them, over a window (default 90 days; for a longer window ask without the daily rows and the spike sessions): daily load (every sport; partial = a session that day has no computable load, so the day is a floor), fitness (CTL), fatigue (ATL), form (TSB = yesterday's CTL - ATL), ACWR, ramp, monotony and strain per day and per week, the current position as sentences of the same shape in every band, metric tiers (A load; B CTL/ATL/TSB; C ACWR, ramp, monotony, strain - describe a Tier C number, never judge it or call it an injury risk) and the thresholds, morning recovery against the athlete's own 28-day baseline, the spike rule (each session against the biggest of the 30 days before: the only load signal with strong evidence, with the study's bands and hazard ratios; time and descent are descriptions), and the next A race. Fitness, fatigue, form and daily load are separate lanes: never put them on one scale. Check freshness: stale curves describe an earlier date.
         TXT;
 
     public function scopes(): array

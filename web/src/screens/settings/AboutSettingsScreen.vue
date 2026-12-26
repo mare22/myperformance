@@ -27,7 +27,7 @@ import { num } from '../../lib/format'
 import { toast } from '../../lib/toast'
 
 /**
- * Podešavanja -> O meni (`/settings/about`; GET/PUT /api/v1/profile/about): the text the coach
+ * Settings -> About me (`/settings/about`; GET/PUT /api/v1/profile/about): the text the coach
  * reads about the athlete at the start of a conversation. One Markdown text, shown as its `##`
  * sections: each is edited or deleted in a sheet, a new one is added (with suggested headings),
  * and the whole text can be edited at once. Every save sends the whole text with the version
@@ -42,7 +42,7 @@ const put = usePutAboutMutation()
 const about = computed(() => query.data.value)
 const sections = computed(() => splitAbout(about.value?.text ?? ''))
 
-/** kilobytes with one decimal (whole thousands without it); a few bytes are not "0,0" */
+/** kilobytes with one decimal (whole thousands without it); a few bytes are not "0.0" */
 const kb = (bytes: number) => (bytes > 0 && bytes < 100 ? `<${num(0.1, 1)}` : num(bytes / 1000, bytes % 1000 === 0 ? 0 : 1))
 
 const items = computed(() =>

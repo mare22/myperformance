@@ -8,7 +8,7 @@ import { MpButton, MpField, MpInput, MpSheet, MpStepper } from '../../../compone
 import { toast } from '../../../lib/toast'
 
 /**
- * "Izmeni trening": the name, distance and
+ * "Edit session": the name, distance and
  * climb of a treadmill session, as its display showed them. Opens on the figures in force; only
  * what changed is sent, and an emptied field takes Strava's value back. The session is derived
  * again on the server, so the screen is asked again once that has had time to finish.

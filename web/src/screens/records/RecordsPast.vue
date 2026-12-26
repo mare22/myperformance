@@ -6,7 +6,7 @@ import { MpCard, MpList, MpRow } from '../../components/ui'
 import { dateLong, distance, duration } from '../../lib/format'
 
 /**
- * "Prošle trke": each race with its result and the gap to the goal it was run against, described
+ * "Past races": each race with its result and the gap to the goal it was run against, described
  * (no colour verdict). A race without a linked result says why (did not finish, did not start,
  * cancelled, nothing on file) - never a zero time.
  */

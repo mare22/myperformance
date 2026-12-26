@@ -9,7 +9,7 @@ import { stravaError } from './strava'
  * Connecting leaves the app for Strava's page and comes back to /settings/strava/callback as a
  * fresh page load, so where the trip started is kept in this tab's session storage: the callback
  * screen then returns there. Only the first-run setup asks to be returned to; a connection
- * started from Podešavanja clears the mark and the callback leaves for Podešavanja -> Strava.
+ * started from Settings clears the mark and the callback leaves for Settings -> Strava.
  */
 export type StravaReturn = 'onboarding'
 const RETURN_KEY = 'mp.strava.return'
@@ -27,12 +27,12 @@ export function setStravaReturn(to: StravaReturn | null): void {
     if (to) sessionStorage.setItem(RETURN_KEY, to)
     else sessionStorage.removeItem(RETURN_KEY)
   } catch {
-    // blocked storage: the callback then leaves for Podešavanja -> Strava
+    // blocked storage: the callback then leaves for Settings -> Strava
   }
 }
 
 /**
- * The first step of connecting Strava, in Podešavanja -> Strava and in the first-run setup:
+ * The first step of connecting Strava, in Settings -> Strava and in the first-run setup:
  * ask the server for Strava's authorize URL and send the browser there. `replace` says the
  * athlete agreed to switch from Garmin; `returnTo` where the callback goes when Strava sends
  * the browser back. A refusal is left in `error`, in words, with the server's `code`.

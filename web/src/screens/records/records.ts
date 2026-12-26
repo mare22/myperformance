@@ -6,7 +6,7 @@ export { bestEffortName }
 type T = (key: string, named?: Record<string, unknown>) => string
 type Te = (key: string) => boolean
 
-/* Rekordi helpers: the distance shown first, the monthly bests, prediction lines for the "i". */
+/* Records helpers: the distance shown first, the monthly bests, prediction lines for the "i". */
 
 /** Critical speed's "from" ('1/2 mile + 5K') in the user's words. */
 export function effortList(t: T, te: Te, from: string): string {
@@ -16,7 +16,7 @@ export function effortList(t: T, te: Te, from: string): string {
     .join(' + ')
 }
 
-/** The best effort at a race's distance (within 1 %), for "od ličnog rekorda". */
+/** The best effort at a race's distance (within 1 %), for "from the personal best". */
 export function bestForDistance(bests: DistanceBests[], meters: number | null): DistanceBests | null {
   if (!meters) return null
   return bests.find((b) => b.best && Math.abs(b.distance_m - meters) / meters <= 0.01) ?? null
@@ -65,7 +65,7 @@ export function noPredictionReason(t: T, race: RaceRow): string {
   return t('screens.records.race.generic')
 }
 
-/** One line per model estimate for the "i" sheet: "Riegel iz 10 km: 1:42:19 (verovatno ...)". */
+/** One line per model estimate for the "i" sheet: "Riegel from 10 km: 1:42:19 (probably ...)". */
 export function estimateLines(t: T, te: Te, p: Prediction, dur: (s: number) => string): string[] {
   return p.estimates.map((e) => {
     const from = e.model === 'threshold_pace' ? String(e.from).replace(/^threshold\s*/i, '') : effortList(t, te, String(e.from))

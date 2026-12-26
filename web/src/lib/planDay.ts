@@ -5,7 +5,7 @@ import { isFoot, isGym } from './sport'
 
 /**
  * One day of a week strip from the plan's own statuses - the one mapping the Plan strip
- * (screens/plan/plan.ts stripDays) and Danas's strip (screens/today/today.ts stripDay) share, so
+ * (screens/plan/plan.ts stripDays) and the strip on Today (screens/today/today.ts stripDay) share, so
  * the two home screens never contradict each other. The statuses come from PlanMatcher on the
  * server (PlanPayload; TodayPayload.week_strip), never from "a past day with no activity":
  *
@@ -15,7 +15,7 @@ import { isFoot, isGym } from './sport'
  *   pending, so it reads as planned.
  * - An activity that counted for no session (a walk on a skipped day) never becomes the
  *   session's check: the dot keeps the session's state and the value says what was done as an
- *   extra ("+3,1").
+ *   extra ("+3.1").
  * - A day with no planned work shows what was done (done / gym), else an arrow when a session
  *   first planned on it now stands elsewhere, else rest.
  */
@@ -51,7 +51,7 @@ export interface DayInput {
 
 type DayLook = Pick<WeekDay, 'state' | 'dotIcon' | 'dotText' | 'value'>
 
-/** km on foot ("6,2"), else minutes ("52′"); null when nothing was measured. */
+/** km on foot ("6.2"), else minutes ("52′"); null when nothing was measured. */
 function dayFigure(acts: DayActivity[]): string | null {
   let m: number | null = null
   let s: number | null = null

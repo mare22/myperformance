@@ -28,7 +28,7 @@ import { garminCode, garminError, garminRunNote } from './sources'
 import { ago, at } from './when'
 
 /**
- * Podešavanja -> Garmin (`/settings/garmin`; GET /api/v1/sources). Garmin as the
+ * Settings -> Garmin (`/settings/garmin`; GET /api/v1/sources). Garmin as the
  * activity source, connected with the user's own Personal API key (pasted here, sent once, never
  * shown again). Activities come from one source at a time: connecting Garmin while Strava brings
  * them says so first, then disconnects Strava; only what started after the newest session already
@@ -36,7 +36,7 @@ import { ago, at } from './when'
  *  - not offered: the server has Garmin switched off (`garmin.enabled`);
  *  - connect: what connecting does and the button (the key sheet);
  *  - connected: the last sync, the key, the backfill while it owes anything, the last run;
- *    "Sinhronizuj sada", "Novi ključ", "Prekini vezu".
+ *    "Sync now", "New key", "Disconnect".
  */
 const { t, te } = useI18n()
 const query = useSourcesQuery()

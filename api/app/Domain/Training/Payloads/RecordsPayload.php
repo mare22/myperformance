@@ -9,7 +9,7 @@ use App\Models\Activity;
 use App\Models\Race;
 
 /**
- * Rekordi: personal bests
+ * The Records screen: personal bests
  * per standard distance from Strava's best efforts - all time (top three) and over recent form -
  * with each distance's progression (the efforts that set a new best), critical speed, and the
  * races, upcoming with a prediction and past with the result.

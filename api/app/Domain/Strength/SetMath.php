@@ -256,7 +256,7 @@ final class SetMath
     }
 
     /**
-     * The percentage table of a one-rep max (40-100 %, rounded to 2,5 kg), with the exact figure
+     * The percentage table of a one-rep max (40-100 %, rounded to 2.5 kg), with the exact figure
      * and, on a barbell lift, the plates per side.
      *
      * @return list<array{pct: int, kg: float, exact_kg: float, heavy: bool, plates: list<float>|null}>

@@ -30,8 +30,8 @@ import RecipeLogSheet from './pantry/RecipeLogSheet.vue'
 import { setWishedInCache, usePantryWords } from './pantry/pantry'
 
 /**
- * Recepti (`/nutrition/recipes`): the recipe book. Today first: the recipes logged most lately on
- * top (what is likely to be eaten again), then the whole book A-Ž. A card says what a serving is
+ * Recipes (`/nutrition/recipes`): the recipe book. Today first: the recipes logged most lately on
+ * top (what is likely to be eaten again), then the whole book A-Z. A card says what a serving is
  * (exact kcal and the macros), carries the heart - a wish for next week's meal plan - and logs a
  * serving in two taps. The search (folded: đ = dj) and the chips live in the URL (`?q=`,
  * `?wished=1`, `?archived=1`). Desktop: the wish list beside the book.

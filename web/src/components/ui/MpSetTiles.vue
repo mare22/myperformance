@@ -7,7 +7,7 @@ import type { SetTile, Tone } from './types'
 /**
  * theme: `.mp-settiles` (strength.css) - the sets of one session, each a tile: the weight (or the
  * seconds, or the count) large with a small unit, what it was done for under it ("× 5",
- * "ponavljanja"). All strings arrive formatted; a null value is the dash. `state`: `top` tints the
+ * "reps"). All strings arrive formatted; a null value is the dash. `state`: `top` tints the
  * heaviest set in the tone, `warmup` draws a set that does not count dashed and quiet. The grid
  * holds at most five tiles in a row with the rows evened out (7 is 4 + 3, 10 is 5 + 5) and sets
  * long numbers smaller by itself; `cols` overrides the count of columns. `label` names the list.

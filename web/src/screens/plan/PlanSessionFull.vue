@@ -13,7 +13,7 @@ import { mainStep, useWorkoutView } from './workout'
  * you tap, the pills under them saying the chosen part's time, zone, speed and grade. Done, the
  * same bars dim under the activity's HR and two badges say how long and how many minutes were in
  * the target zone (counts, never a percentage). The rest of the prose is one note; the prescription
- * verbatim is one tap away ("Ceo opis"). Move and edit stay on the card, the rarer actions are
+ * verbatim is one tap away ("Full description"). Move and edit stay on the card, the rarer actions are
  * behind "⋯". Every line describes, none scolds; "unknown" says the watch has not synced.
  */
 const props = defineProps<{ session: PlanSession; today: string; hero?: boolean }>()
@@ -98,7 +98,7 @@ const lines = computed(() => {
   return out
 })
 const note = computed(() => s.value.rest ?? (s.value.workout || s.value.name ? null : plainMarkdown(s.value.prescription_md)))
-/** The prescription verbatim, behind "Ceo opis" - unless it says no more than the name and the note. */
+/** The prescription verbatim, behind "Full description" - unless it says no more than the name and the note. */
 const full = computed(() => {
   const text = plainMarkdown(s.value.prescription_md)
   const bare = (x: string | null | undefined) => (x ?? '').trim().replace(/\.$/, '')

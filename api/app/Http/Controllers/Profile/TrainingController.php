@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The signed-in user's anchors and zone sets (Podešavanja -> Profil i zone). Never takes a user
+ * The signed-in user's anchors and zone sets (Settings -> Profile and zones). Never takes a user
  * id: every row is the caller's own, through the user scope. Thin: App\Domain\Profile does the
  * work. Every write answers the whole payload again, with `rederive` saying how many activities
  * were marked for a new derive and whether their derive was queued.

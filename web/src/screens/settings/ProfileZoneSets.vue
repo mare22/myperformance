@@ -7,7 +7,7 @@ import { dateLong, num } from '../../lib/format'
 import { toast } from '../../lib/toast'
 
 /**
- * Profil i zone: every zone set of one kind by the date it holds from, newest first, shown once
+ * Profile and zones: every zone set of one kind by the date it holds from, newest first, shown once
  * there is more than one. Any of them can be deleted while another remains; the sessions it
  * covered are then judged by the set before it (or, for the earliest, the one after).
  */

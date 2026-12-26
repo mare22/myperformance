@@ -7,7 +7,7 @@ import { openInbox, queuedKeys, waiting } from '../../../lib/inbox'
 import { useOutbox } from '../../../lib/useOutbox'
 
 /**
- * "Za upis: N" on Danas (theme tpl-danas: a compact alert with one button): how many things wait
+ * "To log: N" on Today (theme tpl-today: a compact alert with one button): how many things wait
  * for the athlete, in a few words (a rating, the gym's exercises, the morning), and the tap that
  * opens the sheet. Nothing waiting: nothing drawn. What this device already closed while offline
  * does not count (the outbox holds its mark).

@@ -89,7 +89,7 @@ class PushController extends Controller
     /** POST /api/v1/push/test: one notification to every device of the caller, now. */
     /**
      * GET /api/v1/push/morning/preview: what the morning line would say now (the caller's own
-     * Za upis and today's session; nothing sent, the day not claimed).
+     * To log count and today's session; nothing sent, the day not claimed).
      */
     public function preview(Request $request): JsonResponse
     {

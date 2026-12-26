@@ -2,7 +2,7 @@
  * TanStack Query hooks for the nutrition read API.
  *
  * Keying rule (as in api/training): a query keyed by a view or a filter (a search text, the pantry
- * filters, a Statistika window) keeps showing the previous answer while the next one loads; a
+ * filters, a Statistics window) keeps showing the previous answer while the next one loads; a
  * query keyed by a date or an id (a diary day, one food, one recipe, a plan week, a shopping
  * week) never does - yesterday's meals under today's title would be a lie.
  *
@@ -133,7 +133,7 @@ const fetchShopping = (week: string | null, signal?: AbortSignal) =>
 
 // ------------------------------------------------------------------------------- hooks
 
-/** Dnevnik: one day (null = today). Keyed by the date: never shows another day while loading. */
+/** The diary: one day (null = today). Keyed by the date: never shows another day while loading. */
 export function useDiaryQuery(date: MaybeRefOrGetter<string | null | undefined>) {
   const key = computed(() => nutritionKeys.diary(toValue(date) ?? null))
   return useQuery({
@@ -165,7 +165,7 @@ export function useFoodSuggestionsQuery(slot: MaybeRefOrGetter<MealSlot | null |
   })
 }
 
-/** Namirnice as an endless list (pages of `limit`, the next offset from `has_more`). */
+/** Foods as an endless list (pages of `limit`, the next offset from `has_more`). */
 export function useFoodsInfiniteQuery(params: MaybeRefOrGetter<Omit<FoodListParams, 'offset'>>) {
   const key = computed(() => nutritionKeys.foodsInfinite(toQuery(toValue(params))))
   return useInfiniteQuery({
@@ -198,7 +198,7 @@ export function useBarcodeQuery(code: MaybeRefOrGetter<string | null | undefined
   })
 }
 
-/** Recepti: the book (q filters by name, folded). */
+/** Recipes: the book (q filters by name, folded). */
 export function useRecipesQuery(params: MaybeRefOrGetter<RecipeListParams> = {}) {
   const key = computed(() => nutritionKeys.recipes(toQuery(toValue(params))))
   return useQuery({
@@ -218,7 +218,7 @@ export function useRecipeQuery(id: MaybeRefOrGetter<number | null | undefined>) 
   })
 }
 
-/** Statistika -> Ishrana: a window (the training presets). Keeps the previous window while loading. */
+/** Statistics -> Nutrition: a window (the training presets). Keeps the previous window while loading. */
 export function useNutritionStatsQuery(params: MaybeRefOrGetter<NutritionStatsParams> = {}) {
   const key = computed(() => nutritionKeys.stats(toQuery(toValue(params))))
   return useQuery({
@@ -229,7 +229,7 @@ export function useNutritionStatsQuery(params: MaybeRefOrGetter<NutritionStatsPa
 }
 
 /**
- * Plan ishrane: the week holding `week` (any day of it; null = this week). Keyed by the date.
+ * Meal plan: the week holding `week` (any day of it; null = this week). Keyed by the date.
  * `enabled` (default on) lets a screen read a neighbouring week only when it needs it (tomorrow on
  * the week's last day).
  */
@@ -242,7 +242,7 @@ export function useMealPlanQuery(week: MaybeRefOrGetter<string | null | undefine
   })
 }
 
-/** Kupovina: the week's list (the first read of a planned week makes it). Keyed by the date. */
+/** Shopping: the week's list (the first read of a planned week makes it). Keyed by the date. */
 export function useShoppingQuery(week: MaybeRefOrGetter<string | null | undefined>) {
   const key = computed(() => nutritionKeys.shopping(toValue(week) ?? null))
   return useQuery({

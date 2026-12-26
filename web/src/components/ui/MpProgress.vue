@@ -18,7 +18,7 @@ const props = defineProps<{
   variant?: 'bare'
   indeterminate?: boolean
   segments?: Array<{ tone: Tone; value: number }>
-  /** the number beside the label, already formatted ("1.486"), and its unit or goal ("/ 2.137") */
+  /** the number beside the label, already formatted ("1,486"), and its unit or goal ("/ 2,137") */
   display?: string
   displayUnit?: string
 }>()

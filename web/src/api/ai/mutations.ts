@@ -110,7 +110,7 @@ export function useSendMessageMutation() {
 }
 
 /**
- * "Ponovi": the thread's last answer asked again - the old answer is replaced by a new run on
+ * "Retry": the thread's last answer asked again - the old answer is replaced by a new run on
  * the same message (409 `run_in_progress`, `nothing_to_regenerate`, `proposal_accepted`,
  * `thread_archived`; 402 / 429 as every run).
  */
@@ -180,7 +180,7 @@ function afterRefusal(qc: QueryClient, error: unknown): void {
   if (toApiError(error).status === 409) void qc.invalidateQueries({ queryKey: aiKeys.proposalsAll() })
 }
 
-/** Prihvati: applies the change (409 `stale` / `day_is_over` when the plan moved since). */
+/** Accept: applies the change (409 `stale` / `day_is_over` when the plan moved since). */
 export function useAcceptProposalMutation() {
   const qc = useQueryClient()
   return useMutation({
@@ -194,7 +194,7 @@ export function useAcceptProposalMutation() {
   })
 }
 
-/** Odbij, with an optional note. */
+/** Reject, with an optional note. */
 export function useRejectProposalMutation() {
   const qc = useQueryClient()
   return useMutation({

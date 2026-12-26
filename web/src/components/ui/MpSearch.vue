@@ -21,7 +21,7 @@ const props = defineProps<{
   /** accessible name when there is no MpField label */
   label?: string
   id?: string
-  /** shown when the query has no match (default "Nema rezultata.") */
+  /** shown when the query has no match (default "No results.") */
   emptyText?: string
   /** keep the menu closed (e.g. while the query is shorter than 2 letters) */
   closed?: boolean

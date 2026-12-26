@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-/** theme: `.mp-typing` (chat.css) - the coach is writing (three dots + what it is doing: "čita sliku"). */
+/** theme: `.mp-typing` (chat.css) - the coach is writing (three dots + what it is doing: "reading the picture"). */
 defineProps<{ text?: string }>()
 const { t } = useI18n()
 </script>

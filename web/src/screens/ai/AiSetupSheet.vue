@@ -4,7 +4,7 @@ import { MpButton, MpCardNote, MpSheet } from '../../components/ui'
 
 /**
  * "Process" with no AI set up: what it would do, that it runs on the athlete's own Claude account
- * (a subscription token or an API key - never someone else's), and the way to Podešavanja -> AI.
+ * (a subscription token or an API key - never someone else's), and the way to Settings -> AI.
  */
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()

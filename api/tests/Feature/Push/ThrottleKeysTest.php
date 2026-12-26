@@ -8,7 +8,7 @@ use Tests\Support\MockStrava;
 /*
 | Each rate-limited Strava and Web Push route counts on its own. Laravel's `throttle:N,M`
 | without a prefix keys by the user alone, so every such route would share one counter: opening
-| Obaveštenja a few times would then answer 429 to connecting Strava. Each limit carries its own
+| Notifications a few times would then answer 429 to connecting Strava. Each limit carries its own
 | prefix.
 */
 

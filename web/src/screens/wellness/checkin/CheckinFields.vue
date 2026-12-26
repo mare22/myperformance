@@ -11,7 +11,7 @@ import type { CheckinForm, NumberKey } from './useCheckinForm'
  * a quick picker (half hours) and a box for the exact time ("7h20", "7:20"), then the five 1-5
  * scales as big tap rows with the words of both ends - 5 is ALWAYS good, soreness included - and
  * yesterday's answer as a faint dot; then (the whole form only) resting HR, HRV and weight, and
- * the flags and the note behind one tap. `compact` (the Za upis card) draws sleep and the scales.
+ * the flags and the note behind one tap. `compact` (the To log card) draws sleep and the scales.
  */
 const props = defineProps<{ form: CheckinForm; compact?: boolean }>()
 const { t, te } = useI18n()

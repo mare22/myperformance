@@ -34,7 +34,7 @@ import { useTrainingWords } from './shared'
 import { DESKTOP, WIDE_CARD, useMedia } from './useMedia'
 
 /**
- * Trening, the activity feed (theme tpl-trening). Everything the feed shows is in the URL query in
+ * Training, the activity feed (theme tpl-training). Everything the feed shows is in the URL query in
  * the API's own spelling (feed/feedQuery.ts), so a filter change keeps the scroll and the previous
  * cards until the next page arrives (keepPreviousData). Pages of 30 come from the server, sorted
  * and filtered there; the next page loads when the end of the list scrolls into view. Phone: the
@@ -69,7 +69,7 @@ const windowText = computed(() => {
   if (total.value !== undefined) parts.push(t('screens.feed.count', { n: num(total.value) }, total.value))
   return parts.join(' · ')
 })
-/** On phone (no page header) the window is named above its numbers: "Poslednje 4 nedelje · 16. okt – 12. nov". */
+/** On phone (no page header) the window is named above its numbers: "Last 4 weeks · 16 Oct – 12 Nov". */
 const phoneWindow = computed(() => {
   const f = first.value?.filters
   return f ? `${windowTitle.value} · ${dateRange(f.start, f.end)}` : windowTitle.value

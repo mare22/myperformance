@@ -5,7 +5,7 @@ import { planDayLook } from '../../lib/planDay'
 import { isFoot, isRun } from '../../lib/sport'
 
 /**
- * Pure helpers of the Danas screen: what a day of the week strip shows, how a planned session's
+ * Pure helpers of the Today screen: what a day of the week strip shows, how a planned session's
  * dose reads, which week card is which. No numbers are made up here: a day without a value is
  * null (the dash), and a planned day is "missed" only when the plan screen says so.
  */

@@ -17,7 +17,7 @@ use InvalidArgumentException;
  *
  * **An endpoint belongs to whoever subscribed last on it.** Two accounts signed in one after the
  * other on the same browser get the same endpoint; keeping the first account's row would send
- * its notifications (its Za upis count, its session) to a device the second account now uses.
+ * its notifications (its To log count, its session) to a device the second account now uses.
  * So subscribing takes the endpoint over: the same endpoint under any other account is deleted
  * (by endpoint and user_id <> the subscriber; nothing else of theirs is touched or revealed).
  *

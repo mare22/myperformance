@@ -14,7 +14,7 @@ import { useAction } from './useAction'
 /**
  * theme: `.mp-kpi` (kpi.css) - one metric: label, value (already formatted; null or
  * "—" is drawn as the dash, never 0) with its unit, a delta that names its baseline, an optional
- * caption (`sub`), a status chip in words (`status`, tpl-statistika: "U ravnoteži"), icon tile and
+ * caption (`sub`), a status chip in words (`status`, tpl-stats: "Balanced"), icon tile and
  * sparkline (slot `spark`). With `to` it is a doorway (chevron).
  * Inside an MpCard it becomes a well by itself.
  */

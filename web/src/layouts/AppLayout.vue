@@ -8,7 +8,7 @@ import InboxSheet from '../screens/wellness/InboxSheet.vue'
 /**
  * The signed-in frame (theme `.mp-shell`): the sidebar from 1024 px, the screen, the phone tab bar
  * and the toasts. Each screen renders its own top bar and page through a page template
- * (layouts/templates), so the frame never decides a title. The Za upis sheet is mounted here once.
+ * (layouts/templates), so the frame never decides a title. The To log sheet is mounted here once.
  */
 const { t } = useI18n()
 const nav = useNavigation()
@@ -27,7 +27,7 @@ const nav = useNavigation()
     </template>
     <template #overlay>
       <MpToastStack />
-      <!-- Za upis: one sheet for the whole app (Danas, ?inbox=open, openInbox()) -->
+      <!-- To log: one sheet for the whole app (Today, ?inbox=open, openInbox()) -->
       <InboxSheet />
     </template>
   </MpShell>

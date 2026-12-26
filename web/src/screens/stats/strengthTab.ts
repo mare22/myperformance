@@ -57,7 +57,7 @@ export function useLiftWords() {
     days: (n: number) => t('screens.stats.strengthTab.age.days', { n: num(n) }, n),
   })
 
-  /** "danas", "juče", "pre 5 dana". */
+  /** "today", "yesterday", "5 days ago". */
   const ago = (days: number) => ageText(days, '', Number.POSITIVE_INFINITY, { ...agoWords(), date: () => '' })
 
   /** The same, and the date once the API's bound of days is passed. */

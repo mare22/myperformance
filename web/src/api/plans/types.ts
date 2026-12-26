@@ -109,7 +109,7 @@ export interface PlanDayActivity extends PlanActivity {
 /** One part of a workout read from the prose; every number is the plan's. */
 export interface WorkoutStep {
   kind: 'warmup' | 'work' | 'recovery' | 'cooldown' | 'backward'
-  /** The plan's word for a work part ("Tempo", "Prag", "Dugo lagano"); null on the other kinds. */
+  /** The plan's word for a work part ("Tempo", "Threshold", "Long easy"); null on the other kinds. */
   label: string | null
   rep?: number
   reps?: number
@@ -118,7 +118,7 @@ export interface WorkoutStep {
   duration_max_s: number | null
   /** The cool-down is what remains of the session's duration. */
   derived: boolean
-  /** null = "lagano", no target. */
+  /** null = "easy", no target. */
   hr_lo: number | null
   hr_hi: number | null
   progressive?: boolean
@@ -571,7 +571,7 @@ export interface SeasonRace {
   activity_id: number | null
   predictable: boolean
   not_predictable_reason: string | null
-  /** Upcoming and predictable only (the Rekordi prediction). */
+  /** Upcoming and predictable only (the Records prediction). */
   prediction: Prediction | null
   week_index: number | null
   is_goal: boolean

@@ -7,8 +7,8 @@ import { capital, usePlanWords } from './plan'
 
 /**
  * A race of the season (theme tpl-plan race card): the countdown, then today's prediction with its
- * range and the goal when there is one (Rekordi's models; a doorway there for how it is made), or,
- * when the models cannot predict it, why - in words. A countdown is the API's and nothing else.
+ * range and the goal when there is one (the models of Records; a doorway there for how it is made),
+ * or, when the models cannot predict it, why - in words. A countdown is the API's and nothing else.
  */
 const props = defineProps<{ race: SeasonRace; goal?: boolean }>()
 const { t } = usePlanWords()

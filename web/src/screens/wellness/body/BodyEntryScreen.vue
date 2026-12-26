@@ -20,11 +20,11 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * An injury's or an illness's own page (/body/:id, GET /wellness/journal/{entry}): whether it is
  * still going on and which day it is on (or how long it lasted), the worst rating of each of the
  * last 28 days as bars (a dot for a day without a rating: unknown, never zero; no chart at all
- * while nothing was ever rated), and "Tok": every row newest first, with the days nobody wrote
+ * while nothing was ever rated), and "Thread": every row newest first, with the days nobody wrote
  * about standing between them as what they are. The day count is the API's, of the stretch the
  * record is in (since it last came back), so the dates beside it are that stretch's too; the
- * thread below still shows the whole life. An open record offers a new row and "Prošlo je" (the
- * closing sheet); a closed one "Vratilo se", which continues the same thread. A row opens its own
+ * thread below still shows the whole life. An open record offers a new row and "It is over" (the
+ * closing sheet); a closed one "It came back", which continues the same thread. A row opens its own
  * form. The menu edits the record's own fields or deletes it: with rows under it that asks first,
  * because the thread goes with it and cannot be put back; without rows the toast can undo it.
  * The back arrow returns to the screen the page was opened from (the Body page, the closed
@@ -97,7 +97,7 @@ const summary = computed(() => {
   if (!d) return ''
   const logs = t('wellness.body.entry.logs', { n: num(d.stats.logs) }, d.stats.logs)
   const parts: string[] = []
-  // "9 zapisa za 14 dana" only where both numbers are about the same days
+  // "9 entries in 14 days" only where both numbers are about the same days
   if (d.entry.resolved && d.entry.day !== null && !cameBack.value) parts.push(t('wellness.body.entry.logsIn', { logs, n: num(d.entry.day) }, d.entry.day))
   else parts.push(logs)
   // the days nobody wrote about are counted over the record's whole life too
@@ -107,7 +107,7 @@ const summary = computed(() => {
 })
 
 // ---- the thread
-/** how many items "Tok" lists before it offers the rest; a few more than that are simply shown */
+/** how many items "Thread" lists before it offers the rest; a few more than that are simply shown */
 const SHOWN = 8
 const whole = ref(false)
 const items = computed<ThreadItem[]>(() => (detail.value ? threadItems(detail.value.thread, detail.value.entry.date) : []))

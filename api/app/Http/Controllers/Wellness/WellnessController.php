@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 
 /**
  * The subjective layer: the morning check-in, session RPE, the journal (with the rows under an
- * injury or an illness, and the Body page that draws them) and Za upis. Three stores never
+ * injury or an illness, and the Body page that draws them) and the To log sheet. Three stores never
  * merged; thin over App\Domain\Wellness. Every read and write goes through the user scope;
  * another user's activity, entry or row is a 404 and changes nothing.
  */

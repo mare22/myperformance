@@ -6,7 +6,7 @@ import { MpButton, MpField, MpInput, MpOption, MpQuestion } from '../../componen
 
 /**
  * The questions the coach asked with a form (ask_athlete): one at a time, a choice or several, or
- * the athlete's own words under "Nešto drugo"; any of them can be skipped. Sending makes them the
+ * the athlete's own words under "Something else"; any of them can be skipped. Sending makes them the
  * athlete's next message. `open` is false once the conversation went on (or cannot): the form is
  * then one line. What was picked stays here when a send fails.
  */

@@ -7,7 +7,7 @@ import { kcal as fmtKcal } from '../../../lib/format'
 import { dominantMacro, gramsText, macrosOf, usePantryWords } from './pantry'
 
 /**
- * Pick a food from the pantry (the recipe builder's "Dodaj sastojak"): the add flow's own search -
+ * Pick a food from the pantry (the recipe builder's "Add an ingredient"): the add flow's own search -
  * folded both ways (đ = dj), one's own foods first, the user picks (never a fuzzy auto-pick) - and,
  * before anything is typed, what was used lately and the starred foods. Arrow keys move, Enter
  * picks, Escape closes.

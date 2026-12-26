@@ -20,14 +20,14 @@ use Throwable;
  * minute the user chose in their own time zone. Everything is chosen to keep it from becoming
  * noise:
  *
- * - It is not sent when today's check-in is already logged or closed (saved or skipped in Za
- *   upis): a notification for work already done teaches that the notification is noise.
+ * - It is not sent when today's check-in is already logged or closed (saved or skipped on the
+ *   To log sheet): a notification for work already done teaches that the notification is noise.
  * - It is never late: past `morning_window_minutes` after the chosen minute the day is skipped.
- * - One line: "Za upis: N · Danas: <today's session>" (the inbox's whole count, the plan's
- *   session for today as the screens say it: "Dugo, ravnomerno · 18 km"), each part only when
+ * - One line: "To log: N · Today: <today's session>" (the inbox's whole count, the plan's
+ *   session for today as the screens say it: "Long, steady · 18 km"), each part only when
  *   known and the count only when something waits; the badge is the count. Without the inbox
  *   (an error) it is the plain reminder - missing is not zero, so no "0" is ever claimed.
- * - A tap opens /checkin when the check-in is all that waits, else /?inbox=open (the Za upis
+ * - A tap opens /checkin when the check-in is all that waits, else /?inbox=open (the To log
  *   sheet, the check-in first).
  * - The day is claimed before sending (users.morning_push_sent_on, one conditional UPDATE), so a
  *   job that runs twice sends once. (A move west after the message, into a zone where that date
@@ -202,7 +202,7 @@ final class Morning
     /**
      * Today's session as the screens say it (web/src/screens/plan/plan.ts title() and dose()):
      * the title without the prose's closing full stop, then the dose in the user's numbers -
-     * "Dugo, ravnomerno · 18 km", "8–10 km", "do 8 km", "45 min". The dose is the plan's own
+     * "Long, steady · 18 km", "8–10 km", "up to 8 km", "45 min". The dose is the plan's own
      * fields, else the file's dose text read the plan file's way, else the text as written.
      *
      * @param  array<string, mixed>  $s  a PlanPayload session

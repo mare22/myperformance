@@ -776,7 +776,7 @@ export interface StreamsPayload {
   series: StreamSeries | null
 }
 
-// ------------------------------------------------------------------------------- statistika: volume
+// ------------------------------------------------------------------------------- statistics: volume
 
 export type VolumeMetric = 'distance_m' | 'moving_time_s' | 'elevation_gain_m' | 'elevation_loss_m' | 'load'
 export type VolumeBucket = 'day' | 'week' | 'month'
@@ -929,7 +929,7 @@ export interface VolumePayload {
   freshness: Freshness
 }
 
-// ------------------------------------------------------------------------------- statistika: load
+// ------------------------------------------------------------------------------- statistics: load
 
 export interface DailyLoadRow {
   local_date: IsoDate
@@ -1017,7 +1017,7 @@ export interface LoadPayload extends Evidence {
   race: TargetRace | null
 }
 
-// ------------------------------------------------------------------------------- statistika: zones
+// ------------------------------------------------------------------------------- statistics: zones
 
 export type ZoneBucketState = 'zones' | 'no_sessions' | 'no_zone_data'
 
@@ -1084,7 +1084,7 @@ export interface ZonesPayload {
   freshness: Freshness
 }
 
-// ------------------------------------------------------------------------------- statistika: efficiency
+// ------------------------------------------------------------------------------- statistics: efficiency
 
 export interface MedianStat {
   median: number | null

@@ -35,7 +35,7 @@ import { deviceZone, sameZone, searchZones, zoneArea, zoneCity, zoneClock, zoneL
 import { describeCommonError } from '../auth/describeError'
 import ConnectionsCard from './ConnectionsCard.vue'
 
-/** Podešavanja: who you are and two-factor (on or off, the user's choice), the language and the time zone (saved to the account), O meni, Profil i zone and the AI (doorways to their screens), password, sign out. */
+/** Settings: who you are and two-factor (on or off, the user's choice), the language and the time zone (saved to the account), About me, Profile and zones and the AI (doorways to their screens), password, sign out. */
 const { t, locale: uiLocale } = useI18n()
 const qc = useQueryClient()
 const ai = useAiSettingsQuery()
@@ -46,7 +46,7 @@ const aiStatus = computed(() => {
   if (s.provider === 'disabled') return { tone: 'info' as const, text: t('aiSettings.status.off'), sub: t('aiSettings.card.offSub') }
   return { tone: 'watch' as const, text: t('aiSettings.status.noKey'), sub: t(`aiSettings.provider.${s.provider}.title`) }
 })
-// O meni: how much the coach has to read, as the doorway's title
+// About me: how much the coach has to read, as the doorway's title
 const about = useAboutQuery()
 const aboutSummary = computed(() => {
   const a = about.data.value
@@ -54,7 +54,7 @@ const aboutSummary = computed(() => {
   const n = splitAbout(a.text).length
   return n ? t('aboutSettings.card.sections', { n }, n) : t('aboutSettings.card.empty')
 })
-// Profil i zone: what is on file in a few numbers, and whether both zone sets exist
+// Profile and zones: what is on file in a few numbers, and whether both zone sets exist
 const profile = useTrainingProfileQuery()
 const profileSummary = computed(() => {
   const p = profile.data.value
@@ -370,7 +370,7 @@ async function logout(): Promise<void> {
         <MpAlert v-if="zoneError && !zoneOpen" tone="watch" variant="compact" :text="zoneError" />
       </MpCard>
 
-      <!-- the activity source and Obaveštenja, each a doorway with its state -->
+      <!-- the activity source and Notifications, each a doorway with its state -->
       <ConnectionsCard />
 
       <MpCard :title="t('aboutSettings.title')" icon="duotone-brain" tone="coach" title-tag="h2">
