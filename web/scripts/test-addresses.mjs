@@ -4,20 +4,27 @@
 // Nearly every mistake here is silent on screen: an old address without a redirect shows Today, a
 // tab the router does not have draws nothing, a back arrow that does not know its list loses the
 // filters. So: every old address opens its new one with its query and hash, Back passes over an
-// old address, the words an address may hold have their labels, the paths written by hand (back
-// arrows, the pages the To log sheet stays away from, the coach's prompts) are the router's.
+// old address, the words an address may hold have their labels, the screens read a query under the
+// keys the redirects give it, the paths written by hand (back arrows, the pages the To log sheet
+// stays away from, the coach's prompts) are the router's.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createMemoryHistory } from 'vue-router'
 import { quietRoute } from '../src/lib/inbox.ts'
-import { ENTRY_KINDS, STATS_TABS } from '../src/router/links.ts'
+import { ENTRY_KINDS, MEAL_PLAN_VIEWS, STATS_TABS } from '../src/router/links.ts'
 import { oldAddresses } from '../src/router/oldAddresses.ts'
 import { beforeActivity, beforeBodyEntry, beforeFood, beforeRecipe } from '../src/router/previous.ts'
 import { routerOver } from '../src/router/routes.ts'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+
+/** The app's source files outside the router's own folder whose text matches. */
+const sourcesWith = (pattern) =>
+  readdirSync(fileURLToPath(new URL('../src/', import.meta.url)), { recursive: true })
+    .filter((file) => /\.(vue|ts)$/.test(file) && !/^router[\\/]/.test(file))
+    .filter((file) => pattern.test(read(`../src/${file}`)))
 
 /** The app's router in memory. The screens are .vue files, which node cannot read: nothing is drawn. */
 function open() {
@@ -143,24 +150,38 @@ test('an old day on the plan is understood while the plan is already open, and B
   }
 })
 
-test('the words an address may hold have their labels in both languages', async () => {
+test('the words an address may hold have their labels in both languages', () => {
   for (const language of ['sr', 'en']) {
     const words = JSON.parse(read(`../src/i18n/${language}.json`))
     for (const tab of STATS_TABS) assert.equal(typeof words.screens.stats[tab], 'string', `${language} ${tab}`)
     for (const kind of ENTRY_KINDS) assert.equal(typeof words.wellness.type[kind], 'string', `${language} ${kind}`)
-    for (const old of ['dan', 'nedelja', 'kuvanje']) {
-      const view = new URLSearchParams((await landing(`/ishrana/plan?view=${old}`)).at.split('?')[1]).get('view')
-      assert.equal(typeof words.nutrition.plan.view[view], 'string', `${language} ${view}`)
-    }
+    for (const view of MEAL_PLAN_VIEWS) assert.equal(typeof words.nutrition.plan.view[view], 'string', `${language} ${view}`)
   }
 })
 
+test('the screens read a query under the keys and words the redirects give it', async () => {
+  const key = async (old) => new URL((await landing(old)).at, 'http://app').search.match(/\w+/)[0]
+  // node cannot open a screen, so its source is asked: a key it does not read opens the page without its day or its filter
+  assert.match(read('../src/screens/plan/PlanScreen.vue'), new RegExp(`qs\\('${await key('/plan?dan=2026-12-25')}'\\)`))
+  assert.match(read('../src/screens/wellness/BodyScreen.vue'), new RegExp(`route\\.query\\.${await key('/telo?prikaz=notes')}\\b`))
+  // and no screen reads or writes an old one: only oldAddresses.ts knows them
+  assert.deepEqual(sourcesWith(/'(dan|prikaz|nedelja|kuvanje)'|\.(dan|prikaz)\b|\b(dan|prikaz):/), [])
+})
+
+test('a new record opens the form of a kind there is, and of no other', () => {
+  const { router } = open()
+  const kind = (address) => {
+    const to = router.resolve(address)
+    assert.equal(to.name, 'body-new-entry', address)
+    return to.matched.at(-1).props.default(to).kind
+  }
+  for (const word of ENTRY_KINDS) assert.equal(kind(`/body/new/${word}`), word)
+  // the record matches a capital letter too; the form then says there is no such record
+  assert.equal(kind('/body/new/Injury'), undefined)
+})
+
 test('a link that holds such a word is made in src/router/links.ts, where the word has a type', () => {
-  const src = fileURLToPath(new URL('../src/', import.meta.url))
-  const byHand = readdirSync(src, { recursive: true })
-    .filter((file) => /\.(vue|ts)$/.test(file) && !/^router[\\/]/.test(file))
-    .filter((file) => /name: '(stats|body-new-entry)'/.test(readFileSync(src + file, 'utf8')))
-  assert.deepEqual(byHand, [])
+  assert.deepEqual(sourcesWith(/name: '(stats|body-new-entry)'/), [])
 })
 
 test('the back arrow of a detail knows the lists it is opened from', () => {

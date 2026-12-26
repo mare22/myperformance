@@ -1,5 +1,5 @@
 import type { LocationQuery, LocationQueryRaw, RouteLocationNormalized, RouteLocationRaw, RouteRecordRaw } from 'vue-router'
-import { newEntryLink, statsLink, type EntryKind, type StatsTab } from './links.ts'
+import { newEntryLink, statsLink, type EntryKind, type MealPlanView, type StatsTab } from './links.ts'
 
 /**
  * The Serbian addresses, each redirected to the English one. Bookmarks, home-screen icons, open
@@ -25,7 +25,7 @@ const KINDS = new Map<string, EntryKind>([
   ['bolest', 'illness'],
   ['beleska', 'note'],
 ])
-const VIEWS = new Map([
+const VIEWS = new Map<string, MealPlanView>([
   ['dan', 'day'],
   ['nedelja', 'week'],
   ['kuvanje', 'cooking'],

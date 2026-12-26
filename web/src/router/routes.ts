@@ -2,7 +2,7 @@ import { createRouter, type RouteRecordRaw, type Router, type RouterHistory } fr
 import type { Section, Tab } from '../navigation'
 import type { Access } from './guards'
 // with their extension: node's test runner reads this file as it is (scripts/test-addresses.mjs)
-import { ENTRY_KINDS, STATS_TABS, statsLink, type StatsTab } from './links.ts'
+import { ENTRY_KINDS, STATS_TABS, entryKind, statsLink, type StatsTab } from './links.ts'
 import { oldAddresses, oldQuery } from './oldAddresses.ts'
 
 /**
@@ -191,7 +191,7 @@ const routes: RouteRecordRaw[] = [
     path: `/body/new/:kind(${ENTRY_KINDS.join('|')})`,
     name: 'body-new-entry',
     component: () => import('../screens/wellness/body/BodyEntryFormScreen.vue'),
-    props: true,
+    props: (to) => ({ kind: entryKind(to.params.kind) }),
     meta: { titleKey: 'wellness.body.chooser.title', layout: 'bare' },
   },
   {

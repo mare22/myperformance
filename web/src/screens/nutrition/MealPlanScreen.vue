@@ -29,6 +29,7 @@ import {
 import { PageDashboard } from '../../layouts/templates'
 import { date as fmtDate, dateFull, num, toDate, weekday } from '../../lib/format'
 import { toast } from '../../lib/toast'
+import { MEAL_PLAN_VIEWS, type MealPlanView } from '../../router/links'
 import { DESKTOP, useMedia } from '../training/useMedia'
 import NutritionTabs from './NutritionTabs.vue'
 import PlanCookCard from './plan/PlanCookCard.vue'
@@ -62,9 +63,7 @@ const weekParam = computed(() => qs('week'))
 const query = useMealPlanQuery(weekParam)
 const plan = computed(() => query.data.value)
 
-type View = 'day' | 'week' | 'cooking'
-const VIEWS: View[] = ['day', 'week', 'cooking']
-const view = computed<View>(() => (VIEWS as string[]).includes(qs('view') ?? '') ? (qs('view') as View) : 'day')
+const view = computed<MealPlanView>(() => MEAL_PLAN_VIEWS.find((v) => v === qs('view')) ?? 'day')
 
 function replace(patch: Record<string, string | null | undefined>): void {
   const next: LocationQueryRaw = { ...route.query }
@@ -144,10 +143,10 @@ function onKey(event: KeyboardEvent): void {
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
-const viewOptions = computed(() => VIEWS.map((v) => ({ value: v, label: t(`nutrition.plan.view.${v}`) })))
+const viewOptions = computed(() => MEAL_PLAN_VIEWS.map((v) => ({ value: v, label: t(`nutrition.plan.view.${v}`) })))
 const viewModel = computed({
   get: () => view.value,
-  set: (v: View) => replace({ view: v === 'day' ? null : v }),
+  set: (v: MealPlanView) => replace({ view: v === 'day' ? null : v }),
 })
 
 const sub = computed(() => {
