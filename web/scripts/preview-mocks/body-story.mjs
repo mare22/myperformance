@@ -1,4 +1,4 @@
-// The synthetic story behind the Telo mocks (preview.mjs --mocks scripts/preview-mocks/telo*.mjs):
+// The synthetic story behind the Telo mocks (preview.mjs --mocks scripts/preview-mocks/body*.mjs):
 // one invented runner with a knee that hurt for two weeks, a cold, a tight hamstring, an old
 // calf, an Achilles that was over and came back, two notes and a morning check-in every day.
 // Nothing here is anybody's data.
@@ -117,7 +117,7 @@ function morning(date, i) {
  * after the morning check-in asks about). `morning: false` leaves today's check-in unwritten, so
  * the inbox has its card waiting.
  */
-export function createTelo({ today = '2027-01-14', state = 'story', hamstring = false, reopened = false, unwritten = 0, morning: checkedIn = true } = {}) {
+export function createBodyStory({ today = '2027-01-14', state = 'story', hamstring = false, reopened = false, unwritten = 0, morning: checkedIn = true } = {}) {
   const db = { entries: [], rows: [], checkins: new Map(), marks: new Map(), nextEntry: 100, nextRow: 1000 }
 
   const blankEntry = { area: null, label: null, severity: null, note: null, value: null, resolved: false, resolved_on: null, affects_running: null, imported: false, side: null, ask_after: null }
