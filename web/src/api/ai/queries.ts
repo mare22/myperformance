@@ -10,7 +10,7 @@ import { http } from '../http'
 import type {
   AiRun,
   AiSettingsPayload,
-  ObradiRunsPayload,
+  ProcessingRunsPayload,
   Proposal,
   ProposalsPayload,
   ProposalStatus,
@@ -24,7 +24,7 @@ export const aiKeys = {
   threads: (archived: boolean) => ['ai', 'threads', 'list', archived] as const,
   thread: (id: number) => ['ai', 'threads', 'detail', id] as const,
   run: (id: number) => ['ai', 'runs', id] as const,
-  obradi: () => ['ai', 'obradi'] as const,
+  processing: () => ['ai', 'processing'] as const,
   proposalsAll: () => ['ai', 'proposals'] as const,
   proposals: (status: ProposalStatus | 'all', threadId: number | null) => ['ai', 'proposals', 'list', status, threadId] as const,
   proposal: (id: number) => ['ai', 'proposals', 'detail', id] as const,
@@ -43,7 +43,7 @@ const fetchThreads = (archived: boolean, signal?: AbortSignal) =>
 export const fetchThread = (id: number, before?: number, signal?: AbortSignal) =>
   get<ThreadPayload>(`/ai/threads/${id}`, before ? { before: String(before) } : {}, signal)
 const fetchRun = async (id: number, signal?: AbortSignal) => (await get<{ run: AiRun }>(`/ai/runs/${id}`, {}, signal)).run
-const fetchObradiRuns = (signal?: AbortSignal) => get<ObradiRunsPayload>('/ai/obradi', {}, signal)
+const fetchProcessingRuns = (signal?: AbortSignal) => get<ProcessingRunsPayload>('/ai/processing', {}, signal)
 export const fetchProposals = (status: ProposalStatus | 'all', threadId: number | null, signal?: AbortSignal) =>
   get<ProposalsPayload>('/ai/proposals', { status, ...(threadId ? { thread_id: String(threadId) } : {}) }, signal)
 export const fetchProposal = async (id: number, signal?: AbortSignal) =>
@@ -74,7 +74,7 @@ export function useThreadQuery(id: MaybeRefOrGetter<number | null | undefined>) 
 
 /**
  * One run's state. While it is active it is refetched every few seconds - a fallback for a
- * screen that does not follow the stream (an Obradi badge); a chat follows useRunStream instead.
+ * screen that does not follow the stream (a processing badge); a chat follows useRunStream instead.
  */
 export function useRunQuery(id: MaybeRefOrGetter<number | null | undefined>, pollMs: MaybeRefOrGetter<number | false> = 3000) {
   const key = computed(() => aiKeys.run(toValue(id) ?? 0))
@@ -86,11 +86,11 @@ export function useRunQuery(id: MaybeRefOrGetter<number | null | undefined>, pol
   })
 }
 
-/** Obradi runs waiting or running, and those that ended in the last day; polled while any is active. */
-export function useObradiRunsQuery(pollMs = 3000) {
+/** Processing runs waiting or running, and those that ended in the last day; polled while any is active. */
+export function useProcessingRunsQuery(pollMs = 3000) {
   return useQuery({
-    queryKey: aiKeys.obradi(),
-    queryFn: ({ signal }) => fetchObradiRuns(signal),
+    queryKey: aiKeys.processing(),
+    queryFn: ({ signal }) => fetchProcessingRuns(signal),
     refetchInterval: (query) => (query.state.data?.runs.some((r) => r.active) ? pollMs : false),
   })
 }

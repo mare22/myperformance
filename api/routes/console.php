@@ -10,7 +10,7 @@ Schedule::command('mp:redis-memory')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('mp:daily-loads')->hourlyAt(5)->withoutOverlapping();
 
 // AI runs the worker lost (a timeout, an unanswered cancel, a run never handed over) end here,
-// and a user's Obradi queue whose hand-over was lost starts again (App\Console\Commands\AiSweepCommand).
+// and a user's processing queue whose hand-over was lost starts again (App\Console\Commands\AiSweepCommand).
 Schedule::command('mp:ai-sweep')->everyMinute()->withoutOverlapping();
 
 // Strava: queue a sync for every connected account that is due - a backfill

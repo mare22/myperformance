@@ -11,7 +11,7 @@ use RuntimeException;
 /**
  * An anticipated refusal of the AI API, rendered as
  * `{message, code, ...}` with its status: 422 `invalid` with `errors: {field: [code]}` for input,
- * 409 for state (`ai_not_configured`, `run_in_progress`, `not_obradi_able`, `stale`, ...), 402
+ * 409 for state (`ai_not_configured`, `run_in_progress`, `not_processable`, `stale`, ...), 402
  * `budget_exceeded`, 429 `rate_limited` / `too_many_streams` with Retry-After. `message` is
  * English for logs and agents; screens translate `code`. Never carries a secret.
  */

@@ -36,12 +36,12 @@ beforeEach(function () {
 
 function mealToken(Meal $meal): string
 {
-    return McpFixture::token($meal->user()->firstOrFail(), AiRunToken::SCOPE_OBRADI_MEAL, $meal);
+    return McpFixture::token($meal->user()->firstOrFail(), AiRunToken::SCOPE_MEAL_PARSE, $meal);
 }
 
 function sessionToken(StrengthSession $session): string
 {
-    return McpFixture::token($session->user()->firstOrFail(), AiRunToken::SCOPE_OBRADI_STRENGTH, $session);
+    return McpFixture::token($session->user()->firstOrFail(), AiRunToken::SCOPE_STRENGTH_PARSE, $session);
 }
 
 // --- cost_meal -------------------------------------------------------------------------------

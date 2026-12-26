@@ -1,6 +1,6 @@
 /* ==========================================================================
    CHAT
-   Coach chat: thread (.mp-chat), bubbles (.mp-bubble data-role=user|coach), composer (.mp-composer with attach + send), suggested questions (.mp-suggest), typing indicator, a chart inside an answer (.mp-bubble__chart), memory/notes card, data-missing notice; an answer as it streams (Markdown with .mp-bubble__table / __caret, tool chips .mp-bubble__tools / __used, a plan change .mp-proposal, the composer's model row .mp-composer__meta); the coach's questions as a form (.mp-question) and the athlete's answers (.mp-answers); a whole plan drafted in the chat (.mp-plandraft) with its weeks as a table (.mp-planweeks); Obradi (.mp-obradi): the coach processing one waiting meal or gym sentence where it stands.
+   Coach chat: thread (.mp-chat), bubbles (.mp-bubble data-role=user|coach), composer (.mp-composer with attach + send), suggested questions (.mp-suggest), typing indicator, a chart inside an answer (.mp-bubble__chart), memory/notes card, data-missing notice; an answer as it streams (Markdown with .mp-bubble__table / __caret, tool chips .mp-bubble__tools / __used, a plan change .mp-proposal, the composer's model row .mp-composer__meta); the coach's questions as a form (.mp-question) and the athlete's answers (.mp-answers); a whole plan drafted in the chat (.mp-plandraft) with its weeks as a table (.mp-planweeks); processing (.mp-processing): the coach processing one waiting meal or gym sentence where it stands.
    Only var(--...) tokens and Tailwind utilities - no colour literals.
    Everything goes inside @layer components { }.
 
@@ -726,19 +726,19 @@
   .mp-memory__edit { display: flex; gap: 0; margin-inline-end: -8px; }
   .mp-memory__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-caption); color: var(--text-3); }
 
-  /* ---- Obradi: the coach turning one waiting sentence into numbers ---------
+  /* ---- Processing: the coach turning one waiting sentence into numbers ---------
      A meal still to be costed or a gym session still to be parsed, processed where it stands.
-     <div class="mp-obradi" data-state="queued|running|needs_input|failed|idle" [data-variant="inline"] role="status">
-       <span class="mp-obradi__icon">icon | .mp-spinner</span>
-       <span class="mp-obradi__text">Na redu · 2.</span>
+     <div class="mp-processing" data-state="queued|running|needs_input|failed|idle" [data-variant="inline"] role="status">
+       <span class="mp-processing__icon">icon | .mp-spinner</span>
+       <span class="mp-processing__text">Na redu · 2.</span>
        <button class="mp-btn" data-variant="ghost" data-size="sm">Otkaži</button>
      </div>
-     needs_input is a <form class="mp-obradi" data-state="needs_input">:
-       <p class="mp-obradi__question">icon + the coach's question</p>
-       <div class="mp-obradi__answer"><input class="mp-input mp-mono"><button class="mp-btn" data-variant="soft" data-tone="coach">Pošalji</button></div>
+     needs_input is a <form class="mp-processing" data-state="needs_input">:
+       <p class="mp-processing__question">icon + the coach's question</p>
+       <div class="mp-processing__answer"><input class="mp-input mp-mono"><button class="mp-btn" data-variant="soft" data-tone="coach">Pošalji</button></div>
      Default: a calm coach-tinted well inside a card. data-variant="inline": no box - right under a
      waiting meal row (.mp-meal__item) or a list row, read as that row's foot. */
-  .mp-obradi {
+  .mp-processing {
     position: relative;
     display: flex;
     flex-wrap: wrap;
@@ -755,46 +755,46 @@
     overflow: hidden;
     animation: var(--animate-fade);
   }
-  .mp-obradi__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; color: var(--coach); }
-  .mp-obradi__icon > .mp-icon { width: 18px; height: 18px; }
-  .mp-obradi__icon > .mp-spinner { color: var(--coach); }
-  .mp-obradi__text { flex: 1 1 10em; min-width: 0; overflow-wrap: anywhere; }
-  .mp-obradi__text > b { font-weight: 600; color: var(--text-1); }
-  .mp-obradi > .mp-btn { flex: none; margin-inline-start: auto; }
+  .mp-processing__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; color: var(--coach); }
+  .mp-processing__icon > .mp-icon { width: 18px; height: 18px; }
+  .mp-processing__icon > .mp-spinner { color: var(--coach); }
+  .mp-processing__text { flex: 1 1 10em; min-width: 0; overflow-wrap: anywhere; }
+  .mp-processing__text > b { font-weight: 600; color: var(--text-1); }
+  .mp-processing > .mp-btn { flex: none; margin-inline-start: auto; }
   /* waiting its turn: quiet */
-  .mp-obradi[data-state="queued"] .mp-obradi__icon { color: var(--text-3); }
+  .mp-processing[data-state="queued"] .mp-processing__icon { color: var(--text-3); }
   /* being processed: the coach's colour and a slow light along the bottom edge */
-  .mp-obradi[data-state="running"] .mp-obradi__text { color: var(--coach); font-weight: 600; }
-  .mp-obradi[data-state="running"]::after {
+  .mp-processing[data-state="running"] .mp-processing__text { color: var(--coach); font-weight: 600; }
+  .mp-processing[data-state="running"]::after {
     content: "";
     position: absolute;
     inset: auto 0 0 0;
     height: 2px;
     background: linear-gradient(90deg, transparent, var(--coach), transparent) no-repeat;
     background-size: 40% 100%;
-    animation: mp-obradi-sweep 1.6s var(--ease-out) infinite;
+    animation: mp-processing-sweep 1.6s var(--ease-out) infinite;
   }
-  @keyframes mp-obradi-sweep { from { background-position: -60% 0 } to { background-position: 160% 0 } }
+  @keyframes mp-processing-sweep { from { background-position: -60% 0 } to { background-position: 160% 0 } }
   /* a question only the athlete can answer: the coach asks, the athlete answers in their own words */
-  .mp-obradi[data-state="needs_input"] { padding: 10px 10px 10px 12px; border-color: color-mix(in oklab, var(--coach) 45%, transparent); }
-  .mp-obradi__question { flex: 1 1 100%; display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: var(--text-body); line-height: 1.45; color: var(--text-1); overflow-wrap: anywhere; }
-  .mp-obradi__question > .mp-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--coach); }
-  .mp-obradi__answer { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .mp-obradi__answer > .mp-input { flex: 1 1 auto; min-width: 0; }
-  .mp-obradi__answer > .mp-btn { flex: none; }
+  .mp-processing[data-state="needs_input"] { padding: 10px 10px 10px 12px; border-color: color-mix(in oklab, var(--coach) 45%, transparent); }
+  .mp-processing__question { flex: 1 1 100%; display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: var(--text-body); line-height: 1.45; color: var(--text-1); overflow-wrap: anywhere; }
+  .mp-processing__question > .mp-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--coach); }
+  .mp-processing__answer { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .mp-processing__answer > .mp-input { flex: 1 1 auto; min-width: 0; }
+  .mp-processing__answer > .mp-btn { flex: none; }
   /* it did not work: why, in words, and a retry - the watch tone, never red */
-  .mp-obradi[data-state="failed"] { border-color: color-mix(in oklab, var(--status-watch) 32%, transparent); background: color-mix(in oklab, var(--status-watch) 6%, transparent); }
-  .mp-obradi[data-state="failed"] .mp-obradi__icon { color: var(--status-watch); }
-  .mp-obradi[data-state="failed"] .mp-obradi__text { color: var(--text-1); }
+  .mp-processing[data-state="failed"] { border-color: color-mix(in oklab, var(--status-watch) 32%, transparent); background: color-mix(in oklab, var(--status-watch) 6%, transparent); }
+  .mp-processing[data-state="failed"] .mp-processing__icon { color: var(--status-watch); }
+  .mp-processing[data-state="failed"] .mp-processing__text { color: var(--text-1); }
   /* inline: the foot of the row above it (a waiting meal sentence, a list row) - no box */
-  .mp-obradi[data-variant="inline"] { padding: 0 0 8px; border: 0; border-radius: 0; background: transparent; }
-  .mp-obradi[data-variant="inline"][data-state="needs_input"] { padding: 2px 0 10px; }
-  .mp-obradi[data-variant="inline"][data-state="running"]::after { inset: auto 0 2px 0; }
-  .mp-meal__item + .mp-obradi[data-variant="inline"] { margin-top: -2px; }
-  .mp-list > .mp-row + .mp-obradi[data-variant="inline"] { margin-top: -4px; }
+  .mp-processing[data-variant="inline"] { padding: 0 0 8px; border: 0; border-radius: 0; background: transparent; }
+  .mp-processing[data-variant="inline"][data-state="needs_input"] { padding: 2px 0 10px; }
+  .mp-processing[data-variant="inline"][data-state="running"]::after { inset: auto 0 2px 0; }
+  .mp-meal__item + .mp-processing[data-variant="inline"] { margin-top: -2px; }
+  .mp-list > .mp-row + .mp-processing[data-variant="inline"] { margin-top: -4px; }
   /* under a row with a leading tile: line up with the row's words */
-  .mp-list > .mp-row:has(> .mp-icon-tile[data-size="md"]) + .mp-obradi[data-variant="inline"] { padding-inline-start: 52px; }
-  .mp-list > .mp-obradi + .mp-row { border-top: 1px solid var(--border-1); }
+  .mp-list > .mp-row:has(> .mp-icon-tile[data-size="md"]) + .mp-processing[data-variant="inline"] { padding-inline-start: 52px; }
+  .mp-list > .mp-processing + .mp-row { border-top: 1px solid var(--border-1); }
 
   /* ---- Chat screen layout: thread fills, composer at the bottom ------------- */
   .mp-chat-screen { display: flex; flex-direction: column; min-height: calc(100dvh - var(--topbar-h) - var(--tabbar-h) - var(--safe-b)); }

@@ -6,7 +6,7 @@ import { MpAlert, MpButton, MpCard, MpCardNote, MpExerciseAdd, MpSection, MpSkel
 import { countOf } from '../../../lib/exerciseCards'
 import { num } from '../../../lib/format'
 import AiSetupSheet from '../../ai/AiSetupSheet.vue'
-import { provideObradi } from '../../ai/useObradi'
+import { provideProcessing } from '../../ai/useProcessing'
 import ExerciseCardView from './ExerciseCardView.vue'
 import ExerciseConflict from './ExerciseConflict.vue'
 import ExerciseEditCard from './ExerciseEditCard.vue'
@@ -26,7 +26,7 @@ import { useExercises } from './useExercises'
  */
 const { t } = useI18n()
 const exercises = useExercises()
-const obradi = provideObradi()
+const processing = provideProcessing()
 
 const editing = computed(() => exercises.desktop.value && exercises.editing.value)
 const shown = computed(() => (editing.value ? exercises.drawn.value : exercises.cards.value))
@@ -165,5 +165,5 @@ const refused = computed(() =>
     </MpCard>
     <ExerciseEntry v-else />
   </section>
-  <AiSetupSheet v-model:open="obradi.setupOpen.value" />
+  <AiSetupSheet v-model:open="processing.setupOpen.value" />
 </template>

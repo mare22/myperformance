@@ -5,8 +5,8 @@ import { useCreateSessionMutation, useUpdateSessionMutation, type SessionWriteRe
 import { MpButton, MpCard, MpCardNote, MpInput, MpList, MpRow, MpStatus } from '../../../components/ui'
 import { OutboxRejected } from '../../../lib/outbox'
 import { outbox } from '../../../lib/useOutbox'
-import ObradiStrip from '../../ai/ObradiStrip.vue'
-import { strengthObradiable, useObradi } from '../../ai/useObradi'
+import ProcessingStrip from '../../ai/ProcessingStrip.vue'
+import { strengthProcessable, useProcessing } from '../../ai/useProcessing'
 import { sessionLine } from '../../strength/strength'
 import { useExercises } from './useExercises'
 
@@ -23,12 +23,12 @@ import { useExercises } from './useExercises'
  */
 const { t } = useI18n()
 const exercises = useExercises()
-const obradi = useObradi()
+const processing = useProcessing()
 
 const own = computed(() => exercises.session.value?.session ?? null)
 const waiting = computed(() => exercises.kept.value?.sentence ?? null)
 const sentence = computed(() => waiting.value ?? own.value?.sentence ?? '')
-const strip = computed(() => (waiting.value === null && strengthObradiable(own.value) ? obradi.viewOf('strength', own.value) : null))
+const strip = computed(() => (waiting.value === null && strengthProcessable(own.value) ? processing.viewOf('strength', own.value) : null))
 /** the coach has it now, or has just answered and the answer is on its way here */
 const atWork = computed(() => !!strip.value && (strip.value.state === null || strip.value.state === 'queued' || strip.value.state === 'running'))
 
@@ -67,7 +67,7 @@ async function process(): Promise<void> {
     else if (s) saved = await update.mutateAsync({ id: s.id, patch: { sentence: written, version: s.version } })
     else saved = await create.mutateAsync({ input: { activity_id: exercises.activityId(), sentence: written } })
     // offline the sentence waits in the outbox: the coach can be started once it is there
-    if (saved) await obradi.start('strength', saved.session)
+    if (saved) await processing.start('strength', saved.session)
     leave()
   } catch (error) {
     refused(error)
@@ -118,7 +118,7 @@ const candidates = computed(() => (waiting.value === null && !own.value ? (exerc
       <MpCardNote words>{{ sentence }}</MpCardNote>
       <MpStatus v-if="waiting !== null" class="max-w-full self-start whitespace-normal" tone="info">{{ t('wellness.status.queued') }}</MpStatus>
       <template v-else>
-        <ObradiStrip v-if="strip" kind="strength" :item="own" idle />
+        <ProcessingStrip v-if="strip" kind="strength" :item="own" idle />
         <div v-if="!atWork" class="-mx-3.5 flex justify-between">
           <MpButton variant="ghost" size="sm" icon="regular-pencil-simple" @click="rewrite">{{ t('strength.card.edit') }}</MpButton>
           <MpButton variant="ghost" size="sm" icon="bold-plus" @click="exercises.edit({ pick: true })">{{ t('strength.card.byHand') }}</MpButton>

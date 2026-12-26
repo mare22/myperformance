@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Methods\Ping;
 /**
  * The app's MCP server for the AI agent (POST /mcp, routes/ai.php).
  * Streamable HTTP, stateless: every request carries the run's bearer token, and the token's scope
- * decides which tools exist at all - a chat run never sees a write tool, an obradi run sees only
+ * decides which tools exist at all - a chat run never sees a write tool, a processing run sees only
  * what processing its one meal or session needs. Only tools; no resources, prompts or sampling.
  */
 final class CoachServer extends Server
@@ -46,13 +46,13 @@ final class CoachServer extends Server
             Tools\ProposeMealPlanChangeTool::class,
             Tools\AskAthleteTool::class,
         ],
-        AiRunToken::SCOPE_OBRADI_MEAL => [
+        AiRunToken::SCOPE_MEAL_PARSE => [
             Tools\MealToCostTool::class,
             Tools\PantrySearchTool::class,
             Tools\FoodDayTool::class,
             Tools\CostMealTool::class,
         ],
-        AiRunToken::SCOPE_OBRADI_STRENGTH => [
+        AiRunToken::SCOPE_STRENGTH_PARSE => [
             Tools\SessionToParseTool::class,
             Tools\StrengthTool::class,
             Tools\ParseStrengthSessionTool::class,

@@ -20,17 +20,17 @@ import type {
   AiSettingsPayload,
   ChatThread,
   NewThreadBody,
-  ObradiAllBody,
-  ObradiAllResult,
-  ObradiResult,
+  ProcessingAllBody,
+  ProcessingAllResult,
+  ProcessingResult,
   Proposal,
   SendBody,
   SendResult,
 } from './types'
 
-/** What an Obradi run may change when it ends: the diary, the gym log, the run lists. */
-export function invalidateAfterObradi(qc: QueryClient): void {
-  void qc.invalidateQueries({ queryKey: aiKeys.obradi() })
+/** What a processing run may change when it ends: the diary, the gym log, the run lists. */
+export function invalidateAfterProcessing(qc: QueryClient): void {
+  void qc.invalidateQueries({ queryKey: aiKeys.processing() })
   void qc.invalidateQueries({ queryKey: ['nutrition'] })
   void qc.invalidateQueries({ queryKey: ['strength'] })
   void qc.invalidateQueries({ queryKey: aiKeys.settings() })
@@ -137,33 +137,33 @@ export function useCancelRunMutation() {
   })
 }
 
-// ------------------------------------------------------------------------------- obradi
+// ------------------------------------------------------------------------------- processing
 
-/** Obradi one meal (with `answer`: run it again with the athlete's answer to its question). */
-export function useObradiMealMutation() {
+/** Process one meal (with `answer`: run it again with the athlete's answer to its question). */
+export function useProcessMealMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, answer }: { id: number | string; answer?: string }) =>
-      (await http.post<ObradiResult>(`/ai/obradi/meals/${id}`, answer ? { answer } : {})).data,
-    onSuccess: () => void qc.invalidateQueries({ queryKey: aiKeys.obradi() }),
+      (await http.post<ProcessingResult>(`/ai/processing/meals/${id}`, answer ? { answer } : {})).data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: aiKeys.processing() }),
   })
 }
 
-export function useObradiStrengthMutation() {
+export function useProcessStrengthMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, answer }: { id: number | string; answer?: string }) =>
-      (await http.post<ObradiResult>(`/ai/obradi/strength/${id}`, answer ? { answer } : {})).data,
-    onSuccess: () => void qc.invalidateQueries({ queryKey: aiKeys.obradi() }),
+      (await http.post<ProcessingResult>(`/ai/processing/strength/${id}`, answer ? { answer } : {})).data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: aiKeys.processing() }),
   })
 }
 
-/** "Obradi sve": every waiting sentence of a day (or of all days), one run each, in a queue. */
-export function useObradiAllMutation() {
+/** "Process all": every waiting sentence of a day (or of all days), one run each, in a queue. */
+export function useProcessAllMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (body: ObradiAllBody = {}) => (await http.post<ObradiAllResult>('/ai/obradi/all', body)).data,
-    onSuccess: () => void qc.invalidateQueries({ queryKey: aiKeys.obradi() }),
+    mutationFn: async (body: ProcessingAllBody = {}) => (await http.post<ProcessingAllResult>('/ai/processing/all', body)).data,
+    onSuccess: () => void qc.invalidateQueries({ queryKey: aiKeys.processing() }),
   })
 }
 

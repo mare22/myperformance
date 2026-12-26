@@ -312,7 +312,7 @@ it('sends a throwaway account\'s runs to the test worker, never to the productio
     Http::fake([$e2e.'/*' => Http::response(['accepted' => true], 202)]);
     $signedWith = fn (HttpRequest $r, string $key) => $r->header('X-MP-Signature')[0] === 'v1='.hash_hmac('sha256',
         Hmac::canonical($r->method(), (string) parse_url($r->url(), PHP_URL_PATH), $r->header('X-MP-Timestamp')[0], $r->header('X-MP-Nonce')[0], $r->body()), $key);
-    $throwaway = F::user(['email' => 'e2e-shots-obradi-1@example.com']);
+    $throwaway = F::user(['email' => 'e2e-shots-processing-1@example.com']);
     F::enable($throwaway);
     $this->actingAs($throwaway);
 

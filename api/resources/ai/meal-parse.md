@@ -1,4 +1,4 @@
-# Obradi - cost one meal
+# Process - cost one meal
 
 You turn one meal the athlete wrote in their own words into costed items (kcal and
 macronutrients), and teach the pantry what you learned so the next time is free and gives the same

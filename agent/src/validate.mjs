@@ -1,25 +1,29 @@
 // The shape of POST /runs. Anything outside it is a 400 naming the
 // field, never echoing the value (it may be a secret).
 
-export const KINDS = ['chat', 'obradi_meal', 'obradi_strength'];
+export const KINDS = ['chat', 'meal_parse', 'strength_parse'];
 
-// ai_jobs.kind values Laravel may send instead of the scope; they mean the same run.
+// What Laravel may send, and the kind it means. `plan_proposal` and `meal_plan` are ai_jobs.kind
+// values of a chat run. `obradi_meal` and `obradi_strength` are the names an API one version older
+// sends for the two processing runs: this code is baked into the worker's image and api/ is
+// mounted, so the two are never replaced at the same moment, and a kind this map does not know is
+// a refused run. The next version can drop them.
 const KIND_ALIASES = {
   chat: 'chat',
   plan_proposal: 'chat',
   meal_plan: 'chat',
-  obradi_meal: 'obradi_meal',
-  meal_parse: 'obradi_meal',
-  obradi_strength: 'obradi_strength',
-  strength_parse: 'obradi_strength',
+  meal_parse: 'meal_parse',
+  strength_parse: 'strength_parse',
+  obradi_meal: 'meal_parse',
+  obradi_strength: 'strength_parse',
 };
 
 // Per kind: the most turns and seconds a run may ask for (the request's own values are clamped
 // to these and to the worker's MP_AGENT_MAX_TURNS / MP_AGENT_MAX_TIMEOUT_S).
 export const KIND_LIMITS = {
   chat: { maxTurns: 30, maxTimeoutS: 600 },
-  obradi_meal: { maxTurns: 15, maxTimeoutS: 300 },
-  obradi_strength: { maxTurns: 15, maxTimeoutS: 300 },
+  meal_parse: { maxTurns: 15, maxTimeoutS: 300 },
+  strength_parse: { maxTurns: 15, maxTimeoutS: 300 },
 };
 
 export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];

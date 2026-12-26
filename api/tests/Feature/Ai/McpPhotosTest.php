@@ -15,7 +15,7 @@ use Tests\Feature\Ai\McpFixture;
 use Tests\Feature\Nutrition\NutritionFixture;
 
 /*
-| Obradi sees a meal's photos: meal_to_cost hands them to the model as MCP image content after the
+| Processing sees a meal's photos: meal_to_cost hands them to the model as MCP image content after the
 | meal's JSON, each after a caption naming it and its kind, at the size the model reads, and says
 | which were sent. Synthetic pictures (tests/Fixtures/photos); today is Wednesday 2026-06-17.
 */
@@ -51,7 +51,7 @@ function mealWithPhotos($user, string $sentence, array $photos): Meal
 
 function photoMealToken(Meal $meal): string
 {
-    return McpFixture::token($meal->user()->firstOrFail(), AiRunToken::SCOPE_OBRADI_MEAL, $meal);
+    return McpFixture::token($meal->user()->firstOrFail(), AiRunToken::SCOPE_MEAL_PARSE, $meal);
 }
 
 it('hands the model the meal\'s photos as image content after its JSON, each with its caption', function () {

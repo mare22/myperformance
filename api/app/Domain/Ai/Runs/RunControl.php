@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Runs;
 
 use App\Domain\Ai\Agent\AgentClient;
-use App\Domain\Ai\Obradi;
+use App\Domain\Ai\Processing;
 use App\Domain\Ai\RunTokens;
 use App\Jobs\Ai\CancelAgentRunJob;
 use App\Models\AiJob;
@@ -83,7 +83,7 @@ final class RunControl
      */
     public static function sweep(): array
     {
-        $done = ['timed_out' => 0, 'cancelled' => 0, 'not_started' => 0, 'obradi_resumed' => 0];
+        $done = ['timed_out' => 0, 'cancelled' => 0, 'not_started' => 0, 'processing_resumed' => 0];
         $grace = (int) config('ai.runs.grace_s', 90);
         $cancelGrace = (int) config('ai.runs.cancel_grace_s', 30);
         $queuedMax = (int) config('ai.runs.queued_max_s', 900);
@@ -109,10 +109,10 @@ final class RunControl
             });
         }
 
-        // queued chat and test runs nobody started (an Obradi run waits its turn: next() below)
+        // queued chat and test runs nobody started (a processing run waits its turn: next() below)
         /** @var iterable<AiJob> $stale */
         $stale = AiJob::acrossUsers()->where('status', AiJobStatus::Queued->value)
-            ->where(fn ($q) => $q->whereNotIn('kind', Obradi::KINDS)->orWhere('created_at', '<', now()->subHours(2)))
+            ->where(fn ($q) => $q->whereNotIn('kind', Processing::KINDS)->orWhere('created_at', '<', now()->subHours(2)))
             ->where('created_at', '<', now()->subSeconds($queuedMax))->orderBy('id')->limit(500)->get();
         foreach ($stale as $job) {
             UserScope::actingAs((int) $job->user_id, function () use ($job, &$done): void {
@@ -121,12 +121,12 @@ final class RunControl
             });
         }
 
-        // a user with Obradi runs waiting and none running: start the next (a lost hand-over)
-        $waiting = AiJob::acrossUsers()->whereIn('kind', Obradi::KINDS)->where('status', AiJobStatus::Queued->value)
+        // a user with processing runs waiting and none running: start the next (a lost hand-over)
+        $waiting = AiJob::acrossUsers()->whereIn('kind', Processing::KINDS)->where('status', AiJobStatus::Queued->value)
             ->distinct()->pluck('user_id');
         foreach ($waiting as $userId) {
-            Obradi::next((int) $userId);
-            $done['obradi_resumed']++;
+            Processing::next((int) $userId);
+            $done['processing_resumed']++;
         }
 
         return $done;

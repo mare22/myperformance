@@ -31,7 +31,7 @@ use Illuminate\Validation\Rule;
 /**
  * Writes to the food log (Dnevnik). Every create is a meal with a client_id: a food in an amount
  * (`food`), kcal and maybe macros without a food (`quick`), a frozen recipe serving (`recipe`), or
- * a sentence stored verbatim and left waiting to be processed (`sentence`; Obradi costs it).
+ * a sentence stored verbatim and left waiting to be processed (`sentence`; processing costs it).
  * The slot is the user's choice, never derived from the time.
  *
  * A logged item's numbers are frozen: a later change to the food or the recipe never rewrites
@@ -43,7 +43,7 @@ use Illuminate\Validation\Rule;
  *
  * Any create may carry `photos` ([{id, kind?}], uploads of POST /api/v1/photos; PhotoWrites::attach),
  * put on the meal in the same transaction; a sentence may then be empty ("a photo of the plate",
- * or a few words beside a label's photo) and waits for Obradi like any other.
+ * or a few words beside a label's photo) and waits for processing like any other.
  */
 final class MealWrites
 {
@@ -326,7 +326,7 @@ final class MealWrites
     private const CONFIDENCE = ['high' => 3, 'medium' => 2, 'low' => 1];
 
     /**
-     * Cost one waiting meal (a typed sentence, `pending` or `needs_input`): the AI's "Obradi"
+     * Cost one waiting meal (a typed sentence, `pending` or `needs_input`): the AI's "Process"
      * (cost_meal), on the same rules as the manual writes. One call, one transaction,
      * because it is one fact: what the pantry learns and the items that use it land together.
      *

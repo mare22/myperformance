@@ -187,7 +187,7 @@ export interface MealItemProps {
   select?: boolean
   /** accessible name of a selectable row ("Izmeni: Ovsene pahuljice") */
   label?: string
-  /** the action button's look: a planned item's is soft; "Obradi" on a waiting sentence is soft in the coach's tone */
+  /** the action button's look: a planned item's is soft; "Process" on a waiting sentence is soft in the coach's tone */
   actionTone?: Tone
   actionIcon?: import('./icons').IconName
   actionLoading?: boolean

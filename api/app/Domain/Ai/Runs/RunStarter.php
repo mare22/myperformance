@@ -7,7 +7,7 @@ namespace App\Domain\Ai\Runs;
 use App\Domain\Ai\Access;
 use App\Domain\Ai\Agent\AgentClient;
 use App\Domain\Ai\Agent\RunCallbackKey;
-use App\Domain\Ai\Obradi;
+use App\Domain\Ai\Processing;
 use App\Domain\Ai\RunTokens;
 use App\Domain\Ai\Settings;
 use App\Models\AiJob;
@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Log;
  * Hands one queued run to mp-agent (App\Jobs\Ai\StartAgentRunJob):
  *
  * 1. claim it: queued -> running in one guarded UPDATE, so two workers (a retried queue job, a
- *    sweep) never start it twice; an Obradi run is claimed only while no other Obradi of the
+ *    sweep) never start it twice; a processing run is claimed only while no other one of the
  *    user runs (an advisory lock per user makes "check, then claim" one step);
  * 2. check again what may have changed while it waited (credential, budget, the meal or session
  *    still waiting to be processed, the account);
@@ -87,7 +87,7 @@ final class RunStarter
         $target = null;
         if ($scope !== AiRunToken::SCOPE_CHAT) {
             $target = $job->subject;
-            $why = Obradi::notProcessable($target);
+            $why = Processing::notProcessable($target);
             if ($why !== null) {
                 RunFinisher::fail($job, $why);
 
@@ -132,8 +132,8 @@ final class RunStarter
             'system_prompt' => RunPrompts::system($scope, $user),
             'prompt' => match (true) {
                 ($job->input['purpose'] ?? null) === 'test' => RunPrompts::test(),
-                $scope === AiRunToken::SCOPE_OBRADI_MEAL => RunPrompts::obradiMeal($job),
-                $scope === AiRunToken::SCOPE_OBRADI_STRENGTH => RunPrompts::obradiStrength($job),
+                $scope === AiRunToken::SCOPE_MEAL_PARSE => RunPrompts::processMeal($job),
+                $scope === AiRunToken::SCOPE_STRENGTH_PARSE => RunPrompts::processStrength($job),
                 default => RunPrompts::chat($job),
             },
             'max_turns' => (int) ($limits['max_turns'] ?? 10),
@@ -183,15 +183,15 @@ final class RunStarter
     }
 
     /**
-     * queued -> running, once. An Obradi run waits while another Obradi run of the user is
-     * running (one at a time per user; ObradiQueue starts the next when one ends).
+     * queued -> running, once. A processing run waits while another one of the user is
+     * running (one at a time per user; Processing::next starts the next when one ends).
      */
     private function claim(AiJob $job, string $scope, ?string $provider, string $model, string $effort): bool
     {
         return DB::transaction(function () use ($job, $scope, $provider, $model, $effort): bool {
             if ($scope !== AiRunToken::SCOPE_CHAT) {
-                DB::select('select pg_advisory_xact_lock(?::int, ?::int)', [Obradi::LOCK_CLASS, (int) $job->user_id]);
-                $busy = AiJob::query()->whereIn('kind', Obradi::KINDS)->where('status', AiJobStatus::Running->value)
+                DB::select('select pg_advisory_xact_lock(?::int, ?::int)', [Processing::LOCK_CLASS, (int) $job->user_id]);
+                $busy = AiJob::query()->whereIn('kind', Processing::KINDS)->where('status', AiJobStatus::Running->value)
                     ->whereKeyNot($job->getKey())->exists();
                 if ($busy) {
                     return false;

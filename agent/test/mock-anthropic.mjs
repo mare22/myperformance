@@ -11,8 +11,8 @@
 //   [[scenario:<name>]]           e.g. [[scenario:tool]]
 //   [[scenario:tool tool=mcp__mp__today]]       a named tool instead of the first mp tool listed
 // A request without a marker (a side request the CLI makes on its own) gets a one-line answer -
-// except an Obradi run (Laravel's prompt, the cost_meal / parse_strength_session tools offered),
-// which plays `obradi`, and a chat run (Laravel's coach prompt), which plays `coach` (a marker in
+// except a processing run (Laravel's prompt, the cost_meal / parse_strength_session tools offered),
+// which plays `processing`, and a chat run (Laravel's coach prompt), which plays `coach` (a marker in
 // the athlete's newest message picks another).
 //
 // It also records every request (method, path, the kind of credential that came with it, the
@@ -189,15 +189,15 @@ const SCENARIOS = {
   // Never answers (the agent's run timeout must end it).
   hang: () => [{ hang: true }],
 
-  // Obradi as a model would play it, for the screens' end-to-end checks (./mp shots against a
+  // Processing as a model would play it, for the screens' end-to-end checks (./mp shots against a
   // throwaway): read the run's one item, then cost the meal / parse the session from its own
-  // words. Picked by [[scenario:obradi]] or, with no marker, by Laravel's Obradi prompt itself
-  // (obradiTarget). The item decides the outcome, so a screen can show each state:
+  // words. Picked by [[scenario:processing]] or, with no marker, by Laravel's prompt for such a run
+  // (processingTarget). The item decides the outcome, so a screen can show each state:
   //   a sentence with "?" (and no answer yet)  -> a question only the athlete can answer (needs_input)
   //   a sentence with "!"                      -> the run ends without writing (failed: not_written)
   //   anything else (or once answered)         -> costed / parsed, one item per part or line
   // It streams slowly enough (about 5 s) for a screen to show "running".
-  obradi: (req) => obradiSteps(req),
+  processing: (req) => processingSteps(req),
 
   // The coach chat as a model would play it, for Trener's end-to-end checks (./mp shots against a
   // throwaway). Picked by [[scenario:coach]] or, with no marker, by Laravel's chat prompt itself
@@ -360,17 +360,17 @@ function chatScenario(req) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Obradi (mock): the item comes back from meal_to_cost / session_to_parse as JSON text.
+// Processing (mock): the item comes back from meal_to_cost / session_to_parse as JSON text.
 
-const OBRADI = {
+const PROCESSING = {
   meal: { read: 'mcp__mp__meal_to_cost', write: 'mcp__mp__cost_meal' },
   strength: { read: 'mcp__mp__session_to_parse', write: 'mcp__mp__parse_strength_session' },
 };
 
-function obradiTarget(req) {
+function processingTarget(req) {
   const tools = (req.tools || []).map((t) => t.name);
-  if (tools.includes(OBRADI.meal.write)) return 'meal';
-  if (tools.includes(OBRADI.strength.write)) return 'strength';
+  if (tools.includes(PROCESSING.meal.write)) return 'meal';
+  if (tools.includes(PROCESSING.strength.write)) return 'strength';
   return null;
 }
 
@@ -458,9 +458,9 @@ function strengthArgs(lines) {
   return { items };
 }
 
-function obradiSteps(req) {
-  const kind = obradiTarget(req) || 'meal';
-  const { read, write } = OBRADI[kind];
+function processingSteps(req) {
+  const kind = processingTarget(req) || 'meal';
+  const { read, write } = PROCESSING[kind];
   const slow = (words) => text(words, { delayMs: 350 });
   const item = itemOf(req, read);
   const answered = /<athlete_answer>/.test(promptText(req));
@@ -773,8 +773,8 @@ export async function handleMock(req, res) {
     }
 
     if (url.pathname === '/v1/messages' && req.method === 'POST') {
-      // Laravel's Obradi prompt with no marker plays the Obradi scenario (the screens' e2e checks)
-      const sc = chatScenario(body || {}) || scenarioOf(body || {}) || (obradiTarget(body || {}) && /call (meal_to_cost|session_to_parse) first/.test(promptText(body || {})) ? { name: 'obradi', opt: {} } : null);
+      // Laravel's prompt for a processing run plays that scenario with no marker (the screens' e2e checks)
+      const sc = chatScenario(body || {}) || scenarioOf(body || {}) || (processingTarget(body || {}) && /call (meal_to_cost|session_to_parse) first/.test(promptText(body || {})) ? { name: 'processing', opt: {} } : null);
       const turn = assistantTurns(body || {});
       if (!sc) {
         record(req, body, { scenario: null, step: null });

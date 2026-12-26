@@ -9,7 +9,7 @@ import { useCoachWords } from './coach'
 /**
  * Which model answers and how long it thinks (Sonnet at medium by default): the account's own AI
  * settings (PUT /ai/settings, only the field that changed), so it holds for every next answer and
- * for Obradi too. The rest (whose Claude account, the budget) is Podešavanja -> AI.
+ * for Process too. The rest (whose Claude account, the budget) is Podešavanja -> AI.
  */
 const props = defineProps<{ settings: AiSettingsPayload }>()
 const open = defineModel<boolean>('open', { required: true })

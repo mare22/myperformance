@@ -136,7 +136,6 @@
   </div>
 </div>
 
-<!-- ============ OBRADI: THE COACH PROCESSES ONE WAITING SENTENCE ============ -->
 <!-- ============ STREAMING ANSWER ============ -->
 <div class="sc-sub">
   <h3>Odgovor dok stiže · alati, Markdown, predlog</h3>
@@ -344,9 +343,10 @@
   </div>
 </div>
 
+<!-- ============ PROCESSING: THE COACH TURNS ONE WAITING SENTENCE INTO NUMBERS ============ -->
 <div class="sc-sub">
   <h3>Obradi · trener obrađuje rečenicu tamo gde stoji</h3>
-  <p>Obrok koji čeka obračun ili trening snage koji čeka obradu: dugme <span class="sc-kbd">Obradi</span> (soft, ton trenera) i traka <span class="sc-kbd">.mp-obradi</span> koja kaže dokle se stiglo - na redu, u toku (tiho svetlo po donjoj ivici, red ostaje šrafiran), pitanje na koje samo ti znaš odgovor, ili zašto nije uspelo i „Pokušaj ponovo“. U kartici je mirno polje u boji trenera; ispod reda (<span class="sc-kbd">data-variant="inline"</span>) je samo podnožje tog reda.</p>
+  <p>Obrok koji čeka obračun ili trening snage koji čeka obradu: dugme <span class="sc-kbd">Obradi</span> (soft, ton trenera) i traka <span class="sc-kbd">.mp-processing</span> koja kaže dokle se stiglo - na redu, u toku (tiho svetlo po donjoj ivici, red ostaje šrafiran), pitanje na koje samo ti znaš odgovor, ili zašto nije uspelo i „Pokušaj ponovo“. U kartici je mirno polje u boji trenera; ispod reda (<span class="sc-kbd">data-variant="inline"</span>) je samo podnožje tog reda.</p>
   <div class="sc-grid" data-min="360" style="align-items:start">
     <section class="mp-meal">
       <header class="mp-meal__head"><h3 class="mp-meal__title">Ručak</h3><span class="mp-meal__kcal mp-num" data-state="floor">330<span class="mp-num__unit">kcal</span></span></header>
@@ -362,9 +362,9 @@
         <span class="mp-meal__name">2 jaja, parče hleba, kafa sa mlekom</span><span class="mp-meal__serving">čeka obračun</span>
         <span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span>
       </div>
-      <div class="mp-obradi" data-variant="inline" data-state="running" role="status">
-        <span class="mp-obradi__icon"><span class="mp-spinner" data-size="sm" aria-hidden="true"></span></span>
-        <span class="mp-obradi__text">Trener obračunava…</span>
+      <div class="mp-processing" data-variant="inline" data-state="running" role="status">
+        <span class="mp-processing__icon"><span class="mp-spinner" data-size="sm" aria-hidden="true"></span></span>
+        <span class="mp-processing__text">Trener obračunava…</span>
         <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Zaustavi</span></button>
       </div>
       <div class="mp-meal__item" data-state="pending">
@@ -372,9 +372,9 @@
         <span class="mp-meal__name">pasulj sa kobasicom</span><span class="mp-meal__serving">čeka tvoj odgovor</span>
         <span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span>
       </div>
-      <form class="mp-obradi" data-variant="inline" data-state="needs_input" onsubmit="return false">
-        <p class="mp-obradi__question"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg><span>Koliko je bilo pasulja - jedan tanjir ili dva?</span></p>
-        <div class="mp-obradi__answer">
+      <form class="mp-processing" data-variant="inline" data-state="needs_input" onsubmit="return false">
+        <p class="mp-processing__question"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg><span>Koliko je bilo pasulja - jedan tanjir ili dva?</span></p>
+        <div class="mp-processing__answer">
           <input class="mp-input mp-mono" data-size="sm" aria-label="Tvoj odgovor" placeholder="npr. jedan pun tanjir">
           <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm" type="submit"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-paper-plane-right"/></svg><span class="mp-btn__label">Pošalji</span></button>
         </div>
@@ -390,25 +390,25 @@
         </header>
         <p class="mp-card__note mp-mono">čučanj 5x5 80</p>
         <p class="mp-card__note mp-mono">zgibovi 3x8</p>
-        <div class="mp-obradi" data-state="queued" role="status">
-          <span class="mp-obradi__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock"/></svg></span>
-          <span class="mp-obradi__text">Na redu · <b>2.</b> - trener obrađuje jednu po jednu</span>
+        <div class="mp-processing" data-state="queued" role="status">
+          <span class="mp-processing__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-clock"/></svg></span>
+          <span class="mp-processing__text">Na redu · <b>2.</b> - trener obrađuje jednu po jednu</span>
           <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Otkaži</span></button>
         </div>
       </article>
-      <div class="mp-obradi" data-state="idle">
-        <span class="mp-obradi__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
-        <span class="mp-obradi__text">Trener može da je upiše u serije.</span>
+      <div class="mp-processing" data-state="idle">
+        <span class="mp-processing__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle-dots"/></svg></span>
+        <span class="mp-processing__text">Trener može da je upiše u serije.</span>
         <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Obradi</span></button>
       </div>
-      <div class="mp-obradi" data-state="running" role="status">
-        <span class="mp-obradi__icon"><span class="mp-spinner" data-size="sm" aria-hidden="true"></span></span>
-        <span class="mp-obradi__text">Trener upisuje serije…</span>
+      <div class="mp-processing" data-state="running" role="status">
+        <span class="mp-processing__icon"><span class="mp-spinner" data-size="sm" aria-hidden="true"></span></span>
+        <span class="mp-processing__text">Trener upisuje serije…</span>
         <button class="mp-btn" data-variant="ghost" data-size="sm"><span class="mp-btn__label">Zaustavi</span></button>
       </div>
-      <div class="mp-obradi" data-state="failed" role="status">
-        <span class="mp-obradi__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-warning-circle"/></svg></span>
-        <span class="mp-obradi__text">Nije obrađeno: tvoj ključ je odbijen. Proveri ga u Podešavanjima.</span>
+      <div class="mp-processing" data-state="failed" role="status">
+        <span class="mp-processing__icon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-warning-circle"/></svg></span>
+        <span class="mp-processing__text">Nije obrađeno: tvoj ključ je odbijen. Proveri ga u Podešavanjima.</span>
         <button class="mp-btn" data-variant="ghost" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-arrow-clockwise"/></svg><span class="mp-btn__label">Pokušaj ponovo</span></button>
       </div>
       <div class="mp-list" data-variant="plain">
@@ -417,8 +417,8 @@
           <span class="mp-row__main"><span class="mp-row__title">čučanj 5x5 80, zgibovi 3x8</span><span class="mp-row__sub">Čet 12. nov · samostalno</span></span>
           <svg class="mp-icon mp-row__chevron" aria-hidden="true"><use href="#ph-regular-caret-right"/></svg>
         </a>
-        <div class="mp-obradi" data-variant="inline" data-state="idle">
-          <span class="mp-obradi__text">Čeka obradu</span>
+        <div class="mp-processing" data-variant="inline" data-state="idle">
+          <span class="mp-processing__text">Čeka obradu</span>
           <button class="mp-btn" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Obradi</span></button>
         </div>
         <a class="mp-row" href="#">

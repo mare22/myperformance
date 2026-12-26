@@ -6,7 +6,7 @@ namespace App\Domain\Ai\Runs;
 
 use App\Domain\Ai\Access;
 use App\Domain\Ai\Chat;
-use App\Domain\Ai\Obradi;
+use App\Domain\Ai\Processing;
 use App\Domain\Ai\Questions;
 use App\Domain\Ai\RunTokens;
 use App\Models\AiJob;
@@ -27,8 +27,8 @@ use Illuminate\Support\Facades\Log;
  * - revokes its MCP token (the agent can no longer read or write anything);
  * - chat: stores the assistant message from the run's events (the answer's text and a compact
  *   line per tool call, in the order they happened), or what was there when it was cut off;
- * - Obradi: reads what became of the item (parsed | needs_input with the question | failed with
- *   the reason) and starts the user's next waiting Obradi run;
+ * - processing: reads what became of the item (parsed | needs_input with the question | failed with
+ *   the reason) and starts the user's next waiting processing run;
  * - closes the run's event stream with `done`, which carries the run and the stored message.
  */
 final class RunFinisher
@@ -134,7 +134,7 @@ final class RunFinisher
             } elseif ($row->chat_thread_id !== null) {
                 $message = self::storeMessage($row, $text, is_string($result['model'] ?? null) ? $result['model'] : null);
             } elseif ($row->subject_id !== null) {
-                $stored = array_merge($stored, Obradi::outcome($row, $row->error_kind ?? ($status === AiJobStatus::Cancelled ? 'cancelled' : null)));
+                $stored = array_merge($stored, Processing::outcome($row, $row->error_kind ?? ($status === AiJobStatus::Cancelled ? 'cancelled' : null)));
             }
             $row->result = $stored === [] ? null : $stored;
             $row->save();
@@ -148,7 +148,7 @@ final class RunFinisher
         });
 
         if ($ended !== null && $ended->subject_id !== null) {
-            Obradi::next((int) $ended->user_id);
+            Processing::next((int) $ended->user_id);
         }
     }
 

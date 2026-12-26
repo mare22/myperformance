@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Ai\ObradiController;
+use App\Http\Controllers\Ai\ProcessingController;
 use App\Http\Controllers\Ai\ProposalController;
 use App\Http\Controllers\Ai\RunController;
 use App\Http\Controllers\Ai\SettingsController;
@@ -36,10 +36,10 @@ Route::middleware('auth:sanctum')->prefix('ai')->name('api.v1.ai.')->group(funct
     Route::get('/runs/{run}/stream', [RunController::class, 'stream'])->where('run', $id)->name('runs.stream');
     Route::delete('/runs/{run}', [RunController::class, 'cancel'])->where('run', $id)->name('runs.cancel');
 
-    Route::get('/obradi', [ObradiController::class, 'index'])->name('obradi.index');
-    Route::post('/obradi/all', [ObradiController::class, 'all'])->name('obradi.all');
-    Route::post('/obradi/meals/{meal}', [ObradiController::class, 'meal'])->where('meal', $ref)->name('obradi.meals.store');
-    Route::post('/obradi/strength/{session}', [ObradiController::class, 'strength'])->where('session', $ref)->name('obradi.strength.store');
+    Route::get('/processing', [ProcessingController::class, 'index'])->name('processing.index');
+    Route::post('/processing/all', [ProcessingController::class, 'all'])->name('processing.all');
+    Route::post('/processing/meals/{meal}', [ProcessingController::class, 'meal'])->where('meal', $ref)->name('processing.meals.store');
+    Route::post('/processing/strength/{session}', [ProcessingController::class, 'strength'])->where('session', $ref)->name('processing.strength.store');
 
     Route::get('/proposals', [ProposalController::class, 'index'])->name('proposals.index');
     Route::get('/proposals/{proposal}', [ProposalController::class, 'show'])->where('proposal', $id)->name('proposals.show');
