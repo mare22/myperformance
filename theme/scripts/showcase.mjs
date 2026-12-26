@@ -38,8 +38,8 @@ for (const g of manifest.groups) {
   if (links.length) navGroups.push(`<span class="sc-nav__group"><span class="sc-nav__group-name">${g.title}</span>${links.join('')}</span>`);
 }
 
-const nav = `<nav class="sc-nav" aria-label="Sekcije">
-  <a class="sc-nav__brand mp-logo" data-variant="mark" data-size="sm" href="#sec-hero" aria-label="MyPerformance - na vrh"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></a>
+const nav = `<nav class="sc-nav" aria-label="Sections">
+  <a class="sc-nav__brand mp-logo" data-variant="mark" data-size="sm" href="#sec-hero" aria-label="MyPerformance - to the top"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></a>
   <div class="sc-nav__list">${navGroups.join('')}</div>
 </nav>`;
 

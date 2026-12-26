@@ -1,49 +1,49 @@
 <!-- Feedback: toast, alert, empty state, skeleton, spinner, progress. -->
 <div class="sc-section__head">
-  <span class="mp-eyebrow" data-tone="accent">Povratna info</span>
-  <h2>Kaže šta se desilo, nikad šta vrediš</h2>
-  <p>Toast potvrđuje radnju, alert objašnjava stanje, prazno stanje nudi prvi korak, skelet drži mesto dok podaci stižu. Traka napretka preko cilja ostaje u svojoj boji - prekoračenje je reč, ne crvena.</p>
+  <span class="mp-eyebrow" data-tone="accent">Feedback</span>
+  <h2>It says what happened, never what you are worth</h2>
+  <p>A toast confirms an action, an alert explains a state, an empty state offers the first step, a skeleton holds the place until the data arrives. A progress bar over the goal keeps its own colour - going over is a word, not red.</p>
 </div>
 
 <!-- ============ TOAST ============ -->
 <div class="sc-sub">
   <h3>Toast</h3>
-  <p><span class="sc-kbd">.mp-toast-stack</span> stoji iznad tab bara (desno dole na desktopu); <span class="sc-kbd">.mp-toast</span> je ikona-pločica, naslov, tekst i najviše jedna radnja. <span class="sc-kbd">data-tone</span> boji levu ivicu. Ovde je stek prikazan statično.</p>
+  <p><span class="sc-kbd">.mp-toast-stack</span> stands above the tab bar (bottom right on a desktop); <span class="sc-kbd">.mp-toast</span> is an icon tile, a title, text and at most one action. <span class="sc-kbd">data-tone</span> colours the left edge. The stack is shown here in place, not floating.</p>
   <div class="sc-grid" data-min="360">
     <div class="sc-specimen" data-on="canvas">
       <div class="mp-toast-stack static w-auto" role="status">
         <div class="mp-toast" data-tone="ok">
           <span class="mp-icon-tile" data-tone="ok" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-check-circle"/></svg></span>
-          <div class="mp-toast__main"><span class="mp-toast__title">Obrok upisan</span><span class="mp-toast__text">Ručak · <span class="mp-num">612</span> kcal · <span class="mp-num">41</span> g proteina</span></div>
-          <button class="mp-btn" data-variant="ghost" data-size="sm">Poništi</button>
+          <div class="mp-toast__main"><span class="mp-toast__title">Meal written</span><span class="mp-toast__text">Lunch · <span class="mp-num">612</span> kcal · <span class="mp-num">41</span> g protein</span></div>
+          <button class="mp-btn" data-variant="ghost" data-size="sm">Undo</button>
         </div>
         <div class="mp-toast" data-tone="run">
           <span class="mp-icon-tile" data-tone="run" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-cloud-arrow-down"/></svg></span>
-          <div class="mp-toast__main"><span class="mp-toast__title">Stigao novi trening</span><span class="mp-toast__text">Lagano trčanje · <span class="mp-num">12,4</span> km · 7:42</span></div>
-          <button class="mp-btn" data-variant="ghost" data-size="sm">Otvori</button>
+          <div class="mp-toast__main"><span class="mp-toast__title">A new session is in</span><span class="mp-toast__text">Easy run · <span class="mp-num">12.4</span> km · 7:42</span></div>
+          <button class="mp-btn" data-variant="ghost" data-size="sm">Open</button>
         </div>
         <div class="mp-toast" data-tone="info">
           <span class="mp-icon-tile" data-tone="info" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-wifi-slash"/></svg></span>
-          <div class="mp-toast__main"><span class="mp-toast__title">Nema mreže</span><span class="mp-toast__text">Upis čeka i šalje se sam kad se vratiš.</span></div>
-          <button class="mp-btn mp-toast__close" data-variant="ghost" data-size="sm" aria-label="Zatvori"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
+          <div class="mp-toast__main"><span class="mp-toast__title">No connection</span><span class="mp-toast__text">It waits and goes out when you are back.</span></div>
+          <button class="mp-btn mp-toast__close" data-variant="ghost" data-size="sm" aria-label="Close"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
         </div>
       </div>
     </div>
     <div class="sc-specimen" data-on="canvas">
       <div class="mp-toast-stack static w-auto">
         <div class="mp-toast">
-          <div class="mp-toast__main"><span class="mp-toast__title">Podešavanja sačuvana</span></div>
-          <button class="mp-btn mp-toast__close" data-variant="ghost" data-size="sm" aria-label="Zatvori"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
+          <div class="mp-toast__main"><span class="mp-toast__title">Settings saved</span></div>
+          <button class="mp-btn mp-toast__close" data-variant="ghost" data-size="sm" aria-label="Close"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
         </div>
         <div class="mp-toast" data-tone="coach">
           <span class="mp-avatar" data-size="sm" data-tone="coach"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-chat-circle"/></svg></span>
-          <div class="mp-toast__main"><span class="mp-toast__title">Trener je pogledao jučerašnje intervale</span><span class="mp-toast__text">„Šesti kilometar je bio najbrži - dobar znak.“</span></div>
-          <button class="mp-btn" data-variant="ghost" data-size="sm">Pročitaj</button>
+          <div class="mp-toast__main"><span class="mp-toast__title">The coach has looked at yesterday's intervals</span><span class="mp-toast__text">“The sixth kilometre was the fastest - a good sign.”</span></div>
+          <button class="mp-btn" data-variant="ghost" data-size="sm">Read</button>
         </div>
         <div class="mp-toast" data-tone="danger" style="--mp-progress: 0.6">
           <span class="mp-icon-tile" data-tone="danger" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-trash"/></svg></span>
-          <div class="mp-toast__main"><span class="mp-toast__title">Trening obrisan</span><span class="mp-toast__text">Možeš da vratiš još 5 sekundi.</span></div>
-          <button class="mp-btn" data-variant="ghost" data-size="sm">Vrati</button>
+          <div class="mp-toast__main"><span class="mp-toast__title">Session deleted</span><span class="mp-toast__text">You can restore it for 5 seconds.</span></div>
+          <button class="mp-btn" data-variant="ghost" data-size="sm">Restore</button>
           <span class="mp-toast__progress" aria-hidden="true"></span>
         </div>
       </div>
@@ -53,47 +53,47 @@
 
 <!-- ============ ALERT ============ -->
 <div class="sc-sub">
-  <h3>Obaveštenje u toku</h3>
-  <p><span class="sc-kbd">.mp-alert</span> · <span class="sc-kbd">data-tone="info | watch | ok | danger"</span>. Objašnjava stanje sistema ili podataka; nikad ne ocenjuje broj. <span class="sc-kbd">danger</span> je samo za nepovratnu radnju. <span class="sc-kbd">data-variant="plain | bar | compact"</span>.</p>
+  <h3>Inline alert</h3>
+  <p><span class="sc-kbd">.mp-alert</span> · <span class="sc-kbd">data-tone="info | watch | ok | danger"</span>. It explains the state of the system or of the data; it never rates a number. <span class="sc-kbd">danger</span> is only for an action that cannot be undone. <span class="sc-kbd">data-variant="plain | bar | compact"</span>.</p>
   <div class="sc-grid" data-min="360">
     <div class="sc-specimen flex flex-col gap-3">
       <div class="mp-alert" data-tone="info" role="status">
         <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-info"/></svg>
-        <div class="mp-alert__main"><span class="mp-alert__title">Sat nije sinhronizovan od utorka</span><span class="mp-alert__text">Poslednji trening je od 10. nov. Brojevi za ovu nedelju su do tada.</span></div>
-        <button class="mp-btn" data-variant="ghost" data-size="sm">Sinhronizuj</button>
+        <div class="mp-alert__main"><span class="mp-alert__title">The watch has not synced since Tuesday</span><span class="mp-alert__text">The last session is from 10 Nov. The numbers for this week run up to then.</span></div>
+        <button class="mp-btn" data-variant="ghost" data-size="sm">Sync</button>
       </div>
       <div class="mp-alert" data-tone="watch" role="status">
         <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning-circle"/></svg>
-        <div class="mp-alert__main"><span class="mp-alert__title">Nedeljni kilometri su blizu gornje granice</span><span class="mp-alert__text"><span class="mp-num">58</span> od <span class="mp-num">60</span> km. Sutrašnje dugo trčanje bi prešlo opseg plana za <span class="mp-num">14</span> km.</span></div>
+        <div class="mp-alert__main"><span class="mp-alert__title">Weekly kilometres near the upper limit</span><span class="mp-alert__text"><span class="mp-num">58</span> of <span class="mp-num">60</span> km. Tomorrow's long run would go over the plan's range by <span class="mp-num">14</span> km.</span></div>
       </div>
       <div class="mp-alert" data-tone="ok" role="status">
         <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-check-circle"/></svg>
-        <div class="mp-alert__main"><span class="mp-alert__title">Garmin povezan</span><span class="mp-alert__text">Treninzi stižu sami, obično u roku od 5 minuta.</span></div>
+        <div class="mp-alert__main"><span class="mp-alert__title">Garmin connected</span><span class="mp-alert__text">Sessions arrive on their own, usually within 5 min.</span></div>
       </div>
       <div class="mp-alert" data-tone="danger" role="alert">
         <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-warning"/></svg>
-        <div class="mp-alert__main"><span class="mp-alert__title">Brisanje naloga je nepovratno</span><span class="mp-alert__text">Svi treninzi, obroci i razgovori sa trenerom nestaju odmah.</span>
-          <div class="mp-alert__actions"><button class="mp-btn" data-variant="danger" data-size="sm">Obriši nalog</button><button class="mp-btn" data-variant="ghost" data-size="sm">Odustani</button></div>
+        <div class="mp-alert__main"><span class="mp-alert__title">Account deletion is permanent</span><span class="mp-alert__text">All sessions, meals and talks with the coach are gone at once.</span>
+          <div class="mp-alert__actions"><button class="mp-btn" data-variant="danger" data-size="sm">Delete account</button><button class="mp-btn" data-variant="ghost" data-size="sm">Cancel</button></div>
         </div>
       </div>
     </div>
     <div class="sc-specimen flex flex-col gap-3">
       <div class="mp-alert" data-variant="plain">
         <svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-info"/></svg>
-        <div class="mp-alert__main"><span class="mp-alert__text">Kondicija je procena na osnovu <span class="mp-num">14</span> trčanja u poslednjih 90 dana - manje podataka, grublja procena.</span></div>
+        <div class="mp-alert__main"><span class="mp-alert__text">Fitness is an estimate based on <span class="mp-num">14</span> runs in the last 90 days - less data, a rougher estimate.</span></div>
       </div>
       <div class="mp-alert" data-variant="bar" data-tone="kcal">
         <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-fire"/></svg>
-        <div class="mp-alert__main"><span class="mp-alert__title">Danas <span class="mp-num">2.410</span> kcal · <span class="mp-num">273</span> iznad cilja</span><span class="mp-alert__text">Dugo trčanje je potrošilo <span class="mp-num">1.120</span> kcal - cilj za dan je zbog toga veći nego obično.</span></div>
+        <div class="mp-alert__main"><span class="mp-alert__title">Today <span class="mp-num">2,410</span> kcal · <span class="mp-num">273</span> over goal</span><span class="mp-alert__text">The long run burned <span class="mp-num">1,120</span> kcal, so the goal for the day is higher.</span></div>
       </div>
       <div class="mp-alert" data-variant="compact" data-tone="coach">
         <svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-chat-circle"/></svg>
-        <div class="mp-alert__main"><span class="mp-alert__text">Trener radi sa tvojim podacima do 11. nov.</span></div>
-        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Zatvori"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
+        <div class="mp-alert__main"><span class="mp-alert__text">The coach has your data up to 11 Nov.</span></div>
+        <button class="mp-btn" data-variant="ghost" data-size="sm" aria-label="Close"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
       </div>
       <div class="mp-alert" data-variant="compact" data-tone="info">
         <span class="mp-spinner" data-size="sm" aria-hidden="true"></span>
-        <div class="mp-alert__main"><span class="mp-alert__text">Obračunavam <span class="mp-num">3</span> obroka…</span></div>
+        <div class="mp-alert__main"><span class="mp-alert__text">Costing <span class="mp-num">3</span> meals…</span></div>
       </div>
     </div>
   </div>
@@ -101,86 +101,86 @@
 
 <!-- ============ EMPTY ============ -->
 <div class="sc-sub">
-  <h3>Prazno stanje</h3>
-  <p><span class="sc-kbd">.mp-empty</span>: pločica xl u tonu ekrana, naslov, jedna rečenica, jedna radnja. <span class="sc-kbd">data-variant="dashed"</span> za „dodaj prvi“ unutar liste, <span class="sc-kbd">card</span> kad stoji sam na platnu, <span class="sc-kbd">data-size="sm"</span> unutar kartice.</p>
+  <h3>Empty state</h3>
+  <p><span class="sc-kbd">.mp-empty</span>: an xl tile in the screen's tone, a title, one sentence, one action. <span class="sc-kbd">data-variant="dashed"</span> for “add the first one” inside a list, <span class="sc-kbd">card</span> when it stands alone on the canvas, <span class="sc-kbd">data-size="sm"</span> inside a card.</p>
   <div class="sc-grid" data-min="280">
     <div class="mp-empty" data-variant="card" data-tone="run">
       <span class="mp-icon-tile" data-tone="run" data-size="xl"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-path"/></svg></span>
-      <span class="mp-empty__title">Još nema treninga</span>
-      <span class="mp-empty__text">Poveži sat ili upiši prvi trening ručno - od toga počinje sve ostalo.</span>
-      <div class="mp-empty__actions"><button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Upiši trening</button><button class="mp-btn" data-variant="ghost">Poveži sat</button></div>
+      <span class="mp-empty__title">No sessions yet</span>
+      <span class="mp-empty__text">Connect a watch or log the first session by hand - everything else starts there.</span>
+      <div class="mp-empty__actions"><button class="mp-btn" data-variant="primary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Log session</button><button class="mp-btn" data-variant="ghost">Connect watch</button></div>
     </div>
     <div class="mp-empty" data-variant="dashed" data-tone="kcal">
       <span class="mp-icon-tile" data-tone="kcal" data-size="lg"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-bowl-food"/></svg></span>
-      <span class="mp-empty__title">Večera nije upisana</span>
-      <span class="mp-empty__text">Do cilja ti je ostalo <span class="mp-num">640</span> kcal i <span class="mp-num">38</span> g proteina.</span>
-      <div class="mp-empty__actions"><button class="mp-btn" data-variant="soft" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Upiši večeru</button></div>
+      <span class="mp-empty__title">Dinner is not logged</span>
+      <span class="mp-empty__text">Still to go: <span class="mp-num">640</span> kcal and <span class="mp-num">38</span> g of protein.</span>
+      <div class="mp-empty__actions"><button class="mp-btn" data-variant="soft" data-tone="kcal"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Log dinner</button></div>
     </div>
     <div class="mp-empty" data-variant="card" data-tone="recovery">
       <span class="mp-icon-tile" data-tone="recovery" data-size="xl"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-moon-stars"/></svg></span>
-      <span class="mp-empty__title">San za sinoć <span class="mp-dash">—</span></span>
-      <span class="mp-empty__text">Sat nije zabeležio noć. Nije nula: nedostajući dan ne ulazi ni u jedan prosek.</span>
+      <span class="mp-empty__title">Last night's sleep <span class="mp-dash">—</span></span>
+      <span class="mp-empty__text">The watch did not record the night. It is not a zero: a missing day counts in no average.</span>
     </div>
     <div class="mp-empty" data-variant="card" data-size="sm" data-tone="strength">
       <span class="mp-icon-tile" data-tone="strength" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-barbell"/></svg></span>
-      <span class="mp-empty__title">Nema snage ove nedelje</span>
-      <span class="mp-empty__text">Prošle nedelje: <span class="mp-num">2</span> treninga, <span class="mp-num">8.420</span> kg.</span>
+      <span class="mp-empty__title">No strength this week</span>
+      <span class="mp-empty__text">Last week: <span class="mp-num">2</span> sessions, <span class="mp-num">8,420</span> kg.</span>
     </div>
     <div class="mp-empty" data-variant="card" data-size="sm">
       <span class="mp-icon-tile" data-size="md"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-magnifying-glass"/></svg></span>
-      <span class="mp-empty__title">Ništa za „tempo 4:30“</span>
-      <span class="mp-empty__text">Probaj kraću reč ili skini filter sporta.</span>
-      <div class="mp-empty__actions"><button class="mp-btn" data-variant="ghost" data-size="sm">Skini filtere</button></div>
+      <span class="mp-empty__title">Nothing for “tempo 4:30”</span>
+      <span class="mp-empty__text">Try a shorter word or drop the filter.</span>
+      <div class="mp-empty__actions"><button class="mp-btn" data-variant="ghost" data-size="sm">Clear filters</button></div>
     </div>
   </div>
 </div>
 
 <!-- ============ PROGRESS ============ -->
 <div class="sc-sub">
-  <h3>Traka napretka</h3>
-  <p><span class="sc-kbd">.mp-progress</span> čita <span class="sc-kbd">--mp-progress</span> (0–1) i boji se tonom; naslov i vrednost su slotovi. <span class="sc-kbd">data-over</span> šrafira prekoračenje u istom tonu - reč „iznad cilja“ kaže ostalo. <span class="sc-kbd">data-size="sm | lg"</span>, <span class="sc-kbd">data-variant="bare"</span>, <span class="sc-kbd">data-state="indeterminate"</span>. Stacked traka i prsten za makroe i pločice.</p>
+  <h3>Progress bar</h3>
+  <p><span class="sc-kbd">.mp-progress</span> reads <span class="sc-kbd">--mp-progress</span> (0–1) and takes the tone's colour; the title and the value are slots. <span class="sc-kbd">data-over</span> hatches what is over in the same tone - the words “over the goal” say the rest. <span class="sc-kbd">data-size="sm | lg"</span>, <span class="sc-kbd">data-variant="bare"</span>, <span class="sc-kbd">data-state="indeterminate"</span>. A stacked bar and a ring for macros and tiles.</p>
   <div class="sc-grid" data-min="280">
     <div class="sc-specimen flex flex-col gap-5">
       <div class="mp-progress" data-tone="kcal" style="--mp-progress: 0.72">
-        <span class="mp-progress__label">Kalorije</span>
-        <span class="mp-progress__value">1.486<span class="mp-num__unit">/ 2.137</span></span>
+        <span class="mp-progress__label">Calories</span>
+        <span class="mp-progress__value">1,486<span class="mp-num__unit">/ 2,137</span></span>
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
-        <span class="mp-progress__foot"><span>cilj za dan</span><span><span class="mp-num">651</span> do cilja</span></span>
+        <span class="mp-progress__foot"><span>goal for the day</span><span><span class="mp-num">651</span> to the goal</span></span>
       </div>
       <div class="mp-progress" data-tone="kcal" data-over style="--mp-progress: 1.13">
-        <span class="mp-progress__label">Kalorije</span>
-        <span class="mp-progress__value">2.410<span class="mp-num__unit">/ 2.137</span></span>
+        <span class="mp-progress__label">Calories</span>
+        <span class="mp-progress__value">2,410<span class="mp-num__unit">/ 2,137</span></span>
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
-        <span class="mp-progress__foot"><span><span class="mp-num">273</span> iznad cilja · dan dugog trčanja</span></span>
+        <span class="mp-progress__foot"><span><span class="mp-num">273</span> over the goal · a long-run day</span></span>
       </div>
       <div class="mp-progress" data-tone="protein" style="--mp-progress: 0.58">
-        <span class="mp-progress__label">Proteini</span>
+        <span class="mp-progress__label">Protein</span>
         <span class="mp-progress__value">95<span class="mp-num__unit">/ 164 g</span></span>
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
       </div>
       <div class="mp-progress" data-tone="carbs" data-size="sm" style="--mp-progress: 0.46">
-        <span class="mp-progress__label">Ugljeni hidrati</span>
+        <span class="mp-progress__label">Carbs</span>
         <span class="mp-progress__value">140<span class="mp-num__unit">/ 304 g</span></span>
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
       </div>
       <div class="mp-progress" data-tone="fat" data-size="sm" style="--mp-progress: 0.81">
-        <span class="mp-progress__label">Masti</span>
+        <span class="mp-progress__label">Fat</span>
         <span class="mp-progress__value">60<span class="mp-num__unit">/ 74 g</span></span>
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
       </div>
     </div>
     <div class="sc-specimen flex flex-col gap-5">
       <div class="mp-progress" data-tone="volume" data-size="lg" style="--mp-progress: 0.84; --mp-goal: 0.9">
-        <span class="mp-progress__label">Nedeljni kilometri</span>
-        <span class="mp-progress__value">50,4<span class="mp-num__unit">/ 60 km</span></span>
+        <span class="mp-progress__label">Kilometres this week</span>
+        <span class="mp-progress__value">50.4<span class="mp-num__unit">/ 60 km</span></span>
         <span class="mp-progress__track"><span class="mp-progress__fill"></span><span class="mp-progress__goal" aria-hidden="true"></span></span>
-        <span class="mp-progress__foot"><span>do nedelje · plan 54–60 km</span><span>crta = donja granica</span></span>
+        <span class="mp-progress__foot"><span>by Sunday · plan 54–60 km</span><span>line = lower limit</span></span>
       </div>
       <div class="mp-progress" data-tone="prediction" style="--mp-progress: 0.38">
-        <span class="mp-progress__label">Plan do polumaratona</span>
-        <span class="mp-progress__value">6<span class="mp-num__unit">/ 16 ned.</span></span>
+        <span class="mp-progress__label">Plan for the half marathon</span>
+        <span class="mp-progress__value">6<span class="mp-num__unit">/ 16 wk</span></span>
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
-        <span class="mp-progress__foot"><span>22. feb 2027.</span><span><span class="mp-num">10</span> nedelja do trke</span></span>
+        <span class="mp-progress__foot"><span>22 Feb 2027</span><span><span class="mp-num">10</span> weeks to the race</span></span>
       </div>
       <div class="mp-progress" data-variant="bare" data-tone="strength" style="--mp-progress: 0.6">
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
@@ -189,14 +189,14 @@
         <span class="mp-progress__track"><span class="mp-progress__fill"></span></span>
       </div>
       <div class="mp-progress" data-size="sm">
-        <span class="mp-progress__label">Makroi danas</span>
-        <span class="mp-progress__value">1.486<span class="mp-num__unit">kcal</span></span>
+        <span class="mp-progress__label">Macros today</span>
+        <span class="mp-progress__value">1,486<span class="mp-num__unit">kcal</span></span>
         <span class="mp-progress__track" data-variant="stacked">
           <span class="mp-progress__fill" data-tone="protein" style="--mp-progress: 0.26"></span>
           <span class="mp-progress__fill" data-tone="carbs" style="--mp-progress: 0.38"></span>
           <span class="mp-progress__fill" data-tone="fat" style="--mp-progress: 0.22"></span>
         </span>
-        <span class="mp-progress__foot"><span class="mp-badge" data-tone="protein" data-size="sm">P 95 g</span><span class="mp-badge" data-tone="carbs" data-size="sm">UH 140 g</span><span class="mp-badge" data-tone="fat" data-size="sm">M 60 g</span></span>
+        <span class="mp-progress__foot"><span class="mp-badge" data-tone="protein" data-size="sm">P 95 g</span><span class="mp-badge" data-tone="carbs" data-size="sm">C 140 g</span><span class="mp-badge" data-tone="fat" data-size="sm">F 60 g</span></span>
       </div>
     </div>
     <div class="sc-specimen">
@@ -215,10 +215,10 @@
 
 <!-- ============ SKELETON + SPINNER ============ -->
 <div class="sc-sub">
-  <h3>Skelet i vrteška</h3>
-  <p><span class="sc-kbd">.mp-skeleton</span> · <span class="sc-kbd">data-shape="text | title | num | tile | circle | chip | btn | row | card | chart"</span> drži mesto u istom rasporedu kao pravi sadržaj. <span class="sc-kbd">.mp-spinner</span> nasleđuje boju; <span class="sc-kbd">data-size="sm | md | lg | xl"</span>.</p>
+  <h3>Skeleton and spinner</h3>
+  <p><span class="sc-kbd">.mp-skeleton</span> · <span class="sc-kbd">data-shape="text | title | num | tile | circle | chip | btn | row | card | chart"</span> holds the place in the same layout as the real content. <span class="sc-kbd">.mp-spinner</span> inherits the colour; <span class="sc-kbd">data-size="sm | md | lg | xl"</span>.</p>
   <div class="sc-grid" data-min="280">
-    <div class="sc-specimen" aria-busy="true" aria-label="Učitavanje kartice">
+    <div class="sc-specimen" aria-busy="true" aria-label="Loading a card">
       <div class="mp-skeleton-row" style="margin-bottom:16px">
         <span class="mp-skeleton" data-shape="tile"></span>
         <div class="mp-skeleton-stack"><span class="mp-skeleton" data-shape="title"></span><span class="mp-skeleton" data-shape="text" data-w="short"></span></div>
@@ -226,7 +226,7 @@
       <span class="mp-skeleton" data-shape="num" style="margin-bottom:14px"></span>
       <span class="mp-skeleton" data-shape="chart"></span>
     </div>
-    <div class="sc-specimen" aria-busy="true" aria-label="Učitavanje liste">
+    <div class="sc-specimen" aria-busy="true" aria-label="Loading a list">
       <div class="mp-skeleton-stack">
         <div class="mp-skeleton-row"><span class="mp-skeleton" data-shape="circle"></span><div class="mp-skeleton-stack"><span class="mp-skeleton" data-shape="text" data-w="medium"></span><span class="mp-skeleton" data-shape="text" data-w="short"></span></div></div>
         <div class="mp-skeleton-row"><span class="mp-skeleton" data-shape="circle"></span><div class="mp-skeleton-stack"><span class="mp-skeleton" data-shape="text" data-w="medium"></span><span class="mp-skeleton" data-shape="text" data-w="short"></span></div></div>
@@ -240,14 +240,14 @@
     </div>
     <div class="sc-specimen">
       <div class="sc-row">
-        <span class="mp-spinner" data-size="sm" aria-label="Učitavanje"></span>
-        <span class="mp-spinner" aria-label="Učitavanje"></span>
-        <span class="mp-spinner" data-size="lg" aria-label="Učitavanje"></span>
-        <span class="mp-spinner" data-size="xl" data-tone="accent" aria-label="Učitavanje"></span>
-        <span class="mp-spinner" data-size="lg" data-tone="coach" aria-label="Trener razmišlja"></span>
-        <span class="mp-spinner" data-size="lg" data-tone="hr" aria-label="Učitavanje"></span>
+        <span class="mp-spinner" data-size="sm" aria-label="Loading"></span>
+        <span class="mp-spinner" aria-label="Loading"></span>
+        <span class="mp-spinner" data-size="lg" aria-label="Loading"></span>
+        <span class="mp-spinner" data-size="xl" data-tone="accent" aria-label="Loading"></span>
+        <span class="mp-spinner" data-size="lg" data-tone="coach" aria-label="The coach is thinking"></span>
+        <span class="mp-spinner" data-size="lg" data-tone="hr" aria-label="Loading"></span>
       </div>
-      <div class="mp-loading" style="margin-top:8px"><span class="mp-spinner" aria-hidden="true"></span>Učitavam treninge…</div>
+      <div class="mp-loading" style="margin-top:8px"><span class="mp-spinner" aria-hidden="true"></span>Loading sessions…</div>
     </div>
   </div>
 </div>

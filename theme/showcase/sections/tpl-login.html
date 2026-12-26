@@ -1,0 +1,141 @@
+<!-- Template · Sign in: login with the stacked lockup on the aurora, the 2FA code screen. Two phone frames + the desktop login. -->
+<div class="sc-section__head">
+  <span class="mp-eyebrow" data-tone="accent">Template · Sign in</span>
+  <h2>Sign in and the code from the app: one card on a night background</h2>
+  <p>An aurora on the canvas, the logo with its glow - the only place where the logo may glow - and one card. The code from the app is six cells with a digit in Space Grotesk; the error is the only red thing on this screen, and it is on the input, not on the data.</p>
+</div>
+
+<div class="sc-phones">
+  <figure>
+    <div class="mp-phone">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-auth" style="min-height: 100%">
+          <div class="mp-auth__lang"><button type="button" aria-pressed="true">sr</button><button type="button">en</button></div>
+          <div class="mp-auth__inner">
+            <div class="mp-auth__brand">
+              <span class="mp-logo" data-variant="stacked" data-size="lg" data-glow><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+              <span class="mp-auth__tagline">Training, nutrition and a coach in one place</span>
+            </div>
+            <section class="mp-auth__card">
+              <h1 class="mp-auth__title">Welcome back</h1>
+              <p class="mp-auth__lead">Sign in with your email. We ask for the code from the app only on a new device.</p>
+              <form class="mp-auth__form" onsubmit="return false">
+                <div class="mp-field">
+                  <label class="mp-field__label" for="login-email">Email</label>
+                  <div class="mp-input-group">
+                    <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-envelope-simple"/></svg></span>
+                    <input class="mp-input" id="login-email" type="email" inputmode="email" autocomplete="username" value="nikola@example.com">
+                  </div>
+                </div>
+                <div class="mp-field">
+                  <label class="mp-field__label" for="login-pass">Password</label>
+                  <div class="mp-input-group">
+                    <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-lock-simple"/></svg></span>
+                    <input class="mp-input" id="login-pass" type="password" autocomplete="current-password" value="••••••••••••">
+                    <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm" type="button" aria-label="Show password"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-eye"/></svg></button></span>
+                  </div>
+                </div>
+                <div class="mp-auth__row">
+                  <label class="mp-check"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Remember me</span></label>
+                  <a class="mp-link" href="#">Forgot password?</a>
+                </div>
+                <button class="mp-btn" data-variant="primary" data-size="lg" type="submit">Sign in</button>
+              </form>
+              <hr class="mp-divider">
+              <p class="mp-auth__foot">No account? <a href="#">Create one</a></p>
+            </section>
+            <p class="mp-auth__legal">Your training and health data stay yours.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Sign in · the logo with its glow, one card</figcaption>
+  </figure>
+
+  <figure>
+    <div class="mp-phone">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <main class="mp-auth" style="min-height: 100%">
+          <div class="mp-auth__inner">
+            <div class="mp-auth__brand">
+              <span class="mp-logo" data-variant="mark" data-size="lg"><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg></span>
+            </div>
+            <section class="mp-auth__card">
+              <h1 class="mp-auth__title">Code from the app</h1>
+              <p class="mp-auth__lead">New device: open your authenticator app and enter the <b>6 digits</b>.</p>
+              <div class="mp-code" role="group" aria-label="Six-digit code">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" autocomplete="one-time-code" value="4" aria-label="Digit 1" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" aria-label="Digit 4" placeholder=" " data-split>
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" aria-label="Digit 5" placeholder=" ">
+                <input class="mp-code__cell" inputmode="numeric" maxlength="1" aria-label="Digit 6" placeholder=" ">
+              </div>
+              <div class="mp-code__hint"><span>The code is valid for <span class="mp-code__timer">0:24</span></span><a class="mp-link" href="#">Recovery code</a></div>
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="button" disabled>Confirm</button>
+              <hr class="mp-divider">
+              <div class="mp-device" data-state="current">
+                <span class="mp-icon-tile" data-size="md" data-tone="neutral"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-device-mobile"/></svg></span>
+                <span class="mp-device__main"><span class="mp-device__name">iPhone · Safari</span><span class="mp-device__sub">Belgrade · now</span></span>
+                <span class="mp-device__badge">New device</span>
+              </div>
+              <p class="mp-auth__foot">Not you? <a href="#">Sign out every device</a></p>
+            </section>
+            <p class="mp-auth__legal">We ask for the code only on a device we do not remember.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+    <figcaption>Code from the app · 6 cells, a timer, a new device</figcaption>
+  </figure>
+</div>
+
+<div class="sc-sub">
+  <h3>Desktop · the same card, a wider night screen</h3>
+  <p>No sidebar before signing in: the aurora across the full screen, a card of 420 px in the middle, the language in the corner.</p>
+  <p class="sc-scrollhint"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-regular-arrows-horizontal"/></svg>The desktop screen is 1,200 px wide - drag it sideways.</p>
+  <div class="sc-desktop" data-center>
+    <div class="sc-desktop__screen">
+      <main class="mp-auth" style="min-height: 720px">
+        <div class="mp-auth__lang"><button type="button" aria-pressed="true">sr</button><button type="button">en</button></div>
+        <div class="mp-auth__inner">
+          <div class="mp-auth__brand">
+            <span class="mp-logo" data-variant="stacked" data-size="xl" data-glow><svg class="mp-logo__mark" aria-hidden="true"><use href="#mp-mark"/></svg><svg class="mp-logo__word" viewBox="0 0 7386 920" role="img" aria-label="MyPerformance"><use class="mp-logo__my" href="#mp-word-my"/><use class="mp-logo__rest" href="#mp-word-rest"/></svg></span>
+            <span class="mp-auth__tagline">Training, nutrition and a coach in one place</span>
+          </div>
+          <section class="mp-auth__card">
+            <h1 class="mp-auth__title">Welcome back</h1>
+            <p class="mp-auth__lead">Sign in with your email. We ask for the code from the app only on a new device.</p>
+            <form class="mp-auth__form" onsubmit="return false">
+              <div class="mp-field">
+                <label class="mp-field__label" for="login-d-email">Email</label>
+                <div class="mp-input-group">
+                  <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-envelope-simple"/></svg></span>
+                  <input class="mp-input" id="login-d-email" type="email" inputmode="email" autocomplete="username" value="nikola@example.com">
+                </div>
+              </div>
+              <div class="mp-field">
+                <label class="mp-field__label" for="login-d-pass">Password</label>
+                <div class="mp-input-group">
+                  <span class="mp-input-group__leading"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-lock-simple"/></svg></span>
+                  <input class="mp-input" id="login-d-pass" type="password" autocomplete="current-password" value="••••••••••••">
+                  <span class="mp-input-group__trailing"><button class="mp-btn" data-variant="ghost" data-size="sm" type="button" aria-label="Show password"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-eye"/></svg></button></span>
+                </div>
+              </div>
+              <div class="mp-auth__row">
+                <label class="mp-check"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Remember me</span></label>
+                <a class="mp-link" href="#">Forgot password?</a>
+              </div>
+              <button class="mp-btn" data-variant="primary" data-size="lg" type="submit">Sign in</button>
+            </form>
+            <hr class="mp-divider">
+            <p class="mp-auth__foot">No account? <a href="#">Create one</a></p>
+          </section>
+          <p class="mp-auth__legal">Your training and health data stay yours. No third parties.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>

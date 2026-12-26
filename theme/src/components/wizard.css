@@ -1,7 +1,7 @@
 /* ==========================================================================
    WIZARD
    A run of steps on its own screen, outside the app's shell: one question per step, the way out
-   always in the same place. Narrow: a head (back, "Korak 2 od 6", one segment per step), the
+   always in the same place. Narrow: a head (back, "Step 2 of 6", one segment per step), the
    step's title and fields, and a foot held at the bottom of the screen with the one primary
    action over a quiet one. From 1024 px of its own width: a rail that lists the steps on the
    left and the step in a centred column, its two actions in a row under the fields.
@@ -16,22 +16,22 @@
        <div class="mp-wizard__frame">
          <aside class="mp-wizard__rail">
            <span class="mp-logo">…</span>
-           <nav class="mp-wizard__nav" aria-label="Koraci">
-             <span class="mp-eyebrow" data-tone="accent">Prvo pokretanje</span>
+           <nav class="mp-wizard__nav" aria-label="Steps">
+             <span class="mp-eyebrow" data-tone="accent">First run</span>
              <ol class="mp-wizard__steps">
-               <li><a class="mp-wizard__step" aria-current="step"><span class="mp-wizard__step-num">1</span>O tebi</a></li>
+               <li><a class="mp-wizard__step" aria-current="step"><span class="mp-wizard__step-num">1</span>About you</a></li>
              </ol>
            </nav>
            <div class="mp-wizard__rail-foot">a quiet button</div>
          </aside>
          <div class="mp-wizard__main">
            <header class="mp-wizard__head">
-             <a class="mp-wizard__back" aria-label="Nazad">icon</a>
-             <span class="mp-wizard__count">Korak 1 od 6</span>
+             <a class="mp-wizard__back" aria-label="Back">icon</a>
+             <span class="mp-wizard__count">Step 1 of 6</span>
              <span class="mp-wizard__progress" aria-hidden="true"><i data-state="done"></i><i></i>…</span>
            </header>
            <div class="mp-wizard__body">
-             <div class="mp-wizard__heading"><h1 class="mp-wizard__title">O tebi</h1><button class="mp-info">i</button></div>
+             <div class="mp-wizard__heading"><h1 class="mp-wizard__title">About you</h1><button class="mp-info">i</button></div>
              …cards and fields…
            </div>
            <footer class="mp-wizard__foot">primary .mp-btn, then a ghost .mp-btn</footer>
@@ -44,8 +44,8 @@
          <div class="mp-wizard__main">
            <div class="mp-wizard__brand"><span class="mp-logo">…</span> a language switch</div>
            <div class="mp-wizard__body">
-             <div class="mp-wizard__intro"><span class="mp-eyebrow" data-tone="accent">Prvo pokretanje</span></div>
-             <div class="mp-wizard__heading"><h1 class="mp-wizard__title">Podesimo aplikaciju za tebe</h1></div>
+             <div class="mp-wizard__intro"><span class="mp-eyebrow" data-tone="accent">First run</span></div>
+             <div class="mp-wizard__heading"><h1 class="mp-wizard__title">Let's set the app up for you</h1></div>
              <div class="mp-card"><div class="mp-card__body"><ul class="mp-wizard__list"><li><div class="mp-row">…</div></li></ul></div></div>
            </div>
            <footer class="mp-wizard__foot">…</footer>
@@ -155,7 +155,7 @@
   }
   /* the title takes the focus when a step opens (a screen reader then reads it); it is not a control, so it draws no ring */
   .mp-wizard__title:focus, .mp-wizard__title:focus-visible { outline: none; box-shadow: none; }
-  /* a step done by a button of its own says so in one line, level with the way back in ("Promeni") */
+  /* a step done by a button of its own says so in one line, level with the way back in ("Change") */
   .mp-wizard__body > .mp-alert:has(> .mp-btn) { align-items: center; }
   .mp-wizard__body > .mp-alert:has(> .mp-btn) > .mp-icon { margin-top: 0; }
   /* a few options, close together */

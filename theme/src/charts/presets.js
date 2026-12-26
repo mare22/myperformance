@@ -12,13 +12,13 @@
      averages    [{ label, value, unit, tone }]  -> .mp-chart__averages row above the chart
      legend      false to suppress the interactive legend (shown when > 1 series)
      baseline    0 to force a zero axis; 'auto' (default) lets the axis start above
-                 zero but then prints "Osa počinje od X, ne od 0" under the chart
-                 (every built-in word is MP.charts.text(key): Serbian until
+                 zero but then prints "Axis starts at X, not at 0" under the chart
+                 (every built-in word is MP.charts.text(key): English until
                  MP.charts.setLocale({ labels }) gives the app's own, see theme.js)
      labels      true | false | 'auto' (default) - print values on bars / ends
      height      px - overrides data-h for this chart (sets --mp-chart-h)
-     window      text shown in the tooltip note, e.g. "Poslednjih 28 dana"
-     empty       text for the empty state (default text('empty'), "Nema podataka")
+     window      text shown in the tooltip note, e.g. "Last 28 days"
+     empty       text for the empty state (default text('empty'), "No data")
      group       a name: every chart mounted with the same group shares one axis pointer and
                  tooltip (echarts.connect) - the activity's heart rate, pace and altitude
      onAxis      fn(x | null): the x value under the pointer (km or s), null when it leaves -
@@ -47,7 +47,7 @@
     var raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p;
     return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p;
   }
-  /** The decimals a step needs (0,25 -> 2; 0,5 -> 1; 5 -> 0): one precision for every label of an axis. */
+  /** The decimals a step needs (0.25 -> 2; 0.5 -> 1; 5 -> 0): one precision for every label of an axis. */
   function stepDigits(step) {
     var d = 0;
     while (d < 4 && Math.abs(step * Math.pow(10, d) - Math.round(step * Math.pow(10, d))) > 1e-9) d++;
@@ -452,10 +452,10 @@
        prev   the comparison period's value over the same days: a dotted step line
        faint  the bucket is cut by the window: drawn lighter
      opts: name, currentName, planName, prevName, diffName, prevDiffName (series names, default
-           Serbian), unit ('km'), fmt(v) the value in the tooltip, short(v) on the bars and the axis
-           (defaults: Serbian, 1 and 0 decimals) - the same chart for time, climb or load;
+           English), unit ('km'), fmt(v) the value in the tooltip, short(v) on the bars and the axis
+           (defaults: English, 1 and 0 decimals) - the same chart for time, climb or load;
            integer: true keeps a count's axis on whole steps (sessions per week)
-     The season (Plan -> Sezona) adds two optional layers:
+     The season (Plan -> Season) adds two optional layers:
        data.phases: [{ from, to, tone, label }]  week indexes (inclusive): a band tinted in the tone
                     behind those weeks, its label inside the top (a plan's blocks: build, taper...);
                     the axis gets headroom so a bar never runs into the label
@@ -544,7 +544,7 @@
      data: { weeks: [label...], zones: [[z1..z5 minutes] per week], unit: 'min',
              titles: [tooltip title...], tips: [[extra row...]...] (optional) }
        a week whose zones are all null is a gap (no zone data), never a zero bar
-     opts: fmt(v) number formatter (default Serbian, no decimals), totalName ('Ukupno')
+     opts: fmt(v) number formatter (default English, no decimals), totalName ('Total')
      ======================================================================= */
   C.zonesStacked = function (el, data, opts) {
     opts = opts || {};
@@ -622,7 +622,7 @@
     var hasBand = y.some(function (_, i) { return bandAt(i); });
     var all = nums(y);
     if (hasBand) y.forEach(function (_, i) { if (bandAt(i)) all.push(low[i], high[i]); });
-    /* an honest range of the values' own size (medians of ratios live in 1,1-1,3, paces in seconds) */
+    /* an honest range of the values' own size (medians of ratios live in 1.1-1.3, paces in seconds) */
     var lo = minOf(all), hi = maxOf(all), span = hi - lo || Math.abs(hi) * 0.1 || 1;
     var step = isNum(opts.step) ? opts.step : niceStep(span, 3);
     var round = function (v) { return Math.round(v / step) * step; };
@@ -934,7 +934,7 @@
       series: [{
         type: 'pie', radius: ['60%', '92%'], center: ['50%', '50%'], avoidLabelOverlap: false, padAngle: 2,
         itemStyle: { borderRadius: 6, borderColor: t.surface1, borderWidth: 0 },
-        label: { show: true, position: 'inside', color: t.onColor, fontFamily: t.fontDisplay, fontSize: 11, fontWeight: 700, formatter: function (p) { return p.percent >= 10 ? fm.num(p.percent, 0) + ' %' : ''; } },
+        label: { show: true, position: 'inside', color: t.onColor, fontFamily: t.fontDisplay, fontSize: 11, fontWeight: 700, formatter: function (p) { return p.percent >= 10 ? fm.pct(p.percent, 0) : ''; } },
         labelLine: { show: false },
         emphasis: { scale: true, scaleSize: 4 },
         data: macros.map(function (m) { return { name: m.name, value: isNum(m.g) ? m.g * m.kcalPerG : 0, itemStyle: { color: C.tone(m.tone) } }; })

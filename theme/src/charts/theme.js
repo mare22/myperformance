@@ -13,7 +13,7 @@
      MP.charts.theme()                    -> builds + registers echarts theme 'mp' once, returns it
      MP.charts.refresh()                  -> forget cached colours (after a theme switch)
      MP.charts.tip(title, rows)           -> HTML for the .mp-chart-tip tooltip
-     MP.charts.fmt.*                      -> formatters (num, km, pace, dur, date ...), Serbian
+     MP.charts.fmt.*                      -> formatters (num, km, pace, dur, date ...), English
                                              until setLocale() hands them the app's own
      MP.charts.setLocale({ num, date, dateLong, weekday, weekday1, dateWeekday, month, labels })
                                           -> the language every preset prints in (see below)
@@ -120,13 +120,14 @@
   C.reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---- Formatters ------------------------------------------------------
-     The built-in ones are Serbian (the showcase's language). An app in more than one language
+     The built-in ones are English (the showcase's language). An app in more than one language
      hands its own to setLocale() - number and date formatters that read its current locale on
      every call, and every built-in word (labels) from its message catalogue - so no preset ever
-     prints a Serbian word or a decimal comma in an English screen. */
-  var MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
-  var DAYS = ['pon', 'uto', 'sre', 'čet', 'pet', 'sub', 'ned'];
-  var DAYS1 = ['P', 'U', 'S', 'Č', 'P', 'S', 'N'];
+     prints an English word or a decimal point in a Serbian screen. Months and days are the ones
+     Intl gives for en-GB, so "Sept" has four letters. */
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var DAYS1 = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   var DASH = '—';
   var MINUS = '−';
   function toDate(d) {
@@ -137,21 +138,21 @@
     return new Date(d);
   }
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
-  function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function group(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function z2(n) { return (n < 10 ? '0' : '') + n; }
   var fmt = C.fmt = {
     DASH: DASH,
     MINUS: MINUS,
-    /** 2.340 · 42,2 · −0,7 ; d = decimals (default: 1 below 10 when fractional, else 0) */
+    /** 2,340 · 42.2 · −0.7 ; d = decimals (default: 1 below 10 when fractional, else 0) */
     num: function (v, d) {
       if (!isNum(v)) return DASH;
       if (d == null) d = (Math.abs(v) < 10 && v % 1 !== 0) ? 1 : 0;
       if (L.num) return L.num(v, d);
       var parts = Math.abs(v).toFixed(d).split('.');
       parts[0] = group(parts[0]);
-      return (v < 0 && Number(parts.join('.')) !== 0 ? MINUS : '') + parts.join(',');
+      return (v < 0 && Number(parts.join('.')) !== 0 ? MINUS : '') + parts.join('.');
     },
-    /** +1,2 / −0,7 / 0 */
+    /** +1.2 / −0.7 / 0 */
     signed: function (v, d) { if (!isNum(v)) return DASH; return (v > 0 ? '+' : '') + fmt.num(v, d); },
     unit: function (v, u, d) { return isNum(v) ? fmt.num(v, d) + ' ' + u : DASH; },
     km: function (v, d) { return fmt.unit(v, 'km', d == null ? 1 : d); },
@@ -161,7 +162,8 @@
     kcal: function (v) { return fmt.unit(v, 'kcal', 0); },
     bpm: function (v) { return fmt.unit(v, C.text('bpm'), 0); },
     ms: function (v) { return fmt.unit(v, 'ms', 0); },
-    pct: function (v, d) { return fmt.unit(v, '%', d == null ? 0 : d); },
+    /** 47% ; the space before the sign is the language's own, so the sign is a word (text('percent')) */
+    pct: function (v, d) { return isNum(v) ? C.text('percent', { v: fmt.num(v, d == null ? 0 : d) }) : DASH; },
     /** seconds per km -> 5:12 */
     pace: function (sec) {
       if (!isNum(sec) || sec <= 0) return DASH;
@@ -186,8 +188,8 @@
     },
     /** hours as a decimal (7.85) -> 7:51 */
     hours: function (h) { return isNum(h) ? fmt.hm(h * 3600) : DASH; },
-    date: function (d) { d = toDate(d); return L.date ? L.date(d) : d.getDate() + '. ' + MONTHS[d.getMonth()]; },
-    dateLong: function (d) { d = toDate(d); return L.dateLong ? L.dateLong(d) : d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); },
+    date: function (d) { d = toDate(d); return L.date ? L.date(d) : d.getDate() + ' ' + MONTHS[d.getMonth()]; },
+    dateLong: function (d) { d = toDate(d); return L.dateLong ? L.dateLong(d) : d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); },
     weekday: function (d) { d = toDate(d); return L.weekday ? L.weekday(d) : DAYS[(d.getDay() + 6) % 7]; },
     weekday1: function (d) { d = toDate(d); return L.weekday1 ? L.weekday1(d) : DAYS1[(d.getDay() + 6) % 7]; },
     dateWeekday: function (d) { return L.dateWeekday ? L.dateWeekday(toDate(d)) : fmt.weekday(d) + ' ' + fmt.date(d); },
@@ -200,81 +202,82 @@
 
   /* ---- The presets' own words -------------------------------------------
      Every word a preset prints by itself (a series name, an axis note, a tooltip row, a marker
-     label) is a key here; `{name}` is filled from text()'s vars. Serbian is the built-in
+     label) is a key here; `{name}` is filled from text()'s vars. English is the built-in
      language; setLocale({ labels }) replaces any key with a string or a function(vars), e.g.
      labels.avgMark = (vars) => i18n.t('charts.avgMark', vars). A screen's own opts (name,
      names, axisNote, totalName ...) still win over these for that one chart. */
   var WORDS = {
-    empty: 'Nema podataka',
-    series: 'Serije',
-    value: 'Vrednost',
-    axisFrom: 'Osa počinje od {v}, ne od 0',
-    goalMark: 'cilj {v}',
-    rangeMark: 'opseg {lo}–{hi}',
-    today: '{name} (danas)',
-    fitness: 'Kondicija',
-    fatigue: 'Umor',
-    form: 'Svežina',
-    dailyLoad: 'Dnevno opterećenje',
-    load: 'Opterećenje',
-    volume: 'Kilometraža',
-    thisWeek: 'Ova nedelja',
+    empty: 'No data',
+    series: 'Series',
+    value: 'Value',
+    axisFrom: 'Axis starts at {v}, not at 0',
+    goalMark: 'goal {v}',
+    rangeMark: 'range {lo}–{hi}',
+    today: '{name} (today)',
+    fitness: 'Fitness',
+    fatigue: 'Fatigue',
+    form: 'Form',
+    dailyLoad: 'Daily load',
+    load: 'Load',
+    volume: 'Distance',
+    thisWeek: 'This week',
     plan: 'Plan',
-    previous: 'Prethodni period',
-    fromPlan: 'Od plana',
-    difference: 'Razlika',
-    total: 'Ukupno',
-    median: 'Medijana',
-    middleHalf: 'Srednja polovina',
-    sessions: 'Treninga',
-    hr: 'Puls',
-    hrZone: 'Puls · Z{z}',
-    bpm: 'otk/min',
-    avgMark: 'prosek {v}',
-    maxMark: 'maks {v}',
-    hrAxis: 'Osa pulsa od {lo} do {hi} {unit}',
-    pace: 'Tempo',
+    previous: 'Previous period',
+    fromPlan: 'Against plan',
+    difference: 'Difference',
+    total: 'Total',
+    median: 'Median',
+    middleHalf: 'Middle half',
+    sessions: 'Sessions',
+    hr: 'Heart rate',
+    hrZone: 'Heart rate · Z{z}',
+    bpm: 'bpm',
+    percent: '{v}%',
+    avgMark: 'avg {v}',
+    maxMark: 'max {v}',
+    hrAxis: 'Heart-rate axis from {lo} to {hi} {unit}',
+    pace: 'Pace',
     gap: 'GAP',
-    gapLong: 'GAP · prilagođen nagibu',
-    paceAxis: 'Osa je obrnuta: više je brže',
-    paceAxisGap: 'Osa je obrnuta: više je brže · prosek GAP {v} /km',
-    elevation: 'Visina',
-    grade: 'Nagib',
-    altAxis: 'Osa visine od {lo} do {hi} m',
-    climb: 'Uspon',
-    kmTitle: 'Kilometar {km} · Z{z}',
-    fastest: 'najbrži',
-    slowest: 'najsporiji',
-    protein: 'Proteini',
-    carbs: 'Ugljeni hidrati',
-    fat: 'Masti',
-    grams: 'Grami',
-    energy: 'Energija',
-    share: 'Udeo',
-    ofGoalKcal: 'od {v} kcal',
-    eaten: 'Uneto',
-    goal: 'Cilj',
-    overGoal: 'Preko cilja',
-    toGoal: 'Do cilja',
-    floorNote: 'Obrok čeka obračun: donja granica',
-    measurements: 'Merenja',
-    measurement: 'Merenje',
-    avg7: 'Prosek 7 dana',
-    hrvTitle: 'HRV · varijabilnost pulsa',
+    gapLong: 'GAP · grade-adjusted pace',
+    paceAxis: 'The axis is inverted: higher is faster',
+    paceAxisGap: 'The axis is inverted: higher is faster · average GAP {v} /km',
+    elevation: 'Elevation',
+    grade: 'Grade',
+    altAxis: 'Elevation axis from {lo} to {hi} m',
+    climb: 'Climb',
+    kmTitle: 'Kilometre {km} · Z{z}',
+    fastest: 'fastest',
+    slowest: 'slowest',
+    protein: 'Protein',
+    carbs: 'Carbohydrates',
+    fat: 'Fat',
+    grams: 'Grams',
+    energy: 'Energy',
+    share: 'Share',
+    ofGoalKcal: 'of {v} kcal',
+    eaten: 'Eaten',
+    goal: 'Goal',
+    overGoal: 'Over the goal',
+    toGoal: 'To the goal',
+    floorNote: 'A meal is waiting: a floor',
+    measurements: 'Measurements',
+    measurement: 'Measurement',
+    avg7: '7-day average',
+    hrvTitle: 'HRV · heart-rate variability',
     hrv: 'HRV',
-    sleep: 'San',
-    sleepTitle: 'San',
-    yourRange: 'tvoj opseg {lo}–{hi}',
-    hrvBelow: 'HRV ispod tvog opsega',
-    hrvAbove: 'HRV iznad tvog opsega',
-    hrvIn: 'HRV u tvom opsegu',
-    prediction: 'Procena',
-    predictionRange: 'Opseg procene',
-    range: 'Opseg',
-    pb: 'Lični rekord',
-    pbMark: 'rekord {v}'
+    sleep: 'Sleep',
+    sleepTitle: 'Sleep',
+    yourRange: 'your range {lo}–{hi}',
+    hrvBelow: 'HRV below your range',
+    hrvAbove: 'HRV above your range',
+    hrvIn: 'HRV within your range',
+    prediction: 'Prediction',
+    predictionRange: 'Prediction range',
+    range: 'Range',
+    pb: 'Personal best',
+    pbMark: 'PB {v}'
   };
-  /* The active language: formatter overrides (null = the Serbian built-ins) and words. */
+  /* The active language: formatter overrides (null = the English built-ins) and words. */
   var L = { labels: {} };
   C.setLocale = function (cfg) {
     cfg = cfg || {};

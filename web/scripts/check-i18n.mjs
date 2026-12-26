@@ -2,7 +2,7 @@
 // Fails when the two catalogues drift apart or the chart presets have a word no catalogue holds:
 //  - src/i18n/sr.json and en.json must have the same keys (UI strings in both languages);
 //  - every built-in word of the theme's chart presets (MP.charts.labelKeys(), theme/src/charts/
-//    theme.js) must be a `charts.<key>` message in both, or an English chart would print Serbian.
+//    theme.js) must be a `charts.<key>` message in both, or a Serbian chart would print English.
 //   node scripts/check-i18n.mjs        (npm run lint:i18n; part of npm run build)
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -1,52 +1,52 @@
 <!-- Chips: tabs, badge, chip, delta, status, avatar, count. -->
 <div class="sc-section__head">
-  <span class="mp-eyebrow" data-tone="accent">Oznake</span>
-  <h2>Promena uvek kaže od čega, status uvek kaže rečju</h2>
-  <p>Delta pilula nosi strelicu, broj i osnovu poređenja. Status čip je tačka i reč. Filter čip se bira, tab menja prikaz - i sve su to prave kontrole od 44 px na dodir.</p>
+  <span class="mp-eyebrow" data-tone="accent">Chips</span>
+  <h2>A change always says from what, a status always says it in a word</h2>
+  <p>The delta pill carries an arrow, a number and what it is compared with. The status chip is a dot and a word. A filter chip is picked, a tab switches the view - and all of them are real controls, 44 px on touch.</p>
 </div>
 
 <!-- ============ DELTA ============ -->
 <div class="sc-sub">
-  <h3>Delta pilula</h3>
-  <p><span class="sc-kbd">.mp-delta</span> · <span class="sc-kbd">data-dir="up | down | flat"</span> · <span class="sc-kbd">data-tone="better | worse | neutral"</span>. Glif ▲ ▼ ● stoji u <span class="sc-kbd">.mp-delta__value</span>; osnova u <span class="sc-kbd">.mp-delta__base</span> nikad ne nedostaje - smer nije ocena dok ne kaže od čega.</p>
+  <h3>Delta pill</h3>
+  <p><span class="sc-kbd">.mp-delta</span> · <span class="sc-kbd">data-dir="up | down | flat"</span> · <span class="sc-kbd">data-tone="better | worse | neutral"</span>. The glyph ▲ ▼ ● stands in <span class="sc-kbd">.mp-delta__value</span>; the base in <span class="sc-kbd">.mp-delta__base</span> is never missing - a direction is not a verdict until it says from what.</p>
   <div class="sc-specimen">
     <div class="sc-row">
-      <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 1,4 km</span><span class="mp-delta__base">od proseka 28 dana</span></span>
-      <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04 /km</span><span class="mp-delta__base">od proseka 28 dana</span></span>
-      <span class="mp-delta" data-dir="down" data-tone="worse"><span class="mp-delta__value">▼ 4 ms</span><span class="mp-delta__base">od proseka 7 dana</span></span>
-      <span class="mp-delta" data-dir="up" data-tone="worse"><span class="mp-delta__value">▲ 3 otk/min</span><span class="mp-delta__base">od proseka 28 dana</span></span>
-      <span class="mp-delta" data-dir="flat" data-tone="neutral"><span class="mp-delta__value">● 0</span><span class="mp-delta__base">isto kao prošle nedelje</span></span>
-      <span class="mp-delta" data-dir="up" data-tone="neutral"><span class="mp-delta__value">▲ 0,4 kg</span><span class="mp-delta__base">od prošlog merenja</span></span>
+      <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 1.4 km</span><span class="mp-delta__base">vs 28-day average</span></span>
+      <span class="mp-delta" data-dir="down" data-tone="better"><span class="mp-delta__value">▼ 0:04 /km</span><span class="mp-delta__base">vs 28-day average</span></span>
+      <span class="mp-delta" data-dir="down" data-tone="worse"><span class="mp-delta__value">▼ 4 ms</span><span class="mp-delta__base">vs 7-day average</span></span>
+      <span class="mp-delta" data-dir="up" data-tone="worse"><span class="mp-delta__value">▲ 3 bpm</span><span class="mp-delta__base">vs 28-day average</span></span>
+      <span class="mp-delta" data-dir="flat" data-tone="neutral"><span class="mp-delta__value">● 0</span><span class="mp-delta__base">same as last week</span></span>
+      <span class="mp-delta" data-dir="up" data-tone="neutral"><span class="mp-delta__value">▲ 0.4 kg</span><span class="mp-delta__base">since the last weigh-in</span></span>
     </div>
   </div>
   <div class="sc-grid" data-min="280">
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">data-size="sm" · osnova se krije, roditelj je prikazuje</div>
+      <div class="sc-label" style="margin-bottom:10px">data-size="sm" · the base is hidden, the parent shows it</div>
       <div class="sc-row">
-        <span class="mp-delta" data-dir="up" data-tone="better" data-size="sm"><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">od proseka 28 dana</span></span>
-        <span class="mp-delta" data-dir="down" data-tone="worse" data-size="sm"><span class="mp-delta__value">▼ 2,1&nbsp;%</span><span class="mp-delta__base">od prošle nedelje</span></span>
-        <span class="mp-delta" data-dir="flat" data-size="sm"><span class="mp-delta__value">● 0</span><span class="mp-delta__base">isto</span></span>
+        <span class="mp-delta" data-dir="up" data-tone="better" data-size="sm"><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">vs 28-day average</span></span>
+        <span class="mp-delta" data-dir="down" data-tone="worse" data-size="sm"><span class="mp-delta__value">▼ 2.1%</span><span class="mp-delta__base">vs last week</span></span>
+        <span class="mp-delta" data-dir="flat" data-size="sm"><span class="mp-delta__value">● 0</span><span class="mp-delta__base">same</span></span>
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">data-size="lg" · uz hero broj</div>
+      <div class="sc-label" style="margin-bottom:10px">data-size="lg" · next to a hero number</div>
       <div class="sc-row">
-        <span class="mp-delta" data-dir="up" data-tone="better" data-size="lg"><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">od proseka 28 dana</span></span>
+        <span class="mp-delta" data-dir="up" data-tone="better" data-size="lg"><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">vs 28-day average</span></span>
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">data-variant="bare" · bez podloge, u tabeli</div>
+      <div class="sc-label" style="margin-bottom:10px">data-variant="bare" · no background, in a table</div>
       <div class="sc-row">
-        <span class="mp-delta" data-dir="up" data-tone="better" data-variant="bare"><span class="mp-delta__value">▲ 2,5 kg</span><span class="mp-delta__base">od prošlog puta</span></span>
-        <span class="mp-delta" data-dir="down" data-tone="worse" data-variant="bare"><span class="mp-delta__value">▼ 1 pon.</span><span class="mp-delta__base">od prošlog puta</span></span>
+        <span class="mp-delta" data-dir="up" data-tone="better" data-variant="bare"><span class="mp-delta__value">▲ 2.5 kg</span><span class="mp-delta__base">since last time</span></span>
+        <span class="mp-delta" data-dir="down" data-tone="worse" data-variant="bare"><span class="mp-delta__value">▼ 1 rep</span><span class="mp-delta__base">since last time</span></span>
       </div>
     </div>
     <div class="sc-specimen" data-tone="fitness">
-      <div class="sc-label" style="margin-bottom:10px">uz veliki broj</div>
+      <div class="sc-label" style="margin-bottom:10px">next to a big number</div>
       <div class="flex flex-wrap items-baseline gap-3">
         <span class="mp-num" style="font-size:var(--text-num-xl);line-height:1">64</span>
-        <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">od proseka 28 dana</span></span>
-        <span class="mp-status" data-tone="ok">U opsegu</span>
+        <span class="mp-delta" data-dir="up" data-tone="better"><span class="mp-delta__value">▲ 6</span><span class="mp-delta__base">vs 28-day average</span></span>
+        <span class="mp-status" data-tone="ok">In range</span>
       </div>
     </div>
   </div>
@@ -54,59 +54,59 @@
 
 <!-- ============ STATUS ============ -->
 <div class="sc-sub">
-  <h3>Status čip</h3>
-  <p><span class="sc-kbd">.mp-status</span> · <span class="sc-kbd">data-tone="ok | watch | info"</span>. Tačka koja svetli i reč. Žuto je „blizu granice“, nikad „loše“; crvenog statusa nema.</p>
+  <h3>Status chip</h3>
+  <p><span class="sc-kbd">.mp-status</span> · <span class="sc-kbd">data-tone="ok | watch | info"</span>. A dot that glows and a word. Yellow is “near the limit”, never “bad”; there is no red status.</p>
   <div class="sc-specimen">
     <div class="sc-row">
-      <span class="mp-status" data-tone="ok">U opsegu</span>
-      <span class="mp-status" data-tone="watch">Blizu granice</span>
-      <span class="mp-status" data-tone="info">Nema podataka za 3 dana</span>
-      <span class="mp-status">Nije ocenjeno</span>
-      <span class="mp-status" data-tone="ok" data-size="sm">U opsegu</span>
-      <span class="mp-status" data-tone="watch" data-size="sm">Blizu granice</span>
-      <span class="mp-status" data-tone="ok" data-variant="bare">U opsegu</span>
-      <span class="mp-status" data-tone="recovery">Spreman</span>
-      <span class="mp-status" data-tone="coach">Trener piše…</span>
+      <span class="mp-status" data-tone="ok">In range</span>
+      <span class="mp-status" data-tone="watch">Near the limit</span>
+      <span class="mp-status" data-tone="info">No data for 3 days</span>
+      <span class="mp-status">Not rated</span>
+      <span class="mp-status" data-tone="ok" data-size="sm">In range</span>
+      <span class="mp-status" data-tone="watch" data-size="sm">Near the limit</span>
+      <span class="mp-status" data-tone="ok" data-variant="bare">In range</span>
+      <span class="mp-status" data-tone="recovery">Ready</span>
+      <span class="mp-status" data-tone="coach">The coach is typing…</span>
     </div>
   </div>
 </div>
 
 <!-- ============ BADGE ============ -->
 <div class="sc-sub">
-  <h3>Bedž</h3>
-  <p><span class="sc-kbd">.mp-badge</span> je mala oznaka bez radnje: tip treninga, zona, PB, izvor podatka. <span class="sc-kbd">data-variant="solid | outline | eyebrow"</span>, <span class="sc-kbd">data-size="sm | md | lg"</span>.</p>
+  <h3>Badge</h3>
+  <p><span class="sc-kbd">.mp-badge</span> is a small label without an action: session type, zone, PB, data source. <span class="sc-kbd">data-variant="solid | outline | eyebrow"</span>, <span class="sc-kbd">data-size="sm | md | lg"</span>.</p>
   <div class="sc-grid" data-min="280">
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">soft (podrazumevano) · po porodici</div>
+      <div class="sc-label" style="margin-bottom:10px">soft (default) · by family</div>
       <div class="sc-row">
-        <span class="mp-badge" data-tone="run">Trčanje</span>
-        <span class="mp-badge" data-tone="strength">Snaga</span>
-        <span class="mp-badge" data-tone="ride">Bicikl</span>
-        <span class="mp-badge" data-tone="hike">Planinarenje</span>
+        <span class="mp-badge" data-tone="run">Run</span>
+        <span class="mp-badge" data-tone="strength">Strength</span>
+        <span class="mp-badge" data-tone="ride">Ride</span>
+        <span class="mp-badge" data-tone="hike">Hike</span>
         <span class="mp-badge" data-tone="zone-2">Z2</span>
-        <span class="mp-badge" data-tone="zone-4">Z4 · prag</span>
+        <span class="mp-badge" data-tone="zone-4">Z4 · threshold</span>
         <span class="mp-badge" data-tone="zone-5">Z5</span>
-        <span class="mp-badge" data-tone="accent"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-star"/></svg>Lični rekord</span>
+        <span class="mp-badge" data-tone="accent"><svg class="mp-icon" aria-hidden="true"><use href="#ph-fill-star"/></svg>Personal best</span>
         <span class="mp-badge">Garmin</span>
-        <span class="mp-badge" data-tone="coach">Trener</span>
+        <span class="mp-badge" data-tone="coach">Coach</span>
       </div>
     </div>
     <div class="sc-specimen">
       <div class="sc-label" style="margin-bottom:10px">solid · outline · eyebrow</div>
       <div class="sc-row">
-        <span class="mp-badge" data-variant="solid" data-tone="accent">Danas</span>
+        <span class="mp-badge" data-variant="solid" data-tone="accent">Today</span>
         <span class="mp-badge" data-variant="solid" data-tone="zone-5">Z5</span>
         <span class="mp-badge" data-variant="solid" data-tone="protein">P</span>
-        <span class="mp-badge" data-variant="solid" data-tone="carbs">UH</span>
-        <span class="mp-badge" data-variant="solid" data-tone="fat">M</span>
-        <span class="mp-badge" data-variant="outline" data-tone="prediction">Cilj 1:40</span>
-        <span class="mp-badge" data-variant="outline">Nacrt</span>
-        <span class="mp-badge" data-variant="eyebrow" data-tone="fitness">Kondicija</span>
-        <span class="mp-badge" data-variant="eyebrow" data-tone="recovery">Oporavak</span>
+        <span class="mp-badge" data-variant="solid" data-tone="carbs">C</span>
+        <span class="mp-badge" data-variant="solid" data-tone="fat">F</span>
+        <span class="mp-badge" data-variant="outline" data-tone="prediction">Goal 1:40</span>
+        <span class="mp-badge" data-variant="outline">Draft</span>
+        <span class="mp-badge" data-variant="eyebrow" data-tone="fitness">Fitness</span>
+        <span class="mp-badge" data-variant="eyebrow" data-tone="recovery">Recovery</span>
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">veličine</div>
+      <div class="sc-label" style="margin-bottom:10px">sizes</div>
       <div class="sc-row">
         <span class="mp-badge" data-size="sm" data-tone="run">sm · 18</span>
         <span class="mp-badge" data-tone="run">md · 22</span>
@@ -119,45 +119,45 @@
 
 <!-- ============ CHIP ============ -->
 <div class="sc-sub">
-  <h3>Filter čip</h3>
-  <p><span class="sc-kbd">.mp-chip</span> je <span class="sc-kbd">button</span> sa <span class="sc-kbd">aria-pressed</span> kad se bira, ili <span class="sc-kbd">span</span> sa <span class="sc-kbd">.mp-chip__remove</span> kad se uklanja. Red čipova je <span class="sc-kbd">.mp-chip-row</span> (kliza vodoravno, <span class="sc-kbd">data-wrap</span> prelama).</p>
+  <h3>Filter chip</h3>
+  <p><span class="sc-kbd">.mp-chip</span> is a <span class="sc-kbd">button</span> with <span class="sc-kbd">aria-pressed</span> when it is picked, or a <span class="sc-kbd">span</span> with <span class="sc-kbd">.mp-chip__remove</span> when it is removed. A row of chips is <span class="sc-kbd">.mp-chip-row</span> (scrolls sideways, <span class="sc-kbd">data-wrap</span> wraps).</p>
   <div class="sc-specimen">
-    <div class="sc-label" style="margin-bottom:10px">izbor sporta · aria-pressed</div>
+    <div class="sc-label" style="margin-bottom:10px">picking a sport · aria-pressed</div>
     <div class="mp-chip-row" role="group" aria-label="Sport">
-      <button class="mp-chip" aria-pressed="true">Sve</button>
-      <button class="mp-chip" aria-pressed="false" data-tone="run"><span class="mp-chip__dot"></span>Trčanje</button>
-      <button class="mp-chip" aria-pressed="false" data-tone="strength"><span class="mp-chip__dot"></span>Snaga</button>
-      <button class="mp-chip" aria-pressed="false" data-tone="ride"><span class="mp-chip__dot"></span>Bicikl</button>
-      <button class="mp-chip" aria-pressed="false" data-tone="hike"><span class="mp-chip__dot"></span>Planinarenje</button>
-      <button class="mp-chip" aria-pressed="false" data-tone="walk"><span class="mp-chip__dot"></span>Hodanje</button>
-      <button class="mp-chip" aria-pressed="false" disabled>Plivanje</button>
+      <button class="mp-chip" aria-pressed="true">All</button>
+      <button class="mp-chip" aria-pressed="false" data-tone="run"><span class="mp-chip__dot"></span>Run</button>
+      <button class="mp-chip" aria-pressed="false" data-tone="strength"><span class="mp-chip__dot"></span>Strength</button>
+      <button class="mp-chip" aria-pressed="false" data-tone="ride"><span class="mp-chip__dot"></span>Ride</button>
+      <button class="mp-chip" aria-pressed="false" data-tone="hike"><span class="mp-chip__dot"></span>Hike</button>
+      <button class="mp-chip" aria-pressed="false" data-tone="walk"><span class="mp-chip__dot"></span>Walk</button>
+      <button class="mp-chip" aria-pressed="false" disabled>Swim</button>
     </div>
   </div>
   <div class="sc-grid" data-min="280">
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">period · aria-pressed sa bojom metrike</div>
+      <div class="sc-label" style="margin-bottom:10px">period · aria-pressed in the metric's colour</div>
       <div class="mp-chip-row" data-wrap role="group" aria-label="Period" data-tone="fitness">
         <button class="mp-chip" aria-pressed="false">7 d</button>
         <button class="mp-chip" aria-pressed="true">28 d</button>
         <button class="mp-chip" aria-pressed="false">90 d</button>
-        <button class="mp-chip" aria-pressed="false">1 g</button>
-        <button class="mp-chip" aria-pressed="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-blank"/></svg>Po izboru</button>
+        <button class="mp-chip" aria-pressed="false">1 yr</button>
+        <button class="mp-chip" aria-pressed="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-blank"/></svg>Custom</button>
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">aktivni filteri · uklonjivi</div>
+      <div class="sc-label" style="margin-bottom:10px">active filters · removable</div>
       <div class="mp-chip-row" data-wrap>
-        <span class="mp-chip" data-tone="run"><span class="mp-chip__dot"></span>Trčanje<button class="mp-chip__remove" aria-label="Ukloni filter Trčanje"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
-        <span class="mp-chip">≥ 10 km<button class="mp-chip__remove" aria-label="Ukloni filter ≥ 10 km"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
-        <span class="mp-chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-mountains"/></svg>Uspon ≥ 300 m<button class="mp-chip__remove" aria-label="Ukloni filter Uspon"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
+        <span class="mp-chip" data-tone="run"><span class="mp-chip__dot"></span>Run<button class="mp-chip__remove" aria-label="Remove filter Run"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
+        <span class="mp-chip">≥ 10 km<button class="mp-chip__remove" aria-label="Remove filter ≥ 10 km"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
+        <span class="mp-chip"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-mountains"/></svg>Climb ≥ 300 m<button class="mp-chip__remove" aria-label="Remove filter Climb"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-x"/></svg></button></span>
         <button class="mp-chip" data-variant="outline"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Filter</button>
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">data-size="sm" · u redu liste</div>
+      <div class="sc-label" style="margin-bottom:10px">data-size="sm" · in a list row</div>
       <div class="mp-chip-row" data-wrap>
-        <span class="mp-chip" data-size="sm">Jutro</span>
-        <span class="mp-chip" data-size="sm">Kej</span>
+        <span class="mp-chip" data-size="sm">Morning</span>
+        <span class="mp-chip" data-size="sm">River</span>
         <span class="mp-chip" data-size="sm" data-tone="zone-2" aria-pressed="true">Z2</span>
       </div>
     </div>
@@ -166,46 +166,46 @@
 
 <!-- ============ TABS ============ -->
 <div class="sc-sub">
-  <h3>Tabovi</h3>
-  <p><span class="sc-kbd">.mp-tabs</span> + <span class="sc-kbd">.mp-tabs__tab[aria-selected]</span>. Podvučeni su za delove ekrana (Statistika), <span class="sc-kbd">data-variant="pill"</span> za prikaz unutar kartice. Dugačak red kliza; <span class="sc-kbd">data-size="sm"</span> je zbijen red za usku kolonu.</p>
+  <h3>Tabs</h3>
+  <p><span class="sc-kbd">.mp-tabs</span> + <span class="sc-kbd">.mp-tabs__tab[aria-selected]</span>. They are underlined for the parts of a screen (Statistics), <span class="sc-kbd">data-variant="pill"</span> is for the view inside a card. A long row scrolls; <span class="sc-kbd">data-size="sm"</span> is the tight row for a narrow column.</p>
   <div class="sc-grid" data-min="360">
     <div class="sc-specimen">
       <div class="sc-label" style="margin-bottom:10px">underline · aria-selected</div>
-      <div class="mp-tabs" role="tablist" aria-label="Statistika">
-        <button class="mp-tabs__tab" role="tab" aria-selected="true">Trčanje</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false">Opterećenje</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false">Zone</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false">Snaga</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false">Ishrana</button>
+      <div class="mp-tabs" role="tablist" aria-label="Statistics">
+        <button class="mp-tabs__tab" role="tab" aria-selected="true">Run</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false">Load</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false">Zones</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false">Strength</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false">Nutrition</button>
       </div>
-      <div class="sc-label" style="margin:18px 0 10px">sa ikonom i brojem · data-block</div>
+      <div class="sc-label" style="margin:18px 0 10px">with an icon and a number · data-block</div>
       <div class="mp-tabs" role="tablist" data-block>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-path"/></svg>Treninzi</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-path"/></svg>Sessions</button>
         <button class="mp-tabs__tab" role="tab" aria-selected="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-calendar-dots"/></svg>Plan<span class="mp-count" data-variant="soft">2</span></button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false" disabled>Trke</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false" disabled>Races</button>
       </div>
-      <div class="sc-label" style="margin:18px 0 10px">data-size="sm" · uska kolona</div>
+      <div class="sc-label" style="margin:18px 0 10px">data-size="sm" · narrow column</div>
       <div style="max-width:270px">
-        <div class="mp-tabs" role="tablist" data-size="sm" aria-label="Liste">
-          <button class="mp-tabs__tab" role="tab" aria-selected="true">Nedavno</button>
-          <button class="mp-tabs__tab" role="tab" aria-selected="false">Često</button>
-          <button class="mp-tabs__tab" role="tab" aria-selected="false">Omiljeno</button>
-          <button class="mp-tabs__tab" role="tab" aria-selected="false">Recepti</button>
+        <div class="mp-tabs" role="tablist" data-size="sm" aria-label="Lists">
+          <button class="mp-tabs__tab" role="tab" aria-selected="true">Recent</button>
+          <button class="mp-tabs__tab" role="tab" aria-selected="false">Frequent</button>
+          <button class="mp-tabs__tab" role="tab" aria-selected="false">Favourites</button>
+          <button class="mp-tabs__tab" role="tab" aria-selected="false">Recipes</button>
         </div>
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">pill · unutar kartice</div>
-      <div class="mp-tabs" data-variant="pill" role="tablist" aria-label="Prikaz">
-        <button class="mp-tabs__tab" role="tab" aria-selected="true">Nedelja</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false">Mesec</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false">Godina</button>
+      <div class="sc-label" style="margin-bottom:10px">pill · inside a card</div>
+      <div class="mp-tabs" data-variant="pill" role="tablist" aria-label="View">
+        <button class="mp-tabs__tab" role="tab" aria-selected="true">Week</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false">Month</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false">Year</button>
       </div>
-      <div class="sc-label" style="margin:18px 0 10px">pill · data-block · boja metrike</div>
+      <div class="sc-label" style="margin:18px 0 10px">pill · data-block · the metric's colour</div>
       <div class="mp-tabs" data-variant="pill" role="tablist" data-block data-tone="hr">
-        <button class="mp-tabs__tab" role="tab" aria-selected="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-gauge"/></svg>Tempo</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-heartbeat"/></svg>Puls</button>
-        <button class="mp-tabs__tab" role="tab" aria-selected="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-mountains"/></svg>Visina</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-gauge"/></svg>Pace</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="true"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-heartbeat"/></svg>HR</button>
+        <button class="mp-tabs__tab" role="tab" aria-selected="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-mountains"/></svg>Elevation</button>
       </div>
     </div>
   </div>
@@ -213,11 +213,11 @@
 
 <!-- ============ AVATAR + COUNT ============ -->
 <div class="sc-sub">
-  <h3>Avatar i brojač</h3>
-  <p><span class="sc-kbd">.mp-avatar</span> nosi inicijal, sliku ili ikonu; <span class="sc-kbd">data-size="xs | sm | md | lg | xl"</span>, grupa se preklapa. <span class="sc-kbd">.mp-count</span> je broj obaveštenja: lime, <span class="sc-kbd">data-attached</span> u uglu roditelja, <span class="sc-kbd">data-variant="dot"</span> bez broja.</p>
+  <h3>Avatar and counter</h3>
+  <p><span class="sc-kbd">.mp-avatar</span> carries an initial, a picture or an icon; <span class="sc-kbd">data-size="xs | sm | md | lg | xl"</span>, a group overlaps. <span class="sc-kbd">.mp-count</span> is the number of notifications: lime, <span class="sc-kbd">data-attached</span> in the corner of its parent, <span class="sc-kbd">data-variant="dot"</span> without a number.</p>
   <div class="sc-grid" data-min="280">
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">veličine · inicijal · ikona · boja</div>
+      <div class="sc-label" style="margin-bottom:10px">sizes · initial · icon · colour</div>
       <div class="sc-row">
         <span class="mp-avatar" data-size="xs">N</span>
         <span class="mp-avatar" data-size="sm">N</span>
@@ -231,7 +231,7 @@
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">grupa · data-variant="more"</div>
+      <div class="sc-label" style="margin-bottom:10px">group · data-variant="more"</div>
       <div class="sc-row">
         <span class="mp-avatar-group">
           <span class="mp-avatar" data-size="sm">N</span>
@@ -246,7 +246,7 @@
       </div>
     </div>
     <div class="sc-specimen">
-      <div class="sc-label" style="margin-bottom:10px">brojač</div>
+      <div class="sc-label" style="margin-bottom:10px">counter</div>
       <div class="sc-row">
         <span class="mp-count">3</span>
         <span class="mp-count">12</span>

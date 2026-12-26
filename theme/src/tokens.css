@@ -167,8 +167,8 @@
   --better: #34D399;       /* a change in the good direction */
   --worse: #F87171;        /* a change in the bad direction */
   --neutral: var(--color-fog-2);
-  --status-ok: #34D399;    /* "U opsegu" */
-  --status-watch: #FBBF24; /* "Blizu granice" */
+  --status-ok: #34D399;    /* "In range" */
+  --status-watch: #FBBF24; /* "Near the limit" */
   --status-info: #60A5FA;
   --danger: #F87171;       /* destructive actions only, never a verdict on data */
   --focus-ring: var(--color-lime);

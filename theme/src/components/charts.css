@@ -7,12 +7,12 @@
      .mp-chart__head           row above the canvas: averages (+ the range control at lg)
      .mp-chart__averages       .mp-chart__avg[data-tone] > __avg-label + __avg-value.mp-num
      .mp-chart__canvas         the element ECharts draws into (created when missing)
-     .mp-chart__baseline       "Osa počinje od 48, ne od 0" - printed by the preset
+     .mp-chart__baseline       "Axis starts at 48, not at 0" - printed by the preset
      .mp-chart__empty          em-dash + words, replaces the canvas when there is no data
      .mp-legend                tone dots + labels; buttons with [aria-pressed] toggle a series;
                                data-shape="dot|line|dash|bar|diamond" on an item
      .mp-chart-tip             the HTML tooltip (ECharts className) -> __box, __title, __row, __dot, __label, __value, __unit, __note
-     .mp-range                 window presets 7 d / 28 d / 90 d / 1 g; [aria-pressed]; full width under the chart on phone
+     .mp-range                 window presets 7 d / 28 d / 90 d / 1 yr; [aria-pressed]; full width under the chart on phone
    Pure CSS/SVG micro-viz (no JS)
      .mp-spark                 inline SVG sparkline with gradient, current dot, optional band
      .mp-bars                  horizontal bar rows with label + value (--mp-progress per row)
@@ -89,7 +89,7 @@
   }
   .mp-chart__empty-dash { font-size: var(--text-num-lg); line-height: 1; color: var(--text-disabled); }
 
-  /* averages row: "Prosek 28 dana  5:12 /km" in the metric's light */
+  /* averages row: "28-day average  5:12 /km" in the metric's light */
   .mp-chart__averages { display: flex; flex-wrap: wrap; gap: 6px 22px; min-width: 0; }
   .mp-chart__avg { display: inline-flex; flex-direction: column; gap: 2px; min-width: 0; }
   .mp-chart__avg-label { font-size: var(--text-caption); font-weight: 600; letter-spacing: 0.01em; color: var(--text-3); white-space: nowrap; }
@@ -166,7 +166,7 @@
   .mp-chart-tip__unit { font-family: var(--font-sans); font-size: var(--text-caption); font-weight: 500; color: var(--text-3); margin-inline-start: 3px; }
   .mp-chart-tip__note { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-1); font-size: var(--text-caption); color: var(--text-3); }
 
-  /* ---- Range presets: 7 d · 28 d · 90 d · 1 g ----------------------------- */
+  /* ---- Range presets: 7 d · 28 d · 90 d · 1 yr ---------------------------- */
   .mp-range {
     display: inline-flex;
     gap: 2px;
@@ -273,7 +273,7 @@
   .mp-spark[data-state="empty"] .mp-spark__stop { stop-opacity: 0; }
   /* trend: the small line beside a row's number (56 x 24): a bare line and its last point, no
      fill and no glow. The tone says where it is going (better / worse / neutral) and so does the
-     line itself; the reading for a screen reader is the aria-label ("raste"). */
+     line itself; the reading for a screen reader is the aria-label ("rising"). */
   .mp-spark[data-variant="trend"] { --_h: 24px; --_pad: 3px; width: 56px; padding-inline-start: 3px; }
   .mp-spark[data-variant="trend"] .mp-spark__area { display: none; }
   .mp-spark[data-variant="trend"] .mp-spark__line { stroke-width: 1.75px; }
@@ -281,7 +281,7 @@
 
   /* ---- Bar rows (CSS) --------------------------------------------------------
      <div class="mp-bars" data-tone="volume">
-       <div class="mp-bars__row" style="--mp-progress: .82"><span class="mp-bars__label">Pon</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">12,4</span></div>
+       <div class="mp-bars__row" style="--mp-progress: .82"><span class="mp-bars__label">Mon</span><span class="mp-bars__track"><span class="mp-bars__fill"></span></span><span class="mp-bars__value mp-num">12.4</span></div>
      </div>
      A row may carry its own data-tone, data-state="today|empty", data-goal with --mp-goal. */
   .mp-bars { --_label: 44px; --_value: 3.6ch; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -324,7 +324,7 @@
   .mp-bars[data-labels="wide"] { --_label: 96px; }
 
   /* ---- Split bars (CSS) ------------------------------------------------------
-     <div class="mp-splitbars" role="img" aria-label="Tempo po kilometru">
+     <div class="mp-splitbars" role="img" aria-label="Pace per kilometre">
        <span class="mp-splitbars__bar" data-tone="zone-3" style="--mp-progress: .74"><span class="mp-splitbars__value">5:12</span><span class="mp-splitbars__track"><span class="mp-splitbars__fill"></span></span><span class="mp-splitbars__key">1</span></span>
      </div>
      --mp-progress is the bar height 0-1 (speed, so a faster km is taller). data-state="fastest|slowest|empty". */
@@ -367,10 +367,10 @@
   .mp-splitbars[data-dense] .mp-splitbars__value { display: none; }
 
   /* ---- Day bars (CSS) --------------------------------------------------------
-     <div class="mp-daybars" data-tone="watch" data-size="sm" role="img" aria-label="Koleno, poslednjih 9 dana: ...">
+     <div class="mp-daybars" data-tone="watch" data-size="sm" role="img" aria-label="Knee, the last 9 days: ...">
        <span class="mp-daybars__day" style="--mp-progress: .6" aria-hidden="true">
          <span class="mp-daybars__track"><span class="mp-daybars__value">6</span><span class="mp-daybars__bar"></span></span>
-         <span class="mp-daybars__key">4.</span>
+         <span class="mp-daybars__key">4</span>
        </span>
      </div>
      --mp-progress is the height 0-1 on a fixed scale, so two cards compare. A day is never drawn as
@@ -422,9 +422,9 @@
   }
 
   /* ---- Heat cells (CSS) ------------------------------------------------------
-     <div class="mp-heat" data-tone="fatigue" role="img" aria-label="Opterećenje po danima">
-       <span class="mp-heat__head">P</span> ... x7            (optional weekday heads)
-       <span class="mp-heat__cell" style="--mp-progress: .6" title="sre 11. nov · 84">11</span> ...
+     <div class="mp-heat" data-tone="fatigue" role="img" aria-label="Load by day">
+       <span class="mp-heat__head">M</span> ... x7            (optional weekday heads)
+       <span class="mp-heat__cell" style="--mp-progress: .6" title="Wed 11 Nov · 84">11</span> ...
      </div>
      7 columns, one row per week. data-state="today|empty|future" on a cell. */
   .mp-heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-width: 0; }
@@ -457,13 +457,13 @@
   .mp-heat-scale__step { width: 12px; height: 12px; border-radius: 3px; background: color-mix(in oklab, var(--tone) calc(14% + max(0, min(1, var(--mp-progress, 0))) * 86%), var(--surface-3)); }
 
   /* ---- Gauge (CSS/SVG) -------------------------------------------------------
-     <span class="mp-gauge" data-tone="form" data-size="md" style="--mp-progress: .64" role="img" aria-label="Spremnost 64 od 100">
+     <span class="mp-gauge" data-tone="form" data-size="md" style="--mp-progress: .64" role="img" aria-label="Readiness 64 of 100">
        <svg viewBox="0 0 100 80" aria-hidden="true">
          <path class="mp-gauge__band" d="M9.3 73.5 A47 47 0 1 1 90.7 73.5" pathLength="100"/>   (optional, --mp-band-lo/hi)
          <path class="mp-gauge__track" d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/>
          <path class="mp-gauge__fill"  d="M15.4 70 A40 40 0 1 1 84.6 70" pathLength="100"/>
        </svg>
-       <span class="mp-gauge__label"><span class="mp-gauge__value mp-num">64</span><span class="mp-gauge__sub">od 100</span></span>
+       <span class="mp-gauge__label"><span class="mp-gauge__value mp-num">64</span><span class="mp-gauge__sub">of 100</span></span>
        <span class="mp-gauge__min">0</span><span class="mp-gauge__max">100</span>
      </span> */
   .mp-gauge {
@@ -522,7 +522,7 @@
   /* ---- Band: a value against its normal range (CSS) ---------------------------
      <div class="mp-band" data-tone="recovery" style="--mp-band-lo: .3; --mp-band-hi: .7; --mp-progress: .58">
        <span class="mp-band__track"><span class="mp-band__range"></span><span class="mp-band__marker"></span></span>
-       <span class="mp-band__scale"><span>40 ms</span><span class="mp-band__note">tvoj opseg 48–64</span><span>80 ms</span></span>
+       <span class="mp-band__scale"><span>40 ms</span><span class="mp-band__note">your range 48–64</span><span>80 ms</span></span>
      </div> */
   .mp-band { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; }
   .mp-band__track { position: relative; display: block; height: 10px; border-radius: var(--radius-full); background: var(--surface-3); }
