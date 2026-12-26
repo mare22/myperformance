@@ -54,7 +54,7 @@ final class MealWrites
     /** @param array<string, mixed> $body */
     public static function create(Context $ctx, array $body): WriteResult
     {
-        $body = Input::decimals($body, ['amount', 'servings', 'grams', 'kcal', 'protein_g', 'carb_g', 'fat_g']);
+        $body = Input::slots(Input::decimals($body, ['amount', 'servings', 'grams', 'kcal', 'protein_g', 'carb_g', 'fat_g']), ['slot']);
         $common = Input::validate($body, [
             'kind' => ['required', Rule::in(self::KINDS)],
             'client_id' => ClientId::RULE,
@@ -100,6 +100,7 @@ final class MealWrites
         if (Input::present($body, 'sentence')) {
             Input::fail('sentence', 'immutable');
         }
+        $body = Input::slots($body, ['slot']);
         $data = Input::validate($body, [
             'slot' => ['nullable', Rule::in(MealShape::SLOTS)],
             'time' => ['nullable', 'date_format:H:i'],
@@ -140,6 +141,7 @@ final class MealWrites
      */
     public static function copySlot(Context $ctx, array $body): WriteResult
     {
+        $body = Input::slots($body, ['from_slot', 'to_slot']);
         $data = Input::validate($body, [
             'client_id' => ClientId::RULE,
             'from_date' => ['required', 'date_format:Y-m-d'],

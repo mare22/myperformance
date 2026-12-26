@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Nutrition\Support;
 
+use App\Models\Enums\MealSlot;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -121,6 +122,24 @@ final class Input
         foreach ($keys as $key) {
             if (array_key_exists($key, $body)) {
                 $body[$key] = self::decimal($body[$key]);
+            }
+        }
+
+        return $body;
+    }
+
+    /**
+     * The body with the named keys read as meal slots (see MealSlot::read()).
+     *
+     * @param  array<string, mixed>  $body
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    public static function slots(array $body, array $keys): array
+    {
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $body)) {
+                $body[$key] = MealSlot::read($body[$key]);
             }
         }
 

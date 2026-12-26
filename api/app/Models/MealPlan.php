@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToUser;
 use App\Models\Enums\MealPlanStatus;
+use App\Models\Enums\MealSlot;
 use Database\Factories\MealPlanFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -53,7 +54,6 @@ class MealPlan extends Model
     /** @return HasMany<MealPlanEntry, $this> */
     public function entries(): HasMany
     {
-        // slot keys sort alphabetically in the day's order: dorucak, rucak, uzina, vecera
-        return $this->hasMany(MealPlanEntry::class)->orderBy('local_date')->orderBy('slot')->orderBy('n');
+        return $this->hasMany(MealPlanEntry::class)->orderBy('local_date')->orderByRaw(MealSlot::orderSql())->orderBy('n');
     }
 }

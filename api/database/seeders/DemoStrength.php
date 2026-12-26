@@ -48,19 +48,19 @@ final class DemoStrength
 {
     /** catalogue id => [English name, Serbian gloss, metric, pattern, equipment, primary, secondary, aliases] */
     private const MOVEMENTS = [
-        'Back_Squat' => ['Back Squat', 'zadnji čučanj', 'weight_reps', 'cucanj', 'barbell', ['quadriceps'], ['calves', 'glutes', 'hamstrings', 'lower back'], ['čučanj', 'čučanj sa šipkom']],
-        'Barbell_Deadlift' => ['Barbell Deadlift', 'mrtvo dizanje', 'weight_reps', 'kuk', 'barbell', ['lower back'], ['forearms', 'glutes', 'hamstrings', 'quadriceps', 'traps'], ['mrtvo', 'mrtvo dizanje']],
-        'Standing_Military_Press' => ['Standing Military Press', 'vojnički potisak', 'weight_reps', 'potisak', 'barbell', ['shoulders'], ['triceps'], ['potisak iznad glave', 'vojnički']],
-        'Barbell_Bench_Press_-_Medium_Grip' => ['Barbell Bench Press - Medium Grip', 'bench press', 'weight_reps', 'potisak', 'barbell', ['chest'], ['shoulders', 'triceps'], ['bench', 'potisak sa klupe']],
-        'Front_Squat_Clean_Grip' => ['Front Squat (Clean Grip)', 'prednji čučanj', 'weight_reps', 'cucanj', 'barbell', ['quadriceps'], ['abdominals', 'glutes', 'hamstrings'], ['prednji čučanj']],
-        'Pullups' => ['Pullups', 'zgibovi', 'reps', 'vuca', 'body only', ['lats'], ['biceps', 'middle back'], ['zgibovi']],
-        'Weighted_Pull_Ups' => ['Weighted Pull Ups', 'zgibovi sa tegom', 'weight_reps', 'vuca', 'other', ['lats'], ['biceps', 'middle back'], ['zgibovi sa tegom']],
-        'Plank' => ['Plank', null, 'time', 'trup', 'body only', ['abdominals'], [], ['daska']],
-        'Bulgarian_Split_Squat' => ['Bulgarian Split Squat', 'bugarski čučanj', 'weight_reps', 'cucanj', 'dumbbell', ['quadriceps'], ['glutes', 'hamstrings'], ['bugarski', 'bugarski čučanj']],
-        'Farmers_Walk' => ['Farmer\'s Walk', 'farmerski hod', 'distance', 'ostalo', 'other', ['forearms'], ['abdominals', 'glutes', 'traps'], ['farmer', 'farmerski hod']],
-        'Pushups' => ['Pushups', 'sklekovi', 'reps', 'potisak', 'body only', ['chest'], ['shoulders', 'triceps'], ['sklekovi']],
-        'Band_Pull_Apart' => ['Band Pull Apart', null, 'weight_reps', 'vuca', 'bands', ['shoulders'], ['middle back', 'traps'], ['razvlačenje gume']],
-        'Romanian_Deadlift' => ['Romanian Deadlift', 'rumunsko mrtvo dizanje', 'weight_reps', 'kuk', 'barbell', ['hamstrings'], ['calves', 'glutes', 'lower back'], ['rumunsko mrtvo']],
+        'Back_Squat' => ['Back Squat', 'zadnji čučanj', 'weight_reps', 'squat', 'barbell', ['quadriceps'], ['calves', 'glutes', 'hamstrings', 'lower back'], ['čučanj', 'čučanj sa šipkom']],
+        'Barbell_Deadlift' => ['Barbell Deadlift', 'mrtvo dizanje', 'weight_reps', 'hinge', 'barbell', ['lower back'], ['forearms', 'glutes', 'hamstrings', 'quadriceps', 'traps'], ['mrtvo', 'mrtvo dizanje']],
+        'Standing_Military_Press' => ['Standing Military Press', 'vojnički potisak', 'weight_reps', 'push', 'barbell', ['shoulders'], ['triceps'], ['potisak iznad glave', 'vojnički']],
+        'Barbell_Bench_Press_-_Medium_Grip' => ['Barbell Bench Press - Medium Grip', 'bench press', 'weight_reps', 'push', 'barbell', ['chest'], ['shoulders', 'triceps'], ['bench', 'potisak sa klupe']],
+        'Front_Squat_Clean_Grip' => ['Front Squat (Clean Grip)', 'prednji čučanj', 'weight_reps', 'squat', 'barbell', ['quadriceps'], ['abdominals', 'glutes', 'hamstrings'], ['prednji čučanj']],
+        'Pullups' => ['Pullups', 'zgibovi', 'reps', 'pull', 'body only', ['lats'], ['biceps', 'middle back'], ['zgibovi']],
+        'Weighted_Pull_Ups' => ['Weighted Pull Ups', 'zgibovi sa tegom', 'weight_reps', 'pull', 'other', ['lats'], ['biceps', 'middle back'], ['zgibovi sa tegom']],
+        'Plank' => ['Plank', null, 'time', 'core', 'body only', ['abdominals'], [], ['daska']],
+        'Bulgarian_Split_Squat' => ['Bulgarian Split Squat', 'bugarski čučanj', 'weight_reps', 'squat', 'dumbbell', ['quadriceps'], ['glutes', 'hamstrings'], ['bugarski', 'bugarski čučanj']],
+        'Farmers_Walk' => ['Farmer\'s Walk', 'farmerski hod', 'distance', 'other', 'other', ['forearms'], ['abdominals', 'glutes', 'traps'], ['farmer', 'farmerski hod']],
+        'Pushups' => ['Pushups', 'sklekovi', 'reps', 'push', 'body only', ['chest'], ['shoulders', 'triceps'], ['sklekovi']],
+        'Band_Pull_Apart' => ['Band Pull Apart', null, 'weight_reps', 'pull', 'bands', ['shoulders'], ['middle back', 'traps'], ['razvlačenje gume']],
+        'Romanian_Deadlift' => ['Romanian Deadlift', 'rumunsko mrtvo dizanje', 'weight_reps', 'hinge', 'barbell', ['hamstrings'], ['calves', 'glutes', 'lower back'], ['rumunsko mrtvo']],
     ];
 
     /**

@@ -29,7 +29,7 @@ final class PlanWrites
     /** @param array<string, mixed> $body */
     public static function addEntry(Context $ctx, array $body): WriteResult
     {
-        $body = Input::decimals($body, ['servings']);
+        $body = Input::slots(Input::decimals($body, ['servings']), ['slot']);
         $data = Input::validate($body, [
             'client_id' => ClientId::RULE,
             'date' => ['required', 'date_format:Y-m-d'],

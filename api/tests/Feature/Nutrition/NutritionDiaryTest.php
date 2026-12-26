@@ -22,11 +22,11 @@ beforeEach(function () {
 it('draws the day as goal - food + exercise = remaining, with the base the user typed', function () {
     F::goal($this->user);
     F::run($this->user, F::TODAY, 800.0);
-    F::meal($this->user, F::TODAY, 'dorucak', 500.0, 10.0, 20.0, 5.0);
-    F::meal($this->user, F::TODAY, 'rucak', 700.0, 30.0, 80.0, 20.0);
-    F::pending($this->user, F::TODAY, 'vecera');
+    F::meal($this->user, F::TODAY, 'breakfast', 500.0, 10.0, 20.0, 5.0);
+    F::meal($this->user, F::TODAY, 'lunch', 700.0, 30.0, 80.0, 20.0);
+    F::pending($this->user, F::TODAY, 'dinner');
     $other = F::user();
-    F::meal($other, F::TODAY, 'rucak', 4000.0);
+    F::meal($other, F::TODAY, 'lunch', 4000.0);
 
     $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/diary')->assertOk()->json();
     $e = $res['energy'];
@@ -54,22 +54,22 @@ it('draws the day as goal - food + exercise = remaining, with the base the user 
         ->and($res['macros']['carb_g']['goal'])->toBe(434);
 
     $slots = collect($res['slots'])->keyBy(fn ($s) => $s['slot'] ?? 'none');
-    expect($slots->keys()->all())->toBe(['dorucak', 'rucak', 'uzina', 'vecera'])
-        ->and($slots['dorucak']['totals']['kcal'])->toEqual(500.0)
-        ->and($slots['rucak']['totals']['kcal'])->toEqual(700.0)
-        ->and($slots['uzina']['logged'])->toBeFalse()
-        ->and($slots['uzina']['totals']['kcal'])->toBeNull() // nothing logged: null, not 0
-        ->and($slots['vecera']['floor'])->toBeTrue()
-        ->and($slots['vecera']['unparsed'])->toBe(1)
-        ->and($slots['vecera']['totals']['kcal'])->toBeNull()
-        ->and($slots['vecera']['meals'][0]['kind'])->toBe('sentence')
-        ->and($slots['vecera']['meals'][0]['items'])->toBe([])
-        ->and($slots['dorucak']['meals'][0]['items'][0])->toMatchArray(['kcal' => 500.0, 'grams' => 100.0, 'unit' => 'g']);
+    expect($slots->keys()->all())->toBe(['breakfast', 'lunch', 'snack', 'dinner'])
+        ->and($slots['breakfast']['totals']['kcal'])->toEqual(500.0)
+        ->and($slots['lunch']['totals']['kcal'])->toEqual(700.0)
+        ->and($slots['snack']['logged'])->toBeFalse()
+        ->and($slots['snack']['totals']['kcal'])->toBeNull() // nothing logged: null, not 0
+        ->and($slots['dinner']['floor'])->toBeTrue()
+        ->and($slots['dinner']['unparsed'])->toBe(1)
+        ->and($slots['dinner']['totals']['kcal'])->toBeNull()
+        ->and($slots['dinner']['meals'][0]['kind'])->toBe('sentence')
+        ->and($slots['dinner']['meals'][0]['items'])->toBe([])
+        ->and($slots['breakfast']['meals'][0]['items'][0])->toMatchArray(['kcal' => 500.0, 'grams' => 100.0, 'unit' => 'g']);
 });
 
 it('says an unlogged day is unknown, not a day of zero calories', function () {
     F::goal($this->user);
-    F::meal($this->user, '2026-06-15', 'rucak', 900.0);
+    F::meal($this->user, '2026-06-15', 'lunch', 900.0);
 
     $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/diary/2026-06-16')->assertOk()->json();
 
@@ -104,7 +104,7 @@ it('estimates the base by Mifflin-St Jeor x 1.4 with its range when the user typ
 
 it('has no macro goal unless the goal row sets one (no gram per kilo is assumed)', function () {
     F::goal($this->user, ['protein_g_per_kg' => null, 'fat_g_per_kg' => null]);
-    F::meal($this->user, F::TODAY, 'rucak', 600.0, 40.0, 50.0, 20.0);
+    F::meal($this->user, F::TODAY, 'lunch', 600.0, 40.0, 50.0, 20.0);
 
     $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/diary')->assertOk()->json();
 
@@ -115,8 +115,8 @@ it('has no macro goal unless the goal row sets one (no gram per kilo is assumed)
 
 it('leaves a macro total unknown when one item does not state it, and says it is over without a verdict', function () {
     F::goal($this->user, ['base_kcal' => 1000]);
-    F::meal($this->user, F::TODAY, 'rucak', 800.0, 30.0, 50.0, 20.0);
-    F::meal($this->user, F::TODAY, 'vecera', 600.0, null, null, null);
+    F::meal($this->user, F::TODAY, 'lunch', 800.0, 30.0, 50.0, 20.0);
+    F::meal($this->user, F::TODAY, 'dinner', 600.0, null, null, null);
 
     $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/diary')->assertOk()->json();
 

@@ -18,8 +18,6 @@ export const SOURCES: readonly FoodSource[] = ['athlete', 'label', 'web', 'estim
 /** One tone per source, strongest first; the estimate has none (described, never judged). */
 export const SOURCE_TONE: Record<FoodSource, Tone | undefined> = { athlete: 'accent', label: 'ok', web: 'info', estimate: undefined }
 
-export const SLOTS: readonly MealSlot[] = ['dorucak', 'rucak', 'uzina', 'vecera'] as const
-
 /** Atwater factors: kcal per gram of protein, carbohydrate, fat and alcohol. */
 const ATWATER = { protein: 4, carbs: 4, fat: 9, ethanol: 7 } as const
 

@@ -9,6 +9,7 @@ use App\Domain\Ai\Proposals;
 use App\Domain\Ai\ToolError;
 use App\Domain\Ai\Tools\Support\Args;
 use App\Domain\Nutrition\MealShape;
+use App\Domain\Nutrition\Support\Input;
 use App\Domain\Training\Payloads\Dates;
 use App\Models\AiRunToken;
 use App\Models\MealPlan;
@@ -29,7 +30,7 @@ final class ProposeMealPlanChangeTool extends McpTool
     protected string $title = 'Propose a meal plan change';
 
     protected string $description = <<<'TXT'
-        Propose a change to the athlete's meal plan (Plan ishrane) for a week. NOTHING CHANGES: the proposal is stored and shown in the app, where the athlete accepts or rejects it. Explain it in words first. Send summary (one or two sentences in the athlete's language), why (with the numbers: the day's goal, what is planned), week (any day of it; default this week) and changes: [{op: add (date, slot, recipe_id or sentence, title?, servings?, time?), change (entry_id + any of servings, title, time, recipe_id, sentence, date, slot), remove (entry_id), skip (entry_id)}]. Slots: dorucak, rucak, uzina, vecera. Entry ids come from food_week with meal_plan=true; recipe ids from pantry_search. A day that is over is never changed. The answer is the stored proposal with each entry's current values beside the proposed ones.
+        Propose a change to the athlete's meal plan (Plan ishrane) for a week. NOTHING CHANGES: the proposal is stored and shown in the app, where the athlete accepts or rejects it. Explain it in words first. Send summary (one or two sentences in the athlete's language), why (with the numbers: the day's goal, what is planned), week (any day of it; default this week) and changes: [{op: add (date, slot, recipe_id or sentence, title?, servings?, time?), change (entry_id + any of servings, title, time, recipe_id, sentence, date, slot), remove (entry_id), skip (entry_id)}]. Slots: breakfast, lunch, snack, dinner. Entry ids come from food_week with meal_plan=true; recipe ids from pantry_search. A day that is over is never changed. The answer is the stored proposal with each entry's current values beside the proposed ones.
         TXT;
 
     public function scopes(): array
@@ -65,6 +66,16 @@ final class ProposeMealPlanChangeTool extends McpTool
     protected function required(): array
     {
         return ['summary', 'why', 'changes'];
+    }
+
+    /** A conversation from before the slots had these words still names the old ones, and the model may repeat one. */
+    protected function readArguments(array $args): array
+    {
+        if (is_array($args['changes'] ?? null)) {
+            $args['changes'] = array_map(fn (mixed $c) => is_array($c) ? Input::slots($c, ['slot']) : $c, $args['changes']);
+        }
+
+        return $args;
     }
 
     protected function run(McpRun $run, array $args): array

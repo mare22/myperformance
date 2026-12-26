@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Nutrition\Payloads;
 
+use App\Domain\Nutrition\MealShape;
 use App\Domain\Nutrition\RecipeView;
 use App\Domain\Nutrition\Support\Text;
 use App\Domain\Training\Payloads\Context;
 use App\Domain\Training\Payloads\Dates;
+use App\Models\Enums\MealSlot;
 use App\Models\Food;
 use App\Models\FoodFavourite;
 use App\Models\FoodPortion;
@@ -381,8 +383,8 @@ final class FoodSearchPayload
     /** @param array<string, mixed> $query */
     private static function slot(array $query): ?string
     {
-        $slot = $query['slot'] ?? null;
+        $slot = MealSlot::read($query['slot'] ?? null);
 
-        return is_string($slot) && in_array($slot, ['dorucak', 'rucak', 'uzina', 'vecera'], true) ? $slot : null;
+        return in_array($slot, MealShape::SLOTS, true) ? $slot : null;
     }
 }

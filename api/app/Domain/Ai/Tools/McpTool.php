@@ -77,6 +77,18 @@ abstract class McpTool extends Tool
     }
 
     /**
+     * The arguments as the model sent them, before the schema judges them: a tool that still takes
+     * an older word for a value puts the present one in its place here.
+     *
+     * @param  array<string, mixed>  $args
+     * @return array<string, mixed>
+     */
+    protected function readArguments(array $args): array
+    {
+        return $args;
+    }
+
+    /**
      * Pictures to hand the model with this answer, after the JSON, each preceded by its caption:
      * [{caption, data (the raw bytes), mime}]. Read after run() (which may keep what it found).
      *
@@ -128,7 +140,7 @@ abstract class McpTool extends Tool
     public function handle(Request $request): Response|ResponseFactory
     {
         $started = hrtime(true);
-        $args = $request->all();
+        $args = $this->readArguments($request->all());
         $run = app()->bound(McpRun::class) ? app(McpRun::class) : null;
         $error = null;
         $sent = [];

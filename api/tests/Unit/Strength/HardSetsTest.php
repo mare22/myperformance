@@ -356,13 +356,13 @@ it('gives no hard set to an exercise that trains no muscle near its limit', func
         // one flag per set either way
         ->and(HardSets::mark($sessions, false, false, Rules::trainsMuscles($pattern, $category))[1])->toHaveCount(4);
 })->with([
-    'a stretch, by its pattern' => ['istezanje', 'stretching', false],
-    'a stretch of the user\'s own (a pattern, no category)' => ['istezanje', null, false],
-    'cardio under a leg pattern' => ['noge', 'cardio', false],
-    'cardio under the hip pattern' => ['kuk', 'cardio', false],
-    'cardio under the squat pattern' => ['cucanj', 'cardio', false],
-    'a lift under the same leg pattern' => ['noge', 'strength', true],
-    'a hold that is no stretch' => ['trup', 'strength', true],
+    'a stretch, by its pattern' => ['stretching', 'stretching', false],
+    'a stretch of the user\'s own (a pattern, no category)' => ['stretching', null, false],
+    'cardio under a leg pattern' => ['legs', 'cardio', false],
+    'cardio under the hip pattern' => ['hinge', 'cardio', false],
+    'cardio under the squat pattern' => ['squat', 'cardio', false],
+    'a lift under the same leg pattern' => ['legs', 'strength', true],
+    'a hold that is no stretch' => ['core', 'strength', true],
     'a movement of the user\'s own, with neither' => [null, null, true],
 ]);
 
@@ -372,9 +372,9 @@ it('finds the stretches and the cardio of the shipped catalogue, and nothing els
     $by = array_count_values(array_map(fn (array $e) => in_array($e['pattern'], Rules::NO_HARD_SET_PATTERNS, true) ? 'pattern '.$e['pattern'] : 'category '.$e['category'], $out));
     ksort($by);
 
-    expect($by)->toBe(['category cardio' => 15, 'pattern istezanje' => 123])
+    expect($by)->toBe(['category cardio' => 15, 'pattern stretching' => 123])
         // every stretch of the catalogue is one by its pattern: its category adds none
         ->and(count(array_filter($catalogue['exercises'], fn (array $e) => ($e['category'] ?? null) === 'stretching')))->toBe(123)
         // cardio is no pattern: its rows sit under the patterns of the lifts
-        ->and(array_values(array_unique(array_column(array_filter($out, fn (array $e) => $e['category'] === 'cardio'), 'pattern'))))->toEqualCanonicalizing(['noge', 'kuk', 'cucanj']);
+        ->and(array_values(array_unique(array_column(array_filter($out, fn (array $e) => $e['category'] === 'cardio'), 'pattern'))))->toEqualCanonicalizing(['legs', 'hinge', 'squat']);
 });

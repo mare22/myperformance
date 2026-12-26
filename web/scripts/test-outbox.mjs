@@ -101,13 +101,13 @@ test('two creates are never merged, and go out in the order they were made', asy
 test('PATCHes to one row are merged while they wait, keeping the first edit\'s version', async () => {
   const h = harness([offline])
   const url = '/nutrition/meals/12'
-  await h.box.submit({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'rucak', updated_at: 'v1' } })
-  await h.box.enqueue({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'vecera', time: '19:00', updated_at: 'v2' } })
-  await h.box.enqueue({ method: 'PATCH', url: '/nutrition/meals/13', scope: 'nutrition', body: { slot: 'uzina' } })
+  await h.box.submit({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'lunch', updated_at: 'v1' } })
+  await h.box.enqueue({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'dinner', time: '19:00', updated_at: 'v2' } })
+  await h.box.enqueue({ method: 'PATCH', url: '/nutrition/meals/13', scope: 'nutrition', body: { slot: 'snack' } })
   assert.equal(h.box.state().pending, 2)
   h.advance(10_000)
   await h.box.flush()
-  assert.deepEqual(h.sent.at(-2), { method: 'PATCH', url, body: { slot: 'vecera', time: '19:00', updated_at: 'v1' } })
+  assert.deepEqual(h.sent.at(-2), { method: 'PATCH', url, body: { slot: 'dinner', time: '19:00', updated_at: 'v1' } })
   assert.deepEqual(h.sent.at(-1).url, '/nutrition/meals/13')
 })
 
@@ -209,7 +209,7 @@ test('a field-by-field PUT is not a whole replace: one on its way that fails is 
 test('a DELETE drops the edits waiting for the same row, and a 404 on it counts as done', async () => {
   const h = harness([offline, { ok: false, status: 404, code: null, retry: false }])
   const url = '/nutrition/meals/12'
-  const patch = h.box.submit({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'rucak' } })
+  const patch = h.box.submit({ method: 'PATCH', url, scope: 'nutrition', body: { slot: 'lunch' } })
   assert.equal((await patch).status, 'queued')
   const del = await h.box.enqueue({ method: 'DELETE', url, scope: 'nutrition' })
   assert.equal(h.box.entries().length, 1)

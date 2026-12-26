@@ -8,8 +8,9 @@
  * are words for the screen to translate, never sentences.
  */
 
-export type MealSlot = 'dorucak' | 'rucak' | 'uzina' | 'vecera'
-export const MEAL_SLOTS: readonly MealSlot[] = ['dorucak', 'rucak', 'uzina', 'vecera'] as const
+export type MealSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner'
+/** The four slots in the day's order (the API's MealShape::SLOTS); every list of slots on a screen is this one. */
+export const MEAL_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'snack', 'dinner'] as const
 
 export type FoodSource = 'athlete' | 'label' | 'web' | 'estimate'
 export type ParseStatus = 'pending' | 'parsed' | 'needs_input'

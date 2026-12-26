@@ -1,4 +1,4 @@
-import type { AddMealBody, FoodPortion, FoodRow, Meal, MealItem, MealSlot, PhotoRef, PhotoView, RecipeView, WithoutClientId } from '../../../api/nutrition'
+import type { AddMealBody, FoodPortion, FoodRow, Meal, MealItem, PhotoRef, PhotoView, RecipeView, WithoutClientId } from '../../../api/nutrition'
 import type { PhotoTile, ViewerPhoto } from '../../../components/ui'
 
 /**
@@ -7,8 +7,6 @@ import type { PhotoTile, ViewerPhoto } from '../../../components/ui'
  * No sums of a slot or a day live here - those are the server's (DiaryPayload); the preview is one
  * serving's own arithmetic, shown before it is written.
  */
-
-export const SLOT_ORDER: readonly MealSlot[] = ['dorucak', 'rucak', 'uzina', 'vecera']
 
 /** Units resolved without a portion row (the API's Portions::MASS_UNITS). */
 const MASS: Record<string, 'g' | 'kg' | 'ml' | 'l'> = { g: 'g', kg: 'kg', ml: 'ml', l: 'l' }

@@ -217,7 +217,7 @@ it('makes a waiting meal of photos and few words or none, shown on the day', fun
     $dish = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
 
     $res = $this->postJson('/api/v1/nutrition/meals', [
-        'kind' => 'sentence', 'client_id' => 'cid-photo-0001', 'slot' => 'vecera', 'sentence' => 'pola ovoga',
+        'kind' => 'sentence', 'client_id' => 'cid-photo-0001', 'slot' => 'dinner', 'sentence' => 'pola ovoga',
         'photos' => [['id' => $label, 'kind' => 'food_label'], ['id' => $dish]],
     ])->assertCreated()->json();
     expect($res['meal'])->toMatchArray(['status' => 'pending', 'kind' => 'sentence', 'sentence' => 'pola ovoga'])
@@ -226,18 +226,18 @@ it('makes a waiting meal of photos and few words or none, shown on the day', fun
         ->and(array_column($res['meal']['photos'], 'position'))->toBe([0, 1])
         ->and($res['meal']['photos'][0]['attached'])->toBeTrue()
         ->and($res['day']['unparsed'])->toBe(1);
-    $slot = collect($res['day']['slots'])->firstWhere('slot', 'vecera');
+    $slot = collect($res['day']['slots'])->firstWhere('slot', 'dinner');
     expect(array_column($slot['meals'][0]['photos'], 'id'))->toBe([$label, $dish]);
 
     // no words at all, one photo
     $only = uploadPhoto(photoFixture('dish-40x30.webp'))->json('photo.id');
-    $meal = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'rucak', 'sentence' => '  ', 'photos' => [['id' => $only]]])
+    $meal = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => '  ', 'photos' => [['id' => $only]]])
         ->assertCreated()->json('meal');
     expect($meal)->toMatchArray(['sentence' => '', 'status' => 'pending'])->and($meal['photos'])->toHaveCount(1);
 
     // the outbox repeats the create: the same meal, its photos once
     $again = $this->postJson('/api/v1/nutrition/meals', [
-        'kind' => 'sentence', 'client_id' => 'cid-photo-0001', 'slot' => 'vecera', 'sentence' => 'pola ovoga', 'photos' => [['id' => $label], ['id' => $dish]],
+        'kind' => 'sentence', 'client_id' => 'cid-photo-0001', 'slot' => 'dinner', 'sentence' => 'pola ovoga', 'photos' => [['id' => $label], ['id' => $dish]],
     ])->assertOk();
     expect($again->json('replayed'))->toBeTrue()->and($again->json('meal.id'))->toBe($res['meal']['id'])
         ->and(Photo::query()->where('photoable_id', $res['meal']['id'])->count())->toBe(2);
@@ -253,12 +253,12 @@ it('refuses a meal\'s photos that are not this user\'s, on another meal, too man
     $mine = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
     $other = F::user();
     $theirs = Photo::factory()->for($other)->create(['photoable_type' => null, 'photoable_id' => null]);
-    $sentence = fn (array $photos, string $text = 'x') => $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'rucak', 'sentence' => $text, 'photos' => $photos]);
+    $sentence = fn (array $photos, string $text = 'x') => $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => $text, 'photos' => $photos]);
 
     $sentence([['id' => $theirs->id]])->assertStatus(422)->assertJsonPath('errors', ['photos.0.id' => ['not_found']]);
     $sentence([['id' => $mine, 'kind' => 'recipe']])->assertStatus(422)->assertJsonPath('errors', ['photos.0.kind' => ['in']]);
     $sentence(array_map(fn ($i) => ['id' => $i], range(1, 9)))->assertStatus(422)->assertJsonPath('errors', ['photos' => ['too_many_photos']]);
-    $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'rucak', 'sentence' => ' '])
+    $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => ' '])
         ->assertStatus(422)->assertJsonPath('errors.sentence', ['required']);
     expect(Meal::query()->count())->toBe(0);
 
@@ -271,7 +271,7 @@ it('refuses a meal\'s photos that are not this user\'s, on another meal, too man
 
 it('adds photos to a meal that exists, changes their kind and deletes one with its file', function () {
     $this->actingAs($this->user);
-    $meal = F::meal($this->user, F::TODAY, 'rucak', 500.0);
+    $meal = F::meal($this->user, F::TODAY, 'lunch', 500.0);
     $a = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
     $b = uploadPhoto(photoFixture('label-48x64.png'))->json('photo.id');
 
@@ -301,7 +301,7 @@ it('adds photos to a meal that exists, changes their kind and deletes one with i
 
 it('takes photo changes on an imported meal like on any other', function () {
     $this->actingAs($this->user);
-    $meal = F::pending($this->user, F::TODAY, 'rucak');
+    $meal = F::pending($this->user, F::TODAY, 'lunch');
     $meal->forceFill(['source' => 'import'])->save();
     $photo = Photo::factory()->for($this->user)->create(['photoable_type' => $meal->getMorphClass(), 'photoable_id' => $meal->id]);
     $new = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
@@ -314,13 +314,13 @@ it('takes photo changes on an imported meal like on any other', function () {
 it('lets a deleted meal\'s photos go for a day, so "Vrati" can put them back', function () {
     $this->actingAs($this->user);
     $id = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
-    $meal = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'rucak', 'sentence' => 'tanjir', 'photos' => [['id' => $id]]])->json('meal.id');
+    $meal = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => 'tanjir', 'photos' => [['id' => $id]]])->json('meal.id');
 
     $this->deleteJson("/api/v1/nutrition/meals/{$meal}")->assertOk();
     $photo = Photo::query()->findOrFail($id);
     expect($photo->photoable_type)->toBeNull()->and(is_file(storedFile($photo)))->toBeTrue();
 
-    $back = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'rucak', 'sentence' => 'tanjir', 'photos' => [['id' => $id, 'kind' => 'meal']]])
+    $back = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => 'tanjir', 'photos' => [['id' => $id, 'kind' => 'meal']]])
         ->assertCreated()->json('meal');
     expect(array_column($back['photos'], 'id'))->toBe([$id]);
 });
@@ -328,9 +328,9 @@ it('lets a deleted meal\'s photos go for a day, so "Vrati" can put them back', f
 it('copies a waiting meal with its photos (new files), a costed one without', function () {
     $this->actingAs($this->user);
     $id = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
-    $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'rucak', 'sentence' => '', 'photos' => [['id' => $id, 'kind' => 'food_label']]])->assertCreated();
+    $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => '', 'photos' => [['id' => $id, 'kind' => 'food_label']]])->assertCreated();
 
-    $copy = $this->postJson('/api/v1/nutrition/meals/copy-slot', ['client_id' => 'cid-copy-photo-1', 'from_date' => F::TODAY, 'from_slot' => 'rucak', 'to_date' => '2026-06-18'])
+    $copy = $this->postJson('/api/v1/nutrition/meals/copy-slot', ['client_id' => 'cid-copy-photo-1', 'from_date' => F::TODAY, 'from_slot' => 'lunch', 'to_date' => '2026-06-18'])
         ->assertCreated()->assertJsonCount(1, 'meals')->json('meals.0');
     expect($copy['photos'])->toHaveCount(1)->and($copy['photos'][0]['kind'])->toBe('food_label')
         ->and($copy['photos'][0]['id'])->not->toBe($id);
@@ -338,9 +338,9 @@ it('copies a waiting meal with its photos (new files), a costed one without', fu
     expect($copied->path)->not->toBe(Photo::query()->findOrFail($id)->path)
         ->and(file_get_contents(storedFile($copied)))->toBe(photoFixture('meal-64x48.jpg'));
 
-    $costed = F::meal($this->user, F::TODAY, 'vecera', 300.0);
+    $costed = F::meal($this->user, F::TODAY, 'dinner', 300.0);
     Photo::factory()->for($this->user)->create(['photoable_type' => $costed->getMorphClass(), 'photoable_id' => $costed->id]);
-    expect($this->postJson('/api/v1/nutrition/meals/copy-slot', ['from_date' => F::TODAY, 'from_slot' => 'vecera', 'to_date' => '2026-06-18'])
+    expect($this->postJson('/api/v1/nutrition/meals/copy-slot', ['from_date' => F::TODAY, 'from_slot' => 'dinner', 'to_date' => '2026-06-18'])
         ->assertCreated()->assertJsonCount(1, 'meals')->json('meals.0.photos'))->toBe([]);
 });
 
@@ -349,7 +349,7 @@ it('copies a waiting meal with its photos (new files), a costed one without', fu
 it('sweeps photos nobody kept for a day, with their files, and only those', function () {
     $this->actingAs($this->user);
     $kept = uploadPhoto(photoFixture('meal-64x48.jpg'))->json('photo.id');
-    $meal = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'rucak', 'sentence' => 'x', 'photos' => [['id' => $kept]]])->json('meal.id');
+    $meal = $this->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'lunch', 'sentence' => 'x', 'photos' => [['id' => $kept]]])->json('meal.id');
     $old = uploadPhoto(photoFixture('label-48x64.png'))->json('photo.id');
     $fresh = uploadPhoto(photoFixture('dish-40x30.webp'))->json('photo.id');
     $oldFile = storedFile(Photo::query()->findOrFail($old));

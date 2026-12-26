@@ -42,7 +42,7 @@ function mealWithPhotos($user, string $sentence, array $photos): Meal
         $ids[] = ['id' => test()->post('/api/v1/photos', ['file' => new UploadedFile($tmp, $file, null, null, true)], ['Accept' => 'application/json'])
             ->assertCreated()->json('photo.id'), 'kind' => $kind];
     }
-    $id = test()->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'vecera', 'sentence' => $sentence, 'photos' => $ids])
+    $id = test()->postJson('/api/v1/nutrition/meals', ['kind' => 'sentence', 'slot' => 'dinner', 'sentence' => $sentence, 'photos' => $ids])
         ->assertCreated()->json('meal.id');
     freshGuards();
 
@@ -112,7 +112,7 @@ it('says which photos did not reach the model, and why, never sending them', fun
 });
 
 it('answers text alone for a meal without photos, as before', function () {
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'rucak', 'dve kriške hleba');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'lunch', 'dve kriške hleba');
     $result = McpFixture::tool(photoMealToken($meal), 'meal_to_cost');
     expect(array_column($result['content'], 'type'))->toBe(['text'])
         ->and(json_decode($result['content'][0]['text'], true)['photos'])->toBe([]);
@@ -148,7 +148,7 @@ it('stores what a label photo shows as a label food when the model costs a photo
 });
 
 it('sends six photos at most (an older meal may hold more), naming the rest', function () {
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'rucak', 'tanjiri');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'lunch', 'tanjiri');
     $bytes = file_get_contents(base_path('tests/Fixtures/photos/meal-64x48.jpg'));
     UserScope::actingAs($this->user, function () use ($meal, $bytes) {
         foreach (range(0, 6) as $i) {

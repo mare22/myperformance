@@ -14,7 +14,7 @@ class MealPlanEntryFactory extends Factory
 
     public function definition(): array
     {
-        $slot = fake()->randomElement(['dorucak', 'rucak', 'uzina', 'vecera']);
+        $slot = fake()->randomElement(['breakfast', 'lunch', 'snack', 'dinner']);
         $n = $this->next() + 1;
 
         return [
@@ -23,7 +23,7 @@ class MealPlanEntryFactory extends Factory
             'local_date' => $this->columnOf(MealPlan::class, 'meal_plan_id', 'week_start'),
             'slot' => $slot,
             'n' => $n,
-            'entry_key' => fn (array $a) => MealPlanEntry::keyFor((string) $a['local_date'], $slot, $n),
+            'entry_key' => fn (array $a) => MealPlanEntry::keyFor(substr((string) $a['local_date'], 0, 10), $slot, $n),
             'title' => 'Synthetic dish',
             'source_kind' => 'free',
             'kcal' => fake()->numberBetween(300, 900),
