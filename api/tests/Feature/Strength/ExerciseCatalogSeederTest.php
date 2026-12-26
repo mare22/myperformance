@@ -42,7 +42,7 @@ it('files every exercise under a pattern the app knows: a word it does not know 
 
     Artisan::call('db:seed', ['--class' => ExerciseCatalogSeeder::class, '--force' => true]);
     $stored = Exercise::query()->toBase()->selectRaw("coalesce(pattern, 'none') as p, count(*) as n")->groupBy('p')->pluck('n', 'p')->map(fn ($n) => (int) $n)->all();
-    expect($stored)->toEqualCanonicalizing($file);
+    expect($stored)->toEqual($file);
 });
 
 it('fills the five rows of the weekly ledger from the shipped catalogue', function () {

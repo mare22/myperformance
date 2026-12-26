@@ -5,13 +5,19 @@
 // neither the typecheck nor the lints see it.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { MEAL_SLOTS } from '../src/api/nutrition/types.ts'
 
 const text = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-test('the slots are the API\'s, in the day\'s order', () => {
+// the stack's node container (compose.yaml) has web/ without api/; CI and a checkout have both
+const noApi = !existsSync(new URL('../../api', import.meta.url)) && 'api/ is not here'
+
+test('the slots are in the day\'s order', () => {
   assert.deepEqual(MEAL_SLOTS, ['breakfast', 'lunch', 'snack', 'dinner'])
+})
+
+test('the slots are the API\'s', { skip: noApi }, () => {
   const list = text('../../api/app/Domain/Nutrition/MealShape.php').match(/const SLOTS = \[([^\]]*)\]/)[1]
   assert.deepEqual([...list.matchAll(/'(\w+)'/g)].map((m) => m[1]), MEAL_SLOTS)
 })
