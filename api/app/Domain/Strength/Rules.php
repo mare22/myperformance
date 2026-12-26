@@ -89,8 +89,8 @@ final class Rules
      * The window "recent" is read in: the direction of an exercise compares the last 42 days with
      * the 42 before them, the estimate line is the best of the 42 days ending at each session and
      * breaks after a longer gap, its headline and a new record last 42 days, and the capacity a
-     * hard set is judged against is the best of 42 days. Judgement: a five-week block with its
-     * deload.
+     * hard set is judged against is the best of 42 days (see HARD_PEAK_PCT for a single in them).
+     * Judgement: a five-week block with its deload.
      */
     public const WINDOW_DAYS = 42;
 
@@ -160,11 +160,25 @@ final class Rules
      * Without an RPE, a weighed set is hard when at most this many more repetitions were possible
      * at its weight, judged from the capacity kg x (1 + reps / CAPACITY_REPS) (Epley's formula,
      * repetitions past CAPACITY_REPS counting as that many) of the best set of the last
-     * WINDOW_DAYS. Judgement; the capacity is a filter and is never shown.
+     * WINDOW_DAYS (a single or a double of an earlier day cut, see HARD_PEAK_PCT). Judgement; the
+     * capacity is a filter and is never shown.
      */
     public const HARD_REPS_LEFT = 4;
 
     public const CAPACITY_REPS = 30;
+
+    /**
+     * A set of more than HARD_PEAK_REPS repetitions is judged against the singles and doubles of
+     * earlier days at HARD_PEAK_PCT of their capacity: one all-out single is a peak, and how many
+     * repetitions a share of it allows differs much from person to person. Counted in full, one
+     * test of the maximum left WINDOW_DAYS of ordinary heavy work without a hard set. The price:
+     * for those days the line is looser than HARD_REPS_LEFT for whoever could repeat the test on
+     * any day. A judged single or double keeps the full capacity, so that the singles of a ramp
+     * and of technique work stay easy. Judgement.
+     */
+    public const HARD_PEAK_REPS = 2;
+
+    public const HARD_PEAK_PCT = 90.0;
 
     /**
      * An unweighed set, a hold or an unweighed carry is hard at this share of the typical best of

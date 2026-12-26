@@ -77,6 +77,75 @@ it('judges a weighed set against the best of the 42 days ending on its session',
         ->and(hard([Lift::session(10, $light), Lift::session(1, Lift::kg(100.0, 5))]))->toBe([3, 1]);
 });
 
+it('cuts a single of an earlier day for a set of repetitions', function () {
+    $test = Lift::session(15, [Lift::kg(50.0, 5), Lift::kg(70.0, 3), Lift::kg(85.0, 1), Lift::kg(90.0, 1), Lift::kg(100.0, 1)]);
+    $fives = [Lift::kg(75.0, 5), Lift::kg(72.5, 5), Lift::kg(70.0, 5)];
+
+    // on its own day the hundred counts in full (103.3), so the ramp up to it stays easy; a later
+    // day's fives are judged against 90 % of that, 93: at 72.5 kg 3.5 more were possible, at 70 kg 4.9
+    expect(HardSets::mark([$test, Lift::session(1, $fives)], false, false))
+        ->toBe([[false, false, false, true, true], [true, true, false]])
+        // a double is cut too; a triple says enough about repetitions to count in full
+        ->and(hard([Lift::session(15, Lift::kg(100.0, 2)), Lift::session(1, $fives)]))->toBe([1, 1])
+        ->and(hard([Lift::session(15, Lift::kg(100.0, 3)), Lift::session(1, $fives)]))->toBe([1, 0])
+        // and a light single of a later day is judged against the hundred as it was: 7.8 left, not 3.9
+        ->and(hard([$test, Lift::session(1, Lift::times(4, Lift::kg(80.0, 1)))]))->toBe([2, 0])
+        // a test later on the same day is not an earlier one
+        ->and(hard([Lift::session(1, $fives), Lift::session(1, Lift::kg(100.0, 1))]))->toBe([0, 1]);
+});
+
+it('gives the cut single its share at every number of repetitions', function () {
+    $day = [Lift::kg(77.5, 3), Lift::kg(75.0, 3), Lift::kg(65.0, 10), Lift::kg(62.5, 10), Lift::kg(60.0, 12)];
+    $after = fn (array $sets) => HardSets::mark([Lift::session(15, Lift::kg(100.0, 1)), Lift::session(1, $sets)], false, false)[1];
+
+    expect($after($day))->toBe([true, false, true, false, false])
+        // exactly four left counts: 93 / 62 allows fifteen
+        ->and($after([Lift::kg(62.0, 11), Lift::kg(62.0, 10)]))->toBe([true, false])
+        // the week after the test, light on purpose
+        ->and($after([...Lift::times(3, Lift::kg(60.0, 5)), Lift::kg(65.0, 5), Lift::kg(70.0, 3)]))->toBe(array_fill(0, 5, false))
+        // singles and doubles are judged against the hundred in full
+        ->and($after([Lift::kg(80.0, 1), Lift::kg(87.5, 1), Lift::kg(85.0, 2)]))->toBe([false, false, false])
+        ->and($after([Lift::kg(90.0, 1), Lift::kg(87.5, 2)]))->toBe([true, true])
+        // a logged RPE still comes first
+        ->and($after([Lift::kg(75.0, 5, rpe: 5.5), Lift::kg(50.0, 5, rpe: 7.0)]))->toBe([false, true]);
+});
+
+it('counts the single in full on its own day, whichever session comes first', function () {
+    $fives = Lift::times(2, Lift::kg(75.0, 5));
+
+    expect(HardSets::mark([Lift::session(1, $fives), Lift::session(1, Lift::kg(100.0, 1))], false, false))->toBe([[false, false], [true]])
+        ->and(HardSets::mark([Lift::session(1, Lift::kg(100.0, 1)), Lift::session(1, $fives)], false, false))->toBe([[true], [false, false]]);
+});
+
+it('cuts a single for 42 days and leaves a heavier set of repetitions the reference', function () {
+    $fives = [Lift::kg(82.5, 5), Lift::kg(80.0, 5), Lift::kg(75.0, 5), Lift::kg(60.0, 5)];
+
+    // 90 x 5 is worth 105, more than the cut single
+    expect(HardSets::mark([Lift::session(15, [Lift::kg(100.0, 1), Lift::kg(90.0, 5)]), Lift::session(1, $fives)], false, false)[1])
+        ->toBe([true, false, false, false])
+        ->and(hard([Lift::session(42, Lift::kg(100.0, 1)), Lift::session(1, [Lift::kg(75.0, 5), Lift::kg(60.0, 5)])]))->toBe([1, 1])
+        // out of the window, a set is judged against its own day
+        ->and(hard([Lift::session(43, Lift::kg(100.0, 1)), Lift::session(1, [Lift::kg(60.0, 5)])]))->toBe([1, 1])
+        // a warm-up single is no reference at all
+        ->and(hard([Lift::session(15, [Lift::kg(100.0, 1, kind: 'warmup'), Lift::kg(50.0, 5)]), Lift::session(1, Lift::kg(50.0, 5))]))->toBe([1, 1]);
+});
+
+it('does not take the light days between heavy ones for the measure', function () {
+    // the reason the capacity is not a median: one heavy day, then three light ones
+    $light = Lift::kg(70.0, 5);
+
+    expect(hard([Lift::session(10, Lift::times(3, Lift::kg(100.0, 5))), Lift::session(8, $light), Lift::session(5, $light), Lift::session(1, [$light, $light])]))
+        ->toBe([3, 0, 0, 0]);
+});
+
+it('cuts a single per side and with a band, and never looks at one of an added-load exercise', function () {
+    $single = Lift::session(15, Lift::kg(40.0, 1));
+
+    expect(hard([Lift::session(15, Lift::kg(40.0, 1, perSide: true)), Lift::session(1, [Lift::kg(30.0, 5, perSide: true), Lift::kg(27.5, 5, perSide: true)])]))->toBe([1, 1])
+        ->and(HardSets::mark([$single, Lift::session(1, [Lift::reps(15), Lift::kg(30.0, 5)])], false, true)[1])->toBe([false, true])
+        ->and(HardSets::mark([$single, Lift::session(1, [Lift::kg(2.5, 3), Lift::reps(10)])], true, false)[1])->toBe([true, true]);
+});
+
 it('counts repetitions past thirty as thirty', function () {
     // 40 x 20 kg counts as 30 x 20 kg, a capacity of 40 and not 46.7, so 5 x 35 kg beside it is
     // still near the limit (40.8 of its own) and 5 x 30 kg is not

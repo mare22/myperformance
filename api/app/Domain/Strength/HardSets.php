@@ -18,7 +18,11 @@ use App\Domain\Training\Payloads\Dates;
  *    highest kg x (1 + reps / CAPACITY_REPS) of its working weighed sets in the WINDOW_DAYS days
  *    ending on the session's date (that session included); at this set's weight that allows
  *    CAPACITY_REPS x (capacity / kg - 1) repetitions, and the set is hard when at most
- *    HARD_REPS_LEFT of them were left undone. A weighed set of an added-load exercise: always.
+ *    HARD_REPS_LEFT of them were left undone. When the set has more than HARD_PEAK_REPS
+ *    repetitions, a set of up to HARD_PEAK_REPS from an earlier day counts at HARD_PEAK_PCT of
+ *    its capacity: a test of the maximum says how much was lifted once, not how many repetitions
+ *    an ordinary day allows. On its own day it counts in full, so that the ramp up to it stays
+ *    easy. A weighed set of an added-load exercise: always.
  * 4. An unweighed set of repetitions of an exercise that is not added-load and has a weighed set
  *    in the last HISTORY_DAYS: never (the empty bar, an air squat before the real ones).
  * 5. Unweighed repetitions of a band exercise: always (the resistance is not on file).
@@ -64,7 +68,7 @@ final class HardSets
             $long = self::lookBack($sessions, $facts, $i, Rules::HISTORY_DAYS);
             $flags = [];
             foreach ($session['sets'] as $set) {
-                $flags[] = self::hard($set, $addedLoad, $band, $recent['capacity'], $long);
+                $flags[] = self::hard($set, $addedLoad, $band, $recent, $long);
             }
             $out[$i] = $flags;
         }
@@ -83,9 +87,10 @@ final class HardSets
 
     /**
      * @param  array<string, mixed>  $set
-     * @param  array{capacity: float|null, weighed: bool, carry_kg: float|null, reps: list<int>, holds: list<list<array{0: float, 1: float}>>, carry_m: list<float>}  $long
+     * @param  array{capacity: float|null, capacity_reps: float|null, weighed: bool, carry_kg: float|null, reps: list<int>, holds: list<list<array{0: float, 1: float}>>, carry_m: list<float>}  $recent
+     * @param  array{capacity: float|null, capacity_reps: float|null, weighed: bool, carry_kg: float|null, reps: list<int>, holds: list<list<array{0: float, 1: float}>>, carry_m: list<float>}  $long
      */
-    private static function hard(array $set, bool $addedLoad, bool $band, ?float $capacity, array $long): bool
+    private static function hard(array $set, bool $addedLoad, bool $band, array $recent, array $long): bool
     {
         if (! SetMath::isWorking($set)) {
             return false;
@@ -101,6 +106,7 @@ final class HardSets
                 if ($addedLoad) {
                     return true;
                 }
+                $capacity = $recent[(int) $set['reps'] > Rules::HARD_PEAK_REPS ? 'capacity_reps' : 'capacity'];
                 if ($kg <= 0.0 || $capacity === null) {
                     return false;
                 }
@@ -141,16 +147,17 @@ final class HardSets
     }
 
     /**
-     * What one session's working sets offer a later one to be judged against: its capacity, its
-     * most unweighed repetitions, its holds as [kg, seconds], its heaviest carry and its farthest
-     * unweighed one. A hold of no seconds and an unweighed carry over no metres are left out.
+     * What one session's working sets offer a later one to be judged against: its capacity (and as
+     * `capacity_later` the one with its singles and doubles cut, see rule 3), its most unweighed
+     * repetitions, its holds as [kg, seconds], its heaviest carry and its farthest unweighed one.
+     * A hold of no seconds and an unweighed carry over no metres are left out.
      *
      * @param  list<array<string, mixed>>  $sets
-     * @return array{capacity: float|null, reps: int|null, weighed: bool, holds: list<array{0: float, 1: float}>, carry_kg: float|null, carry_m: float|null}
+     * @return array{capacity: float|null, capacity_later: float|null, reps: int|null, weighed: bool, holds: list<array{0: float, 1: float}>, carry_kg: float|null, carry_m: float|null}
      */
     private static function facts(array $sets): array
     {
-        $facts = ['capacity' => null, 'reps' => null, 'weighed' => false, 'holds' => [], 'carry_kg' => null, 'carry_m' => null];
+        $facts = ['capacity' => null, 'capacity_later' => null, 'reps' => null, 'weighed' => false, 'holds' => [], 'carry_kg' => null, 'carry_m' => null];
         foreach ($sets as $set) {
             // added load decides only whether a weighed set is estimated, which nothing here reads
             $measure = SetMath::isWorking($set) ? Measure::ofSet($set, false) : null;
@@ -158,7 +165,9 @@ final class HardSets
             switch ($measure?->metric) {
                 case 'weight_reps':
                     $facts['weighed'] = true;
-                    $facts['capacity'] = max($facts['capacity'] ?? 0.0, $kg * (1 + min((int) $set['reps'], Rules::CAPACITY_REPS) / Rules::CAPACITY_REPS));
+                    $own = $kg * (1 + min((int) $set['reps'], Rules::CAPACITY_REPS) / Rules::CAPACITY_REPS);
+                    $facts['capacity'] = max($facts['capacity'] ?? 0.0, $own);
+                    $facts['capacity_later'] = max($facts['capacity_later'] ?? 0.0, (int) $set['reps'] > Rules::HARD_PEAK_REPS ? $own : $own * Rules::HARD_PEAK_PCT / 100);
                     break;
                 case 'reps':
                     $facts['reps'] = max($facts['reps'] ?? 0, (int) $set['reps']);
@@ -183,14 +192,16 @@ final class HardSets
 
     /**
      * The facts of every session in the $days days ending on the date of session $at (that day's
-     * sessions included), put together: the highest capacity, whether any set was weighed and the
-     * heaviest carry of them all, and, for the typical bests, each session's own most
-     * repetitions, holds and farthest unweighed carry. The sessions are oldest first, so the walk
-     * back stops at the first one before the window.
+     * sessions included), put together: the highest capacity (and as `capacity_reps` the one a set
+     * of more than HARD_PEAK_REPS repetitions is judged against: that day's in full, an earlier
+     * day's as its `capacity_later`), whether any set was weighed and the heaviest carry of them
+     * all, and, for the typical bests, each session's own most repetitions, holds and farthest
+     * unweighed carry. The sessions are oldest first, so the walk back stops at the first one
+     * before the window.
      *
      * @param  list<array{local_date: string, sets: list<array<string, mixed>>}>  $sessions
      * @param  list<array<string, mixed>>  $facts
-     * @return array{capacity: float|null, weighed: bool, carry_kg: float|null, reps: list<int>, holds: list<list<array{0: float, 1: float}>>, carry_m: list<float>}
+     * @return array{capacity: float|null, capacity_reps: float|null, weighed: bool, carry_kg: float|null, reps: list<int>, holds: list<list<array{0: float, 1: float}>>, carry_m: list<float>}
      */
     private static function lookBack(array $sessions, array $facts, int $at, int $days): array
     {
@@ -203,10 +214,11 @@ final class HardSets
         for ($j = $at + 1; $j < count($sessions) && $sessions[$j]['local_date'] === $date; $j++) {
             $in[] = $j;
         }
-        $out = ['capacity' => null, 'weighed' => false, 'carry_kg' => null, 'reps' => [], 'holds' => [], 'carry_m' => []];
+        $out = ['capacity' => null, 'capacity_reps' => null, 'weighed' => false, 'carry_kg' => null, 'reps' => [], 'holds' => [], 'carry_m' => []];
         foreach ($in as $j) {
             $f = $facts[$j];
-            foreach (['capacity', 'carry_kg'] as $key) {
+            $f['capacity_reps'] = $f[$sessions[$j]['local_date'] === $date ? 'capacity' : 'capacity_later'];
+            foreach (['capacity', 'capacity_reps', 'carry_kg'] as $key) {
                 if ($f[$key] !== null) {
                     $out[$key] = max($out[$key] ?? $f[$key], $f[$key]);
                 }
