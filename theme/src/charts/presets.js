@@ -1202,6 +1202,15 @@
     months.forEach(function (mm, i) { if ((months.length - 1 - i) % every === 0) out.push({ x: dayNo(mm), text: fm.month(mm) }); });
     return out;
   }
+  /** The pixels to the right of liftProgress's plot. */
+  var GRID_RIGHT = 14;
+  var ruler = null;
+  /** The width of a text on the canvas, in pixels; `font` as in CSS. */
+  function textWidth(text, font) {
+    ruler = ruler || document.createElement('canvas').getContext('2d');
+    ruler.font = font;
+    return ruler.measureText(text).width;
+  }
   C.liftProgress = function (el, data, opts) {
     opts = opts || {};
     var f = frameOf(el), fm = F(), t = C.tokens();
@@ -1257,10 +1266,14 @@
     if (lone.length) series.push({ type: 'scatter', name: name, data: lone, symbolSize: 6, itemStyle: { color: c, opacity: 1 }, z: 4, emphasis: { disabled: true } });
     if (mark) {
       var under = lineAt(mark.x), below = under != null && under > mark.v;
+      /* the label is centred on its dot; near the right end of the axis, where only the grid's
+         margin is left beside the dot, it moves inwards by what the canvas would cut off, and stays 2 px clear of its edge */
+      var room = GRID_RIGHT - 2 + (to - mark.x) / (to - from) * Math.max(0, (f.canvas.clientWidth || 320) - 48);
+      var inwards = Math.max(0, textWidth(mark.label, '600 11px ' + t.fontDisplay) / 2 - room);
       series.push({
         type: 'scatter', silent: true, z: 8, tooltip: { show: false }, animation: false, data: [[mark.x, mark.v]], symbolSize: 11,
         itemStyle: { color: gold, opacity: 1, borderColor: t.surface1, borderWidth: 2 },
-        label: { show: true, position: below ? 'bottom' : 'top', distance: 6, formatter: mark.label, color: gold, fontFamily: t.fontDisplay, fontSize: 11, fontWeight: 600 }
+        label: { show: true, position: below ? 'bottom' : 'top', distance: 6, offset: [-inwards, 0], formatter: mark.label, color: gold, fontFamily: t.fontDisplay, fontSize: 11, fontWeight: 600 }
       });
     }
     /* the latest point: on its own run it is the only sign of that session, so it answers the pointer */
@@ -1271,7 +1284,7 @@
     var opt = assign(baseOption(opts), {
       /* the date labels are placed by hand (customValues), so the grid leaves their line itself
          and a label that stands on an end of the axis is drawn inwards */
-      grid: { left: 4, right: 14, top: 26, bottom: 24, containLabel: true },
+      grid: { left: 4, right: GRID_RIGHT, top: 26, bottom: 24, containLabel: true },
       xAxis: {
         type: 'value', min: from, max: to, splitLine: { show: false },
         axisLabel: { customValues: ticks.map(function (k) { return k.x; }), formatter: function (v) { return tickText[v] || ''; }, hideOverlap: true, alignMinLabel: ticks.length && ticks[0].x === from ? 'left' : null, alignMaxLabel: ticks.length && ticks[ticks.length - 1].x === to ? 'right' : null },

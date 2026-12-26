@@ -498,8 +498,8 @@
     var pl = [[104, 90], [150, 60], [157, 60], [164, 65], [171, 70], [179, 75]];
     C.liftProgress('#ch-lift-c', { dates: pl.map(function (x) { return liftAll[x[0]]; }), y: pl.map(function (x) { return x[1]; }), breaks: [false, true, false, false, false, false], mark: { date: liftAll[104], value: 90, label: '90 s' } },
       { tone: 'strength', name: 'Najduže držanje', unit: 's', from: liftAll[98], to: liftAll[182], window: '12 nedelja' });
-    var pu = [[156, 8], [161, 9], [168, 9], [175, 10], [182, 9]];
-    C.liftProgress('#ch-lift-d', { dates: pu.map(function (x) { return liftAll[x[0]]; }), y: pu.map(function (x) { return x[1]; }), mark: { date: liftAll[175], value: 10, label: '10' } },
+    var pu = [[156, 8], [161, 9], [168, 9], [175, 9], [182, 10]];   // the best on the last day: its label stays inside
+    C.liftProgress('#ch-lift-d', { dates: pu.map(function (x) { return liftAll[x[0]]; }), y: pu.map(function (x) { return x[1]; }), mark: { date: liftAll[182], value: 10, label: '10 ponavljanja' } },
       { tone: 'strength', name: 'Najviše ponavljanja', from: liftAll[154], to: liftAll[182], window: '4 nedelje' });
 
     // 5. hr trace: 6 x 1 km intervals
