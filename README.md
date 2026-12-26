@@ -98,10 +98,12 @@ nothing was sent to Anthropic for these pictures.
     <td align="center"><sub>Time in zones</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src=".github/readme/desktop-strength.png" alt="Strength on a desktop: the muscles and the days since each was trained, the last gym session and the new records in a column, and beside it one exercise with its last sets, its records and its estimated maximum over six months" width="100%"></td>
+    <td><img src=".github/readme/desktop-gym.png" alt="A gym session on a desktop: the headline figures, its exercises with the trained muscle, the sets and the heaviest weight of each, and beside them the sets of the chosen one, with a medal on the record" width="100%"></td>
+    <td><img src=".github/readme/desktop-strength.png" alt="Strength on a desktop: the muscles and the days since each was trained, the last gym session and the new records in a column, and beside it one exercise with its last sets, its records and its estimated maximum over six months" width="100%"></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub>Strength</sub></td>
+    <td align="center"><sub>A gym session</sub></td>
+    <td align="center"><sub>Strength</sub></td>
   </tr>
 </table>
 
