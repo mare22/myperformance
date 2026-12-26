@@ -141,7 +141,8 @@ const refused = computed(() =>
         <ExerciseWords />
         <MpButton v-if="editing && exercises.exists.value" class="self-center" variant="ghost" size="sm" icon="regular-trash" @click="exercises.deleteOpen.value = true">{{ t('strength.card.deleteAll') }}</MpButton>
       </div>
-      <div ref="beside" class="sticky top-[min(var(--beside),calc(100dvh-var(--beside-h)-16px))] min-w-0" :style="{ '--beside-h': `${height}px` }">
+      <!-- over what follows the section: the menus of a short card reach below it -->
+      <div ref="beside" class="sticky z-20 top-[min(var(--beside),calc(100dvh-var(--beside-h)-16px))] min-w-0" :style="{ '--beside-h': `${height}px` }">
         <ExerciseEditCard
           v-if="editing && exercises.edited.value"
           ref="panel"
