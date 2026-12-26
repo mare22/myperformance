@@ -21,12 +21,12 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * "Obradi" (process): the AI turns one waiting meal sentence into costed items, or one waiting
+ * The "Process" button: the AI turns one waiting meal sentence into costed items, or one waiting
  * gym sentence into sets, without leaving the app.
  *
  * - One run per item, through the same writers and rules as the manual flows (the MCP tools
  *   cost_meal and parse_strength_session); the run's token reaches that one item only.
- * - One Obradi run at a time per user: the rest wait in a small queue (ai.limits.obradi_queue),
+ * - One processing run at a time per user: the rest wait in a small queue (ai.limits.processing_queue),
  *   oldest first; each run that ends starts the next (next()).
  * - Idempotent per item: while a run of an item is queued or running, asking again returns that
  *   run (a partial unique key on ai_jobs holds it even for two devices at once).
@@ -34,12 +34,12 @@ use Illuminate\Support\Facades\DB;
  *   the reason). Answering the question stores the answer on the new run (ai_jobs.input) and
  *   processes the item again with it; the item's own sentence is never edited.
  */
-final class Obradi
+final class Processing
 {
-    /** ai_jobs.kind of an Obradi run. */
+    /** ai_jobs.kind of a processing run. */
     public const KINDS = [AiJobKind::MealParse->value, AiJobKind::StrengthParse->value];
 
-    /** pg_advisory_xact_lock class: "one Obradi run at a time" per user. */
+    /** pg_advisory_xact_lock class: "one processing run at a time" per user. */
     public const LOCK_CLASS = 7_201;
 
     public const MAX_ANSWER = 500;
@@ -67,7 +67,7 @@ final class Obradi
     }
 
     /**
-     * Process one item (POST /api/v1/ai/obradi/meals/{meal}, .../strength/{session}).
+     * Process one item (POST /api/v1/ai/processing/meals/{meal}, .../strength/{session}).
      *
      * @return array{0: AiJob, 1: bool} the run, and whether it was there already
      */
@@ -95,10 +95,10 @@ final class Obradi
         if ($answer !== null && $item->status !== ParseStatus::NeedsInput) {
             throw AiError::conflict('no_question', 'There is no open question on this item to answer.');
         }
-        if (self::waiting() >= (int) config('ai.limits.obradi_queue', 40)) {
+        if (self::waiting() >= (int) config('ai.limits.processing_queue', 40)) {
             throw AiError::throttled('queue_full', 'Too many items are waiting to be processed; try again when some are done.', 60);
         }
-        Access::assertCanStart($user, Access::OBRADI);
+        Access::assertCanStart($user, Access::PROCESSING);
 
         $job = self::create($user, $item, $answer === null ? null : ['question' => $item->question, 'answer' => $answer]);
         if ($job === null) {
@@ -115,7 +115,7 @@ final class Obradi
     }
 
     /**
-     * "Obradi sve": every waiting meal and gym sentence of one day, or of all days. Items with a
+     * "Process all": every waiting meal and gym sentence of one day, or of all days. Items with a
      * run already queued or running are left as they are; items waiting for an answer are not
      * asked again (they need the athlete first).
      *
@@ -172,7 +172,7 @@ final class Obradi
             $new[] = $item;
         }
         if ($new !== []) {
-            $room = (int) config('ai.limits.obradi_queue', 40) - self::waiting();
+            $room = (int) config('ai.limits.processing_queue', 40) - self::waiting();
             if ($room <= 0) {
                 throw AiError::throttled('queue_full', 'Too many items are waiting to be processed; try again when some are done.', 60);
             }
@@ -180,7 +180,7 @@ final class Obradi
                 $skipped[] = ['type' => self::typeOf($item), 'id' => (int) $item->getKey(), 'reason' => 'queue_full'];
             }
             $new = array_slice($new, 0, $room);
-            Access::assertCanStart($user, Access::OBRADI, count($new));
+            Access::assertCanStart($user, Access::PROCESSING, count($new));
             foreach ($new as $item) {
                 $job = self::create($user, $item, null);
                 if ($job !== null) {
@@ -196,7 +196,7 @@ final class Obradi
     }
 
     /**
-     * Start the user's next waiting Obradi run, unless one is running. Called when one is
+     * Start the user's next waiting processing run, unless one is running. Called when one is
      * queued, when one ends, and by mp:ai-sweep (a lost hand-over heals itself).
      */
     public static function next(User|int $user): void
@@ -264,7 +264,7 @@ final class Obradi
         return $item instanceof Meal ? 'meal' : 'strength_session';
     }
 
-    /** How many Obradi runs of the user are waiting or running. */
+    /** How many processing runs of the user are waiting or running. */
     private static function waiting(): int
     {
         return AiJob::query()->whereIn('kind', self::KINDS)

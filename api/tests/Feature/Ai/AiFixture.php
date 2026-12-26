@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Helpers for the AI API tests (runs, chat, Obradi, proposals). A fake mp-agent (Http::fake on
+ * Helpers for the AI API tests (runs, chat, processing, proposals). A fake mp-agent (Http::fake on
  * its URL), the HMAC key in config, mp-agent's signed event batches posted to the callback, and
  * every log line kept so a test can prove a secret never reached one. Synthetic users and
  * synthetic credentials only; the real Anthropic API is never called.

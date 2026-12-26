@@ -24,8 +24,8 @@ final class McpFixture
     public static function token(User $user, string $scope = AiRunToken::SCOPE_CHAT, ?Model $target = null, array $job = []): string
     {
         $kind = match ($scope) {
-            AiRunToken::SCOPE_OBRADI_MEAL => 'meal_parse',
-            AiRunToken::SCOPE_OBRADI_STRENGTH => 'strength_parse',
+            AiRunToken::SCOPE_MEAL_PARSE => 'meal_parse',
+            AiRunToken::SCOPE_STRENGTH_PARSE => 'strength_parse',
             default => 'chat',
         };
         $row = AiJob::factory()->for($user)->create($job + ['kind' => $kind, 'status' => 'running']);

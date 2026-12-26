@@ -30,7 +30,7 @@ final class StrengthTool extends McpTool
 
     public function scopes(): array
     {
-        return [AiRunToken::SCOPE_CHAT, AiRunToken::SCOPE_OBRADI_STRENGTH];
+        return [AiRunToken::SCOPE_CHAT, AiRunToken::SCOPE_STRENGTH_PARSE];
     }
 
     protected function properties(): array

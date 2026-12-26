@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Tools;
 
 use App\Domain\Ai\McpRun;
-use App\Domain\Ai\Obradi;
+use App\Domain\Ai\Processing;
 use App\Domain\Ai\ToolError;
 use App\Domain\Nutrition\MealShape;
 use App\Domain\Nutrition\Support\Pantry;
@@ -17,7 +17,7 @@ use App\Models\Meal;
 use App\Models\Photo;
 
 /**
- * Obradi (meal): the one meal this run was started for - its sentence, date, slot, the question a
+ * Processing a meal: the one meal this run was started for - its sentence, date, slot, the question a
  * previous run left - and the pantry line reader's attempt at it (Pantry::readSentence, exact
  * matches only), as a hint for the costing. The meal is the token's; no argument can name another.
  *
@@ -43,7 +43,7 @@ final class MealToCostTool extends McpTool
 
     public function scopes(): array
     {
-        return [AiRunToken::SCOPE_OBRADI_MEAL];
+        return [AiRunToken::SCOPE_MEAL_PARSE];
     }
 
     protected function properties(): array
@@ -58,8 +58,8 @@ final class MealToCostTool extends McpTool
         if ($meal === null) {
             throw ToolError::of('not_found', 'The meal of this run is gone (deleted since the run started). Stop and say so.');
         }
-        // the same rule Obradi and cost_meal apply (already costed)
-        $why = Obradi::notProcessable($meal);
+        // the same rule Processing and cost_meal apply (already costed)
+        $why = Processing::notProcessable($meal);
         $shape = MealShape::meal($meal);
         unset($shape['photos']); // listed below with what was sent; their URLs mean nothing to the model
 

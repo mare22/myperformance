@@ -19,7 +19,7 @@ use InvalidArgumentException;
  * The per-run MCP token: minted by the job that starts a run,
  * checked on every /mcp request, revoked when the run ends.
  *
- *     $plain = RunTokens::mint($job, AiRunToken::SCOPE_OBRADI_MEAL, $meal);   // hand to mp-agent only
+ *     $plain = RunTokens::mint($job, AiRunToken::SCOPE_MEAL_PARSE, $meal);   // hand to mp-agent only
  *     ...
  *     RunTokens::revoke($job);                                               // in a finally
  *
@@ -27,7 +27,7 @@ use InvalidArgumentException;
  *   token is returned once and must live only in the job's memory and the agent's one child
  *   process (never logged, never in a queue payload, never on disk).
  * - Bound to the job's user, the job (the run id) and a scope: `chat` (read tools and the two
- *   proposal tools), `obradi_meal` (cost the one meal it names), `obradi_strength` (parse the one
+ *   proposal tools), `meal_parse` (cost the one meal it names), `strength_parse` (parse the one
  *   gym session it names). The target is a same-user foreign key: a meal of another user cannot
  *   even be stored on the token.
  * - Valid while: not revoked, not past expires_at (at most TTL_MAX seconds after minting), the job
@@ -48,14 +48,14 @@ final class RunTokens
     /** The ai_jobs.kind each scope belongs to (a token's scope must fit its job). */
     private const KINDS = [
         AiRunToken::SCOPE_CHAT => ['chat'],
-        AiRunToken::SCOPE_OBRADI_MEAL => ['meal_parse'],
-        AiRunToken::SCOPE_OBRADI_STRENGTH => ['strength_parse'],
+        AiRunToken::SCOPE_MEAL_PARSE => ['meal_parse'],
+        AiRunToken::SCOPE_STRENGTH_PARSE => ['strength_parse'],
     ];
 
     /**
      * Mint a token for one run. Returns the plain token (the only time it exists outside the agent).
      *
-     * @param  Meal|StrengthSession|null  $target  obradi_meal: the meal; obradi_strength: the session; chat: null
+     * @param  Meal|StrengthSession|null  $target  meal_parse: the meal; strength_parse: the session; chat: null
      */
     public static function mint(AiJob $job, string $scope, ?Model $target = null, ?int $ttlSeconds = null): string
     {
@@ -69,14 +69,14 @@ final class RunTokens
         $userId = (int) $job->user_id;
         $mealId = null;
         $sessionId = null;
-        if ($scope === AiRunToken::SCOPE_OBRADI_MEAL) {
+        if ($scope === AiRunToken::SCOPE_MEAL_PARSE) {
             if (! $target instanceof Meal) {
-                throw new InvalidArgumentException('An obradi_meal token names the meal it may cost.');
+                throw new InvalidArgumentException('A meal_parse token names the meal it may cost.');
             }
             $mealId = (int) $target->getKey();
-        } elseif ($scope === AiRunToken::SCOPE_OBRADI_STRENGTH) {
+        } elseif ($scope === AiRunToken::SCOPE_STRENGTH_PARSE) {
             if (! $target instanceof StrengthSession) {
-                throw new InvalidArgumentException('An obradi_strength token names the session it may parse.');
+                throw new InvalidArgumentException('A strength_parse token names the session it may parse.');
             }
             $sessionId = (int) $target->getKey();
         } elseif ($target !== null) {

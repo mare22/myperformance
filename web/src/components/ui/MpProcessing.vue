@@ -6,8 +6,8 @@ import MpSpinner from './MpSpinner.vue'
 import type { IconName } from './icons'
 
 /**
- * theme: `.mp-obradi` (chat.css) - the coach processing one waiting sentence (a meal to cost, a
- * gym session to parse) where it stands. `state`: `idle` (a short line + "Obradi", soft in the
+ * theme: `.mp-processing` (chat.css) - the coach processing one waiting sentence (a meal to cost, a
+ * gym session to parse) where it stands. `state`: `idle` (a short line + "Process", soft in the
  * coach's tone), `queued` (its place in line), `running` (coach text, spinner, a slow light along
  * the bottom edge), `needs_input` (a form: the coach's `question`, the athlete's answer in mono,
  * send - emits `send` with the trimmed text), `failed` (the reason in words, watch tone, a retry).
@@ -53,9 +53,9 @@ const buttonIcon = computed<IconName | undefined>(() => props.actionIcon ?? (pro
 </script>
 
 <template>
-  <form v-if="state === 'needs_input'" class="mp-obradi" data-state="needs_input" :data-variant="variant" @submit.prevent="submit">
-    <p class="mp-obradi__question"><MpIcon name="duotone-chat-circle-dots" /><span>{{ question }}</span></p>
-    <div class="mp-obradi__answer">
+  <form v-if="state === 'needs_input'" class="mp-processing" data-state="needs_input" :data-variant="variant" @submit.prevent="submit">
+    <p class="mp-processing__question"><MpIcon name="duotone-chat-circle-dots" /><span>{{ question }}</span></p>
+    <div class="mp-processing__answer">
       <input
         v-model="answer"
         class="mp-input mp-mono"
@@ -71,11 +71,11 @@ const buttonIcon = computed<IconName | undefined>(() => props.actionIcon ?? (pro
       <MpButton type="submit" variant="soft" tone="coach" size="sm" icon="bold-paper-plane-right" :loading="busy" :disabled="!ready">{{ sendLabel }}</MpButton>
     </div>
   </form>
-  <div v-else class="mp-obradi" :data-state="state" :data-variant="variant" :role="state === 'idle' ? undefined : 'status'" :aria-busy="state === 'running' ? 'true' : undefined">
-    <span v-if="state === 'running'" class="mp-obradi__icon"><MpSpinner size="sm" /></span>
-    <span v-else-if="icon && variant !== 'inline'" class="mp-obradi__icon"><MpIcon :name="icon" /></span>
-    <span v-else-if="icon && state !== 'idle'" class="mp-obradi__icon"><MpIcon :name="icon" /></span>
-    <span class="mp-obradi__text"><slot>{{ text }}</slot></span>
+  <div v-else class="mp-processing" :data-state="state" :data-variant="variant" :role="state === 'idle' ? undefined : 'status'" :aria-busy="state === 'running' ? 'true' : undefined">
+    <span v-if="state === 'running'" class="mp-processing__icon"><MpSpinner size="sm" /></span>
+    <span v-else-if="icon && variant !== 'inline'" class="mp-processing__icon"><MpIcon :name="icon" /></span>
+    <span v-else-if="icon && state !== 'idle'" class="mp-processing__icon"><MpIcon :name="icon" /></span>
+    <span class="mp-processing__text"><slot>{{ text }}</slot></span>
     <MpButton v-if="actionLabel" :variant="state === 'idle' ? 'soft' : 'ghost'" :tone="state === 'idle' ? 'coach' : undefined" size="sm" :icon="buttonIcon" :loading="busy" @click="emit('action')">{{ actionLabel }}</MpButton>
   </div>
 </template>

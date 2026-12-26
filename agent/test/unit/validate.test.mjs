@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateRun, ValidationError } from '../../src/validate.mjs';
+import { KINDS, KIND_LIMITS, validateRun, ValidationError } from '../../src/validate.mjs';
 
 const cfg = { mcpUrls: ['http://mp-nginx/mcp'], maxTurns: 40, maxTimeoutS: 900 };
 const base = () => ({
@@ -40,13 +40,26 @@ test('a full request is accepted and normalised', () => {
 test('numeric run ids and ai_jobs kinds are accepted', () => {
   const r = validateRun({ ...base(), run_id: 9001, kind: 'meal_parse' }, cfg);
   assert.equal(r.runId, '9001');
-  assert.equal(r.kind, 'obradi_meal');
-  assert.equal(validateRun({ ...base(), kind: 'strength_parse' }, cfg).kind, 'obradi_strength');
+  assert.equal(r.kind, 'meal_parse');
+  assert.equal(validateRun({ ...base(), kind: 'strength_parse' }, cfg).kind, 'strength_parse');
   assert.equal(validateRun({ ...base(), kind: 'plan_proposal' }, cfg).kind, 'chat');
+  assert.equal(field(() => validateRun({ ...base(), kind: 'process_meal' }, cfg)), 'kind');
+});
+
+test('the kinds an API one version older sends mean the same runs, with the same limits', () => {
+  for (const [old, now] of [['obradi_meal', 'meal_parse'], ['obradi_strength', 'strength_parse']]) {
+    const asked = { max_turns: 100, timeout_s: 3000 };
+    assert.deepEqual(validateRun({ ...base(), ...asked, kind: old }, cfg), validateRun({ ...base(), ...asked, kind: now }, cfg));
+  }
+});
+
+test('every kind has limits of its own', () => {
+  assert.deepEqual(Object.keys(KIND_LIMITS), KINDS);
+  for (const kind of KINDS) assert.equal(validateRun({ ...base(), kind }, cfg).kind, kind);
 });
 
 test('limits are clamped by kind and by the worker', () => {
-  const r = validateRun({ ...base(), kind: 'obradi_meal', max_turns: 100, timeout_s: 3000 }, cfg);
+  const r = validateRun({ ...base(), kind: 'meal_parse', max_turns: 100, timeout_s: 3000 }, cfg);
   assert.equal(r.maxTurns, 15);
   assert.equal(r.timeoutS, 300);
   const c = validateRun({ ...base(), max_turns: 100, timeout_s: 3000 }, { ...cfg, maxTurns: 5, maxTimeoutS: 60 });

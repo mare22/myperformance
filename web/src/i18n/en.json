@@ -3384,7 +3384,7 @@
   "outbox": {
     "discard": "Discard"
   },
-  "obradi": {
+  "processing": {
     "action": "Process",
     "all": "Process all",
     "cancel": "Cancel",
@@ -3814,7 +3814,7 @@
     },
     "model": {
       "title": "Model and thinking",
-      "sub": "Holds for every next answer and for Obradi",
+      "sub": "Holds for every next answer and for Process",
       "model": "Model",
       "effort": "Thinking",
       "models": {

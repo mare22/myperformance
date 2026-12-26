@@ -29,9 +29,9 @@ use RuntimeException;
  * The token expires after 15 minutes like any other; deleting the throwaway (mp:e2e-user delete)
  * removes the job and the token with it.
  *
- * --meal-photos: instead, an Obradi run of a waiting meal with two photos (the committed synthetic
+ * --meal-photos: instead, a processing run of a waiting meal with two photos (the committed synthetic
  * pictures in tests/Fixtures/photos: a 1200x1600 "label" and a small "dish"), its meal_parse job and
- * an obradi_meal token bound to that meal; the file also lists each photo's id, kind and the short
+ * a meal_parse token bound to that meal; the file also lists each photo's id, kind and the short
  * hash and size of exactly what meal_to_cost will hand the model (./mp ai-smoke photo --mcp laravel
  * checks those arrived at the model API).
  */
@@ -42,7 +42,7 @@ class AiSmokeTokenCommand extends Command
     protected $signature = 'mp:ai-smoke-token
         {email : The throwaway account (e2e-...@example.com)}
         {--token-file= : Where the JSON with the token is written (mode 600, never overwritten)}
-        {--meal-photos : An Obradi token for a new waiting meal with two synthetic photos}';
+        {--meal-photos : A meal_parse token for a new waiting meal with two synthetic photos}';
 
     protected $description = 'Mint an MCP run token for a throwaway account, for the AI worker\'s smoke test';
 
@@ -77,7 +77,7 @@ class AiSmokeTokenCommand extends Command
         $photos = [];
         if ($this->option('meal-photos')) {
             [$job, $meal, $photos] = UserScope::actingAs($user, fn () => $this->mealWithPhotos($user));
-            $token = RunTokens::mint($job, AiRunToken::SCOPE_OBRADI_MEAL, $meal);
+            $token = RunTokens::mint($job, AiRunToken::SCOPE_MEAL_PARSE, $meal);
         } else {
             $job = UserScope::actingAs($user, fn () => AiJob::query()->create([
                 'kind' => AiJobKind::Chat,

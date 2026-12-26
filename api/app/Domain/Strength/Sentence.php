@@ -19,7 +19,7 @@ namespace App\Domain\Strength;
  * "NxM" is sets x reps (consecutive identical sets folded), "M/M" a per-side set, a bare number of
  * reps a set with no weight (bodyweight or band), " — " starts the line's note. Names are the
  * English identity; numbers use the user's decimal mark. Such a session is source "manual" and
- * status "parsed" with every line answered by construction, so Obradi never reads it
+ * status "parsed" with every line answered by construction, so processing never reads it
  * again: the composed sentence is a record, not an input.
  */
 final class Sentence

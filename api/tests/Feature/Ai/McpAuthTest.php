@@ -124,7 +124,7 @@ it('stores only the hash of a token, 15 minutes at most, bound to its run, user 
     expect(AiRunToken::query()->forUser($user)->where('ai_job_id', $job->id)->value('expires_at')->lessThanOrEqualTo(now()->addSeconds(RunTokens::TTL_MAX)))->toBeTrue();
 });
 
-it('mints an obradi token only for the job kind and a target of the same user', function () {
+it('mints a processing token only for the job kind and a target of the same user', function () {
     $a = User::factory()->create();
     $b = User::factory()->create();
     $aMeal = Meal::factory()->for($a)->create(['status' => 'pending']);
@@ -133,22 +133,22 @@ it('mints an obradi token only for the job kind and a target of the same user', 
     $mealJob = AiJob::factory()->for($a)->create(['kind' => 'meal_parse', 'status' => 'running']);
     $chatJob = AiJob::factory()->for($a)->create(['kind' => 'chat', 'status' => 'running']);
 
-    expect(fn () => RunTokens::mint($mealJob, 'obradi_meal', $bMeal))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => RunTokens::mint($mealJob, 'obradi_strength', $bSession))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => RunTokens::mint($mealJob, 'obradi_meal'))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => RunTokens::mint($chatJob, 'obradi_meal', $aMeal))->toThrow(InvalidArgumentException::class)
+    expect(fn () => RunTokens::mint($mealJob, 'meal_parse', $bMeal))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => RunTokens::mint($mealJob, 'strength_parse', $bSession))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => RunTokens::mint($mealJob, 'meal_parse'))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => RunTokens::mint($chatJob, 'meal_parse', $aMeal))->toThrow(InvalidArgumentException::class)
         ->and(fn () => RunTokens::mint($chatJob, 'chat', $aMeal))->toThrow(InvalidArgumentException::class)
         ->and(fn () => RunTokens::mint($chatJob, 'admin'))->toThrow(InvalidArgumentException::class);
-    expect(RunTokens::mint($mealJob, 'obradi_meal', $aMeal))->toMatch(RunTokens::PATTERN);
+    expect(RunTokens::mint($mealJob, 'meal_parse', $aMeal))->toMatch(RunTokens::PATTERN);
 
     // and the database itself refuses a token naming another user's meal or a scope without its target
     $insert = fn (array $row) => DB::transaction(fn () => DB::table('ai_run_tokens')->insert($row + [
         'user_id' => $a->id, 'ai_job_id' => $mealJob->id, 'token_hash' => str_repeat('a', 64),
         'expires_at' => now()->addMinutes(5), 'created_at' => now(), 'updated_at' => now(),
     ]));
-    expect(fn () => $insert(['scope' => 'obradi_meal', 'meal_id' => $bMeal->id]))->toThrow(QueryException::class)
-        ->and(fn () => $insert(['scope' => 'obradi_meal']))->toThrow(QueryException::class)
-        ->and(fn () => $insert(['scope' => 'obradi_strength', 'meal_id' => $aMeal->id]))->toThrow(QueryException::class);
+    expect(fn () => $insert(['scope' => 'meal_parse', 'meal_id' => $bMeal->id]))->toThrow(QueryException::class)
+        ->and(fn () => $insert(['scope' => 'meal_parse']))->toThrow(QueryException::class)
+        ->and(fn () => $insert(['scope' => 'strength_parse', 'meal_id' => $aMeal->id]))->toThrow(QueryException::class);
 });
 
 it('shows each scope only its own tools', function () {
@@ -157,8 +157,8 @@ it('shows each scope only its own tools', function () {
     $session = StrengthSession::factory()->for($user)->create();
 
     $chat = McpFixture::toolNames(McpFixture::token($user));
-    $meals = McpFixture::toolNames(McpFixture::token($user, 'obradi_meal', $meal));
-    $gym = McpFixture::toolNames(McpFixture::token($user, 'obradi_strength', $session));
+    $meals = McpFixture::toolNames(McpFixture::token($user, 'meal_parse', $meal));
+    $gym = McpFixture::toolNames(McpFixture::token($user, 'strength_parse', $session));
 
     expect($chat)->toContain('training_today', 'activities', 'activity', 'stats', 'readiness_load', 'zone_time',
         'wellness_journal', 'plan', 'season', 'inbox', 'food_day', 'food_week', 'pantry_search', 'strength', 'athlete_profile',
@@ -172,7 +172,7 @@ it('describes every tool with a closed JSON schema', function () {
     $user = User::factory()->create();
     $meal = Meal::factory()->for($user)->create(['status' => 'pending']);
     $session = StrengthSession::factory()->for($user)->create();
-    foreach ([McpFixture::token($user), McpFixture::token($user, 'obradi_meal', $meal), McpFixture::token($user, 'obradi_strength', $session)] as $token) {
+    foreach ([McpFixture::token($user), McpFixture::token($user, 'meal_parse', $meal), McpFixture::token($user, 'strength_parse', $session)] as $token) {
         foreach (McpFixture::call($token, 'tools/list')->json('result.tools') as $tool) {
             expect($tool['inputSchema']['type'])->toBe('object')
                 ->and($tool['inputSchema']['additionalProperties'])->toBeFalse($tool['name'])

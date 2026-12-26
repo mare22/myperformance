@@ -23,7 +23,7 @@ use Tests\Feature\Training\TrainingFixture;
 /*
 | A run acts as its token's user and no one else: user A's token never reads or writes user B's
 | rows, also when the model names B's ids or adds a user id, an email or a thread id; a chat run
-| cannot cost a meal; an obradi run reaches its one meal or session and nothing else.
+| cannot cost a meal; a processing run reaches its one meal or session and nothing else.
 */
 
 uses(RefreshDatabase::class);
@@ -107,12 +107,12 @@ it('never lets A\'s run propose a change to B\'s plans', function () {
         ->and(rowsOf($this->b))->toBe($before);
 });
 
-it('lets an obradi_meal run cost its one meal only: no other meal, no meal of B, no food of B', function () {
+it('lets a meal_parse run cost its one meal only: no other meal, no meal of B, no food of B', function () {
     $mine = NutritionFixture::pending($this->a, '2026-06-17', 'dorucak', 'moj obrok');
     $other = NutritionFixture::pending($this->a, '2026-06-17', 'vecera', 'moj drugi obrok');
     $food = NutritionFixture::food($this->a, 'Moj sintetički hleb', 250.0, 8.0, 49.0, 2.0);
     $before = rowsOf($this->b);
-    $token = McpFixture::token($this->a, AiRunToken::SCOPE_OBRADI_MEAL, $mine);
+    $token = McpFixture::token($this->a, AiRunToken::SCOPE_MEAL_PARSE, $mine);
     $item = fn (array $x = []) => ['items' => [$x + ['line' => 'moj obrok', 'food_id' => $food->id, 'amount' => 100, 'confidence' => 'medium']]];
 
     // no argument can name the meal
@@ -129,12 +129,12 @@ it('lets an obradi_meal run cost its one meal only: no other meal, no meal of B,
         ->and(rowsOf($this->b))->toBe($before);
 });
 
-it('keeps each scope to its own tools: chat cannot cost a meal, obradi_meal cannot touch a session', function () {
+it('keeps each scope to its own tools: chat cannot cost a meal, meal_parse cannot touch a session', function () {
     $mine = NutritionFixture::pending($this->a, '2026-06-17', 'dorucak', 'moj obrok');
     $session = StrengthSession::factory()->for($this->a)->create(['sentence' => 'moj trening 3x5']);
     $chat = McpFixture::token($this->a);
-    $meal = McpFixture::token($this->a, AiRunToken::SCOPE_OBRADI_MEAL, $mine);
-    $gym = McpFixture::token($this->a, AiRunToken::SCOPE_OBRADI_STRENGTH, $session);
+    $meal = McpFixture::token($this->a, AiRunToken::SCOPE_MEAL_PARSE, $mine);
+    $gym = McpFixture::token($this->a, AiRunToken::SCOPE_STRENGTH_PARSE, $session);
 
     $notFound = fn (string $token, string $tool, array $args = []) => McpFixture::call($token, 'tools/call', ['name' => $tool, 'arguments' => (object) $args])
         ->assertStatus(400)->assertJsonPath('error.code', -32602)->assertJsonPath('error.message', "Tool [{$tool}] not found.");
@@ -154,12 +154,12 @@ it('keeps each scope to its own tools: chat cannot cost a meal, obradi_meal cann
     expect($mine->fresh()->status->value)->toBe('pending')->and($session->fresh()->status->value)->toBe('pending');
 });
 
-it('lets an obradi_strength run parse its one session only', function () {
+it('lets a strength_parse run parse its one session only', function () {
     StrengthFixture::catalogue();
     $mine = StrengthSession::factory()->for($this->a)->create(['sentence' => 'zgibovi 3x8']);
     $other = StrengthSession::factory()->for($this->a)->create(['sentence' => 'zgibovi 3x8']);
     $before = rowsOf($this->b);
-    $token = McpFixture::token($this->a, AiRunToken::SCOPE_OBRADI_STRENGTH, $mine);
+    $token = McpFixture::token($this->a, AiRunToken::SCOPE_STRENGTH_PARSE, $mine);
     $items = ['items' => [['line' => 'zgibovi 3x8', 'exercise' => 'Pullups', 'metric' => 'reps', 'basis' => 'text', 'sets' => [['reps' => 8], ['reps' => 8], ['reps' => 8]]]]];
 
     expect(McpFixture::error($token, 'parse_strength_session', ['session_id' => $other->id] + $items))->toContain('is not an argument of this tool')
@@ -181,7 +181,7 @@ it('makes the token\'s user the only user in context, even with another user sig
 
 it('keeps A\'s own meal out of reach once it is deleted mid-run', function () {
     $mine = NutritionFixture::pending($this->a, '2026-06-17', 'dorucak', 'moj obrok');
-    $token = McpFixture::token($this->a, AiRunToken::SCOPE_OBRADI_MEAL, $mine);
+    $token = McpFixture::token($this->a, AiRunToken::SCOPE_MEAL_PARSE, $mine);
     UserScope::actingAs($this->a, fn () => Meal::query()->whereKey($mine->id)->delete());
     // the token went with its meal (same-user foreign key, cascade): the run is locked out
     McpFixture::call($token, 'tools/list')->assertStatus(401);

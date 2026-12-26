@@ -5,14 +5,14 @@
  * (followRun); stops when the run ends, when the component unmounts or when the id changes.
  *
  * When the run ends it refreshes what the run may have changed: the thread and its list, the
- * month's usage, proposals (a chat run may make some), and for Obradi the diary and the gym log.
+ * month's usage, proposals (a chat run may make some), and for processing the diary and the gym log.
  */
 
 import { useQueryClient } from '@tanstack/vue-query'
 import { onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { followRun, type FollowState, type RunFollower, type StreamFailure } from './stream'
 import { aiKeys } from './queries'
-import { invalidateAfterObradi } from './mutations'
+import { invalidateAfterProcessing } from './mutations'
 import { foldEvent, type LiveBlock } from './fold'
 import type { AiRun, ChatMessage, MessageBlock } from './types'
 
@@ -64,7 +64,8 @@ export function useRunStream(runId: MaybeRefOrGetter<number | null | undefined>)
           void qc.invalidateQueries({ queryKey: aiKeys.threadsAll() })
           void qc.invalidateQueries({ queryKey: aiKeys.settings() })
           void qc.invalidateQueries({ queryKey: aiKeys.proposalsAll() })
-          if (event.run.kind === 'obradi_meal' || event.run.kind === 'obradi_strength') invalidateAfterObradi(qc)
+          // only a processing run has an item
+          if (event.run.subject) invalidateAfterProcessing(qc)
           return
         }
         if (event.type === 'error') notices.value = [...notices.value, { kind: event.kind, message: event.message, final: event.final }]

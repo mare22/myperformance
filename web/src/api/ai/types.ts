@@ -1,6 +1,6 @@
 /**
  * The AI API, as TypeScript: settings (Podešavanja -> AI), runs and their live
- * events, the coach chat (Trener), Obradi and the plan proposals. A field added to a payload in
+ * events, the coach chat (Trener), processing and the plan proposals. A field added to a payload in
  * api/app/Domain/Ai is added here in the same change.
  */
 
@@ -51,7 +51,7 @@ export interface AiSettingsPayload {
   /** a provider and its credential: runs may start */
   ready: boolean
   usage: AiUsage
-  limits: { chat_runs_per_hour: number; obradi_runs_per_hour: number }
+  limits: { chat_runs_per_hour: number; processing_runs_per_hour: number }
   options: {
     providers: AiProvider[]
     models: { alias: AiModel; model_id: string }[]
@@ -71,7 +71,7 @@ export interface AiSettingsPatch {
 
 // ------------------------------------------------------------------------------------ runs
 
-export type AiRunKind = 'chat' | 'obradi_meal' | 'obradi_strength' | 'test'
+export type AiRunKind = 'chat' | 'meal_parse' | 'strength_parse' | 'test'
 export type AiRunStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled'
 
 /** Why a run ended badly: a code the screen translates (the message is English, for logs). */
@@ -102,10 +102,10 @@ export type AiErrorKind =
   | 'not_written'
   | (string & {})
 
-export type ObradiOutcomeKind = 'parsed' | 'needs_input' | 'failed'
+export type ProcessingOutcomeKind = 'parsed' | 'needs_input' | 'failed'
 
-export interface ObradiOutcome {
-  outcome: ObradiOutcomeKind
+export interface ProcessingOutcome {
+  outcome: ProcessingOutcomeKind
   /** needs_input: what only the athlete can answer; parsed: a question riding along, or null */
   question: string | null
   /** failed: why (an AiErrorKind, or not_written / subject_gone / cancelled) */
@@ -135,15 +135,15 @@ export interface AiRun {
   thread_id: number | null
   /** chat: the assistant message the run fills */
   message_id: number | null
-  /** Obradi: the item */
+  /** processing: the item */
   subject: { type: 'meal' | 'strength_session'; id: number } | null
-  /** Obradi, once ended */
-  obradi: ObradiOutcome | null
-  /** Obradi run again with the athlete's answer */
+  /** processing, once ended */
+  processing: ProcessingOutcome | null
+  /** processed again with the athlete's answer */
   answered: { question: string | null; answer: string } | null
   /** settings test: the model's first words */
   reply: string | null
-  /** a waiting Obradi run: 1 = next (or running) */
+  /** a waiting processing run: 1 = next (or running) */
   queue_position: number | null
   provider: AiProvider | null
   model: string | null
@@ -292,24 +292,24 @@ export type RunStreamEvent =
   /** the last event: the run as it ended and, for a chat, the stored message */
   | { type: 'done'; run: AiRun; message: ChatMessage | null }
 
-// ------------------------------------------------------------------------------------ obradi
+// ------------------------------------------------------------------------------------ processing
 
-export interface ObradiRunsPayload {
+export interface ProcessingRunsPayload {
   runs: AiRun[]
 }
 
-/** POST /ai/obradi/meals/{id} and /ai/obradi/strength/{id}: 202 new, 200 the run already there. */
-export interface ObradiResult {
+/** POST /ai/processing/meals/{id} and /ai/processing/strength/{id}: 202 new, 200 the run already there. */
+export interface ProcessingResult {
   run: AiRun
   existing: boolean
 }
 
-export interface ObradiAllBody {
+export interface ProcessingAllBody {
   date?: string | null
   kinds?: ('meals' | 'strength')[]
 }
 
-export interface ObradiAllResult {
+export interface ProcessingAllResult {
   runs: AiRun[]
   existing: AiRun[]
   skipped: { type: 'meal' | 'strength_session'; id: number; reason: string }[]

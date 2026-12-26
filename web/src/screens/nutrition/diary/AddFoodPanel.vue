@@ -49,7 +49,7 @@ import { MAX_PHOTOS, usePhotoDraft } from './usePhotoDraft'
  *    by id). A pick opens the portion step (ServingStep): amount, unit chips, live kcal and macros,
  *    one tap or Enter. Nothing found -> a new food right here (NewFoodForm).
  *  - Brzo dodavanje: kcal and, if known, macros (an empty macro is unknown, never 0).
- *  - Rečenica: the user's words, stored verbatim and waiting for Obradi, with photos if any - the
+ *  - Rečenica: the user's words, stored verbatim and waiting for processing, with photos if any - the
  *    dish (the coach judges the portion) or a nutrition label (it reads the figures): the photo
  *    button (an iPhone offers the camera or the library), a picture pasted anywhere in the panel,
  *    or dropped on it (desktop). Each goes up as soon as it is added (usePhotoDraft); the meal

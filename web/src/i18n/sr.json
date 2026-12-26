@@ -3384,7 +3384,7 @@
   "outbox": {
     "discard": "Odbaci"
   },
-  "obradi": {
+  "processing": {
     "action": "Obradi",
     "all": "Obradi sve",
     "cancel": "Otkaži",

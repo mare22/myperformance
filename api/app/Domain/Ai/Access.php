@@ -24,7 +24,7 @@ final class Access
 {
     public const CHAT = 'chat';
 
-    public const OBRADI = 'obradi';
+    public const PROCESSING = 'processing';
 
     public const TEST = 'test';
 
@@ -130,7 +130,7 @@ final class Access
     {
         $max = match ($kind) {
             self::CHAT => (int) config('ai.limits.chat_runs_per_hour', 30),
-            self::OBRADI => (int) config('ai.limits.obradi_runs_per_hour', 120),
+            self::PROCESSING => (int) config('ai.limits.processing_runs_per_hour', 120),
             default => (int) config('ai.limits.test_runs_per_hour', 6),
         };
         $key = "ai:runs:{$kind}:{$user->getKey()}";

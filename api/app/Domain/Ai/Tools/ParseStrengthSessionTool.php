@@ -12,7 +12,7 @@ use App\Models\AiRunToken;
 use App\Models\StrengthSession;
 
 /**
- * Obradi (gym), the write: answer the lines of the run's one session through
+ * Processing a gym session, the write: answer the lines of the run's one session through
  * SessionWriter::applyParse - the same exercise book, resolution and set rules as a session
  * created from its sets. The session is the token's; the tool takes no session id.
  */
@@ -28,7 +28,7 @@ final class ParseStrengthSessionTool extends McpTool
 
     public function scopes(): array
     {
-        return [AiRunToken::SCOPE_OBRADI_STRENGTH];
+        return [AiRunToken::SCOPE_STRENGTH_PARSE];
     }
 
     public function writes(): bool

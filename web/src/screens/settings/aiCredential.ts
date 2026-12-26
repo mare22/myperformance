@@ -71,7 +71,7 @@ export function useAiCredential() {
   /** Why a run ended badly, in words. */
   function errorText(run: AiRun | undefined): string {
     const k = run?.error?.kind ?? 'internal'
-    return te(`obradi.reason.${k}`) ? t(`obradi.reason.${k}`) : t('obradi.reason.internal')
+    return te(`processing.reason.${k}`) ? t(`processing.reason.${k}`) : t('processing.reason.internal')
   }
 
   return { secretError, saving: setSecret.isPending, saveSecret, testRun, testState, runTest, resetTest, errorText }

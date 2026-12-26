@@ -53,8 +53,8 @@ return [
     'runs' => [
         // a whole training plan is one long tool call: minutes of writing with a larger model
         'chat' => ['max_turns' => 30, 'timeout_s' => 600],
-        'obradi_meal' => ['max_turns' => 15, 'timeout_s' => 180],
-        'obradi_strength' => ['max_turns' => 15, 'timeout_s' => 180],
+        'meal_parse' => ['max_turns' => 15, 'timeout_s' => 180],
+        'strength_parse' => ['max_turns' => 15, 'timeout_s' => 180],
         'test' => ['max_turns' => 2, 'timeout_s' => 60],
         // a run that has not finished this long after its timeout is failed by mp:ai-sweep
         'grace_s' => 90,
@@ -84,10 +84,11 @@ return [
     // Per user, counted when a run is asked for (a refusal is a 429 with Retry-After).
     'limits' => [
         'chat_runs_per_hour' => (int) env('MP_AI_CHAT_RUNS_PER_HOUR', 30),
-        'obradi_runs_per_hour' => (int) env('MP_AI_OBRADI_RUNS_PER_HOUR', 120),
+        // MP_AI_OBRADI_RUNS_PER_HOUR is this key's old name: an install's api/.env may still set it
+        'processing_runs_per_hour' => (int) env('MP_AI_PROCESSING_RUNS_PER_HOUR', env('MP_AI_OBRADI_RUNS_PER_HOUR', 120)),
         'test_runs_per_hour' => 6,
-        // Obradi: at most this many items waiting at once (one runs at a time per user)
-        'obradi_queue' => 40,
+        // processing: at most this many items waiting at once (one runs at a time per user)
+        'processing_queue' => 40,
     ],
 
     // The prompt a chat run is given: the last turns verbatim and a short summary of the rest.

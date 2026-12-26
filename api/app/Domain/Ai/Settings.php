@@ -71,7 +71,7 @@ final class Settings
             'usage' => Usage::monthToDate($user, $provider, $budget),
             'limits' => [
                 'chat_runs_per_hour' => (int) config('ai.limits.chat_runs_per_hour'),
-                'obradi_runs_per_hour' => (int) config('ai.limits.obradi_runs_per_hour'),
+                'processing_runs_per_hour' => (int) config('ai.limits.processing_runs_per_hour'),
             ],
             'options' => [
                 'providers' => AiProvider::values(),
