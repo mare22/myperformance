@@ -283,8 +283,8 @@ final class SessionWriter
      * these, in this order (`exerciseItems`), whoever wrote it: a parse, a hand, an import.
      *
      * - `line_ids` names the lines of this session an exercise was read from: it is written on the
-     *   first of them, which keeps its id, the words of the sentence it answered and its note; the
-     *   others go, their sets being in the body.
+     *   first of them, which keeps its id and the words of the sentence it answered; the others go,
+     *   named or not, their sets being in the body and their notes joined to its own (`notesByCard`).
      * - A line without sets is on no card (Cards::group), so a screen cannot send it back: one the
      *   body does not name stays with its note, after the written ones.
      * - Sets for a sentence that still waits settle it: parsed by hand, its question answered.
@@ -306,6 +306,7 @@ final class SessionWriter
             $this->fresh($session, $in, fn (StrengthSession $s) => self::sessionVersion($s));
 
             $lines = $session->exercises()->withCount('sets')->get()->keyBy('id');
+            $notes = $this->notesByCard($session, $items);
             $named = [];
             foreach ($items as $i => $item) {
                 foreach ($item['line_ids'] ?? [] as $j => $id) {
@@ -326,6 +327,9 @@ final class SessionWriter
                     ? $session->exercises()->make(['line' => (string) $first?->line, 'note' => $first?->note, 'version' => 0])
                     : $first;
                 $line->fill($this->movementOf($item, $first, "exercises.{$i}") + ['position' => $i, 'metric' => $item['metric'], 'basis' => 'athlete']);
+                if ($line === $first) {
+                    $line->note = $notes[$first->getKey()] ?? $line->note;
+                }
                 $this->bump($line);
                 $kept[$line->getKey()] = true;
                 foreach ($item['sets'] as $j => $set) {
@@ -609,6 +613,41 @@ final class SessionWriter
         ], $card['sets'])], Cards::group($lines));
 
         return $cards($sent) === $cards(SessionPayload::lines([(int) $session->getKey()], $index)[$session->getKey()] ?? []);
+    }
+
+    /**
+     * The note each kept line comes out of a write with. A card may stand on several lines (the
+     * coach starts one whenever the weight changes) and an edit leaves one of them, the first, so
+     * the notes of the others are joined to its own: no screen shows that they would go. A line
+     * another item keeps, and a card nobody sent back, give nothing away.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return array<int, string|null> line id => note
+     */
+    private function notesByCard(StrengthSession $session, array $items): array
+    {
+        $lines = SessionPayload::lines([(int) $session->getKey()], $this->movements()->index())[$session->getKey()] ?? [];
+        $own = array_column($lines, 'note', 'id');
+        $firsts = array_map(fn (array $item) => (int) ($item['line_ids'][0] ?? 0), $items);
+        $notes = [];
+        foreach ($items as $i => $item) {
+            $id = $firsts[$i];
+            if ($id === 0 || array_key_exists($id, $notes)) {
+                continue;
+            }
+            $ids = array_map(intval(...), $item['line_ids']);
+            foreach (Cards::group($lines) as $card) {
+                if ($card['line_ids'][0] === $id) {
+                    $ids = [...$ids, ...$card['line_ids']];
+                }
+            }
+            $rest = array_diff(array_unique($ids), $firsts);
+            $texts = array_map(fn (int $line) => trim((string) ($own[$line] ?? '')), [$id, ...$rest]);
+            $joined = implode('; ', array_unique(array_filter($texts, fn (string $text) => $text !== '')));
+            $notes[$id] = $joined === '' ? null : mb_substr($joined, 0, Rules::NOTE_MAX);
+        }
+
+        return $notes;
     }
 
     /**
