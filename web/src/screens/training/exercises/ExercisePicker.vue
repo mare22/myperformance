@@ -68,8 +68,8 @@ function first(): void {
           @keydown.enter.prevent="first"
         />
       </MpInputGroup>
-      <MpList v-if="query.isPending.value && !offline" variant="plain"><MpSkeletonRow v-for="i in 5" :key="i" /></MpList>
-      <MpEmpty v-else-if="query.isError.value" size="sm" icon="duotone-wifi-slash" tone="strength" :title="t('strength.card.picker.error')">
+      <MpList v-if="!offline && query.isPending.value" variant="plain"><MpSkeletonRow v-for="i in 5" :key="i" /></MpList>
+      <MpEmpty v-else-if="!offline && query.isError.value" size="sm" icon="duotone-wifi-slash" tone="strength" :title="t('strength.card.picker.error')">
         <template #actions><MpButton size="sm" @click="query.refetch()">{{ t('common.retry') }}</MpButton></template>
       </MpEmpty>
       <template v-else>

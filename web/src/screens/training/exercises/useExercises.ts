@@ -97,21 +97,22 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   const entries = computed<OutboxEntry[]>(() => (void box.state.value, box.entries()))
   const waiting = computed(() => keptSession(entries.value, activityId(), block.value?.session?.session ?? null))
   const refused = computed(() => refusedWrites(entries.value, activityId(), block.value?.session?.session ?? null))
+  const refusals = computed(() => refused.value.length)
   /** what has just gone out: shown until the server's own answer is here, so the old numbers do not come back for a moment */
   const sent = shallowRef<typeof waiting.value>(null)
   watch(
-    () => [activityId(), waiting.value, refused.value.length] as const,
-    // one that was refused has not gone out
-    ([id, now, n], [was, before, m]) => (sent.value = id === was && !now && n <= m ? before : null),
+    () => [activityId(), waiting.value, refusals.value] as const,
+    ([id, now, n], [was, before, m]) => {
+      // one that was refused has not gone out
+      if (id !== was || now || n > m) sent.value = null
+      else if (before) sent.value = before
+    },
     { flush: 'sync' },
   )
   watch(query.dataUpdatedAt, () => (sent.value = null))
   const kept = computed(() => waiting.value ?? sent.value)
   // a write refused after it waited: the session is not what this screen thinks
-  watch(
-    () => refused.value.length,
-    (n, was) => n > was && void query.refetch({ cancelRefetch: false }),
-  )
+  watch(refusals, (n, was) => n > was && void query.refetch({ cancelRefetch: false }))
   /** the server's session, unless it was deleted here and the delete still waits */
   const session = computed(() => {
     const own = block.value?.session ?? null
