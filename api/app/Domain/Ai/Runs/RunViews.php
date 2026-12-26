@@ -87,7 +87,7 @@ final class RunViews
             'thread_id' => $job->chat_thread_id === null ? null : (int) $job->chat_thread_id,
             'message_id' => $messageId === null ? null : (int) $messageId,
             'subject' => $subject,
-            'obradi' => isset($result['outcome']) ? [
+            'processing' => isset($result['outcome']) ? [
                 'outcome' => $result['outcome'],
                 'question' => $result['question'] ?? null,
                 'reason' => $result['reason'] ?? null,
@@ -117,7 +117,7 @@ final class RunViews
         ];
     }
 
-    /** 1 = next to start (or running); null for a run that is not a waiting Obradi run. */
+    /** 1 = next to start (or running); null for a run that is not a waiting processing run. */
     private static function queuePosition(AiJob $job): ?int
     {
         if ($job->status !== AiJobStatus::Queued || $job->subject_id === null) {

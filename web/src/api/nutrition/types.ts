@@ -60,7 +60,7 @@ export interface MealItem {
   ethanol_g: number | null
   basis: string | null
   confidence: Confidence | null
-  /** a costed sentence (Obradi): the words of the sentence this item answers, verbatim */
+  /** a costed sentence (processing): the words of the sentence this item answers, verbatim */
   line: string | null
   /** what the costing assumed, in the user's language ("parče ~45 g, nije mereno") */
   assumption: string | null

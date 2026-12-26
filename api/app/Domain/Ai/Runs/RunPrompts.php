@@ -74,13 +74,13 @@ final class RunPrompts
         return rtrim($out)."\n";
     }
 
-    /** Obradi: the run's one meal (its tools read it; the prompt only says which job this is). */
-    public static function obradiMeal(AiJob $job): string
+    /** Processing: the run's one meal (its tools read it; the prompt only says which job this is). */
+    public static function processMeal(AiJob $job): string
     {
         return "Cost the meal this run was started for: call meal_to_cost first, then follow the loop.\n".self::answer($job);
     }
 
-    public static function obradiStrength(AiJob $job): string
+    public static function processStrength(AiJob $job): string
     {
         return "Parse the gym session this run was started for: call session_to_parse first, then follow the loop.\n".self::answer($job);
     }
@@ -196,8 +196,8 @@ final class RunPrompts
         $kind = $job->kind instanceof \BackedEnum ? (string) $job->kind->value : (string) $job->kind;
 
         return match ($kind) {
-            'meal_parse' => AiRunToken::SCOPE_OBRADI_MEAL,
-            'strength_parse' => AiRunToken::SCOPE_OBRADI_STRENGTH,
+            'meal_parse' => AiRunToken::SCOPE_MEAL_PARSE,
+            'strength_parse' => AiRunToken::SCOPE_STRENGTH_PARSE,
             default => AiRunToken::SCOPE_CHAT,
         };
     }

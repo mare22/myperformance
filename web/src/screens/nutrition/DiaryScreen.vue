@@ -38,11 +38,11 @@ import { useSwipe } from './diary/useSwipe'
 import NutritionTabs from './NutritionTabs.vue'
 import { usePantryWords } from './pantry/pantry'
 import AiSetupSheet from '../ai/AiSetupSheet.vue'
-import ObradiStrip from '../ai/ObradiStrip.vue'
-import { provideObradi } from '../ai/useObradi'
+import ProcessingStrip from '../ai/ProcessingStrip.vue'
+import { provideProcessing } from '../ai/useProcessing'
 
 /**
- * Dnevnik (`/ishrana` today, `/ishrana/:date`): the day as MyFitnessPal lays it out (theme
+ * Dnevnik (`/nutrition` today, `/nutrition/:date`): the day as MyFitnessPal lays it out (theme
  * tpl-ishrana; DiaryPayload).
  *  - The day: ‹ › and a date picker in the top bar, the week strip (logged days dotted), a swipe on
  *    the day, ← → on a keyboard; neighbouring days are fetched ahead so a swipe is instant.
@@ -68,8 +68,8 @@ const wide = useMedia(DESKTOP)
 const writes = provideDiaryWrites()
 const outbox = useOutbox()
 const nutritionBox = outbox.scope('nutrition')
-/** "Obradi": the coach costs a waiting sentence where it stands (screens/ai/useObradi.ts) */
-const obradi = provideObradi()
+/** "Process": the coach costs a waiting sentence where it stands (screens/ai/useProcessing.ts) */
+const processing = provideProcessing()
 
 const query = useDiaryQuery(() => props.date ?? null)
 const day = computed(() => query.data.value)
@@ -229,8 +229,8 @@ function rowsOf(slot: DaySlot): MealItemProps[] {
     const editable = meal.id > 0 && !meal.optimistic && !meal.queued
     if (!meal.items.length) {
       const status = meal.status === 'needs_input' ? t('nutrition.diary.needsInput') : t('nutrition.diary.pending')
-      // "Obradi" in the row while nothing is under way; the strip under it says the rest
-      const view = editable ? obradi.viewOf('meal', meal) : null
+      // "Process" in the row while nothing is under way; the strip under it says the rest
+      const view = editable ? processing.viewOf('meal', meal) : null
       out.push({
         key: `m:${meal.id}`,
         name: mealName(meal, t),
@@ -239,11 +239,11 @@ function rowsOf(slot: DaySlot): MealItemProps[] {
         state: 'pending',
         select: editable,
         label: editable ? t('nutrition.diary.editLabel', { name: meal.sentence.trim() || t('nutrition.photos.mealName') }) : undefined,
-        ...(view?.state === 'idle' ? { action: t('obradi.action'), actionTone: 'coach' as const, actionIcon: 'regular-chat-circle-dots' as const, actionLoading: view.busy } : {}),
+        ...(view?.state === 'idle' ? { action: t('processing.action'), actionTone: 'coach' as const, actionIcon: 'regular-chat-circle-dots' as const, actionLoading: view.busy } : {}),
       })
       continue
     }
-    const fresh = obradi.fresh('meal', meal.id)
+    const fresh = processing.fresh('meal', meal.id)
     for (const item of meal.items) {
       const name = item.name || t('nutrition.diary.quickName')
       out.push({
@@ -355,24 +355,24 @@ function removeRow(meal: Meal, item: MealItem | null): void {
   void writes.remove(meal, item)
 }
 
-// ---- Obradi ------------------------------------------------------------------------------------
+// ---- Process -----------------------------------------------------------------------------------
 
 function mealOf(key: string | number): Meal | null {
   const [kind, mealId] = String(key).split(':')
   if (kind !== 'm') return null
   return day.value?.slots.flatMap((s) => s.meals).find((m) => m.id === Number(mealId)) ?? null
 }
-function obradiMeal(key: string | number): void {
+function processMeal(key: string | number): void {
   const meal = mealOf(key)
-  if (meal) void obradi.start('meal', meal)
+  if (meal) void processing.start('meal', meal)
 }
-/** "Obradi sve": two or more sentences of the day wait with nothing under way */
-const obradiWaiting = computed(() => {
+/** "Process all": two or more sentences of the day wait with nothing under way */
+const processableCount = computed(() => {
   const meals = day.value?.slots.flatMap((s) => s.meals) ?? []
-  return meals.filter((m) => m.id > 0 && !m.queued && !m.optimistic && m.status === 'pending' && ['idle', 'failed'].includes(obradi.viewOf('meal', m).state ?? '')).length
+  return meals.filter((m) => m.id > 0 && !m.queued && !m.optimistic && m.status === 'pending' && ['idle', 'failed'].includes(processing.viewOf('meal', m).state ?? '')).length
 })
-function obradiDay(): void {
-  if (day.value) void obradi.all(day.value.date, ['meals'])
+function processDay(): void {
+  if (day.value) void processing.all(day.value.date, ['meals'])
 }
 
 // ---- adding ------------------------------------------------------------------------------------
@@ -459,8 +459,8 @@ const loading = computed(() => !day.value && query.isPending.value)
         <DiaryMacroCard :day="day" :window="cardWindow" :pending-sums="pendingSums" :info-open="infoOpen && infoKind === 'macros'" @info="openInfo('macros')" />
 
         <MpAlert v-if="day.unparsed" tone="watch" variant="compact" :text="t('nutrition.diary.pendingAlert', { n: day.unparsed }, day.unparsed)">
-          <template v-if="obradiWaiting >= 2" #end>
-            <MpButton variant="soft" tone="coach" size="sm" icon="regular-chat-circle-dots" :loading="obradi.allBusy.value" @click="obradiDay">{{ t('obradi.all') }}</MpButton>
+          <template v-if="processableCount >= 2" #end>
+            <MpButton variant="soft" tone="coach" size="sm" icon="regular-chat-circle-dots" :loading="processing.allBusy.value" @click="processDay">{{ t('processing.all') }}</MpButton>
           </template>
         </MpAlert>
         <MpAlert v-if="copyDay" tone="info" variant="compact" icon="regular-copy" :text="t('nutrition.diary.emptyDay')">
@@ -486,10 +486,10 @@ const loading = computed(() => !day.value && query.isPending.value)
             @add="openAdd(s.slot)"
             @secondary="copySlot(s.slot)"
             @select="select"
-            @action="obradiMeal"
+            @action="processMeal"
           >
             <template #item-after="{ item }">
-              <ObradiStrip v-if="String(item.key).startsWith('m:')" kind="meal" :item="mealOf(item.key)" variant="inline" />
+              <ProcessingStrip v-if="String(item.key).startsWith('m:')" kind="meal" :item="mealOf(item.key)" variant="inline" />
               <MpPhotos
                 v-if="photosAfter.get(String(item.key))"
                 size="sm"
@@ -520,7 +520,7 @@ const loading = computed(() => !day.value && query.isPending.value)
 
   <EditItemSheet v-model:open="editOpen" :row="editRow" @remove="removeRow" />
   <MpPhotoViewer v-model:open="viewerOpen" v-model:index="viewerIndex" :photos="viewerList" :label="t('nutrition.photos.viewer')" />
-  <AiSetupSheet v-model:open="obradi.setupOpen.value" />
+  <AiSetupSheet v-model:open="processing.setupOpen.value" />
   <DiaryInfoSheet v-model:open="infoOpen" :day="day" :kind="infoKind" />
 
   <MpSheet v-model:open="pickerOpen" :title="t('nutrition.diary.pickDay')" icon="duotone-calendar-dots" tone="kcal">

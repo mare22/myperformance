@@ -1,6 +1,6 @@
 // Meal photos through the real app and API, run as a shots act:
 //
-//   ./mp shots meal-photos --act web/scripts/acts/meal-photos.mjs /ishrana
+//   ./mp shots meal-photos --act web/scripts/acts/meal-photos.mjs /nutrition
 //
 // On today's Dnevnik of the seeded throwaway: opens "Dodaj hranu" for Večera (the phone's sheet at
 // 390, the side column at 1440), goes to Rečenica and adds pictures the three ways the screen
@@ -86,7 +86,7 @@ function deliver(page, selector, base64, how) {
 }
 
 export default async function act(page, { route, width, shot, api }) {
-  if (!route.startsWith('/ishrana')) return;
+  if (!route.startsWith('/nutrition')) return;
   const phone = width < 1024;
   const lang = (await page.evaluate(() => document.documentElement.lang || 'sr')).startsWith('en') ? 'en' : 'sr';
   const m = messages(lang);

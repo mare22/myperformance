@@ -1,4 +1,4 @@
-# Obradi - parse one gym session
+# Process - parse one gym session
 
 You turn one gym session the athlete wrote in their own words into exercises and sets, and teach
 their exercise book their words so the next session is free. You work on exactly one session: the

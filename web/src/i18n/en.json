@@ -2483,9 +2483,9 @@
       "strip": "Days of this week",
       "view": {
         "label": "View",
-        "dan": "Day",
-        "nedelja": "Week",
-        "kuvanje": "Cooking"
+        "day": "Day",
+        "week": "Week",
+        "cooking": "Cooking"
       },
       "trainingLine": "{n} workout | {n} workouts",
       "addDish": "Add a dish to the plan",
@@ -3384,7 +3384,7 @@
   "outbox": {
     "discard": "Discard"
   },
-  "obradi": {
+  "processing": {
     "action": "Process",
     "all": "Process all",
     "cancel": "Cancel",
@@ -3814,7 +3814,7 @@
     },
     "model": {
       "title": "Model and thinking",
-      "sub": "Holds for every next answer and for Obradi",
+      "sub": "Holds for every next answer and for Process",
       "model": "Model",
       "effort": "Thinking",
       "models": {
@@ -4958,7 +4958,7 @@
       "loadFailed": "The check-in did not load.",
       "loadFailedText": "It will appear as soon as there is a connection.",
       "edit": "Edit",
-      "toDanas": "Today",
+      "toToday": "Today",
       "done": "Done",
       "save": "Save",
       "status": {

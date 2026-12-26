@@ -20,7 +20,7 @@ use Illuminate\Validation\Rule;
 /**
  * Photos of the food log: an upload stands alone until a meal
  * takes it (POST /meals with `photos`, or POST /meals/{id}/photos); the kind is the user's choice -
- * the dish itself (`meal`) or a nutrition label (`food_label`, which Obradi reads as a label).
+ * the dish itself (`meal`) or a nutrition label (`food_label`, which processing reads as a label).
  *
  * - An upload is checked by its bytes (JPEG, PNG or WebP; at most PhotoFiles::MAX_BYTES and
  *   MAX_PIXELS), a JPEG loses its metadata (GPS), and it is stored under a minted name. The same
@@ -35,7 +35,7 @@ final class PhotoWrites
     public const USER_KINDS = [PhotoKind::Meal->value, PhotoKind::FoodLabel->value];
 
     /**
-     * Photos on one meal - and so every one reaches Obradi's model: the pinned Claude Code counts
+     * Photos on one meal - and so every one reaches the processing run's model: the pinned Claude Code counts
      * an image in a tool result as 1,600 tokens and checks a result above half its 25,000-token
      * MCP limit with an extra count_tokens request; six and the meal's
      * JSON stay under that.

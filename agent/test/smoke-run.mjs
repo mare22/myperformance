@@ -169,10 +169,10 @@ function mcpFor(scenario, kind = 'chat') {
     }
   }
   const file = `token-${randomBytes(4).toString('hex')}.json`;
-  // an Obradi meal run: Laravel makes the throwaway a waiting meal with two synthetic photos and
-  // names it in the token (mp:ai-smoke-token --meal-photos); a gym Obradi run has no such helper
-  if (kind === 'obradi_strength') throw new Error('--mcp laravel runs chat and meal Obradi scenarios only');
-  const photoRun = kind === 'obradi_meal';
+  // a meal processing run: Laravel makes the throwaway a waiting meal with two synthetic photos and
+  // names it in the token (mp:ai-smoke-token --meal-photos); a gym session's run has no such helper
+  if (kind === 'strength_parse') throw new Error('--mcp laravel runs chat and meal_parse scenarios only');
+  const photoRun = kind === 'meal_parse';
   artisanWithFiles(['mp:ai-smoke-token', throwaway, `--token-file=/e2e/${file}`, ...(photoRun ? ['--meal-photos'] : [])]);
   const out = JSON.parse(readFileSync(path.join(secretDir, file), 'utf8'));
   rmSync(path.join(secretDir, file), { force: true });
@@ -234,7 +234,7 @@ function runScenario(name, { prompt, kind = 'chat', maxTurns = 8, timeoutS = 120
   mockPost('4012/__sink/reset', {});
   const secret = fakeCredential(credentialType);
   mockPost('4010/__mock/expect', { fingerprint: fp(secret) });
-  const mcp = mcpFor(name, kind === 'obradi_meal' ? 'obradi_meal' : kind === 'obradi_strength' ? 'obradi_strength' : 'chat');
+  const mcp = mcpFor(name, kind === 'meal_parse' ? 'meal_parse' : kind === 'strength_parse' ? 'strength_parse' : 'chat');
   const runId = mcp.runId ? String(mcp.runId) : `smoke-${name}-${Date.now()}`;
   const body = {
     run_id: runId,
@@ -433,7 +433,7 @@ const SCENARIOS = {
   photo: {
     about: 'a tool answering MCP image content: the model request carries the image block',
     run: () => runScenario('photo', OPTS.mcpMode === 'laravel'
-      ? { kind: 'obradi_meal', prompt: '[[scenario:tool tool=mcp__mp__meal_to_cost]] Obradi obrok.' }
+      ? { kind: 'meal_parse', prompt: '[[scenario:tool tool=mcp__mp__meal_to_cost]] Obradi obrok.' }
       : { prompt: '[[scenario:tool tool=mcp__mp__meal_to_cost]] Obradi obrok.' }),
     check: (c, run) => {
       commonChecks(c, run, { expectStatus: 'completed' });

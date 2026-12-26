@@ -18,7 +18,7 @@ it('has a prompt for every run scope that marks user text as data', function (st
         ->and($prompt)->toContain('`mp`');
 })->with('scopes');
 
-it('names only tools its scope has, and every tool of an obradi scope', function (string $scope) {
+it('names only tools its scope has, and every tool of a processing scope', function (string $scope) {
     $prompt = Prompts::system($scope);
     $tools = array_map(fn (string $class) => app($class)->name(), CoachServer::TOOLS[$scope]);
     $every = collect(CoachServer::TOOLS)->flatten()->unique()->map(fn (string $class) => app($class)->name())->all();
@@ -33,8 +33,8 @@ it('names only tools its scope has, and every tool of an obradi scope', function
 
 it('carries the rules that bite into the prompts', function () {
     $coach = Prompts::system('chat');
-    $meal = Prompts::system('obradi_meal');
-    $gym = Prompts::system('obradi_strength');
+    $meal = Prompts::system('meal_parse');
+    $gym = Prompts::system('strength_parse');
 
     expect($coach)->toContain('training_today')->toContain('No adherence percentage')->toContain('Missing is not zero')
         ->toContain('Tier C')->toContain('Frandsen')->toContain('Never say a change is made')

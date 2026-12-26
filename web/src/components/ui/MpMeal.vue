@@ -12,9 +12,9 @@ import type { MealItemProps } from './types'
  * own sentence, waiting to be costed; hatched), `planned` (from the meal plan, with an action),
  * `skipped`, `queued` (written offline, waiting to be sent). An item with `select` is a button
  * (emits `select` with its key: the edit sheet); with `select` AND `action` (a waiting sentence's
- * "Obradi") it is a `<div>` whose `.mp-meal__hit` button carries the edit and the action sits
+ * "Process") it is a `<div>` whose `.mp-meal__hit` button carries the edit and the action sits
  * beside it - nothing interactive nests. `fresh` makes a row that just arrived glow once. The
- * `item-after` slot (`{ item }`) draws under a row: the `MpObradi` strip of a waiting sentence.
+ * `item-after` slot (`{ item }`) draws under a row: the `MpProcessing` strip of a waiting sentence.
  * `macros` puts the slot's macros under the title
  * (values formatted; null = dash). Emits `add`, `secondary` (a second foot action beside "add",
  * `secondaryLabel`), and `action` for a planned item's button. Item shape: `MealItemProps`.

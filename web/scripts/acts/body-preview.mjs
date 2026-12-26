@@ -1,14 +1,14 @@
 // The states of the Telo screens that a route alone does not show, for the mocked preview:
-//   node scripts/preview.mjs shoot --dir <build> --mocks scripts/preview-mocks/telo.mjs --tall \
-//     --act scripts/acts/telo-preview.mjs --routes "/telo,/telo/1,/telo/1?scena=offline,/telo/1/zapis?log=1008"
+//   node scripts/preview.mjs shoot --dir <build> --mocks scripts/preview-mocks/body.mjs --tall \
+//     --act scripts/acts/body-preview.mjs --routes "/body,/body/1,/body/1?scene=offline,/body/1/log?log=1008"
 // It acts by the route it is given and by what the page offers (the same route under another mock
 // is another state): the diary's filter and "Starije"; a card that asks, its closing sheet and
 // its snooze; a record's closing sheet, menu and delete dialog; a row that went stale (409: the
-// mock answers it to a note containing "409"); a new injury started; on "/telo/5?scena=brisanje"
-// a record without rows deleted and put back from the toast; on "/telo/1?scena=offline" a
-// row written from the record's page without a connection (queued); on "/telo?scena=jutro" the
+// mock answers it to a note containing "409"); a new injury started; on "/body/5?scene=delete"
+// a record without rows deleted and put back from the toast; on "/body/1?scene=offline" a
+// row written from the record's page without a connection (queued); on "/body?scene=morning" the
 // way from the diary's morning row through the check-in to the step after it and back; and, on
-// "/telo?inbox=open&scena=kartica" (mock telo-inbox.mjs), the same step reached from the inbox card.
+// "/body?inbox=open&scene=card" (mock body-inbox.mjs), the same step reached from the inbox card.
 const settle = (page, ms = 500) => page.waitForTimeout(ms)
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 
@@ -77,7 +77,7 @@ async function deleteBare(page, { shot }) {
   await button(page, 'Još opcija').click()
   await page.locator('.mp-sheet').waitFor({ state: 'visible', timeout: 5000 })
   await page.locator('.mp-sheet').getByText('Obriši', { exact: true }).click()
-  await page.waitForURL(/\/telo$/, { timeout: 8000 })
+  await page.waitForURL(/\/body$/, { timeout: 8000 })
   await settle(page, 700)
   await shot('deleted', false)
   await button(page, 'Vrati').click()
@@ -96,13 +96,13 @@ async function staleRow(page, { shot, expect }) {
 async function queuedRow(page, { shot, offline }) {
   // from the record's page, as the athlete gets there: its code is then on the device
   await page.getByRole('link', { name: 'Upiši', exact: true }).first().click()
-  await page.waitForURL(/\/zapis/, { timeout: 8000 })
+  await page.waitForURL(/\/log(\?|$)/, { timeout: 8000 })
   await settle(page, 700)
   await page.getByRole('radiogroup').first().getByRole('button', { name: '3', exact: true }).click()
   await page.locator('textarea').first().fill('Osetio sam ga na usponu.')
   await offline(true)
   await page.getByRole('button', { name: 'Sačuvaj', exact: true }).first().click()
-  await page.waitForURL(/\/telo\/\d+(\?|$)/, { timeout: 8000 })
+  await page.waitForURL(/\/body\/\d+(\?|$)/, { timeout: 8000 })
   await settle(page, 700)
   await shot('queued', false)
   await offline(false)
@@ -114,7 +114,7 @@ async function newInjury(page, { shot }) {
   await page.getByPlaceholder('npr. Koleno, spolja').fill('Zadnja loža')
   await page.getByRole('radiogroup').first().getByRole('button', { name: '3', exact: true }).click()
   await start.click()
-  await page.waitForURL(/\/telo(\?|$)/, { timeout: 8000 })
+  await page.waitForURL(/\/body(\?|$)/, { timeout: 8000 })
   await settle(page, 700)
   await shot('started', false)
 }
@@ -128,7 +128,7 @@ async function morning(page, { shot }) {
   await page.locator('input[inputmode="decimal"]').last().fill('72,9')
   await shot('checkin')
   await page.locator('.mp-actionbar').getByRole('button').last().click()
-  await page.waitForURL(/\/telo\/jutro/, { timeout: 8000 })
+  await page.waitForURL(/\/body\/morning/, { timeout: 8000 })
   await settle(page, 900)
   await shot('step')
   const cards = page.locator('.mp-card')
@@ -138,7 +138,7 @@ async function morning(page, { shot }) {
   await settle(page)
   await shot('step-filled')
   await page.getByRole('button', { name: 'Sačuvaj', exact: true }).click()
-  await page.waitForURL(/\/telo(\?|$)/, { timeout: 8000 })
+  await page.waitForURL(/\/body(\?|$)/, { timeout: 8000 })
   await settle(page, 900)
   await shot('step-saved', false)
 }
@@ -150,11 +150,11 @@ async function inboxCard(page, { shot }) {
   for (const group of await sheet.getByRole('radiogroup').all()) await group.locator('button').nth(3).click()
   await shot('card', false)
   await sheet.getByRole('button', { name: 'Sačuvaj', exact: true }).click()
-  await page.waitForURL(/\/telo\/jutro/, { timeout: 8000 })
+  await page.waitForURL(/\/body\/morning/, { timeout: 8000 })
   await settle(page, 900)
   await shot('step')
   await page.getByRole('button', { name: 'Preskoči', exact: true }).click()
-  await page.waitForURL(/\/telo\?/, { timeout: 8000 })
+  await page.waitForURL(/\/body\?/, { timeout: 8000 })
   await settle(page, 900)
   await shot('back', false)
 }
@@ -162,12 +162,12 @@ async function inboxCard(page, { shot }) {
 export default async function act(page, ctx) {
   const { route } = ctx
   const path = route.split('?')[0]
-  if (route.includes('scena=jutro')) return morning(page, ctx)
-  if (route.includes('scena=offline')) return queuedRow(page, ctx)
-  if (route.includes('scena=kartica')) return inboxCard(page, ctx)
-  if (route.includes('scena=brisanje')) return deleteBare(page, ctx)
-  if (path === '/telo') return home(page, ctx)
-  if (/^\/telo\/\d+$/.test(path)) return record(page, ctx)
-  if (/^\/telo\/\d+\/zapis$/.test(path) && route.includes('log=')) return staleRow(page, ctx)
-  if (path === '/telo/novo/povreda') return newInjury(page, ctx)
+  if (route.includes('scene=morning')) return morning(page, ctx)
+  if (route.includes('scene=offline')) return queuedRow(page, ctx)
+  if (route.includes('scene=card')) return inboxCard(page, ctx)
+  if (route.includes('scene=delete')) return deleteBare(page, ctx)
+  if (path === '/body') return home(page, ctx)
+  if (/^\/body\/\d+$/.test(path)) return record(page, ctx)
+  if (/^\/body\/\d+\/log$/.test(path) && route.includes('log=')) return staleRow(page, ctx)
+  if (path === '/body/new/injury') return newInjury(page, ctx)
 }

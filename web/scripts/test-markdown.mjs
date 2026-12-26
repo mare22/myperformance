@@ -111,7 +111,7 @@ test('an outside link loses its query and fragment and names its host; an app li
   assert.deepEqual(safeHref('http://example.com:8080/a/b#frag'), { href: 'http://example.com:8080/a/b', internal: false, host: 'example.com' })
   assert.deepEqual(safeHref('mailto:a@example.com?subject=x&body=podaci'), { href: 'mailto:a@example.com', internal: false, host: 'example.com' })
   assert.equal(safeHref('https://user:pass@example.com/'), null)
-  assert.deepEqual(safeHref('/trening?range=4w#top'), { href: '/trening?range=4w#top', internal: true })
+  assert.deepEqual(safeHref('/training?range=4w#top'), { href: '/training?range=4w#top', internal: true })
   const [p] = parseMarkdown('[vodič](https://evil.example/x?d=tajna) i https://example.org/a?b=c i <https://example.net/z#q>')
   const links = p.c.filter((n) => n.t === 'link')
   assert.deepEqual(links.map((l) => [l.href, l.host]), [['https://evil.example/x', 'evil.example'], ['https://example.org/a', 'example.org'], ['https://example.net/z', 'example.net']])

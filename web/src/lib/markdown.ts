@@ -11,7 +11,7 @@
  * - inline: `**strong**`, `*em*` / `_em_`, `~~del~~`, `` `code` ``, `[text](url)`, `<url>`, bare
  *   http(s) URLs, backslash escapes, images as their alt text (no image is ever loaded).
  *
- * Links: http(s) and mailto open outside the app; a path of the app (`/trening/12`) stays inside
+ * Links: http(s) and mailto open outside the app; a path of the app (`/training/12`) stays inside
  * it; anything else (javascript:, data:, a relative path, the API) is text. Pure: no DOM, no Vue.
  * Tests: `node --test scripts/test-markdown.mjs`.
  */

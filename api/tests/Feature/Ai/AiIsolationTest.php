@@ -59,8 +59,8 @@ it('answers 401 to every AI route without a session', function () {
         ['PATCH', "/api/v1/ai/threads/{$this->thread}"], ['POST', "/api/v1/ai/threads/{$this->thread}/messages"],
         ['POST', "/api/v1/ai/threads/{$this->thread}/regenerate"],
         ['GET', "/api/v1/ai/runs/{$this->run}"], ['GET', "/api/v1/ai/runs/{$this->run}/stream"], ['DELETE', "/api/v1/ai/runs/{$this->run}"],
-        ['GET', '/api/v1/ai/obradi'], ['POST', '/api/v1/ai/obradi/all'], ['POST', '/api/v1/ai/obradi/meals/1'],
-        ['POST', '/api/v1/ai/obradi/strength/1'],
+        ['GET', '/api/v1/ai/processing'], ['POST', '/api/v1/ai/processing/all'], ['POST', '/api/v1/ai/processing/meals/1'],
+        ['POST', '/api/v1/ai/processing/strength/1'],
         ['GET', '/api/v1/ai/proposals'], ['GET', '/api/v1/ai/proposals/1'], ['POST', '/api/v1/ai/proposals/1/accept'], ['POST', '/api/v1/ai/proposals/1/reject'],
     ];
     foreach ($routes as [$method, $uri]) {
@@ -76,7 +76,7 @@ it('never shows a credential in any answer of the AI API, nor in any log line', 
         $this->getJson("/api/v1/ai/runs/{$this->run}"),
         $this->get("/api/v1/ai/runs/{$this->run}/stream"),
         $this->postJson('/api/v1/ai/settings/test'),
-        $this->getJson('/api/v1/ai/obradi'),
+        $this->getJson('/api/v1/ai/processing'),
         $this->getJson('/api/v1/ai/proposals?status=all'),
     ];
     $token = F::starts()[0]['mcp']['token'];

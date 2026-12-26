@@ -12,6 +12,7 @@
     "e2e:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium",
     "lint:colors": "node scripts/check-colors.mjs",
     "lint:i18n": "node scripts/check-i18n.mjs",
+    "test:addresses": "node --test scripts/test-addresses.mjs",
     "test:outbox": "node --test scripts/test-outbox.mjs",
     "test:ai-stream": "node --test scripts/test-ai-stream.mjs",
     "test:markdown": "node --test scripts/test-markdown.mjs",
@@ -31,6 +32,7 @@
     "test:strength-page": "node --test scripts/test-strength-page.mjs",
     "test:exercise-layout": "node --test scripts/test-exercise-layout.mjs",
     "test:exercise-cards": "node --test scripts/test-exercise-cards.mjs",
+    "test:names": "node --test scripts/test-names.mjs",
     "preview:build": "node scripts/preview.mjs build",
     "preview:shoot": "node scripts/preview.mjs shoot"
   },

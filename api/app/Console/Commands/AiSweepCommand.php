@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Log;
 /**
  * Ends the AI runs the worker lost (scheduler, every minute; routes/console.php): a run past its
  * timeout plus ai.runs.grace_s, a cancel mp-agent never answered, a run that was never handed
- * over, a queued chat run nobody started; and restarts a user's Obradi queue when its hand-over
+ * over, a queued chat run nobody started; and restarts a user's processing queue when its hand-over
  * was lost (App\Domain\Ai\Runs\RunControl::sweep).
  */
 class AiSweepCommand extends Command
 {
     protected $signature = 'mp:ai-sweep';
 
-    protected $description = 'End AI runs that timed out or were lost, and restart waiting Obradi queues';
+    protected $description = 'End AI runs that timed out or were lost, and restart waiting processing queues';
 
     public function handle(): int
     {

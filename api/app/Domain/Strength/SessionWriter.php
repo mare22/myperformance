@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strength;
 
-use App\Domain\Ai\Obradi;
+use App\Domain\Ai\Processing;
 use App\Domain\Ai\Runs\RunControl;
 use App\Domain\Strength\Payloads\SessionPayload;
 use App\Models\Activity;
@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  * The writes of a gym session, for the signed-in user.
  *
  * - **A session is a sentence or sets.** A typed sentence is stored verbatim as a pending session
- *   (source app) and waits for Obradi, which answers its lines with exercises and sets
+ *   (source app) and waits for processing, which answers its lines with exercises and sets
  *   (`applyParse`). A session created with exercises (source manual, status parsed) is its sets:
  *   they are the record, and its sentence is composed from them (Sentence).
  * - **Creates are idempotent.** A create names a client-made `client_id` (uuid); the same id again
@@ -394,7 +394,7 @@ final class SessionWriter
     }
 
     /**
-     * Answer the lines of a typed sentence (`pending` or `needs_input`): the AI's "Obradi"
+     * Answer the lines of a typed sentence (`pending` or `needs_input`): the AI's "Process"
      * (parse_strength_session). One call, one
      * transaction: the exercise book learns first (aliases, then the movements the items name),
      * so a word taught here already resolves the items of this call.
@@ -579,7 +579,7 @@ final class SessionWriter
      */
     private function stopCoach(StrengthSession $session): void
     {
-        $run = Obradi::activeFor($session);
+        $run = Processing::activeFor($session);
         if ($run !== null) {
             RunControl::cancel($run);
         }

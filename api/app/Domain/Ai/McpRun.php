@@ -42,13 +42,13 @@ final class McpRun
         return (string) $this->token->scope;
     }
 
-    /** obradi_meal: the one meal this run may cost. */
+    /** meal_parse: the one meal this run may cost. */
     public function mealId(): ?int
     {
         return $this->token->meal_id === null ? null : (int) $this->token->meal_id;
     }
 
-    /** obradi_strength: the one gym session this run may parse. */
+    /** strength_parse: the one gym session this run may parse. */
     public function strengthSessionId(): ?int
     {
         return $this->token->strength_session_id === null ? null : (int) $this->token->strength_session_id;

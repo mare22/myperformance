@@ -35,7 +35,7 @@ import StatsTabs from './StatsTabs.vue'
 import { WINDOWS, meanOf, useFreshnessWords, useViewParam, useWindowWords, windowRange, type InfoContent, type StatsWindow } from './stats'
 
 /**
- * Statistika -> Opterećenje (`/statistika/opterecenje`, theme tpl-statistika): fitness, fatigue and
+ * Statistika -> Opterećenje (`/stats/load`, theme tpl-statistika): fitness, fatigue and
  * form as separate lanes on one date axis (never one scale) over the daily load; the acute:chronic
  * ratio, the ramp, monotony and strain, each with its evidence tier and the lines the API sends,
  * described and never judged; and the one comparison with strong evidence behind it - a session
@@ -338,7 +338,7 @@ const info = computed<InfoContent | null>(() => {
     <template #header-actions>
       <MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" />
     </template>
-    <template #tabs><StatsTabs current="opterecenje" /></template>
+    <template #tabs><StatsTabs current="load" /></template>
     <template #filters>
       <div class="lg:hidden"><MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" /></div>
       <StatsNotes :notes="notes" />

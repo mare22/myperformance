@@ -11,7 +11,7 @@ use App\Models\AiRunToken;
 use App\Models\Meal;
 
 /**
- * Obradi (meal), the write: cost the run's one meal through MealWrites::applyParse - the same
+ * Processing a meal, the write: cost the run's one meal through MealWrites::applyParse - the same
  * pantry, portion and source-rank rules as the manual writes. The meal is the token's; the tool
  * takes no meal id, so no argument can reach another meal.
  */
@@ -27,7 +27,7 @@ final class CostMealTool extends McpTool
 
     public function scopes(): array
     {
-        return [AiRunToken::SCOPE_OBRADI_MEAL];
+        return [AiRunToken::SCOPE_MEAL_PARSE];
     }
 
     public function writes(): bool

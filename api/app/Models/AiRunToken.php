@@ -20,11 +20,11 @@ class AiRunToken extends Model
 
     public const SCOPE_CHAT = 'chat';
 
-    public const SCOPE_OBRADI_MEAL = 'obradi_meal';
+    public const SCOPE_MEAL_PARSE = 'meal_parse';
 
-    public const SCOPE_OBRADI_STRENGTH = 'obradi_strength';
+    public const SCOPE_STRENGTH_PARSE = 'strength_parse';
 
-    public const SCOPES = [self::SCOPE_CHAT, self::SCOPE_OBRADI_MEAL, self::SCOPE_OBRADI_STRENGTH];
+    public const SCOPES = [self::SCOPE_CHAT, self::SCOPE_MEAL_PARSE, self::SCOPE_STRENGTH_PARSE];
 
     protected $guarded = ['id', 'user_id'];
 

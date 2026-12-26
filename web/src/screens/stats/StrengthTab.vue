@@ -14,8 +14,8 @@ import StrengthExercise from './StrengthExercise.vue'
 import { STRENGTH_TAB } from './strengthTab'
 
 /**
- * Statistika -> Snaga (`/statistika/snaga`, theme tpl-snaga) and one exercise
- * (`/snaga/vezba/:id`): both addresses are this one screen, so what was typed and opened on the
+ * Statistika -> Snaga (`/stats/strength`, theme tpl-snaga) and one exercise
+ * (`/strength/exercises/:id`): both addresses are this one screen, so what was typed and opened on the
  * page is still there when an exercise is left.
  * On a phone the exercise is a screen of its own, and its back arrow returns to wherever it was
  * opened from; an address opened directly goes back to the page. On a wide window the page stands in a column and the exercise beside it: the one in the
@@ -75,7 +75,7 @@ watch(paneId, async () => {
   </template>
 
   <PageAnalytics v-else :title="t('screens.stats.title')" :eyebrow="t('screens.stats.title')" eyebrow-tone="strength" :heading="t('screens.stats.strength')">
-    <template #tabs><StatsTabs current="snaga" /></template>
+    <template #tabs><StatsTabs current="strength" /></template>
     <template #hero>
       <MpEmpty v-if="query.isError.value && !page" variant="card" tone="strength" icon="duotone-wifi-slash" :title="t('screens.stats.error.title')" :text="t('screens.stats.error.text')">
         <template #actions><MpButton variant="secondary" icon="regular-arrow-clockwise" @click="query.refetch()">{{ t('common.retry') }}</MpButton></template>

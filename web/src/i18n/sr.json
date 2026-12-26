@@ -2483,9 +2483,9 @@
       "strip": "Dani ove nedelje",
       "view": {
         "label": "Prikaz",
-        "dan": "Dan",
-        "nedelja": "Nedelja",
-        "kuvanje": "Kuvanje"
+        "day": "Dan",
+        "week": "Nedelja",
+        "cooking": "Kuvanje"
       },
       "trainingLine": "{n} trening | {n} treninga | {n} treninga",
       "addDish": "Dodaj jelo u plan",
@@ -3384,7 +3384,7 @@
   "outbox": {
     "discard": "Odbaci"
   },
-  "obradi": {
+  "processing": {
     "action": "Obradi",
     "all": "Obradi sve",
     "cancel": "Otkaži",
@@ -4958,7 +4958,7 @@
       "loadFailed": "Upitnik se nije učitao.",
       "loadFailedText": "Pojaviće se čim veza bude tu.",
       "edit": "Izmeni",
-      "toDanas": "Danas",
+      "toToday": "Danas",
       "done": "Gotovo",
       "save": "Sačuvaj",
       "status": {

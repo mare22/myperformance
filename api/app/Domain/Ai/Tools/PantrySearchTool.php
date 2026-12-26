@@ -29,7 +29,7 @@ final class PantrySearchTool extends McpTool
 
     public function scopes(): array
     {
-        return [AiRunToken::SCOPE_CHAT, AiRunToken::SCOPE_OBRADI_MEAL];
+        return [AiRunToken::SCOPE_CHAT, AiRunToken::SCOPE_MEAL_PARSE];
     }
 
     protected function properties(): array

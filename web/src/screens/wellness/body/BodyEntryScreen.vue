@@ -10,13 +10,14 @@ import { seriesBars, stretchStart, threadItems, type ThreadItem } from '../../..
 import { dateLong, dateWeekday, dayOfMonth, num } from '../../../lib/format'
 import { newClientId } from '../../../lib/outbox'
 import { toast } from '../../../lib/toast'
+import { beforeBodyEntry } from '../../../router/previous'
 import CloseSheet from './CloseSheet.vue'
 import { cameFromApp, formLink } from './leave'
 import { readRefusal } from './refusal'
 import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
- * An injury's or an illness's own page (/telo/:id, GET /wellness/journal/{entry}): whether it is
+ * An injury's or an illness's own page (/body/:id, GET /wellness/journal/{entry}): whether it is
  * still going on and which day it is on (or how long it lasted), the worst rating of each of the
  * last 28 days as bars (a dot for a day without a rating: unknown, never zero; no chart at all
  * while nothing was ever rated), and "Tok": every row newest first, with the days nobody wrote
@@ -43,7 +44,7 @@ const back = computed<RouteLocationRaw>(() => {
   // read again for each record this page shows
   void route.fullPath
   const prev = typeof window !== 'undefined' ? (window.history.state?.back as string | null | undefined) : null
-  return prev && (/^\/telo(\/proslo)?(\?|$)/.test(prev) || /^\/trening\/\d+(\?|$)/.test(prev)) ? prev : { name: 'body' }
+  return prev && beforeBodyEntry(prev) ? prev : { name: 'body' }
 })
 const query = useJournalEntryQuery(entryId)
 const detail = computed(() => (query.data.value && query.data.value.entry.id === entryId.value ? query.data.value : null))

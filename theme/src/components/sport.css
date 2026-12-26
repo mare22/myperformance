@@ -641,7 +641,7 @@
   .mp-meal__item[data-state="planned"] .mp-meal__item-kcal { color: var(--text-3); font-weight: 500; }
   .mp-meal__item[data-state="planned"] .mp-meal__item-kcal::before { content: "~"; }
   .mp-meal__item-action { grid-area: action; margin-inline-end: -4px; }
-  /* a waiting sentence with its own action ("Obradi"): a <div> row, tapped through .mp-meal__hit
+  /* a waiting sentence with its own action ("Process"): a <div> row, tapped through .mp-meal__hit
      (a button stretched over the row that opens the edit sheet), the action above it */
   .mp-meal__item[data-state="pending"]:has(> .mp-meal__item-action) { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name kcal action" "serving kcal action"; }
   .mp-meal__hit { position: absolute; inset: 2px -8px; z-index: 0; border-radius: var(--radius-sm); background: transparent; transition: background var(--dur-1) var(--ease-out); }

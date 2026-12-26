@@ -16,7 +16,7 @@ import SeasonTimeline from './SeasonTimeline.vue'
 import { capital, usePlanWords } from './plan'
 
 /**
- * Sezona (`/plan/sezona`; GET /api/v1/plan/season): the weeks to the goal race
+ * Sezona (`/plan/season`; GET /api/v1/plan/season): the weeks to the goal race
  * and past it, with every race and the life events the athlete adds. The goal race comes first (countdown,
  * today's prediction), then on the phone a vertical timeline that opens on this week (the weeks
  * behind it one tap away), on the desktop one wide chart of the season (blocks in their kind's

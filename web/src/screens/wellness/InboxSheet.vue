@@ -31,7 +31,7 @@ import { useInboxAuto } from './inbox/useInboxAuto'
  *   kept and sent later when offline. Preskoči writes the `skipped` mark and is undoable (Vrati
  *   deletes it, the card comes back with what was entered). Close writes nothing.
  * - A saved morning is followed, while an injury or an illness is open and once a day, by the step
- *   that asks about them (/telo/jutro).
+ *   that asks about them (/body/morning).
  */
 const { t } = useI18n()
 const route = useRoute()

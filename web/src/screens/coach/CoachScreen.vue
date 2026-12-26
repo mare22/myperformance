@@ -57,7 +57,7 @@ import CoachModelSheet from './CoachModelSheet.vue'
 import CoachThreadList from './CoachThreadList.vue'
 
 /**
- * Trener (/trener, /trener/:id): the coach chat, built to feel like Claude's. A thread full-screen
+ * Trener (/coach, /coach/:id): the coach chat, built to feel like Claude's. A thread full-screen
  * with the composer pinned above the tab bar (and above the keyboard), the conversations behind a
  * button on a phone and in a side column on a desktop. An answer streams in as it is written
  * (useRunStream over SSE): the tools it reads as live chips that fold away afterwards, Markdown

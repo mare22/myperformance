@@ -33,6 +33,7 @@ import { toApiError } from '../../api/errors'
 import { PageDetail } from '../../layouts/templates'
 import { dateWeekday, kcal as fmtKcal, num } from '../../lib/format'
 import { toast } from '../../lib/toast'
+import { beforeFood } from '../../router/previous'
 import FoodAmount from './pantry/FoodAmount.vue'
 import FoodForm from './pantry/FoodForm.vue'
 import LogSheet from './pantry/LogSheet.vue'
@@ -53,7 +54,7 @@ import {
 } from './pantry/pantry'
 
 /**
- * One food (`/ishrana/namirnice/:id`): what 100 g of it is (kcal, the three macros and their
+ * One food (`/nutrition/foods/:id`): what 100 g of it is (kcal, the three macros and their
  * energy split, where the numbers come from), the portions it can be counted in, and where it was
  * used lately - then "Upiši u dnevnik" one tap away. `?edit=1` turns the page into the form (a view
  * is a search parameter: the back button leaves the form). A food from the shared catalogue says
@@ -84,7 +85,7 @@ const editing = computed({
 /** Back to the pantry as it was left (its filters live in its URL), else the plain pantry. */
 const back = computed<RouteLocationRaw>(() => {
   const prev = typeof window !== 'undefined' ? (window.history.state?.back as string | null | undefined) : null
-  return prev && /^\/ishrana\/(namirnice(\?|$)|recepti)/.test(prev) ? prev : { name: 'nutrition-foods' }
+  return prev && beforeFood(prev) ? prev : { name: 'nutrition-foods' }
 })
 const sub = computed(() => {
   const f = food.value

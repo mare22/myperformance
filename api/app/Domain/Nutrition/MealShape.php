@@ -84,7 +84,7 @@ final class MealShape
             'ethanol_g' => $item->ethanol_g,
             'basis' => $item->basis?->value,
             'confidence' => $item->confidence?->value,
-            // a costed sentence (Obradi): the words this item answers, and what was assumed
+            // a costed sentence (processing): the words this item answers, and what was assumed
             'line' => $item->line,
             'assumption' => $item->assumption,
             'updated_at' => Stale::stamp($item->updated_at),
