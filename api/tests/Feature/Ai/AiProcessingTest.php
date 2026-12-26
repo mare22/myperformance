@@ -175,6 +175,25 @@ it('queues every waiting sentence of a day with "Process all", one run each', fu
     $this->postJson('/api/v1/ai/processing/all', [])->assertStatus(202)->assertJsonCount(1, 'runs');
 });
 
+it('counts processing runs against the hourly limit of the config', function () {
+    config(['ai.limits.processing_runs_per_hour' => 1]);
+    $this->postJson('/api/v1/ai/processing/meals/'.meal()->id)->assertStatus(202);
+    $this->postJson('/api/v1/ai/processing/meals/'.meal()->id)->assertStatus(429)
+        ->assertJsonPath('code', 'rate_limited')->assertHeader('Retry-After');
+    expect(AiJob::forUser($this->user)->count())->toBe(1);
+});
+
+it('lets no more items wait than the config says, one by one or all together', function () {
+    config(['ai.limits.processing_queue' => 2]);
+    [$first, $second, $third] = [meal(), meal(), meal()];
+    $this->postJson("/api/v1/ai/processing/meals/{$first->id}")->assertStatus(202);
+    $this->postJson('/api/v1/ai/processing/all', [])->assertStatus(202)
+        ->assertJsonCount(1, 'runs')->assertJsonPath('runs.0.subject.id', $second->id)
+        ->assertJsonPath('skipped', [['type' => 'meal', 'id' => $third->id, 'reason' => 'queue_full']]);
+    $this->postJson("/api/v1/ai/processing/meals/{$third->id}")->assertStatus(429)->assertJsonPath('code', 'queue_full');
+    expect(AiJob::forUser($this->user)->count())->toBe(2);
+});
+
 it('processes what an import brought in like anything else', function () {
     $meal = meal(['source' => 'import']);
     $session = StrengthSession::factory()->for($this->user)->create(['source' => 'import', 'local_date' => $this->today, 'sentence' => 'synthetic 3x5']);

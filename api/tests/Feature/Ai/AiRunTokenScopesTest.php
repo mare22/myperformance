@@ -124,8 +124,10 @@ it('still counts the hourly limit an install set under its old name', function (
     $keys = ['MP_AI_PROCESSING_RUNS_PER_HOUR', 'MP_AI_OBRADI_RUNS_PER_HOUR'];
     $had = array_intersect_key($_SERVER, array_flip($keys));
     $limit = function (array $env) use ($keys): int {
+        // env() reads all three, and the api/.env of the install these tests run on may set either key
         foreach ($keys as $key) {
             unset($_SERVER[$key], $_ENV[$key]);
+            putenv($key);
         }
         $_SERVER = $env + $_SERVER;
 

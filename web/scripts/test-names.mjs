@@ -33,20 +33,31 @@ function look(files, pattern, wrong) {
 }
 
 test('every message a screen asks for is in the catalogues', () => {
-  // t('a.b.c'), te('a.b.c'); a name that ends in a dot is the first half of one put together with +
-  const { seen, problems } = look(code, /(?<![\w.])\$?te?\(\s*'([^']+)'/g, (key) => typeof at(key.replace(/\.$/, '')) !== (key.endsWith('.') ? 'object' : 'string'))
+  // t('a.b.c'), te('a.b.c'), keypath="a.b.c"; a name that ends in a dot is the first half of one put together with +
+  const { seen, problems } = look(code, /(?:(?<![\w.])\$?te?\(\s*'|\skeypath=")([^'"]+)['"]/g, (key) => typeof at(key.replace(/\.$/, '')) !== (key.endsWith('.') ? 'object' : 'string'))
   assert.deepEqual(problems, [])
   assert.ok(seen > 3000, `only ${seen} found: has the way they are written changed?`)
 })
 
 test('every message put together at run time starts in a block the catalogues have', () => {
-  // t(`a.b.${x}`): the part before the first ${, up to its last dot
-  const { seen, problems } = look(code, /(?<![\w.])\$?te?\(\s*`([^`]+)`/g, (key) => {
+  // t(`a.b.${x}`): the part before the first ${, up to its last dot. What x can be is not read here:
+  // a word renamed inside the block, or the value that picks it, needs a check like the next one.
+  const { seen, problems } = look(code, /(?:(?<![\w.])\$?te?\(\s*|\s:keypath=")`([^`]+)`/g, (key) => {
     const block = key.split('${')[0].replace(/\.?[^.]*$/, '')
     return block !== '' && typeof at(block) !== 'object'
   })
   assert.deepEqual(problems, [])
   assert.ok(seen > 300, `only ${seen} found: has the way they are written changed?`)
+})
+
+test('every message picked by what is processed is there for each kind of item', () => {
+  const type = code.find((f) => f.name === 'src/screens/ai/useProcessing.ts').text.match(/type ProcessingKind = (.+)/)[1]
+  const kinds = [...type.matchAll(/'(\w+)'/g)].map((m) => m[1])
+  assert.ok(kinds.length > 1, type)
+  // t(`processing.a.${kind}`), t(`processing.a.${one(runs)}`)
+  const { seen, problems } = look(code, /`(processing\.[\w.]+)\.\$\{(?:kind|one\(\w+\))\}`/g, (block) => kinds.some((kind) => typeof at(`${block}.${kind}`) !== 'string'))
+  assert.deepEqual(problems, [])
+  assert.ok(seen >= 8, `only ${seen} found: has the way they are written changed?`)
 })
 
 test('every mp- class in a component and in the showcase has a rule in the theme', () => {
