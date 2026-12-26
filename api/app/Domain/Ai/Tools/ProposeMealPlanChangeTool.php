@@ -17,7 +17,7 @@ use App\Models\MealPlanEntry;
 use App\Models\Recipe;
 
 /**
- * Propose a change to the meal plan (Plan ishrane): stored as a PlanProposal (kind meal_plan) with
+ * Propose a change to the meal plan: stored as a PlanProposal (kind meal_plan) with
  * the exact diff - each touched entry's current values read from the database beside the proposed
  * ones. Never applied here; a day that is over is never part of one.
  */
@@ -30,7 +30,7 @@ final class ProposeMealPlanChangeTool extends McpTool
     protected string $title = 'Propose a meal plan change';
 
     protected string $description = <<<'TXT'
-        Propose a change to the athlete's meal plan (Plan ishrane) for a week. NOTHING CHANGES: the proposal is stored and shown in the app, where the athlete accepts or rejects it. Explain it in words first. Send summary (one or two sentences in the athlete's language), why (with the numbers: the day's goal, what is planned), week (any day of it; default this week) and changes: [{op: add (date, slot, recipe_id or sentence, title?, servings?, time?), change (entry_id + any of servings, title, time, recipe_id, sentence, date, slot), remove (entry_id), skip (entry_id)}]. Slots: breakfast, lunch, snack, dinner. Entry ids come from food_week with meal_plan=true; recipe ids from pantry_search. A day that is over is never changed. The answer is the stored proposal with each entry's current values beside the proposed ones.
+        Propose a change to the athlete's meal plan for a week. NOTHING CHANGES: the proposal is stored and shown in the app, where the athlete accepts or rejects it. Explain it in words first. Send summary (one or two sentences in the athlete's language), why (with the numbers: the day's goal, what is planned), week (any day of it; default this week) and changes: [{op: add (date, slot, recipe_id or sentence, title?, servings?, time?), change (entry_id + any of servings, title, time, recipe_id, sentence, date, slot), remove (entry_id), skip (entry_id)}]. Slots: breakfast, lunch, snack, dinner. Entry ids come from food_week with meal_plan=true; recipe ids from pantry_search. A day that is over is never changed. The answer is the stored proposal with each entry's current values beside the proposed ones.
         TXT;
 
     public function scopes(): array

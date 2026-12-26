@@ -21,7 +21,7 @@ use App\Models\WellnessCheckin;
  * The subjective layer, three stores never merged: morning check-ins (one per day), session RPE
  * (one per activity) and the journal (injury, illness, note, weight), over a window, as they are
  * stored - plus morning recovery against the user's own baseline (LoadPayload::recovery, the
- * block Danas and Opterećenje draw). Rows are listed, never averaged here.
+ * block the Today and Load screens draw). Rows are listed, never averaged here.
  *
  * An injury or an illness is one record with dated rows under it; the tool lists the rows of the
  * window under their entry. A long thread is cut to what fits a tool's answer: the newest

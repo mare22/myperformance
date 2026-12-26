@@ -12,7 +12,7 @@ use App\Domain\Nutrition\Payloads\StatsPayload;
 use App\Models\AiRunToken;
 
 /**
- * Statistika -> Ishrana over a window (StatsPayload), or the Plan ishrane week (MealPlanPayload):
+ * Statistics -> Nutrition over a window (StatsPayload), or a meal plan week (MealPlanPayload):
  * the screens' own answers.
  *
  * The whole week of MealPlanPayload repeats every logged meal with its items and every entry with
@@ -35,8 +35,8 @@ final class FoodWeekTool extends McpTool
     protected string $title = 'Food over a window, or the meal plan week';
 
     protected string $description = <<<'TXT'
-        Without meal_plan: eating over a window as Statistika -> Ishrana shows it (default the last 7 days; any range like 14d, 4w, 12w, this-month, or start/end): per day kcal, macros, goal and its range, whether the day is logged, complete or still in progress (a meal waiting makes it a floor); per week means beside the weight mean; the balance over complete days only (with its range and how many days were left out and why - an estimate's error bar is wider than one day's balance, so its sign may be unknown); macro shares; weights (journal weigh-ins and check-ins, a 7-day rolling mean). Unlogged and half-logged days are left out of every mean and counted, never read as fasting.
-        With meal_plan=true (the window is then ignored): the Plan ishrane week containing `week` (default this week) instead: each day's goal, planned and eaten per slot, entries (their ids are what propose_meal_plan_change takes) with status eaten/swapped/skipped/open/unlogged (counts only, never a percentage, unlogged is not "missed") - an entry's null kcal or macros is unknown, not zero, and its `unresolved` lists the lines that did not resolve, cookings and their portions, staples, wishes for next week. Logged meals come as ids here: add day=<date> for one day in full (every entry and meal with its items), or read food_day. A week without a plan is the plain food log, not an error.
+        Without meal_plan: eating over a window as Statistics -> Nutrition shows it (default the last 7 days; any range like 14d, 4w, 12w, this-month, or start/end): per day kcal, macros, goal and its range, whether the day is logged, complete or still in progress (a meal waiting makes it a floor); per week means beside the weight mean; the balance over complete days only (with its range and how many days were left out and why - an estimate's error bar is wider than one day's balance, so its sign may be unknown); macro shares; weights (journal weigh-ins and check-ins, a 7-day rolling mean). Unlogged and half-logged days are left out of every mean and counted, never read as fasting.
+        With meal_plan=true (the window is then ignored): the meal plan week containing `week` (default this week) instead: each day's goal, planned and eaten per slot, entries (their ids are what propose_meal_plan_change takes) with status eaten/swapped/skipped/open/unlogged (counts only, never a percentage, unlogged is not "missed") - an entry's null kcal or macros is unknown, not zero, and its `unresolved` lists the lines that did not resolve, cookings and their portions, staples, wishes for next week. Logged meals come as ids here: add day=<date> for one day in full (every entry and meal with its items), or read food_day. A week without a plan is the plain food log, not an error.
         TXT;
 
     /**
@@ -57,7 +57,7 @@ final class FoodWeekTool extends McpTool
         $window = Args::window('7d');
 
         return $window + [
-            'meal_plan' => ['type' => 'boolean', 'description' => 'Send the Plan ishrane week instead of the window (default false).'],
+            'meal_plan' => ['type' => 'boolean', 'description' => 'Send the meal plan week instead of the window (default false).'],
             'week' => Args::DATE + ['description' => 'meal_plan: any day of the week to send (default this week).'],
             'day' => Args::DATE + ['description' => 'meal_plan: send this one day of the week in full (every entry and logged meal) instead of the whole week.'],
         ];

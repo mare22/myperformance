@@ -10,7 +10,7 @@ use App\Domain\Training\Payloads\ActivitiesPayload;
 use App\Domain\Training\Payloads\Filters;
 use App\Models\AiRunToken;
 
-/** The Trening feed (GET /api/v1/training/activities, ActivitiesPayload) with the full filter contract. */
+/** The Training feed (GET /api/v1/training/activities, ActivitiesPayload) with the full filter contract. */
 final class ActivitiesTool extends McpTool
 {
     protected string $name = 'activities';
@@ -18,7 +18,7 @@ final class ActivitiesTool extends McpTool
     protected string $title = 'Activities';
 
     protected string $description = <<<'TXT'
-        The athlete's sessions, newest first by default, through the same filter contract as the Trening screen: a window (range or start/end; default all), sport (Strava sport_type verbatim, or runs/foot/strength/all; default every sport), workout type, distance/climb/time/heart-rate/load/intensity/decoupling ranges, GPS, rated or not, name search; sort and page. Each row is shaped once: one moving pace on foot only, the measured climb, figures the sport cannot have named in not_applicable (blank, not missing), derived {metrics, pending}, heart-rate zone time and medals. The answer says what narrowed it (filters.active), what could not be read (filters.unreadable) and which sports matched nothing (filters.unknown_sports): check those before calling anything a quiet week. Quote pace_s_per_km (moving time over distance), never 1000/average speed.
+        The athlete's sessions, newest first by default, through the same filter contract as the Training screen: a window (range or start/end; default all), sport (Strava sport_type verbatim, or runs/foot/strength/all; default every sport), workout type, distance/climb/time/heart-rate/load/intensity/decoupling ranges, GPS, rated or not, name search; sort and page. Each row is shaped once: one moving pace on foot only, the measured climb, figures the sport cannot have named in not_applicable (blank, not missing), derived {metrics, pending}, heart-rate zone time and medals. The answer says what narrowed it (filters.active), what could not be read (filters.unreadable) and which sports matched nothing (filters.unknown_sports): check those before calling anything a quiet week. Quote pace_s_per_km (moving time over distance), never 1000/average speed.
         TXT;
 
     public function scopes(): array

@@ -10,7 +10,7 @@ use App\Models\PlanProposal;
  * Storing a change the AI proposes to a training or meal plan (propose_plan_change,
  * propose_meal_plan_change), or a whole new training plan (propose_training_plan: a training_plan
  * proposal with no plan behind it yet, its draft in the payload). A proposal is a row, never an
- * edit: nothing in the plan moves until the user taps Prihvati, and the code that applies an
+ * edit: nothing in the plan moves until the user taps Accept, and the code that applies an
  * accepted proposal is not reachable from the MCP server. The diff's "before" side is read from the database by the tool, never taken
  * from the model, so what the user confirms is exact.
  *
@@ -66,13 +66,13 @@ final class Proposals
             'status' => 'pending',
             'superseded' => $superseded,
             'applied' => false,
-            'note' => 'Stored as a proposal. Nothing in the plan changed: the athlete sees it in the app and taps Prihvati or Odbij. Tell them what it changes and what it gives up; never say it is done.',
+            'note' => 'Stored as a proposal. Nothing in the plan changed: the athlete sees it in the app and accepts or rejects it there. Tell them what it changes and what it gives up; never say it is done.',
             'payload' => $proposal->payload,
         ];
     }
 
     /**
-     * An answer is asked again ("Ponovi"): what it proposed is off the table, and a plan draft it had
+     * An answer is asked again ("Retry"): what it proposed is off the table, and a plan draft it had
      * replaced waits for the athlete again. Without that, a new answer that failed or only talked
      * would leave them with no draft to accept.
      */
