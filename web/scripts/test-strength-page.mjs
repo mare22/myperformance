@@ -191,7 +191,7 @@ const WORDS = {
   kg: (value) => String(value).replace('.', ','),
   unit: (unit) => ({ kg: 'kg', reps: 'pon.', s: 's', m: 'm' })[unit],
   reps: (count) => (count === 1 ? 'ponavljanje' : 'ponavljanja'),
-  perSide: 'po strani',
+  per: (limb) => ({ leg: 'po nozi', arm: 'po ruci', side: 'po strani' })[limb],
 }
 const liftSet = (values) => ({ weight_kg: null, reps: null, seconds: null, distance_m: null, per_side: false, ...values })
 const written = (values, style = {}) => setParts(liftSet(values), style, WORDS)
@@ -224,20 +224,24 @@ test('a set written: repetitions alone say their word, whole or short', () => {
   assert.deepEqual(written({ reps: 8 }, { shortReps: true }), { value: '8', sub: 'pon.' })
 })
 
-test('a set written: each side is said in words or as "8/8", and only where the screen asks', () => {
+test('a set written: each side is said by the leg or the arm, or as "8/8", and only where the screen asks', () => {
   const each = { reps: 12, per_side: true }
   // the card says it once: the set does not
   assert.deepEqual(written(each), { value: '12', sub: 'ponavljanja' })
   // in words the short word for repetitions, so that the line fits a row's value column
-  assert.deepEqual(written(each, { side: 'words' }), { value: '12', sub: 'pon. po strani' })
+  assert.deepEqual(written(each, { side: 'leg' }), { value: '12', sub: 'pon. po nozi' })
+  assert.deepEqual(written(each, { side: 'arm' }), { value: '12', sub: 'pon. po ruci' })
+  // the trunk has neither
+  assert.deepEqual(written(each, { side: 'side' }), { value: '12', sub: 'pon. po strani' })
   assert.deepEqual(written(each, { side: 'slash' }), { value: '12/12', sub: 'ponavljanja' })
   assert.deepEqual(written(each, { side: 'slash', shortReps: true }), { value: '12/12', sub: 'pon.' })
   const loaded = { weight_kg: 20, reps: 8, per_side: true }
   assert.deepEqual(written(loaded), { value: '20', unit: 'kg', sub: '× 8' })
-  assert.deepEqual(written(loaded, { side: 'words' }), { value: '20', unit: 'kg', sub: '× 8 po strani' })
+  assert.deepEqual(written(loaded, { side: 'leg' }), { value: '20', unit: 'kg', sub: '× 8 po nozi' })
+  assert.deepEqual(written(loaded, { side: 'arm' }), { value: '20', unit: 'kg', sub: '× 8 po ruci' })
   assert.deepEqual(written(loaded, { side: 'slash' }), { value: '20', unit: 'kg', sub: '× 8/8' })
   // a set done on both sides at once is never marked
-  assert.deepEqual(written({ reps: 12 }, { side: 'words' }), { value: '12', sub: 'ponavljanja' })
+  assert.deepEqual(written({ reps: 12 }, { side: 'leg' }), { value: '12', sub: 'ponavljanja' })
   assert.deepEqual(written({ weight_kg: 20, reps: 8 }, { side: 'slash' }), { value: '20', unit: 'kg', sub: '× 8' })
 })
 

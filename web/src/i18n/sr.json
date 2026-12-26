@@ -2139,7 +2139,11 @@
       "sets": "{n} serija | {n} serije | {n} serija"
     },
     "set": {
-      "perSide": "po strani"
+      "per": {
+        "leg": "po nozi",
+        "arm": "po ruci",
+        "side": "po strani"
+      }
     },
     "units": {
       "kg": "kg",

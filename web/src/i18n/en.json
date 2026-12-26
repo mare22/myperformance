@@ -2139,7 +2139,11 @@
       "sets": "{n} set | {n} sets"
     },
     "set": {
-      "perSide": "per side"
+      "per": {
+        "leg": "per leg",
+        "arm": "per arm",
+        "side": "per side"
+      }
     },
     "units": {
       "kg": "kg",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Strength\Payloads;
 
+use App\Domain\Strength\Cards;
 use App\Domain\Strength\ExerciseIndex;
 use App\Domain\Strength\Logbook;
 use App\Domain\Strength\Progress;
@@ -17,7 +18,8 @@ use App\Models\UserExercise;
  * seconds and metres are raw, dates local, and what is not known is null, never 0.
  *
  * - `exercise`: its names, muscles and what it is measured in: `measure` (weight_reps, reps,
- *   time, distance) with `per_side`, and `added_load` (the weight sits on top of body mass).
+ *   time, distance) with `per_side`, `limb` (leg, arm, side: what a set done on each side is said
+ *   by, "per leg"), and `added_load` (the weight sits on top of body mass).
  * - `last`: the latest session with it and every set of it there, warm-ups included (`kind`);
  *   `top` on a set marks the heaviest ones, `top` on the session is its top set. Null when it
  *   was never trained.
@@ -81,7 +83,9 @@ final class ProgressPayload
     }
 
     /**
-     * An exercise as the Strength page names it.
+     * An exercise as the Strength page names it. `limb` is the word for those of its sets that were
+     * done on each side, so it is asked for as of such a set (never null), also when most of its
+     * sets are done with both together and `per_side` is false.
      *
      * @param  array<string, mixed>  $movement  a movement of the exercise index
      * @return array<string, mixed>
@@ -94,6 +98,7 @@ final class ProgressPayload
             'name_sr' => $movement['name_sr'],
             'measure' => $progress->measure()->metric,
             'per_side' => $progress->measure()->perSide,
+            'limb' => Cards::limb($movement['primary'][0] ?? null, $movement['equipment'], true),
             'added_load' => $progress->addedLoad,
             'primary_muscles' => array_values($movement['primary']),
             'secondary_muscles' => array_values($movement['secondary']),

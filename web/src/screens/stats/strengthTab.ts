@@ -1,6 +1,6 @@
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
-import type { Direction, IsoDate, LiftSet, LiftUnit, Muscle } from '../../api/strength'
+import type { Direction, IsoDate, LiftSet, LiftUnit, Limb, Muscle } from '../../api/strength'
 import { num } from '../../lib/format'
 import { ageText, kgText, setParts as partsOf, type SetParts, type SetStyle, type SetWords } from '../../lib/strengthPage'
 import { liftDate, liftKg } from '../strength/strength'
@@ -35,9 +35,7 @@ export function useLiftWords() {
     kg: liftKg,
     unit,
     reps: (count) => t('screens.stats.strengthTab.reps', count),
-    get perSide() {
-      return t('strength.set.perSide')
-    },
+    per: (limb: Limb) => t(`strength.set.per.${limb}`),
   }
 
   /** A set in the parts a screen draws: "105" "kg" "× 5". */
@@ -66,5 +64,5 @@ export function useLiftWords() {
 
   const direction = (d: Direction | null) => (d ? t(`screens.stats.strengthTab.direction.${d}`) : undefined)
 
-  return { unit, setParts, inUnit, estimate, ago, age, direction }
+  return { unit, per: words.per, setParts, inUnit, estimate, ago, age, direction }
 }

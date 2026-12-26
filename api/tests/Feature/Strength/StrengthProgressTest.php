@@ -35,7 +35,7 @@ it('ships a weighed exercise: the last session, records, the estimate and its li
         ->and($r->json('bounds'))->toBe(['window_days' => 42, 'est_max_reps' => 10])
         ->and($r->json('exercise'))->toBe([
             'user_exercise_id' => F::entry($this->user, 'Back_Squat'), 'name' => 'Back Squat', 'name_sr' => 'zadnji čučanj',
-            'measure' => 'weight_reps', 'per_side' => false, 'added_load' => false,
+            'measure' => 'weight_reps', 'per_side' => false, 'limb' => 'leg', 'added_load' => false,
             'primary_muscles' => ['quadriceps'], 'secondary_muscles' => ['glutes', 'hamstrings'],
         ]);
 

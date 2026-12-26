@@ -7,7 +7,7 @@
  * bounds come from the API), and nothing here formats a number itself.
  */
 
-import type { IsoDate, LiftSet, LiftUnit, Muscle, MuscleRow, OverviewExercise, ProgressPoint } from '../api/strength/types'
+import type { IsoDate, LiftSet, LiftUnit, Limb, Muscle, MuscleRow, OverviewExercise, ProgressPoint } from '../api/strength/types'
 
 // ------------------------------------------------------------------------------- search
 
@@ -157,8 +157,8 @@ export interface SetParts {
 export interface SetStyle {
   /** the weight sits on top of body mass: "+10" */
   added?: boolean
-  /** how a set done on each side says so: in words (a list row) or as "8/8" (a tile among others); left out where the card says it once */
-  side?: 'words' | 'slash'
+  /** how a set done on each side says so: by the exercise's limb, in words (a list row), or as "8/8" (a tile among others); left out where the card says it once */
+  side?: Limb | 'slash'
   /** the short word for repetitions (a narrow tile, a pill) */
   shortReps?: boolean
 }
@@ -173,8 +173,8 @@ export interface SetWords {
   unit: (unit: LiftUnit) => string
   /** the whole word for that many repetitions ("ponavljanje", "ponavljanja") */
   reps: (count: number) => string
-  /** "po strani" */
-  perSide: string
+  /** "po nozi", "po ruci", and "po strani" for the trunk */
+  per: (limb: Limb) => string
 }
 
 /** Kilograms, with a "+" when they sit on top of body mass (and there are any). */
@@ -186,8 +186,8 @@ export function kgText(value: number, added: boolean | undefined, words: Pick<Se
  * A set in the parts a screen draws. The weight is the large number whenever there is one and the
  * set is counted in repetitions or metres; a hold is its seconds with the weight beside them;
  * without a weight the count, the seconds or the metres stand alone.
- * Done on each side: "× 8/8" or "8/8" where there is no room for words, "× 8 po strani" where
- * there is; a count that stands alone says it with the short word ("pon. po strani"), so that the
+ * Done on each side: "× 8/8" or "8/8" where there is no room for words, "× 8 po nozi" where
+ * there is; a count that stands alone says it with the short word ("pon. po nozi"), so that the
  * line under the number is no wider than a row's value column and a list's trend lines stay in
  * one column.
  */
@@ -198,7 +198,7 @@ export function setParts(set: LiftSet | null | undefined, style: SetStyle, words
   switch (setShape(set)) {
     case 'weight_reps': {
       const reps = words.num(set.reps!)
-      return { value: kg(), unit: words.unit('kg'), sub: each === 'slash' ? `× ${reps}/${reps}` : each === 'words' ? `× ${reps} ${words.perSide}` : `× ${reps}` }
+      return { value: kg(), unit: words.unit('kg'), sub: each === 'slash' ? `× ${reps}/${reps}` : each ? `× ${reps} ${words.per(each)}` : `× ${reps}` }
     }
     case 'weight_distance':
       return { value: kg(), unit: words.unit('kg'), sub: `${words.num(set.distance_m!)} ${words.unit('m')}` }
@@ -209,7 +209,7 @@ export function setParts(set: LiftSet | null | undefined, style: SetStyle, words
     case 'reps': {
       const reps = words.num(set.reps!)
       if (each === 'slash') return { value: `${reps}/${reps}`, sub: style.shortReps ? words.unit('reps') : words.reps(set.reps!) }
-      if (each === 'words') return { value: reps, sub: `${words.unit('reps')} ${words.perSide}` }
+      if (each) return { value: reps, sub: `${words.unit('reps')} ${words.per(each)}` }
       return { value: reps, sub: style.shortReps ? words.unit('reps') : words.reps(set.reps!) }
     }
     case 'time':
