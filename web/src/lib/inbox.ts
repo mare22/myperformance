@@ -182,7 +182,7 @@ export function sheetOrder(
  */
 export function quietRoute(path: string): boolean {
   const at = path.split(/[?#]/)[0] ?? ''
-  return at === '/checkin' || at === '/telo/jutro' || at === '/telo/novo' || at.startsWith('/telo/novo/') || /^\/telo\/\d+\/(zapis|izmena)$/.test(at)
+  return at === '/checkin' || at === '/body/morning' || at === '/body/new' || at.startsWith('/body/new/') || /^\/body\/\d+\/(log|edit)$/.test(at)
 }
 
 /** Is the caret in something being typed into? Then nothing opens over it. */

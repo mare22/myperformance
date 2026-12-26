@@ -7,7 +7,7 @@ import PlanSessionFull from './PlanSessionFull.vue'
 import { usePlanWords } from './plan'
 
 /**
- * One day of the plan (`?dan=` on Plan): every session on it in full with what the athlete may still
+ * One day of the plan (`?day=` on Plan): every session on it in full with what the athlete may still
  * do by hand, what they did here for a session planned on another day (by flex, last week's Sunday
  * included), then what they did that the plan did not ask for (never counted against it).
  */

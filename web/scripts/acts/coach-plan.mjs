@@ -1,4 +1,4 @@
-// ./mp ai-smoke up && ./mp shots coach-plan --act web/scripts/acts/coach-plan.mjs /trener; ./mp ai-smoke down
+// ./mp ai-smoke up && ./mp shots coach-plan --act web/scripts/acts/coach-plan.mjs /coach; ./mp ai-smoke down
 // A plan from the coach, end to end: the real worker and its tools against the scripted model. The
 // coach asks with a form, the answers go back, the draft comes printed week by week; the athlete
 // writes that the first week should be easier (a new version), accepts, and the plan is on the Plan
@@ -14,7 +14,7 @@ export default async function act(page, { shot, api, width }) {
   const set = await api('PUT', '/api/v1/ai/settings', { provider: 'subscription' })
   const secret = await api('PUT', '/api/v1/ai/settings/secret', { secret: `sk-ant-oat01-SYNTHETIC-never-real-${'0'.repeat(24)}` })
   say('settings', set.status, secret.status)
-  await page.goto(new URL('/trener', page.url()).href)
+  await page.goto(new URL('/coach', page.url()).href)
   await field.fill('Napravi mi plan. [[scenario:ask]]')
   await page.locator('.mp-composer__send').click()
 
@@ -55,12 +55,12 @@ export default async function act(page, { shot, api, width }) {
   say('versions', now.map((p) => `${p.payload.draft_version} ${p.status}`).join(', '), '| first week', now[0].payload.draft.weeks[0].sessions.length, 'sessions')
   await shot('version-2', false)
 
-  const danas = await page.context().newPage()
-  await danas.goto(new URL('/', page.url()).href)
-  await danas.getByText('Otvori nacrt u razgovoru').waitFor()
-  await danas.goto(new URL('/plan', page.url()).href)
-  await danas.getByText('Otvori nacrt u razgovoru').waitFor()
-  await danas.close()
+  const today = await page.context().newPage()
+  await today.goto(new URL('/', page.url()).href)
+  await today.getByText('Otvori nacrt u razgovoru').waitFor()
+  await today.goto(new URL('/plan', page.url()).href)
+  await today.getByText('Otvori nacrt u razgovoru').waitFor()
+  await today.close()
 
   await button('Prihvati plan').first().click()
   await page.locator('.mp-plandraft[data-state="accepted"]').waitFor()

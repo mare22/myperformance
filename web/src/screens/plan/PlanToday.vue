@@ -36,12 +36,12 @@ const away = computed(() => {
   return { title: t('plan.focus.between'), text: t('plan.focus.betweenText', { date: date(f.date) }) }
 })
 
-/** a day of the selected week opens in place (`?dan=`); a day of another week opens that week */
+/** a day of the selected week opens in place (`?day=`); a day of another week opens that week */
 function dayLink(date: string) {
   const wk = props.data.week
-  if (wk && date >= wk.start_date && date <= wk.end_date) return { query: { ...route.query, dan: date } }
+  if (wk && date >= wk.start_date && date <= wk.end_date) return { query: { ...route.query, day: date } }
   const other = props.data.weeks.find((x) => date >= x.start_date && date <= x.end_date)
-  return other ? { name: 'plan-week', params: { n: other.week_index }, query: { dan: date } } : { query: { ...route.query } }
+  return other ? { name: 'plan-week', params: { n: other.week_index }, query: { day: date } } : { query: { ...route.query } }
 }
 
 const next = computed(() => {

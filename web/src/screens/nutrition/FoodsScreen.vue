@@ -35,7 +35,7 @@ import { FOOD_SORTS, listParams, narrowings, usePantryQuery } from './pantry/foo
 import { dominantMacro, gramsText, macrosOf, SOURCE_TONE, SOURCES, usePantryWords } from './pantry/pantry'
 
 /**
- * Namirnice (`/ishrana/namirnice`): the pantry. The search filters the list as it is typed (the
+ * Namirnice (`/nutrition/foods`): the pantry. The search filters the list as it is typed (the
  * server ranks one's own foods first, then a name that starts with the text), chips narrow it by
  * source, portions, recent use and the star, a sort sheet orders it; pages of 40 come from the
  * server as the list scrolls. Each row: the food's dominant macro as its dot, name, source badge,

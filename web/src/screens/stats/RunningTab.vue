@@ -33,7 +33,7 @@ import StatsTabs from './StatsTabs.vue'
 import { WINDOWS, bucketLabel, bucketTitle, useFreshnessWords, useViewParam, useWindowWords, windowRange, type InfoContent, type StatsWindow } from './stats'
 
 /**
- * Statistika -> Trčanje (`/statistika/trcanje`, theme tpl-statistika): volume over a window, by
+ * Statistika -> Trčanje (`/stats/running`, theme tpl-statistika): volume over a window, by
  * week or month, against the period before or the same days a year earlier; totals and averages
  * that follow the window; the split by sport. One request (`stats/volume`); the view is the URL
  * (`range`, `bucket`, `compare`, `metric`, `sport`). Sums leave unmeasured sessions out and say how
@@ -272,7 +272,7 @@ const infoContent = computed<InfoContent | null>(() => {
     <template #header-actions>
       <MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" />
     </template>
-    <template #tabs><StatsTabs current="trcanje" /></template>
+    <template #tabs><StatsTabs current="running" /></template>
     <template #filters>
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between min-w-0">
         <div class="lg:hidden"><MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" /></div>

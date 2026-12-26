@@ -39,12 +39,12 @@ import PlanWeekCard from './PlanWeekCard.vue'
 import { plainMarkdown, refusal, sessionIcon, sessionMinutes, sessionState, sessionTone, shortDay, usePlanWords, weekNotes } from './plan'
 
 /**
- * Plan (`/plan`, `/plan/nedelja/:n`; GET /api/v1/plan; theme tpl-plan). It opens
+ * Plan (`/plan`, `/plan/week/:n`; GET /api/v1/plan; theme tpl-plan). It opens
  * on today: the coach's pending plan changes first (when any), today's sessions in
  * full and the next one, then this week (the strip with planned against done per day, its purpose,
  * counts and load against the plan's band, notes behind a tap), then the block (every week as a
  * compact row with its kind and counts) and the race; the plan's prose is one tap away. Another
- * week (‹ ›, or a row of the block) shows that week and its sessions. A day (`?dan=`) opens its
+ * week (‹ ›, or a row of the block) shows that week and its sessions. A day (`?day=`) opens its
  * sessions in full with what the athlete may do by hand: move to another day of the week, skip with a
  * reason (undo), edit a dose or a note, link an activity. Plan against actual is counts - never
  * an adherence percentage; "unknown" (not synced) is never drawn as missed; nothing scolds.
@@ -101,20 +101,20 @@ const sub = computed(() => {
   return parts.join(' · ')
 })
 
-// ---- the day sheet (?dan=) and the actions ------------------------------------------------------
+// ---- the day sheet (?day=) and the actions ------------------------------------------------------
 
 const byId = computed(() => new Map<number, PlanSession>((week.value?.sessions ?? []).map((s) => [s.id, s])))
-const dayKey = computed(() => qs('dan'))
+const dayKey = computed(() => qs('day'))
 const day = computed(() => week.value?.days.find((d) => d.date === dayKey.value) ?? null)
 const daySessions = computed(() => (day.value?.session_ids ?? []).map((id) => byId.value.get(id)).filter((s): s is PlanSession => !!s))
 const dayOpen = computed({
   get: () => !!day.value,
   set: (o: boolean) => {
-    if (!o) replace({ dan: null })
+    if (!o) replace({ day: null })
   },
 })
 function openDay(date: string): void {
-  replace({ dan: date })
+  replace({ day: date })
 }
 
 type Act = 'move' | 'skip' | 'unskip' | 'edit' | 'link' | 'unlink'
@@ -135,7 +135,7 @@ async function quick(s: PlanSession, body: { skip_reason?: null; activity_id?: n
 }
 function act(kind: Act, s: PlanSession): void {
   // one sheet at a time: the day closes under the action
-  if (dayKey.value) replace({ dan: null })
+  if (dayKey.value) replace({ day: null })
   acting.value = s
   if (kind === 'move') moveOpen.value = true
   else if (kind === 'skip') skipOpen.value = true
@@ -167,7 +167,7 @@ const rows = computed(() =>
       stateLabel: s.status === 'pending' ? (s.date === today.value ? t('plan.day.today') : w.status('pending')) : w.status(s.status),
       minutes: sessionMinutes(s),
       day: { wd: shortDay(s.date), d: at ? String(at.getDate()) : '' },
-      to: { query: { ...route.query, dan: s.date } },
+      to: { query: { ...route.query, day: s.date } },
     }
   }),
 )

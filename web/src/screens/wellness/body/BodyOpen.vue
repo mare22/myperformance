@@ -5,6 +5,7 @@ import type { BodyOpenCard, BodyPayload } from '../../../api/wellness'
 import { MpButton, MpCard, MpCardNote, MpSection } from '../../../components/ui'
 import { nothingYet } from '../../../lib/body'
 import { num } from '../../../lib/format'
+import { newEntryLink } from '../../../router/links'
 import { formLink } from './leave'
 import OpenCard from './OpenCard.vue'
 import { bodyIcon, bodyTone } from './words'
@@ -26,9 +27,9 @@ const asking = computed(() => props.body.open.some((card) => card.ask && !props.
   <MpCard v-if="intro" :title="t('wellness.body.intro.title')" :icon="bodyIcon('injury')" :tone="bodyTone('injury')">
     <MpCardNote>{{ t('wellness.body.intro.text') }}</MpCardNote>
     <div class="flex flex-col gap-2">
-      <MpButton variant="primary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'povreda' } })">{{ t('wellness.body.intro.injury') }}</MpButton>
-      <MpButton variant="secondary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'bolest' } })">{{ t('wellness.body.intro.illness') }}</MpButton>
-      <MpButton variant="secondary" block :to="formLink({ name: 'body-new-entry', params: { kind: 'beleska' } })">{{ t('wellness.body.intro.note') }}</MpButton>
+      <MpButton variant="primary" block :to="formLink(newEntryLink('injury'))">{{ t('wellness.body.intro.injury') }}</MpButton>
+      <MpButton variant="secondary" block :to="formLink(newEntryLink('illness'))">{{ t('wellness.body.intro.illness') }}</MpButton>
+      <MpButton variant="secondary" block :to="formLink(newEntryLink('note'))">{{ t('wellness.body.intro.note') }}</MpButton>
     </div>
   </MpCard>
   <template v-else-if="body.open.length">

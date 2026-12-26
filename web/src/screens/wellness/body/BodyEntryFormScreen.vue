@@ -5,18 +5,19 @@ import { toApiError } from '../../../api/errors'
 import { useBodyQuery, useCheckinQuery, useJournalEntryQuery, type JournalType } from '../../../api/wellness'
 import { MpButton, MpEmpty, MpPage, MpSkeleton, MpTopbarButton } from '../../../components/ui'
 import { PageTopbar } from '../../../layouts/templates'
+import type { EntryKind } from '../../../router/links'
 import EntryForm from './EntryForm.vue'
 import { useLeave } from './leave'
 import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
- * A record's own form as a full page: /telo/novo/povreda | bolest | beleska starts one, and
- * /telo/:id/izmena edits one (for a note that is the note itself). The page reads what the form
+ * A record's own form as a full page: /body/new/injury | illness | note starts one, and
+ * /body/:id/edit edits one (for a note that is the note itself). The page reads what the form
  * offers (the day that is today, the sides, the taps under a rating: the Body page's answer for a
  * new record, the record's own for an edit; the body sites are the morning check-in's) and hands
  * it to the form, which is made anew for each record.
  */
-const props = defineProps<{ kind?: string; id?: string }>()
+const props = defineProps<{ kind?: EntryKind; id?: string }>()
 const { t } = useI18n()
 const words = useBodyWords()
 const leave = useLeave({ name: 'body' })
@@ -26,9 +27,8 @@ const detail = useJournalEntryQuery(entryId)
 const body = useBodyQuery({}, { enabled: () => entryId.value === null })
 const checkin = useCheckinQuery(null)
 
-const KINDS: Record<string, JournalType> = { povreda: 'injury', bolest: 'illness', beleska: 'note' }
 const entry = computed(() => (entryId.value !== null ? detail.data.value?.entry ?? null : null))
-const type = computed<JournalType | null>(() => (entryId.value !== null ? entry.value?.type ?? null : KINDS[props.kind ?? ''] ?? null))
+const type = computed<JournalType | null>(() => (entryId.value !== null ? entry.value?.type ?? null : props.kind ?? null))
 const source = computed(() => (entryId.value !== null ? detail.data.value : body.data.value) ?? null)
 const pending = computed(() => (entryId.value !== null ? detail.isPending.value : body.isPending.value))
 const sites = computed(() => checkin.data.value?.registry.soreness_sites ?? [])

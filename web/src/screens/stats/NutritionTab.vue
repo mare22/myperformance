@@ -31,7 +31,7 @@ import StatsTabs from './StatsTabs.vue'
 import { WINDOWS, useViewParam, useWindowWords, windowRange, type InfoContent, type StatsWindow } from './stats'
 
 /**
- * Statistika -> Ishrana (`/statistika/ishrana?range=&bucket=`; NutritionStatsPayload):
+ * Statistika -> Ishrana (`/stats/nutrition?range=&bucket=`; NutritionStatsPayload):
  * kcal against the goal by day or by week, what the window was made of
  * (macro shares against the goal's), and the weight with its 7-day mean - over the same window
  * presets as the other tabs. Only whole days count: an unlogged day is a gap (never 0), a day with a
@@ -257,7 +257,7 @@ const infoContent = computed<InfoContent | null>(() => {
     <template #header-actions>
       <MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" />
     </template>
-    <template #tabs><StatsTabs current="ishrana" /></template>
+    <template #tabs><StatsTabs current="nutrition" /></template>
     <template #filters>
       <div class="lg:hidden"><MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" /></div>
       <StatsNotes :notes="notes" />

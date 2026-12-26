@@ -9,9 +9,9 @@
 //
 // A route may name a seeded activity it cannot know the id of: `{activity:<feed query>}` is the
 // id of the first row of GET /api/v1/training/activities?<feed query>&limit=1 for the signed-in
-// throwaway, e.g. '/trening/{activity:sport=TrailRun}' or '/trening/{activity:has_gps=0&sport=Run}'.
+// throwaway, e.g. '/training/{activity:sport=TrailRun}' or '/training/{activity:has_gps=0&sport=Run}'.
 // `{api:<path>|<dot path>}` is any value of a GET /api/v1<path> answer, e.g.
-// '/snaga/vezba/{api:/strength/overview|exercises.0.user_exercise_id}'.
+// '/strength/exercises/{api:/strength/overview|exercises.0.user_exercise_id}'.
 // The PNG is named after the route as written (the placeholder, not the id).
 //
 // `--act <module.mjs>`: after each route has loaded and been shot, the module's default export
@@ -129,7 +129,7 @@ async function signIn(browser) {
       if (found.status !== 200 || !id) throw new Error(`no activity for ${route} (${found.status})`);
       r = r.replace(m[0], String(id));
     }
-    // `{api:<path under /api/v1>|<dot path>}`: any seeded id, e.g. '/snaga/vezba/{api:/strength/overview|exercises.0.user_exercise_id}'
+    // `{api:<path under /api/v1>|<dot path>}`: any seeded id, e.g. '/strength/exercises/{api:/strength/overview|exercises.0.user_exercise_id}'
     const a = /\{api:([^|}]*)\|([^}]*)\}/.exec(r);
     if (a) {
       const found = await api(page, 'GET', `/api/v1${a[1]}`);

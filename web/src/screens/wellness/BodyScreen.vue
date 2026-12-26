@@ -16,7 +16,7 @@ import { readRefusal } from './body/refusal'
 import { bodyIcon, bodyTone, useBodyWords } from './body/words'
 
 /**
- * Telo (/telo, GET /wellness/body): what is still going on, then the diary.
+ * Telo (/body, GET /wellness/body): what is still going on, then the diary.
  *
  * "Još traje": every open injury and illness as a card with its last rating and two weeks of
  * day bars; a card asks "is it over?" when the API says so (body/OpenCard.vue). Nothing closes by
@@ -30,7 +30,7 @@ import { bodyIcon, bodyTone, useBodyWords } from './body/words'
  * "Dnevnik": the last 14 days, newest first, one block a day: that morning's check-in in one row
  * (sleep, pulse, weight; a doorway to the check-in, the only place weight is typed) and what was
  * written for that day: a row of a record with its rating, a closing or a reopening, a note. One
- * button filters it (`?prikaz=`); "Starije" reaches 28 days further back, until the API answers a
+ * button filters it (`?filter=`); "Starije" reaches 28 days further back, until the API answers a
  * window that begins later than asked (its limit). The closed records are one row at the end;
  * "Upis" is the floating button (the chooser). From 1024 px what is open sits in the side column.
  */
@@ -47,13 +47,13 @@ const checkin = useCheckinQuery(null)
 const compositeMax = computed(() => checkin.data.value?.registry.composite.max ?? null)
 
 const filter = computed<DiaryFilter>(() => {
-  const v = route.query.prikaz
+  const v = route.query.filter
   return typeof v === 'string' && (DIARY_FILTERS as string[]).includes(v) ? (v as DiaryFilter) : 'all'
 })
 const filterOpen = ref(false)
 function setFilter(next: DiaryFilter): void {
   filterOpen.value = false
-  void router.replace({ query: { ...route.query, prikaz: next === 'all' ? undefined : next } })
+  void router.replace({ query: { ...route.query, filter: next === 'all' ? undefined : next } })
 }
 const days = computed(() => (body.value ? filterDays(body.value.days, filter.value) : []))
 const intro = computed(() => !!body.value && nothingYet(body.value))

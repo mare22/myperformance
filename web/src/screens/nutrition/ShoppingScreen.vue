@@ -37,7 +37,7 @@ import { usePantryWords } from './pantry/pantry'
 import { shiftWeek, weekRange } from './plan/plan'
 
 /**
- * Kupovina (`/ishrana/kupovina?week=`; ShoppingPayload): the week's list made
+ * Kupovina (`/nutrition/shopping?week=`; ShoppingPayload): the week's list made
  * from the meal plan, grouped by dish, each line in grams and - where the pantry knows one - in
  * portions ("≈ 6 kom"). A whole row is the tap target for its check (in a shop the network comes and
  * goes: the check is drawn at once and sent through the outbox); a ticked line steps back but never

@@ -10,7 +10,7 @@ import { toast } from '../../lib/toast'
 import FoodForm from './pantry/FoodForm.vue'
 
 /**
- * Nova namirnica (`/ishrana/namirnice/nova?name=&barcode=`): the food form, empty or with the name
+ * Nova namirnica (`/nutrition/foods/new?name=&barcode=`): the food form, empty or with the name
  * the search (or the barcode the catalogue) did not find. Saved, it opens the food it made (replacing this page in the history, so
  * back returns to the pantry); kept offline, it goes back to the pantry with a toast.
  */
