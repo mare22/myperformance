@@ -35,8 +35,8 @@ function centre(): void {
   const box = line.getBoundingClientRect()
   window.scrollBy({ top: (box.top + box.bottom) / 2 - (top + bottom) / 2 })
 }
-/** After `useKeyboardInset` has measured the keyboard in the same frame: the page is longer by it. */
-const later = () => void requestAnimationFrame(centre)
+/** One frame after `useKeyboardInset` has measured the keyboard: by then the page is longer by it, also where motion is reduced to transitions of no length. */
+const later = () => void requestAnimationFrame(() => requestAnimationFrame(centre))
 let detach: (() => void) | null = null
 onMounted(() => {
   detach = exercises.attach({
