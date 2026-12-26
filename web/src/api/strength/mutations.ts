@@ -30,6 +30,9 @@ import type { ActivityStrengthPayload, ExerciseCard, Muscle, MuscleBoard, Sessio
 /** The keys a session write refetches once it lands (also when it landed later, from the outbox). */
 const REFETCH: unknown[][] = [[...strengthKeys.activities()], [...strengthKeys.exercises()], [...strengthKeys.overview()]]
 
+/** The session of one activity: what is written to it goes out in the order it was written. */
+const laneOf = (activityId: number) => `strength/activity/${activityId}`
+
 /**
  * Put a written session into its activity's block and refetch everything that reads sessions.
  * `null` = the write waits in the outbox (offline): nothing to put yet; the outbox refetches when
@@ -63,6 +66,7 @@ export function useCreateSessionMutation() {
         url: '/strength/sessions',
         body: { ...input },
         clientId: input.client_id,
+        lane: laneOf(input.activity_id),
         view: { activity_id: input.activity_id, cards },
       })
     },
@@ -85,6 +89,7 @@ export function useReplaceExercisesMutation() {
         versionPath: 'session.version',
         coalesce: `PUT ${url}`,
         replaces: true,
+        lane: laneOf(activityId),
         view: { activity_id: activityId, cards },
       })
     },
@@ -100,7 +105,7 @@ export function useDeleteSessionMutation() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: ({ id, version, activityId }: { id: RowRef; version: number; activityId: number }) =>
-      enqueueEmpty({ module: 'strength', invalidate: REFETCH, method: 'DELETE', url: `/strength/sessions/${id}`, body: { version }, view: { activity_id: activityId } }),
+      enqueueEmpty({ module: 'strength', invalidate: REFETCH, method: 'DELETE', url: `/strength/sessions/${id}`, body: { version }, lane: laneOf(activityId), view: { activity_id: activityId } }),
     onSuccess: (gone, { activityId }) => {
       if (!gone) return
       qc.setQueryData<ActivityStrengthPayload>(strengthKeys.activity(activityId), (block) => (block ? { ...block, session: null, can_log: true } : block))

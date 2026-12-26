@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createOutbox, memoryStore, isRetryable, OutboxRejected, newClientId } from '../src/lib/outbox.ts'
-import { isStrengthWrite, keptSession, refusedWrites } from '../src/api/strength/writes.ts'
+import { isStrengthWrite, keptSession, namesSession, refusedWrites, stillStands } from '../src/api/strength/writes.ts'
 
 function harness(script = []) {
   let t = 1_000_000
@@ -418,6 +418,54 @@ test('a DELETE drops the writes waiting under its row too, and leaves another ro
   await h.box.enqueue({ method: 'PUT', url: '/strength/sessions/421/exercises', scope: 'strength', body: { version: 2 } })
   await h.box.enqueue({ method: 'DELETE', url: '/strength/sessions/42', scope: 'strength' })
   assert.deepEqual(h.box.entries().map((e) => `${e.method} ${e.url}`), ['PUT /strength/sessions/421/exercises', 'DELETE /strength/sessions/42'])
+})
+
+test('in a lane a later write never overtakes one that waits for its next try, and has it tried again at once', async () => {
+  const h = harness([offline, offline])
+  const cid = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+  const lane = 'strength/activity/5'
+  const post = { method: 'POST', url: '/strength/sessions', scope: 'strength', lane, body: { client_id: cid, activity_id: 5, exercises: [1] } }
+  const put = { method: 'PUT', url: `/strength/sessions/${cid}/exercises`, scope: 'strength', lane, body: { version: 1, exercises: [2] } }
+  assert.equal((await h.box.submit(post)).status, 'queued')
+  // the server is back, but nobody has said so: the create would wait two more seconds
+  const second = h.box.submit(put)
+  assert.equal((await second).status, 'queued') // still no answer: the create was tried first, and the edit stayed behind it
+  assert.deepEqual(h.sent.map((r) => r.method), ['POST', 'POST'])
+  // due at different times: the edit is due now, its create is not
+  assert.deepEqual(await h.box.flush(), { sent: 0, failed: 0, deferred: 0 })
+  // the next round is planned for the create, not for the edit that waits behind it
+  assert.equal(h.timers.at(-1).ms, h.box.entries()[0].nextAt - 1_000_000)
+  h.advance(4000)
+  assert.deepEqual(await h.box.flush(), { sent: 2, failed: 0, deferred: 0 })
+  assert.deepEqual(h.sent.slice(2).map((r) => `${r.method} ${r.url}`), ['POST /strength/sessions', `PUT /strength/sessions/${cid}/exercises`])
+})
+
+test('a write out of the lane still overtakes one that waits, and a refused one lets the lane go on', async () => {
+  const h = harness([offline, { ok: true, status: 200, data: {} }, { ok: false, status: 409, code: 'stale', retry: false }, { ok: true, status: 201, data: {} }])
+  const write = (url, lane) => ({ method: 'POST', url, scope: 'strength', lane, body: { client_id: url } })
+  await h.box.submit(write('/a', 'one'))
+  assert.equal((await h.box.submit(write('/b', 'two'))).status, 'sent')
+  await h.box.enqueue(write('/c', 'one'))
+  assert.deepEqual(await h.box.flush(), { sent: 1, failed: 1, deferred: 0 })
+  assert.deepEqual(h.sent.map((r) => r.url), ['/a', '/b', '/a', '/c'])
+})
+
+test('a session deleted offline does not stand for the one written in its place', async () => {
+  const h = harness([offline])
+  const old = { id: 42, client_id: null }
+  const cards = [{ key: 'ue:4:time' }]
+  const kept = () => keptSession(h.box.entries(), 5, old)
+  assert.equal(stillStands(kept(), old), true)
+  assert.equal(stillStands(kept(), null), false)
+  await h.box.submit({ method: 'PUT', url: '/strength/sessions/42/exercises', scope: 'strength', body: { version: 2 }, view: { activity_id: 5, cards } })
+  assert.equal(stillStands(kept(), old), true) // an edit of it
+  await h.box.enqueue({ method: 'DELETE', url: '/strength/sessions/42', scope: 'strength', body: { version: 2 }, view: { activity_id: 5 } })
+  assert.equal(stillStands(kept(), old), false)
+  await h.box.enqueue({ method: 'POST', url: '/strength/sessions', scope: 'strength', body: { client_id: 'cid-2', activity_id: 5, exercises: [1] }, view: { activity_id: 5, cards } })
+  assert.equal(stillStands(kept(), old), false)
+  // what the server made of it is the same session, whichever of its names the path uses
+  assert.equal(stillStands(kept(), { id: 43, client_id: 'cid-2' }), true)
+  assert.deepEqual([namesSession('43', { id: 43, client_id: null }), namesSession(null, { id: 43, client_id: null }), namesSession('43', null)], [true, false, false])
 })
 
 test('listeners hear the pending count per scope', async () => {

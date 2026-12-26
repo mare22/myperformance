@@ -24,6 +24,9 @@ import { isStrengthWrite, type StrengthView } from './writes'
  *   `coalesce` key and says `replaces`: the ones that wait merge into the last one, and one that
  *   was on its way when a newer one was made is dropped rather than tried again, so an older one is
  *   never sent after a newer one;
+ * - the create, the exercises and the delete of one activity's session share a `lane`, so none
+ *   overtakes an earlier one that waits: the exercises may name the session a create before them
+ *   makes, and a create needs the place a delete frees;
  * - a write whose body does not say what to draw while it waits (exercises are named by id) keeps
  *   it as its `view`.
  *
@@ -47,6 +50,8 @@ export interface OutboxWrite {
   coalesce?: string
   /** the PUT replaces the whole value its `coalesce` key names: an older one is never sent after a newer one */
   replaces?: boolean
+  /** the writes that go out strictly in the order they were made: those of one activity's session */
+  lane?: string
   /** query keys to refetch once it lands */
   invalidate?: unknown[][]
   /** a short description for the "waiting" list */
@@ -70,6 +75,7 @@ async function viaOutbox(write: OutboxWrite): Promise<SubmitResult> {
     versionPath: write.versionPath,
     coalesce: write.coalesce,
     replaces: write.replaces,
+    lane: write.lane,
     view: write.view,
   })
 }

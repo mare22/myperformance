@@ -43,13 +43,17 @@ export interface StrengthView {
 /** The session an activity's entries are looked for by: a path names it by its id or its client id. */
 type SessionRef = { id: number; client_id: string | null } | null
 
+/** Whether a `{row}` of a path names this session. */
+export function namesSession(row: string | null, session: SessionRef): boolean {
+  return !!session && row !== null && (row === String(session.id) || row === session.client_id)
+}
+
 /** Whether an entry of the outbox writes the session of this activity. */
 function writesSessionOf(entry: OutboxEntry, activityId: number, session: SessionRef): boolean {
   if (entry.scope !== 'strength' || !entry.url.startsWith('/strength/sessions')) return false
   if ((entry.view as StrengthView | undefined)?.activity_id === activityId) return true
   if (entry.method === 'POST') return entry.body?.['activity_id'] === activityId
-  const row = rowOf(entry)
-  return !!session && (row === String(session.id) || (!!session.client_id && row === session.client_id))
+  return namesSession(rowOf(entry), session)
 }
 
 /** `{row}` of a path: /strength/sessions/{row}[/exercises] */
@@ -89,6 +93,15 @@ export function keptSession(entries: readonly OutboxEntry[], activityId: number,
     }
   }
   return kept
+}
+
+/**
+ * Whether the server's session is still the one the screen shows: nothing waits, or what waits is
+ * written to it. After a delete made offline it is not, also when other exercises were written in
+ * its place since: those have their own version (1, the server has not seen them) and none of its words.
+ */
+export function stillStands(kept: KeptSession | null, session: SessionRef): boolean {
+  return session !== null && (kept === null || namesSession(kept.row, session))
 }
 
 /**
