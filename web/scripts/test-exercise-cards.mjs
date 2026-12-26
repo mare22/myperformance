@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   addSet, cardOf, changeCard, changeMovement, countOf, countedOf, editCards, exercisesBody, firstEmpty, greyLine, isChanged, keysAfter,
-  leaveField, moveCard, newCard, onLines, placeOf, removeCard, removeSet, restore, setCount, setSide, typeInto, typedDecimal, typedTime, typedWhole,
+  leaveField, moveCard, newCard, onLines, placeOf, removeCard, removeSet, restore, sameExercises, setCount, setSide, typeInto, typedDecimal, typedTime, typedWhole,
 } from '../src/lib/exerciseCards.ts'
 
 const set = (extra = {}) => ({ reps: null, weight_kg: null, seconds: null, distance_m: null, kind: 'normal', rpe: null, record: false, ...extra })
@@ -269,10 +269,47 @@ test('over a session that changed meanwhile a line that is gone is no longer nam
   assert.deepEqual(exercisesBody(cards).map((e) => e.line_ids), [undefined, [20]])
 })
 
+test('a card made in another page load never shares a key with one made in this', async () => {
+  const again = await import('../src/lib/exerciseCards.ts?another-load')
+  const here = [newCard('Pushups'), newCard('Plank')]
+  const there = [again.newCard('Back Squat'), again.newCard('Dips')]
+  const keys = [...here, ...there].flatMap((c) => [c.key, ...c.sets.map((row) => row.key)])
+  assert.equal(new Set(keys).size, keys.length)
+  // an edit kept from before keeps its keys, and typing in a new card leaves it alone
+  const kept = editCards([cardOf(there[0])])
+  const list = changeCard([...kept, newCard('Plank')], kept[0].key, (c) => typeInto(c, 0, 'count', '8'))
+  assert.deepEqual(list.map((c) => cardOf(c).sets[0].reps), [8, null])
+})
+
+test('two sessions say the same whatever their lines are, and not when an exercise, a set or their order differs', () => {
+  const a = card(1, { sets: [set({ reps: 5, weight_kg: 60 })] })
+  const b = card(2, { count: 'time', sets: [set({ seconds: 45 })] })
+  const same = (one, other) => sameExercises(editCards(one), editCards(other))
+  assert.equal(same([a, b], [{ ...a, line_ids: [99], key: 'other' }, b]), true)
+  // written by hand offline: the book's number is known only after the server has it
+  assert.equal(same([{ ...a, user_exercise_id: null, exercise_id: null, name: 'exercise 1' }], [a]), true)
+  assert.equal(same([a, b], [b, a]), false)
+  assert.equal(same([a, b], [a]), false)
+  assert.equal(same([a], [{ ...a, sets: [set({ reps: 5, weight_kg: 62.5 })] }]), false)
+  assert.equal(same([a], [{ ...a, sets: [...a.sets, set({ reps: 5 })] }]), false)
+  assert.equal(same([a], [{ ...a, per_side: true }]), false)
+  assert.equal(same([a], [card(3, { sets: a.sets })]), false)
+  assert.equal(same([], []), true)
+})
+
+test('another exercise under the same sets leaves the medal behind', () => {
+  const [bench] = editCards([card(1, { sets: [set({ reps: 1, weight_kg: 180, record: true })] })])
+  assert.equal(cardOf(changeMovement(bench, 'Deadlift')).headline.record, false)
+  assert.deepEqual(cardOf(changeMovement(bench, 'Deadlift')).sets.map((row) => [row.weight_kg, row.record]), [[180, false]])
+})
+
 test('a refusal is read back to its field', () => {
-  assert.deepEqual(placeOf('exercises.0.sets.2.weight_kg'), { card: 0, row: 2, field: 'weight' })
-  assert.deepEqual(placeOf('exercises.3.sets.0.seconds'), { card: 3, row: 0, field: 'count' })
-  assert.deepEqual(placeOf('exercises.0.sets.2'), { card: 0, row: 2, field: 'count' })
-  assert.deepEqual(placeOf('exercises.1.name'), { card: 1, row: null, field: 'count' })
+  assert.deepEqual(placeOf('exercises.0.sets.2.weight_kg'), { card: 0, row: 2, field: 'weight', named: false })
+  assert.deepEqual(placeOf('exercises.3.sets.0.seconds'), { card: 3, row: 0, field: 'count', named: false })
+  assert.deepEqual(placeOf('exercises.0.sets.2'), { card: 0, row: 2, field: 'count', named: false })
+  assert.deepEqual(placeOf('exercises.1.name'), { card: 1, row: null, field: 'count', named: true })
+  // too many sets, an unknown line: nothing another exercise would answer
+  assert.deepEqual(placeOf('exercises.1.sets'), { card: 1, row: null, field: 'count', named: false })
+  assert.deepEqual(placeOf('exercises.1.line_ids.0'), { card: 1, row: null, field: 'count', named: false })
   assert.equal(placeOf('version'), null)
 })

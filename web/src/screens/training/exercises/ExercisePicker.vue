@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useExercisePickerQuery, type ExerciseOption } from '../../../api/strength'
+import { useQueryClient } from '@tanstack/vue-query'
+import { strengthKeys, useExercisePickerQuery, type ExerciseOption, type ExercisePickerPayload } from '../../../api/strength'
 import { MpButton, MpCardNote, MpEmpty, MpInput, MpInputGroup, MpList, MpMuscleArt, MpRow, MpSheet, MpSkeletonRow } from '../../../components/ui'
+import { matchesSearch, searchKey } from '../../../lib/strengthPage'
 import { liftDate, liftName } from '../../strength/strength'
 import { useExercises } from './useExercises'
 
@@ -11,6 +13,8 @@ import { useExercises } from './useExercises'
  * top, and a search over the athlete's own book and the catalogue in both languages. A name that
  * nothing has can be added as it is typed and becomes the athlete's own exercise. The server keeps
  * exercises by their English name and refuses one with Serbian letters: that is said here instead.
+ * Without a connection the search runs over the exercises that were listed here before, and a name
+ * can still be added.
  */
 const { t } = useI18n()
 const exercises = useExercises()
@@ -24,9 +28,18 @@ watch(open, (on) => {
 
 const query = useExercisePickerQuery(q, open)
 const name = computed(() => q.value.trim().replace(/\s+/g, ' '))
-const rows = computed(() => query.data.value?.exercises ?? [])
-/** the rows are those of this search, not of the one before it */
-const settled = computed(() => query.isSuccess.value && !query.isPlaceholderData.value)
+/** the answer is that of this search, not of the one before it */
+const answered = computed(() => query.isSuccess.value && !query.isPlaceholderData.value)
+/** no connection: the server is not asked before there is one */
+const offline = computed(() => query.fetchStatus.value === 'paused' && !answered.value)
+const cache = useQueryClient()
+const recent = computed(() => (offline.value ? (cache.getQueryData<ExercisePickerPayload>(strengthKeys.picker(''))?.exercises ?? []) : []))
+const rows = computed(() => {
+  if (!offline.value) return query.data.value?.exercises ?? []
+  return name.value === '' ? recent.value : recent.value.filter((row) => matchesSearch(searchKey([row.name, row.name_sr]), name.value))
+})
+/** the rows can be chosen from: they are what the search finds */
+const settled = computed(() => answered.value || offline.value)
 const known = computed(() => rows.value.some((row) => [row.name, row.name_sr].some((n) => n?.toLowerCase() === name.value.toLowerCase())))
 const serbian = computed(() => /[čćžšđ]/i.test(name.value))
 const addable = computed(() => settled.value && name.value !== '' && !known.value && !serbian.value)
@@ -55,11 +68,13 @@ function first(): void {
           @keydown.enter.prevent="first"
         />
       </MpInputGroup>
-      <MpList v-if="query.isPending.value" variant="plain"><MpSkeletonRow v-for="i in 5" :key="i" /></MpList>
+      <MpList v-if="query.isPending.value && !offline" variant="plain"><MpSkeletonRow v-for="i in 5" :key="i" /></MpList>
       <MpEmpty v-else-if="query.isError.value" size="sm" icon="duotone-wifi-slash" tone="strength" :title="t('strength.card.picker.error')">
         <template #actions><MpButton size="sm" @click="query.refetch()">{{ t('common.retry') }}</MpButton></template>
       </MpEmpty>
       <template v-else>
+        <MpCardNote v-if="offline && recent.length">{{ t('strength.card.picker.recent') }}</MpCardNote>
+        <MpEmpty v-else-if="offline" size="sm" icon="duotone-wifi-slash" tone="strength" :title="t('strength.card.picker.offline')" />
         <MpList v-if="rows.length || addable" variant="plain">
           <MpRow v-for="row in rows" :key="key(row)" as="button" :title="liftName(row)" :sub="row.last_date ? liftDate(row.last_date) : undefined" @click="choose(row)">
             <template #leading><MpMuscleArt :muscle="row.muscle" size="sm" /></template>
@@ -67,7 +82,7 @@ function first(): void {
           <MpRow v-if="addable" as="button" icon="bold-plus" :title="t('strength.card.picker.new', { name })" @click="choose(name)" />
         </MpList>
         <MpCardNote v-if="settled && !rows.length && serbian">{{ t('strength.card.picker.english') }}</MpCardNote>
-        <MpCardNote v-else-if="settled && !rows.length && !name">{{ t('strength.card.picker.none') }}</MpCardNote>
+        <MpCardNote v-else-if="answered && !rows.length && !name">{{ t('strength.card.picker.none') }}</MpCardNote>
       </template>
     </div>
   </MpSheet>

@@ -3,7 +3,9 @@ import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import {
   keptSession,
+  namesSession,
   refusedWrites,
+  stillStands,
   useActivityStrengthQuery,
   useCreateSessionMutation,
   useDeleteSessionMutation,
@@ -32,6 +34,7 @@ import {
   removeCard,
   removeSet,
   restore,
+  sameExercises,
   setCount,
   setSide,
   typeInto,
@@ -56,8 +59,11 @@ import { DESKTOP, useMedia } from '../useMedia'
  * - **Editing** is the address `?edit=exercises`, one step in the history: Back leaves it, and so
  *   do Cancel, Escape and a save. Leaving with changes asks first. Nothing is written before Save,
  *   which is one write of all the exercises.
+ * - **While a write is on its way** the editor can be neither changed nor left: Cancel and Escape
+ *   wait, and Back goes on by itself once the answer is here.
  * - **A session that changed meanwhile** (the coach answered, another device saved) refuses the
- *   save: the numbers typed here stay, and the next Save writes them over the new session.
+ *   save: the numbers typed here stay, and the next Save writes them over the new session. When only
+ *   this device's own earlier write stood in between, the save goes out again without a word.
  * - **Which cards are open** is kept in the history entry of the page, so Back from an exercise's
  *   history finds the page as it was left.
  */
@@ -94,8 +100,9 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   /** what has just gone out: shown until the server's own answer is here, so the old numbers do not come back for a moment */
   const sent = shallowRef<typeof waiting.value>(null)
   watch(
-    () => [activityId(), waiting.value] as const,
-    ([id, now], [was, before]) => (sent.value = id === was && !now ? before : null),
+    () => [activityId(), waiting.value, refused.value.length] as const,
+    // one that was refused has not gone out
+    ([id, now, n], [was, before, m]) => (sent.value = id === was && !now && n <= m ? before : null),
     { flush: 'sync' },
   )
   watch(query.dataUpdatedAt, () => (sent.value = null))
@@ -106,7 +113,10 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     (n, was) => n > was && void query.refetch({ cancelRefetch: false }),
   )
   /** the server's session, unless it was deleted here and the delete still waits */
-  const session = computed(() => (kept.value && kept.value.row === null ? null : (block.value?.session ?? null)))
+  const session = computed(() => {
+    const own = block.value?.session ?? null
+    return own && stillStands(kept.value, own.session) ? own : null
+  })
   const cards = computed<ExerciseCard[]>(() => kept.value?.cards ?? (session.value?.session.status === 'parsed' ? session.value.cards : []))
   /** the athlete's own sentence, to be read beside the cards; a session written by hand has none */
   const words = computed(() => {
@@ -174,6 +184,9 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   const discardOpen = ref(false)
   const deleteOpen = ref(false)
   const saving = ref(false)
+  const deleting = ref(false)
+  /** a write is on its way: until its answer is here nothing can be changed, and the editor cannot be left */
+  const busy = computed(() => saving.value || deleting.value)
 
   const dirty = computed(() => started.value && isChanged(edits.value, before.value))
   const drawn: ComputedRef<ExerciseCard[]> = computed(() => edits.value.map(cardOf))
@@ -187,11 +200,17 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   let draft: { cards: ExerciseCard[]; entry: OutboxEntry } | null = null
   let startAt: { key: string | null; pick: boolean } = { key: null, pick: false }
   let undo: (() => void) | null = null
-  let letGo = false
+  /** the write on its way: whether it went through */
+  let writing: Promise<boolean> | null = null
+  /** says why it was refused, once the editor can be touched again */
+  let refusal: () => void = () => {}
+  /** a navigation is leaving the editor already (Back, a link): nothing else has to close it */
+  let leaving = false
   let asked: { promise: Promise<boolean>; answer: (leave: boolean) => void } | null = null
 
   function currentTarget(): { row: RowRef; version: number } | null {
     const own = session.value?.session
+    // a session made here and not on the server yet starts at version 1
     if (kept.value?.row) return { row: kept.value.row, version: own?.version ?? 1 }
     return own ? { row: own.id, version: own.version } : null
   }
@@ -234,17 +253,22 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     void router.push({ query: { ...route.query, edit: 'exercises' } })
   }
 
-  function end(): void {
-    started.value = false
+  function dropUndo(): void {
     undo?.()
     undo = null
+  }
+
+  function end(): void {
+    started.value = false
+    dropUndo()
+    answerDiscard(true)
     draft = null
     startAt = { key: null, pick: false }
     invalid.value = null
     conflict.value = null
     picker.value = { open: false, change: null, search: '' }
     deleteOpen.value = false
-    letGo = false
+    leaving = false
     edits.value = []
     before.value = []
     const back = opener
@@ -254,16 +278,18 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
 
   /** One step back in the history, to the page the editor was opened from; a pasted address has none. */
   function close(): void {
-    letGo = true
+    // saved, dropped or never changed: nothing is left to ask about
+    before.value = edits.value
     const back = (window.history.state as { back?: unknown } | null)?.back
     const from = typeof back === 'string' ? router.resolve(back) : null
     if (from && from.path === route.path && from.query.edit === undefined) router.back()
     else void router.replace({ query: { ...route.query, edit: undefined } })
   }
 
-  /** Whether the editor may be left: at once without changes, else as the athlete answers. */
+  /** Whether the editor may be left: at once without changes, after a write that goes through, else as the athlete answers. */
   function mayLeave(): boolean | Promise<boolean> {
-    if (letGo || !dirty.value) return true
+    if (writing) return writing.then((done) => done || mayLeave())
+    if (!dirty.value) return true
     if (!asked) {
       let answer: (leave: boolean) => void = () => {}
       const promise = new Promise<boolean>((resolve) => (answer = resolve))
@@ -278,21 +304,26 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     asked = null
   }
   async function cancel(): Promise<void> {
-    if (await mayLeave()) close()
+    if (busy.value) return
+    leaving = false
+    if ((await mayLeave()) && !leaving && started.value) close()
   }
-  const guard = (to: { path: string; query: Record<string, unknown> }) =>
-    !started.value || (to.path === route.path && to.query.edit === 'exercises') ? true : mayLeave()
+  function guard(to: { path: string; query: Record<string, unknown> }): boolean | Promise<boolean> {
+    if (!started.value || (to.path === route.path && to.query.edit === 'exercises')) return true
+    leaving = true
+    return mayLeave()
+  }
   onBeforeRouteUpdate(guard)
   onBeforeRouteLeave(guard)
 
   /** Escape leaves the editor; a menu, a sheet and a question over it take the key for themselves. */
   function onKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && !event.defaultPrevented && started.value && !saving.value && !picker.value.open && !discardOpen.value && !deleteOpen.value) void cancel()
+    if (event.key === 'Escape' && !event.defaultPrevented && started.value && !picker.value.open && !discardOpen.value && !deleteOpen.value) void cancel()
   }
   onMounted(() => window.addEventListener('keydown', onKey))
   onBeforeUnmount(() => {
     window.removeEventListener('keydown', onKey)
-    undo?.()
+    dropUndo()
   })
 
   // ------------------------------------------------------------------ edits
@@ -317,7 +348,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
 
   /** Say what is gone and offer it back; one thing at a time, the last one. */
   function offerUndo(title: string, removed: Removed): void {
-    undo?.()
+    dropUndo()
     undo = toast({
       title,
       duration: UNDO_MS,
@@ -392,39 +423,63 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
 
   const say = (code: string) => toast({ title: code && te(`strength.errors.${code}`) ? t(`strength.errors.${code}`) : t('strength.errors.failed'), tone: 'watch', icon: 'fill-warning-circle' })
 
+  /** Whether a write went through (or waits on this device for a signal), sent once more when only this device's own earlier one stood in its way. */
+  async function delivered(write: () => Promise<void>): Promise<boolean> {
+    for (let again = false; ; again = true) {
+      try {
+        await write()
+        before.value = edits.value
+        return true
+      } catch (error) {
+        if (!(await onlyOwnBetween(error, again))) return false
+      }
+    }
+  }
+
+  /** The write on its way is known to `mayLeave` until its answer is here; then the editor closes, unless a navigation does it. */
+  async function send(write: () => Promise<void>, on: typeof saving): Promise<void> {
+    on.value = true
+    conflict.value = null
+    leaving = false
+    dropUndo()
+    writing = delivered(write).finally(() => {
+      writing = null
+      on.value = false
+    })
+    const done = await writing
+    deleteOpen.value = false
+    if (!done) refusal()
+    else if (!leaving && started.value) close()
+  }
+
   async function save(): Promise<void> {
-    if (saving.value) return
-    const list = edits.value
-    if (!list.length) {
+    if (busy.value) return
+    if (!edits.value.length) {
       // every exercise removed: what is left to save is no session at all
       if (target.value) deleteOpen.value = true
       return
     }
-    const empty = firstEmpty(list)
+    const empty = firstEmpty(edits.value)
     if (empty) {
       await point(empty.key, empty.row, 'count')
       say('set_empty')
       return
     }
-    saving.value = true
-    conflict.value = null
-    try {
-      const view = list.map(cardOf)
-      const to = target.value
-      const answer = to
-        ? await replace.mutateAsync({ id: to.row, input: { version: to.version, exercises: exercisesBody(list) }, activityId: activityId(), cards: view })
-        : await create.mutateAsync({ input: { activity_id: activityId(), exercises: exercisesBody(onLines(list, new Set())) }, cards: view })
-      if (draft) await box.discard(draft.entry.id)
-      // the same cards stand open afterwards, whatever their key has become
-      const keys = keysAfter(list, answer?.cards ?? view)
-      open.value = new Set([...open.value].flatMap((key) => keys.get(key) ?? []))
-      picked.value = (chosen.value && keys.get(chosen.value)) ?? null
-      close()
-    } catch (error) {
-      await refusedSave(error)
-    } finally {
-      saving.value = false
-    }
+    await send(writeExercises, saving)
+  }
+
+  async function writeExercises(): Promise<void> {
+    const list = edits.value
+    const view = list.map(cardOf)
+    const to = target.value
+    const answer = to
+      ? await replace.mutateAsync({ id: to.row, input: { version: to.version, exercises: exercisesBody(list) }, activityId: activityId(), cards: view })
+      : await create.mutateAsync({ input: { activity_id: activityId(), exercises: exercisesBody(onLines(list, new Set())) }, cards: view })
+    if (draft) await box.discard(draft.entry.id)
+    // the same cards stand open afterwards, whatever their key has become
+    const keys = keysAfter(list, answer?.cards ?? view)
+    open.value = new Set([...open.value].flatMap((key) => keys.get(key) ?? []))
+    picked.value = (chosen.value && keys.get(chosen.value)) ?? null
   }
 
   /** Mark a field that cannot be saved and take the athlete to it. */
@@ -436,33 +491,61 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     host()?.focus(key, row, field)
   }
 
-  async function refusedSave(error: unknown): Promise<void> {
-    if (!(error instanceof OutboxRejected)) return void say('')
+  /** The session asked for again. False: no answer, also without a connection, where the query would only wait for one. */
+  function reread(): Promise<boolean> {
+    return new Promise((resolve) => {
+      const stop = watch(query.fetchStatus, (status) => status === 'paused' && resolve(false))
+      void query.refetch().then(({ isSuccess }) => resolve(isSuccess)).finally(stop)
+    })
+  }
+
+  /**
+   * What to make of a refused write. True = send it once more: the session still says what the
+   * editor started from, so only an earlier write of this device stood in between (it landed while
+   * the editor was open, or its answer was lost). Otherwise `refusal` says why, over the numbers as they are.
+   */
+  async function onlyOwnBetween(error: unknown, again: boolean): Promise<boolean> {
+    refusal = () => say('')
+    if (!(error instanceof OutboxRejected)) return false
     // it is said here, with the numbers still on the screen: nothing is left behind for later
     await box.discard(error.entry.id)
     const { status, data } = error.error
     if (status === 409 || status === 404) {
-      await query.refetch()
+      // what the session is now is not known: the editor stays as it is, and so does Save
+      if (!(await reread())) return false
+      const same = target.value !== null && namesSession(String(target.value.row), session.value?.session ?? null) && sameExercises(editCards(filed.value), before.value)
       rebase()
       edits.value = onLines(edits.value, lineIds())
-      conflict.value = target.value ? 'changed' : 'deleted'
-      return
+      if (same && !again) return true
+      refusal = () => (conflict.value = target.value ? 'changed' : 'deleted')
+      return false
     }
     const errors = Object.entries((data as { errors?: Record<string, string[]> } | undefined)?.errors ?? {})
     const [path, codes] = errors[0] ?? ['', []]
-    const place = placeOf(path)
-    const key = place ? edits.value[place.card]?.key : undefined
-    if (place && key && place.row !== null) await point(key, place.row, place.field)
-    else if (place && key) {
-      const name = edits.value.find((card) => card.key === key)?.movement.name ?? ''
-      chosen.value = key
-      changeExercise(key, name)
+    refusal = () => {
+      say(codes[0] ?? '')
+      void showRefused(path)
     }
-    say(codes[0] ?? '')
+    return false
+  }
+
+  /** Take the athlete to what a refusal speaks of: a field, the card, or the choice of another exercise for it. */
+  async function showRefused(path: string): Promise<void> {
+    const place = placeOf(path)
+    const card = place ? edits.value[place.card] : undefined
+    if (!place || !card) return
+    if (place.row !== null) return point(card.key, place.row, place.field)
+    chosen.value = card.key
+    if (place.named) return changeExercise(card.key, card.movement.name)
+    await nextTick()
+    host()?.show(card.key, 'start')
+    host()?.focus(card.key)
   }
 
   /** The session as it is now, in place of what was typed over the old one. */
   function takeTheirs(): void {
+    // what the last removal offers back belongs to the exercises that go
+    dropUndo()
     edits.value = before.value
     chosen.value = edits.value[0]?.key ?? null
     conflict.value = null
@@ -471,16 +554,11 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
   }
 
   async function deleteSession(): Promise<void> {
-    const to = target.value
-    if (!to || destroy.isPending.value) return
-    try {
-      await destroy.mutateAsync({ id: to.row, version: to.version, activityId: activityId() })
-      deleteOpen.value = false
-      close()
-    } catch (error) {
-      deleteOpen.value = false
-      await refusedSave(error)
-    }
+    if (!target.value || busy.value) return
+    await send(async () => {
+      const to = target.value
+      if (to) await destroy.mutateAsync({ id: to.row, version: to.version, activityId: activityId() })
+    }, deleting)
   }
 
   return {
@@ -511,6 +589,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     cancel,
     save,
     saving,
+    busy,
     dirty,
     edits,
     drawn,
@@ -538,7 +617,7 @@ function createExercises(activityId: () => number, enabled: () => boolean) {
     discardOpen,
     answerDiscard,
     deleteOpen,
-    deleting: destroy.isPending,
+    deleting,
     deleteSession,
     say,
     /** the layout on screen says how it shows and focuses its cards */

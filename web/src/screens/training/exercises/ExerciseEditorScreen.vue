@@ -35,6 +35,8 @@ function centre(): void {
   const box = line.getBoundingClientRect()
   window.scrollBy({ top: (box.top + box.bottom) / 2 - (top + bottom) / 2 })
 }
+/** After `useKeyboardInset` has measured the keyboard in the same frame: the page is longer by it. */
+const later = () => void requestAnimationFrame(centre)
 let detach: (() => void) | null = null
 onMounted(() => {
   detach = exercises.attach({
@@ -48,20 +50,21 @@ onMounted(() => {
   // the page behind is out of reach now: the focus starts at the first button of this one
   ;(leave.value?.$el as HTMLElement | undefined)?.focus({ preventScroll: true })
   // the keyboard comes up some time after the focus
-  window.visualViewport?.addEventListener('resize', centre)
+  window.visualViewport?.addEventListener('resize', later)
 })
 onBeforeUnmount(() => {
   detach?.()
-  window.visualViewport?.removeEventListener('resize', centre)
+  window.visualViewport?.removeEventListener('resize', later)
 })
 </script>
 
 <template>
   <MpTopbar variant="edit" :title="t('strength.card.editTitle')">
-    <template #lead><MpButton ref="leave" variant="ghost" @click="exercises.cancel">{{ t('strength.card.cancel') }}</MpButton></template>
+    <template #lead><MpButton ref="leave" variant="ghost" :disabled="exercises.busy.value" @click="exercises.cancel">{{ t('strength.card.cancel') }}</MpButton></template>
   </MpTopbar>
   <MpPage>
-    <div ref="page" class="flex flex-col gap-2" @focusin="centre">
+    <!-- as much room under the last line as the keyboard covers: it can come up above it too -->
+    <div ref="page" class="flex flex-col gap-2 pb-[var(--keyboard-inset,0px)]" :inert="exercises.busy.value" @focusin="centre">
       <ExerciseConflict />
       <ExerciseWords />
       <ExerciseEditCard
@@ -75,7 +78,7 @@ onBeforeUnmount(() => {
       <MpButton v-if="exercises.exists.value" class="self-center" variant="ghost" size="sm" icon="regular-trash" @click="exercises.deleteOpen.value = true">{{ t('strength.card.deleteAll') }}</MpButton>
     </div>
     <MpActionbar ref="bar" variant="pair">
-      <MpButton ref="adder" icon="bold-plus" @click="exercises.addExercise">{{ t('strength.card.add') }}</MpButton>
+      <MpButton ref="adder" icon="bold-plus" :disabled="exercises.busy.value" @click="exercises.addExercise">{{ t('strength.card.add') }}</MpButton>
       <MpButton variant="primary" :disabled="!exercises.dirty.value" :loading="exercises.saving.value" @click="exercises.save">{{ t('strength.card.save') }}</MpButton>
     </MpActionbar>
   </MpPage>

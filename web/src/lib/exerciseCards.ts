@@ -65,8 +65,13 @@ export interface EditCard {
   sets: EditSet[]
 }
 
+/**
+ * Keys made here are new in every page load too: an edit kept in the outbox comes back with the keys
+ * of the page it was made on, and one of them met by a new card would tie the two together.
+ */
+const page = Math.random().toString(36).slice(2, 10)
 let made = 0
-const newKey = (kind: string) => `${kind}:${++made}`
+const newKey = (kind: string) => `${kind}:${page}:${++made}`
 
 // ------------------------------------------------------------------------------- in
 
@@ -126,10 +131,10 @@ export function changeCard(cards: EditCard[], key: string, change: (card: EditCa
   return cards.map((card) => (card.key === key ? change(card) : card))
 }
 
-/** Another exercise under the same sets. "Per side" goes where the new one is not done so. */
+/** Another exercise under the same sets. "Per side" goes where the new one is not done so, and the medal goes: it was the other one's. */
 export function changeMovement(card: EditCard, to: ExerciseOption | string): EditCard {
   const movement = typeof to === 'string' ? namedMovement(to) : movementOfOption(to)
-  return { ...card, movement, per_side: card.per_side && movement.limb !== null }
+  return { ...card, movement, per_side: card.per_side && movement.limb !== null, sets: card.sets.map((set) => ({ ...set, record: false })) }
 }
 
 /**
@@ -310,6 +315,29 @@ export function isChanged(now: ReadonlyArray<EditCard>, before: ReadonlyArray<Ed
   return JSON.stringify(exercisesBody(now)) !== JSON.stringify(exercisesBody(before))
 }
 
+type Named = Pick<Movement, 'user_exercise_id' | 'exercise_id' | 'name'>
+
+/** The same exercise, also when only one of the two knows its place in the book yet. */
+function sameMovement(a: Named, b: Named): boolean {
+  if (a.user_exercise_id !== null && b.user_exercise_id !== null) return a.user_exercise_id === b.user_exercise_id
+  if (a.exercise_id !== null && b.exercise_id !== null) return a.exercise_id === b.exercise_id
+  return a.name.toLowerCase() === b.name.toLowerCase()
+}
+
+/**
+ * Whether two sessions say the same: the same exercises in the same order with the same sets,
+ * whatever their lines are. A save refused because the version moved on may be sent again over a
+ * session that still says what the editor started from: only this device's own earlier write, which
+ * landed meanwhile or whose answer was lost, stood in between.
+ */
+export function sameExercises(one: ReadonlyArray<EditCard>, other: ReadonlyArray<EditCard>): boolean {
+  const facts = (card: EditCard) => {
+    const [{ count, per_side, sets }] = exercisesBody([card]) as [ExerciseInput]
+    return JSON.stringify([count, per_side, sets])
+  }
+  return one.length === other.length && one.every((card, i) => sameMovement(card.movement, other[i]!.movement) && facts(card) === facts(other[i]!))
+}
+
 /** The same edits over a session that changed meanwhile: a line that is gone is no longer named. */
 export function onLines(cards: EditCard[], lineIds: ReadonlySet<number>): EditCard[] {
   return cards.map((card) => (card.line_id === null || lineIds.has(card.line_id) ? card : { ...card, line_id: null }))
@@ -396,18 +424,20 @@ export function countOf(cards: ReadonlyArray<ExerciseCard>): { exercises: number
 export function keysAfter(edited: ReadonlyArray<EditCard>, saved: ReadonlyArray<ExerciseCard>): Map<string, string> {
   const keys = new Map<string, string>()
   for (const card of edited) {
-    const { user_exercise_id, exercise_id, name } = card.movement
-    const same = (c: ExerciseCard) =>
-      user_exercise_id !== null ? c.user_exercise_id === user_exercise_id : exercise_id !== null ? c.exercise_id === exercise_id : c.name.toLowerCase() === name.toLowerCase()
-    const found = saved.find((c) => c.count === card.count && c.per_side === card.per_side && same(c))
+    const found = saved.find((c) => c.count === card.count && c.per_side === card.per_side && sameMovement(card.movement, c))
     if (found) keys.set(card.key, found.key)
   }
   return keys
 }
 
-/** The place in the editor a refusal speaks of: "exercises.0.sets.2.weight_kg" is the weight of the third set of the first card. */
-export function placeOf(path: string): { card: number; row: number | null; field: SetField } | null {
+/**
+ * The place in the editor a refusal speaks of: "exercises.0.sets.2.weight_kg" is the weight of the
+ * third set of the first card. `named`: it is about which exercise the card is, so choosing another
+ * one answers it; "exercises.0.sets" (too many of them) is not.
+ */
+export function placeOf(path: string): { card: number; row: number | null; field: SetField; named: boolean } | null {
   const parts = /^exercises\.(\d+)(?:\.sets\.(\d+)(?:\.(\w+))?)?/.exec(path)
   if (!parts) return null
-  return { card: Number(parts[1]), row: parts[2] === undefined ? null : Number(parts[2]), field: parts[3] === 'weight_kg' ? 'weight' : 'count' }
+  const named = /^exercises\.\d+\.(name|exercise|user_exercise_id)$/.test(path)
+  return { card: Number(parts[1]), row: parts[2] === undefined ? null : Number(parts[2]), field: parts[3] === 'weight_kg' ? 'weight' : 'count', named }
 }

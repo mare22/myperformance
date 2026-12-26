@@ -44,7 +44,8 @@ const create = useCreateSessionMutation()
 const update = useUpdateSessionMutation()
 
 async function rewrite(): Promise<void> {
-  text.value = own.value?.sentence ?? ''
+  // also what was typed while another device wrote its sentence: it is still in the field
+  if (text.value.trim() === '') text.value = own.value?.sentence ?? ''
   rewriting.value = true
   await nextTick()
   field()?.focus()
@@ -115,7 +116,7 @@ const candidates = computed(() => (waiting.value === null && !own.value ? (exerc
     </div>
     <template v-else>
       <MpCardNote words>{{ sentence }}</MpCardNote>
-      <MpStatus v-if="waiting !== null" class="self-start" tone="info">{{ t('wellness.status.queued') }}</MpStatus>
+      <MpStatus v-if="waiting !== null" class="max-w-full self-start whitespace-normal" tone="info">{{ t('wellness.status.queued') }}</MpStatus>
       <template v-else>
         <ObradiStrip v-if="strip" kind="strength" :item="own" idle />
         <div v-if="!atWork" class="-mx-3.5 flex justify-between">

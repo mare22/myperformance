@@ -2118,7 +2118,9 @@
         "new": "Add “{name}”",
         "english": "No such exercise. A new one is named in English, without č, ć, š, ž and đ.",
         "none": "Search for the first exercise by its name.",
-        "error": "The exercises did not load"
+        "error": "The exercises did not load",
+        "recent": "No signal: only your recent exercises are here",
+        "offline": "The exercises load once there is a signal"
       }
     },
     "sentence": {

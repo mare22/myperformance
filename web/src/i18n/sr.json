@@ -2118,7 +2118,9 @@
         "new": "Dodaj „{name}“",
         "english": "Nema takve vežbe. Nova se upisuje na engleskom, bez slova č, ć, š, ž i đ.",
         "none": "Potraži prvu vežbu po imenu.",
-        "error": "Vežbe nisu učitane"
+        "error": "Vežbe nisu učitane",
+        "recent": "Nema signala: ovde su samo tvoje skorašnje vežbe",
+        "offline": "Vežbe se učitavaju kad bude signala"
       }
     },
     "sentence": {
