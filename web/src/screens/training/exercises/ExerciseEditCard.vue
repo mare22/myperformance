@@ -29,12 +29,19 @@ const root = ref<InstanceType<typeof MpExercise> | null>(null)
 const table = ref<InstanceType<typeof MpExerciseSets> | null>(null)
 const element = () => root.value?.$el as HTMLElement | undefined
 
-/** The page moves up by the new line, so the button stays under the thumb that pressed it. */
+/**
+ * The page moves up by the new line, so the button stays under the thumb that pressed it. A card
+ * that stands still beside the list while the page moves gains nothing from that: the page stays.
+ */
 async function add(): Promise<void> {
-  const before = element()?.getBoundingClientRect().bottom ?? 0
+  const foot = () => element()?.getBoundingClientRect().bottom ?? 0
+  const page = window.scrollY
+  const before = foot()
   exercises.addSet(props.card.key)
   await nextTick()
-  window.scrollBy({ top: (element()?.getBoundingClientRect().bottom ?? before) - before, behavior: 'instant' })
+  const after = foot()
+  window.scrollBy({ top: after - before, behavior: 'instant' })
+  if (foot() === after) window.scrollTo({ top: page, behavior: 'instant' })
 }
 
 defineExpose({
