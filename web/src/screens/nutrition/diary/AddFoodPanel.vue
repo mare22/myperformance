@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+  MEAL_SLOTS,
   useFoodSearchQuery,
   useFoodSuggestionsQuery,
   useRecipesQuery,
@@ -32,7 +33,7 @@ import { addDays } from '../../../lib/calendar'
 import { date as fmtDate, grams as fmtGrams, kcal, num, parseDecimal } from '../../../lib/format'
 import { WIDE_CARD, useMedia } from '../../training/useMedia'
 import { usePantryWords } from '../pantry/pantry'
-import { SLOT_ORDER, defaultServing, foodPreview, leadMacro, unitChoices, viewerPhotos } from './diary'
+import { defaultServing, foodPreview, leadMacro, unitChoices, viewerPhotos } from './diary'
 import BarcodeEntry from '../pantry/BarcodeEntry.vue'
 import NewFoodForm from './NewFoodForm.vue'
 import ServingStep from './ServingStep.vue'
@@ -419,7 +420,7 @@ async function saveSentence(): Promise<void> {
 
 // ---- labels -----------------------------------------------------------------------------------
 
-const slotOptions = computed(() => SLOT_ORDER.map((s) => ({ value: s, label: t(`nutrition.diary.slot.${s}`) })))
+const slotOptions = computed(() => MEAL_SLOTS.map((s) => ({ value: s, label: t(`nutrition.diary.slot.${s}`) })))
 const slotModel = computed({
   get: () => slot.value ?? undefined,
   set: (v: MealSlot | undefined) => {

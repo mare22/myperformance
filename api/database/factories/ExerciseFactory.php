@@ -20,7 +20,7 @@ class ExerciseFactory extends Factory
             'category' => 'strength',
             'equipment' => 'barbell',
             'metric' => 'weight_reps',
-            'pattern' => 'cucanj',
+            'pattern' => 'squat',
             'primary_muscles' => ['quadriceps'],
             'secondary_muscles' => ['glutes'],
             'source' => 'synthetic',

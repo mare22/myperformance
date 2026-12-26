@@ -85,7 +85,7 @@ class PlanImportCommand extends Command
             $this->line(sprintf('Overlaps plan %d (%s..%s, %s); both stay.', $other['id'], $other['start_date'], $other['end_date'], $other['status']));
         }
         if (($shown = $answer['shown']) !== null) {
-            $this->line('Plan and Danas show today: '.($shown['this'] ? 'this plan.' : "plan {$shown['id']}."));
+            $this->line('Plan and Today show: '.($shown['this'] ? 'this plan.' : "plan {$shown['id']}."));
         }
         foreach ($answer['written'] ?? [] as $table => $kinds) {
             $this->line(sprintf('%s: %d created, %d updated, %d unchanged, %d deleted',

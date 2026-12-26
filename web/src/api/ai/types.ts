@@ -4,6 +4,8 @@
  * api/app/Domain/Ai is added here in the same change.
  */
 
+import type { MealSlot } from '../nutrition/types'
+
 // ------------------------------------------------------------------------------------ settings
 
 export type AiProvider = 'subscription' | 'api_key' | 'disabled'
@@ -342,7 +344,7 @@ export interface TrainingPlanChange {
 export interface MealPlanEntryValues {
   entry_key: string
   date: string
-  slot: string
+  slot: MealSlot
   title: string | null
   recipe_id: number | null
   sentence: string | null

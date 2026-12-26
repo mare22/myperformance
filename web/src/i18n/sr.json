@@ -2227,17 +2227,17 @@
         "f": "M"
       },
       "slot": {
-        "dorucak": "Doručak",
-        "rucak": "Ručak",
-        "uzina": "Užina",
-        "vecera": "Večera",
+        "breakfast": "Doručak",
+        "lunch": "Ručak",
+        "snack": "Užina",
+        "dinner": "Večera",
         "none": "Bez obroka"
       },
       "slotInto": {
-        "dorucak": "doručak",
-        "rucak": "ručak",
-        "uzina": "užinu",
-        "vecera": "večeru"
+        "breakfast": "doručak",
+        "lunch": "ručak",
+        "snack": "užinu",
+        "dinner": "večeru"
       },
       "source": {
         "athlete": "tvoj unos",
@@ -2512,10 +2512,10 @@
         "recipe": "recept"
       },
       "slot": {
-        "dorucak": "Doručak",
-        "rucak": "Ručak",
-        "uzina": "Užina",
-        "vecera": "Večera",
+        "breakfast": "Doručak",
+        "lunch": "Ručak",
+        "snack": "Užina",
+        "dinner": "Večera",
         "none": "Bez obroka"
       },
       "short": {
@@ -3171,10 +3171,10 @@
         "estimate": "procena - najslabiji izvor"
       },
       "slot": {
-        "dorucak": "Doručak",
-        "rucak": "Ručak",
-        "uzina": "Užina",
-        "vecera": "Večera",
+        "breakfast": "Doručak",
+        "lunch": "Ručak",
+        "snack": "Užina",
+        "dinner": "Večera",
         "none": "Bez obroka"
       },
       "macro": {

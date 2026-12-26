@@ -48,7 +48,7 @@ final class ExerciseCatalog
         'Dumbbell_Bicep_Curl' => 'biceps pregib sa bučicama',
     ];
 
-    public const PATTERNS = ['cucanj', 'kuk', 'potisak', 'vuca', 'trup', 'noge', 'istezanje', 'ostalo'];
+    public const PATTERNS = ['squat', 'hinge', 'push', 'pull', 'core', 'legs', 'stretching', 'other'];
 
     /**
      * Upsert every row of a decoded exercises.json into exercises.

@@ -59,16 +59,16 @@ it('suggests what was eaten lately in a slot, the most frequent, and the favouri
     $rice = F::food($this->user, 'Pirinač', 130.0, 2.7, 28.0, 0.3);
     $nuts = F::food($this->user, 'Bademi', 600.0, 21.0, 20.0, 50.0);
     foreach (['2026-06-10', '2026-06-14', '2026-06-16'] as $d) {
-        $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => $d, 'slot' => 'dorucak', 'food_id' => $oats->id, 'amount' => $d === '2026-06-16' ? 70 : 60])->assertCreated();
+        $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => $d, 'slot' => 'breakfast', 'food_id' => $oats->id, 'amount' => $d === '2026-06-16' ? 70 : 60])->assertCreated();
     }
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => '2026-06-16', 'slot' => 'rucak', 'food_id' => $rice->id, 'amount' => 200])->assertCreated();
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => '2026-06-16', 'slot' => 'lunch', 'food_id' => $rice->id, 'amount' => 200])->assertCreated();
     $this->actingAs($this->user)->putJson("/api/v1/nutrition/foods/{$nuts->id}/favourite")->assertOk();
     $this->actingAs($this->user)->putJson("/api/v1/nutrition/foods/{$nuts->id}/favourite")->assertOk(); // idempotent
 
-    $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/foods/suggestions?slot=dorucak')->assertOk()->json();
+    $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/foods/suggestions?slot=breakfast')->assertOk()->json();
 
     expect(collect($res['recent'])->pluck('name')->all())->toBe(['Ovsene pahuljice'])
-        ->and($res['recent'][0]['last_used'])->toMatchArray(['amount' => 70.0, 'unit' => 'g', 'date' => '2026-06-16', 'slot' => 'dorucak'])
+        ->and($res['recent'][0]['last_used'])->toMatchArray(['amount' => 70.0, 'unit' => 'g', 'date' => '2026-06-16', 'slot' => 'breakfast'])
         ->and(collect($res['frequent'])->pluck('name')->all())->toBe(['Ovsene pahuljice'])
         ->and(collect($res['favourites'])->pluck('name')->all())->toBe(['Bademi'])
         ->and($res['favourites'][0]['favourite'])->toBeTrue()
@@ -145,16 +145,16 @@ it('shows where a food was used lately, newest first, and searches the pantry wi
     $oats = F::food($this->user, 'Ovsene pahuljice', 380.0, 13.0, 60.0, 7.0);
     F::portion($oats, 'šolja', 80.0);
     foreach (['2026-06-08', '2026-06-09', '2026-06-10', '2026-06-11', '2026-06-12', '2026-06-16'] as $i => $d) {
-        $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => $d, 'slot' => $i % 2 ? 'uzina' : 'dorucak', 'food_id' => $oats->id, 'amount' => 40 + $i])->assertCreated();
+        $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => $d, 'slot' => $i % 2 ? 'snack' : 'breakfast', 'food_id' => $oats->id, 'amount' => 40 + $i])->assertCreated();
     }
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => '2026-06-17', 'slot' => 'rucak', 'food_id' => $oats->id, 'amount' => 1, 'unit' => 'šolja'])->assertCreated();
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'date' => '2026-06-17', 'slot' => 'lunch', 'food_id' => $oats->id, 'amount' => 1, 'unit' => 'šolja'])->assertCreated();
     $other = F::user();
     $theirs = F::food($other, 'Ovas', 370.0, 12.0, 60.0, 6.0);
 
     $food = $this->actingAs($this->user)->getJson("/api/v1/nutrition/foods/{$oats->id}")->assertOk()->json();
 
     expect($food['recent_uses'])->toHaveCount(5)
-        ->and($food['recent_uses'][0])->toMatchArray(['date' => '2026-06-17', 'slot' => 'rucak', 'amount' => 1.0, 'unit' => 'šolja', 'grams' => 80.0])
+        ->and($food['recent_uses'][0])->toMatchArray(['date' => '2026-06-17', 'slot' => 'lunch', 'amount' => 1.0, 'unit' => 'šolja', 'grams' => 80.0])
         ->and($food['recent_uses'][0]['kcal'])->toEqual(304.0)
         ->and(collect($food['recent_uses'])->pluck('date')->all())->toBe(['2026-06-17', '2026-06-16', '2026-06-12', '2026-06-11', '2026-06-10'])
         ->and(Meal::query()->whereKey($food['recent_uses'][0]['meal_id'])->exists())->toBeTrue();
@@ -192,9 +192,9 @@ it('keeps the shared catalogue read-only and another user\'s foods out of reach'
     // their portion on a shared food is not a unit of mine: logging with it is a 422, nothing written
     $bread = Food::factory()->shared()->create(['key' => 'hleb', 'name' => 'Hleb', 'kcal' => 250.0, 'protein_g' => 8.0, 'carb_g' => 50.0, 'fat_g' => 2.0]);
     $theirSlice = FoodPortion::factory()->for($bread)->create(['unit' => 'kriska', 'grams' => 30.0, 'source' => 'athlete', 'user_id' => $other->id]);
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $bread->id, 'amount' => 2, 'portion_id' => $theirSlice->id, 'slot' => 'dorucak'])
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $bread->id, 'amount' => 2, 'portion_id' => $theirSlice->id, 'slot' => 'breakfast'])
         ->assertStatus(422)->assertJsonPath('errors.portion_id', ['not_found']);
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $bread->id, 'amount' => 2, 'unit' => 'kriska', 'slot' => 'dorucak'])
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $bread->id, 'amount' => 2, 'unit' => 'kriska', 'slot' => 'breakfast'])
         ->assertStatus(422)->assertJsonPath('errors.unit', ['unknown_unit']);
     expect(Meal::query()->withoutGlobalScopes()->where('user_id', $this->user->id)->count())->toBe(0);
 });

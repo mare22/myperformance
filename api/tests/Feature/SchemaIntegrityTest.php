@@ -192,7 +192,7 @@ it('picks the zone set in force on a date', function () {
 });
 
 it('builds plan entry keys as date:slot:n', function () {
-    expect(MealPlanEntry::keyFor('2026-10-12', MealSlot::Rucak, 2))->toBe('2026-10-12:rucak:2');
+    expect(MealPlanEntry::keyFor('2026-10-12', MealSlot::Lunch, 2))->toBe('2026-10-12:lunch:2');
 });
 
 it('deletes everything a user owns with the user, and nothing of anyone else', function () {

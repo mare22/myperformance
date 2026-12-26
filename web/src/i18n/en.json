@@ -2227,17 +2227,17 @@
         "f": "F"
       },
       "slot": {
-        "dorucak": "Breakfast",
-        "rucak": "Lunch",
-        "uzina": "Snack",
-        "vecera": "Dinner",
+        "breakfast": "Breakfast",
+        "lunch": "Lunch",
+        "snack": "Snack",
+        "dinner": "Dinner",
         "none": "No meal"
       },
       "slotInto": {
-        "dorucak": "breakfast",
-        "rucak": "lunch",
-        "uzina": "snack",
-        "vecera": "dinner"
+        "breakfast": "breakfast",
+        "lunch": "lunch",
+        "snack": "snack",
+        "dinner": "dinner"
       },
       "source": {
         "athlete": "your entry",
@@ -2512,10 +2512,10 @@
         "recipe": "recipe"
       },
       "slot": {
-        "dorucak": "Breakfast",
-        "rucak": "Lunch",
-        "uzina": "Snack",
-        "vecera": "Dinner",
+        "breakfast": "Breakfast",
+        "lunch": "Lunch",
+        "snack": "Snack",
+        "dinner": "Dinner",
         "none": "No meal slot"
       },
       "short": {
@@ -3171,10 +3171,10 @@
         "estimate": "an estimate - the weakest source"
       },
       "slot": {
-        "dorucak": "Breakfast",
-        "rucak": "Lunch",
-        "uzina": "Snack",
-        "vecera": "Dinner",
+        "breakfast": "Breakfast",
+        "lunch": "Lunch",
+        "snack": "Snack",
+        "dinner": "Dinner",
         "none": "No meal"
       },
       "macro": {

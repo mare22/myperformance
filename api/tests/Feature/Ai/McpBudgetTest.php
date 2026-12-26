@@ -56,7 +56,7 @@ it('refuses an answer too large for the agent and asks for a narrower one', func
 it('logs every tool call with its run, tool, time and outcome, and never the user\'s words', function () {
     Log::spy();
     $user = NutritionFixture::user();
-    $meal = NutritionFixture::pending($user, now()->toDateString(), 'rucak', 'tajna supa od koprive');
+    $meal = NutritionFixture::pending($user, now()->toDateString(), 'lunch', 'tajna supa od koprive');
     $token = McpFixture::token($user, AiRunToken::SCOPE_MEAL_PARSE, $meal);
     McpFixture::read($token, 'meal_to_cost');
     McpFixture::error($token, 'cost_meal', ['question' => 'tajna supa od koprive?', 'user_id' => 7]);

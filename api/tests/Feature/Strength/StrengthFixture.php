@@ -35,15 +35,15 @@ final class StrengthFixture
     public static function catalogue(): array
     {
         $rows = [
-            ['Back_Squat', 'Back Squat', 'zadnji čučanj', 'weight_reps', 'cucanj', 'barbell', ['quadriceps'], ['glutes', 'hamstrings'], []],
-            ['Barbell_Deadlift', 'Barbell Deadlift', 'mrtvo dizanje', 'weight_reps', 'kuk', 'barbell', ['lower back'], ['glutes', 'hamstrings'], []],
-            ['Barbell_Bench_Press_-_Medium_Grip', 'Barbell Bench Press - Medium Grip', 'bench press', 'weight_reps', 'potisak', 'barbell', ['chest'], ['shoulders', 'triceps'], []],
-            ['Standing_Military_Press', 'Standing Military Press', 'vojnički potisak', 'weight_reps', 'potisak', 'barbell', ['shoulders'], ['triceps'], []],
-            ['Pullups', 'Pullups', 'zgibovi', 'reps', 'vuca', 'body only', ['lats'], ['biceps', 'middle back'], []],
-            ['Plank', 'Plank', null, 'time', 'trup', 'body only', ['abdominals'], [], []],
-            ['Farmers_Walk', "Farmer's Walk", 'farmerski hod', 'distance', 'ostalo', 'other', ['forearms'], ['traps'], []],
-            ['Bulgarian_Split_Squat', 'Bulgarian Split Squat', 'bugarski čučanj', 'weight_reps', 'cucanj', 'dumbbell', ['quadriceps'], ['glutes'], ['split squat']],
-            ['Goblet_Squat', 'Goblet Squat', 'gobelet čučanj', 'weight_reps', 'cucanj', 'kettlebells', ['quadriceps'], ['glutes'], []],
+            ['Back_Squat', 'Back Squat', 'zadnji čučanj', 'weight_reps', 'squat', 'barbell', ['quadriceps'], ['glutes', 'hamstrings'], []],
+            ['Barbell_Deadlift', 'Barbell Deadlift', 'mrtvo dizanje', 'weight_reps', 'hinge', 'barbell', ['lower back'], ['glutes', 'hamstrings'], []],
+            ['Barbell_Bench_Press_-_Medium_Grip', 'Barbell Bench Press - Medium Grip', 'bench press', 'weight_reps', 'push', 'barbell', ['chest'], ['shoulders', 'triceps'], []],
+            ['Standing_Military_Press', 'Standing Military Press', 'vojnički potisak', 'weight_reps', 'push', 'barbell', ['shoulders'], ['triceps'], []],
+            ['Pullups', 'Pullups', 'zgibovi', 'reps', 'pull', 'body only', ['lats'], ['biceps', 'middle back'], []],
+            ['Plank', 'Plank', null, 'time', 'core', 'body only', ['abdominals'], [], []],
+            ['Farmers_Walk', "Farmer's Walk", 'farmerski hod', 'distance', 'other', 'other', ['forearms'], ['traps'], []],
+            ['Bulgarian_Split_Squat', 'Bulgarian Split Squat', 'bugarski čučanj', 'weight_reps', 'squat', 'dumbbell', ['quadriceps'], ['glutes'], ['split squat']],
+            ['Goblet_Squat', 'Goblet Squat', 'gobelet čučanj', 'weight_reps', 'squat', 'kettlebells', ['quadriceps'], ['glutes'], []],
         ];
         $out = [];
         foreach ($rows as [$slug, $name, $sr, $metric, $pattern, $equipment, $primary, $secondary, $aliases]) {
@@ -66,8 +66,8 @@ final class StrengthFixture
     public static function stretchAndCardio(): array
     {
         $rows = [
-            ['Hamstring_Stretch', 'Hamstring Stretch', 'time', 'istezanje', 'stretching', null, ['hamstrings'], []],
-            ['Rowing_Stationary', 'Rowing, Stationary', 'distance', 'noge', 'cardio', 'machine', ['quadriceps'], ['hamstrings', 'lower back']],
+            ['Hamstring_Stretch', 'Hamstring Stretch', 'time', 'stretching', 'stretching', null, ['hamstrings'], []],
+            ['Rowing_Stationary', 'Rowing, Stationary', 'distance', 'legs', 'cardio', 'machine', ['quadriceps'], ['hamstrings', 'lower back']],
         ];
         $out = [];
         foreach ($rows as [$slug, $name, $metric, $pattern, $category, $equipment, $primary, $secondary]) {

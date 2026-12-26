@@ -25,7 +25,8 @@ use App\Models\MealItem;
  */
 final class MealShape
 {
-    public const SLOTS = ['dorucak', 'rucak', 'uzina', 'vecera'];
+    /** The slots of a day, in the day's order (MealSlot). */
+    public const SLOTS = ['breakfast', 'lunch', 'snack', 'dinner'];
 
     /**
      * @param  array<int, array<string, mixed>>  $recipes  current recipe views by id (RecipeView::many)

@@ -131,16 +131,16 @@ it('applies a meal plan proposal through the meal plan\'s writer, and never move
         'meal_plan_id' => $plan->id, 'user_id' => $this->user->id, 'local_date' => $date, 'slot' => $slot, 'n' => $n,
         'entry_key' => MealPlanEntry::keyFor($date, $slot, $n),
     ]);
-    $lunch = $e('2026-06-11', 'rucak', 1);
-    $dinner = $e('2026-06-11', 'vecera', 1);
-    $snack = $e('2026-06-12', 'uzina', 1);
-    $today = $e('2026-06-10', 'vecera', 1);
+    $lunch = $e('2026-06-11', 'lunch', 1);
+    $dinner = $e('2026-06-11', 'dinner', 1);
+    $snack = $e('2026-06-12', 'snack', 1);
+    $today = $e('2026-06-10', 'dinner', 1);
     Meal::factory()->for($this->user)->create(['local_date' => '2026-06-10', 'meal_plan_entry_id' => $today->id]);
 
     $out = McpFixture::read($this->token, 'propose_meal_plan_change', ['summary' => 'Više proteina.', 'why' => 'Fali 30 g.', 'week' => '2026-06-10', 'changes' => [
-        ['op' => 'add', 'date' => '2026-06-12', 'slot' => 'dorucak', 'sentence' => '3 synthetic jaja'],
+        ['op' => 'add', 'date' => '2026-06-12', 'slot' => 'breakfast', 'sentence' => '3 synthetic jaja'],
         ['op' => 'change', 'entry_id' => $lunch->id, 'servings' => 1.5],
-        ['op' => 'change', 'entry_id' => $dinner->id, 'slot' => 'rucak', 'title' => 'Pomereno'],
+        ['op' => 'change', 'entry_id' => $dinner->id, 'slot' => 'lunch', 'title' => 'Pomereno'],
         ['op' => 'remove', 'entry_id' => $snack->id],
     ]]);
     $this->flushHeaders();
@@ -148,21 +148,21 @@ it('applies a meal plan proposal through the meal plan\'s writer, and never move
     $id = (int) $out['proposal_id'];
 
     $this->postJson("/api/v1/ai/proposals/{$id}/accept")->assertOk()->assertJsonPath('applied', ['added' => 1, 'changed' => 2, 'removed' => 1, 'skipped' => 0]);
-    expect(MealPlanEntry::forUser($this->user)->where('local_date', '2026-06-12')->where('slot', 'dorucak')->value('sentence'))->toBe('3 synthetic jaja')
+    expect(MealPlanEntry::forUser($this->user)->where('local_date', '2026-06-12')->where('slot', 'breakfast')->value('sentence'))->toBe('3 synthetic jaja')
         ->and(MealPlanEntry::forUser($this->user)->find($lunch->id)->servings)->toBe(1.5)
         ->and(MealPlanEntry::forUser($this->user)->find($dinner->id))->toBeNull()
-        ->and(MealPlanEntry::forUser($this->user)->where('local_date', '2026-06-11')->where('slot', 'rucak')->where('title', 'Pomereno')->exists())->toBeTrue()
+        ->and(MealPlanEntry::forUser($this->user)->where('local_date', '2026-06-11')->where('slot', 'lunch')->where('title', 'Pomereno')->exists())->toBeTrue()
         ->and(MealPlanEntry::forUser($this->user)->find($snack->id))->toBeNull();
 
     // today's dinner has a logged meal pointing at it: it can change servings, never move
     $this->actingAs($this->user);
     $out = McpFixture::read($this->token, 'propose_meal_plan_change', ['summary' => 'Kasnije.', 'why' => 'Trening.', 'changes' => [
-        ['op' => 'change', 'entry_id' => $today->id, 'slot' => 'uzina'],
+        ['op' => 'change', 'entry_id' => $today->id, 'slot' => 'snack'],
     ]]);
     $this->flushHeaders();
     $this->actingAs($this->user);
     $this->postJson("/api/v1/ai/proposals/{$out['proposal_id']}/accept")->assertStatus(409)->assertJsonPath('code', 'entry_in_use');
-    expect(MealPlanEntry::forUser($this->user)->find($today->id)->slot->value)->toBe('vecera');
+    expect(MealPlanEntry::forUser($this->user)->find($today->id)->slot->value)->toBe('dinner');
 });
 
 it('closes a proposal on Odbij with the athlete\'s note', function () {

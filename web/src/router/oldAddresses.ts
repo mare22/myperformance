@@ -1,4 +1,5 @@
 import type { LocationQuery, LocationQueryRaw, RouteLocationNormalized, RouteLocationRaw, RouteRecordRaw } from 'vue-router'
+import type { MealSlot } from '../api/nutrition/types'
 import { newEntryLink, statsLink, type EntryKind, type MealPlanView, type StatsTab } from './links.ts'
 
 /**
@@ -30,7 +31,7 @@ const VIEWS = new Map<string, MealPlanView>([
   ['nedelja', 'week'],
   ['kuvanje', 'cooking'],
 ])
-const MEALS = new Map([
+const MEALS = new Map<string, MealSlot>([
   ['dorucak', 'breakfast'],
   ['rucak', 'lunch'],
   ['uzina', 'snack'],

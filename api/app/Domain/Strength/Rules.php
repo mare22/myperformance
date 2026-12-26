@@ -252,12 +252,12 @@ final class Rules
      * bike or a rower under the leg patterns beside the lifts, and tells them apart only by its
      * category. Both stay exercises like any other everywhere else. Judgement.
      */
-    public const NO_HARD_SET_PATTERNS = ['istezanje'];
+    public const NO_HARD_SET_PATTERNS = ['stretching'];
 
     public const NO_HARD_SET_CATEGORIES = ['cardio'];
 
     /** The five patterns the weekly ledger has a row for. */
-    public const LEDGER_PATTERNS = ['cucanj', 'kuk', 'potisak', 'vuca', 'trup'];
+    public const LEDGER_PATTERNS = ['squat', 'hinge', 'push', 'pull', 'core'];
 
     /** Typo detectors, set far above anything a person writes. */
     public const WEIGHT_KG_MAX = 500.0;

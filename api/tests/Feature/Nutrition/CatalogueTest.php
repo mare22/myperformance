@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Nutrition\Catalogue\CatalogueRow;
+use App\Domain\Nutrition\Catalogue\CatalogueWriter;
 use App\Domain\Nutrition\Catalogue\UsdaUnits;
 use App\Domain\Nutrition\Support\Pantry;
 use App\Domain\Nutrition\Support\Text;
@@ -183,7 +185,7 @@ it('withdraws what a new release no longer has: retired when someone uses it, de
     $grain = catShared('usda_fdc', '900001');   // a meal will use it
     $breast = catShared('usda_fdc', '900002');  // starred by someone
     $drink = catShared('usda_fdc', '900003');   // nobody's
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $grain->id, 'amount' => 150, 'slot' => 'rucak'])->assertCreated();
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $grain->id, 'amount' => 150, 'slot' => 'lunch'])->assertCreated();
     $other = F::user();
     $this->actingAs($other)->putJson("/api/v1/nutrition/foods/{$breast->id}/favourite")->assertOk();
 
@@ -289,7 +291,7 @@ it('streams the dump with --download, keeps only the filtered lines, and records
 it('copies a shared food on write: the user\'s own copy takes the edit, provenance kept, the catalogue and the diary untouched', function () {
     catImportSr(catSrFolder($this->tmp));
     $shared = catShared('usda_fdc', '900002');
-    $meal = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $shared->id, 'amount' => 100, 'slot' => 'rucak'])
+    $meal = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $shared->id, 'amount' => 100, 'slot' => 'lunch'])
         ->assertCreated()->json('meal');
 
     $this->actingAs($this->user)->patchJson("/api/v1/nutrition/foods/{$shared->id}", ['kcal' => 125])->assertForbidden()->assertJson(['code' => 'shared_food_readonly']);
@@ -384,8 +386,8 @@ it('ranks own foods, then Serbian catalogue names, then regional products, then 
     // an English word finds the Serbian row by its English name; regional products, then English-only rows
     $synthetic = $search('synthetic')->pluck('name')->all();
     expect(array_search('Sintetičko zrno, kuvano', $synthetic, true))->toBeLessThan(array_search('Synthetic snack, english only', $synthetic, true));
-    $probni = $search('prob')->pluck('name')->all();
-    expect($probni)->toContain('Probni jogurt 2,8%', 'Probni keks', 'Probno pivo', 'Probni ajvar');
+    $found = $search('prob')->pluck('name')->all();
+    expect($found)->toContain('Probni jogurt 2,8%', 'Probni keks', 'Probno pivo', 'Probni ajvar');
     // an alias, and Cyrillic typed for a Latin name
     expect($search('probna piletina')->pluck('name')->all())->toBe(['Sintetička prsa, sirova'])
         ->and($search('кекс')->pluck('name')->all())->toBe(['Probni keks'])
@@ -419,7 +421,7 @@ it('lets meals, recipes, stars and shopping lines point at a catalogue row (the 
     catImportSr(catSrFolder($this->tmp));
     $grain = catShared('usda_fdc', '900001');
 
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $grain->id, 'amount' => 1, 'unit' => 'šolja', 'slot' => 'rucak'])
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $grain->id, 'amount' => 1, 'unit' => 'šolja', 'slot' => 'lunch'])
         ->assertCreated()->assertJsonPath('meal.items.0.grams', 158);
     $this->actingAs($this->user)->postJson('/api/v1/nutrition/recipes', ['name' => 'Probni recept', 'servings' => 2, 'items' => [['food_id' => $grain->id, 'grams' => 300]]])
         ->assertCreated()->assertJsonPath('recipe.loggable', true);
@@ -509,7 +511,7 @@ it('shows a product repeated under several barcodes once in a search; the barcod
 
     expect($rows()->pluck('id')->all())->toBe([$label->id, $other->id]);  // label before web, then the oldest
     // the one the user logged stands for the group
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $web->id, 'amount' => 30, 'slot' => 'uzina'])->assertCreated();
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['kind' => 'food', 'food_id' => $web->id, 'amount' => 30, 'slot' => 'snack'])->assertCreated();
     expect($rows()->pluck('id')->all())->toContain($web->id)->not->toContain($label->id);
     $this->actingAs($this->user)->getJson('/api/v1/nutrition/foods/barcode/8600000000703')->assertOk()->assertJsonPath('food.barcode', '8600000000703');
 });
@@ -528,9 +530,9 @@ it('reads a plan line against the curated catalogue once per pantry; two curated
 
         return [$out, $queries];
     });
-    [[$zrno, $alias, $twice, $none], $queries] = $read;
-    expect($zrno['kcal'])->toEqual(260.0)
-        ->and($alias['food_id'])->toBe($zrno['food_id'])
+    [[$grain, $alias, $twice, $none], $queries] = $read;
+    expect($grain['kcal'])->toEqual(260.0)
+        ->and($alias['food_id'])->toBe($grain['food_id'])
         ->and($twice['reason'])->toBe('no_food')
         ->and($none['reason'])->toBe('no_food')
         ->and($queries)->toBeLessThanOrEqual(3);   // the spellings once, then the one food and its portions
@@ -538,12 +540,12 @@ it('reads a plan line against the curated catalogue once per pantry; two curated
 
 it('withdraws a product a re-read of the same dump no longer accepts', function () {
     $this->artisan('mp:catalogue-off', ['--path' => CAT_FIXTURES.'/off/products.tsv', '--dump-date' => '2026-11-13'])->assertExitCode(0);
-    $keks = catShared('off', '3870000000025');
+    $biscuit = catShared('off', '3870000000025');
     // the same dump read again, the biscuit's name now unreadable: it goes (nobody uses it)
     $tsv = str_replace("\tПробни кекс\t", "\t?\t", File::get(CAT_FIXTURES.'/off/products.tsv'));
     File::put("{$this->tmp}/same.tsv", $tsv);
     $this->artisan('mp:catalogue-off', ['--path' => "{$this->tmp}/same.tsv", '--dump-date' => '2026-11-13'])->assertExitCode(0);
-    expect(Food::query()->withoutGlobalScopes()->find($keks->id))->toBeNull()
+    expect(Food::query()->withoutGlobalScopes()->find($biscuit->id))->toBeNull()
         ->and(catShared('off', '8600000000017'))->not->toBeNull();
 });
 
@@ -598,4 +600,13 @@ it('keeps the committed Serbian names well formed: numeric ids, one food per nam
             $seen[$folded] = $id;
         }
     }
+});
+
+it('gives a name without letters the one word that names no food, and never files it as an alias', function () {
+    expect(Text::slug(''))->toBe('unknown')->and(Text::slug(' ?! '))->toBe('unknown')->and(Text::slug(null))->toBe('unknown');
+
+    $writer = new CatalogueWriter('usda_fdc');
+    $writer->add(new CatalogueRow('usda_fdc', '990020', 'test', 'Synthetic oats', ['kcal' => 380.0], 'web', 'synthetic', 'CC0-1.0', 'synthetic', aliases: ['ovas', '?!', 'nepoznato']));
+    $writer->flush();
+    expect(catShared('usda_fdc', '990020')->aliases)->toBe(['ovas']);
 });

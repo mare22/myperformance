@@ -107,7 +107,7 @@ class AiSmokeTokenCommand extends Command
     private function mealWithPhotos(User $user): array
     {
         $ctx = Context::for($user);
-        $meal = Meal::query()->create(['local_date' => $ctx->today, 'time' => '20:00', 'slot' => 'vecera', 'sentence' => 'pola ovoga', 'status' => 'pending', 'source' => 'app']);
+        $meal = Meal::query()->create(['local_date' => $ctx->today, 'time' => '20:00', 'slot' => 'dinner', 'sentence' => 'pola ovoga', 'status' => 'pending', 'source' => 'app']);
         $photos = [];
         foreach (['label-1200x1600.jpg' => 'food_label', 'meal-64x48.jpg' => 'meal'] as $n => $kind) {
             $bytes = (string) file_get_contents(base_path('tests/Fixtures/photos/'.$n));

@@ -49,7 +49,7 @@ function sessionToken(StrengthSession $session): string
 it('costs the run\'s meal from the pantry exactly as the manual log costs the same food', function () {
     $bread = NutritionFixture::food($this->user, 'Sintetički hleb', 250.0, 8.0, 49.0, 2.0);
     NutritionFixture::portion($bread, 'parče', 45.0);
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'dorucak', '2 parčeta hleba');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'breakfast', '2 parčeta hleba');
     $token = mealToken($meal);
 
     $seen = McpFixture::read($token, 'meal_to_cost');
@@ -77,7 +77,7 @@ it('costs the run\'s meal from the pantry exactly as the manual log costs the sa
 });
 
 it('teaches the pantry in the same call: a new food with its portion, used by the item', function () {
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'rucak', 'činija sintetičkog pasulja');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'lunch', 'činija sintetičkog pasulja');
     $out = McpFixture::read(mealToken($meal), 'cost_meal', [
         'foods' => [['ref' => 'pasulj', 'name' => 'Sintetički pasulj prebranac', 'kcal' => 130, 'protein_g' => 7, 'carb_g' => 18, 'fat_g' => 3,
             'source' => 'web', 'source_note' => 'tablica, prosek', 'aliases' => ['prebranac'],
@@ -95,7 +95,7 @@ it('teaches the pantry in the same call: a new food with its portion, used by th
 
 it('never lets a weaker source overwrite a stronger one, and reports what it kept', function () {
     $own = NutritionFixture::food($this->user, 'Sintetički jogurt', 60.0, 3.0, 4.0, 3.0, ['source' => 'label']);
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'uzina', 'sintetički jogurt 200 g');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'snack', 'sintetički jogurt 200 g');
     $out = McpFixture::read(mealToken($meal), 'cost_meal', [
         'foods' => [['ref' => 'j', 'name' => 'Sintetički jogurt', 'kcal' => 90, 'protein_g' => 5, 'carb_g' => 6, 'fat_g' => 5, 'source' => 'web']],
         'items' => [['line' => 'sintetički jogurt 200 g', 'food' => 'j', 'amount' => 200, 'confidence' => 'high']],
@@ -108,7 +108,7 @@ it('never lets a weaker source overwrite a stronger one, and reports what it kep
         ->and(Food::ownedBy($this->user)->count())->toBe(1);
 
     // and the source an AI may claim never includes the user's own rank
-    $other = NutritionFixture::pending($this->user, '2026-06-17', 'vecera', 'nešto');
+    $other = NutritionFixture::pending($this->user, '2026-06-17', 'dinner', 'nešto');
     expect(McpFixture::error(mealToken($other), 'cost_meal', [
         'foods' => [['ref' => 'x', 'name' => 'X', 'kcal' => 100, 'source' => 'athlete']],
         'items' => [['line' => 'nešto', 'food' => 'x', 'amount' => 100, 'confidence' => 'low']],
@@ -117,7 +117,7 @@ it('never lets a weaker source overwrite a stronger one, and reports what it kep
 
 it('makes the user\'s own copy to weigh a portion of a shared food, and the item uses it', function () {
     $shared = Food::factory()->shared()->create(['name' => 'Synthetic catalogue bread', 'kcal' => 260.0, 'protein_g' => 9.0, 'carb_g' => 50.0, 'fat_g' => 3.0, 'source' => 'web']);
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'dorucak', 'kriška hleba');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'breakfast', 'kriška hleba');
     $out = McpFixture::read(mealToken($meal), 'cost_meal', [
         'portions' => [['food_id' => $shared->id, 'unit' => 'kriška', 'grams' => 40, 'source' => 'estimate']],
         'items' => [['line' => 'kriška hleba', 'food_id' => $shared->id, 'amount' => 1, 'unit' => 'kriška', 'confidence' => 'low', 'assumption' => 'kriška ~40 g']],
@@ -131,7 +131,7 @@ it('makes the user\'s own copy to weigh a portion of a shared food, and the item
 });
 
 it('parks a meal on a question with no numbers, then costs it, and keeps a question beside a costed meal', function () {
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'rucak', 'udon iz kutije');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'lunch', 'udon iz kutije');
     $token = mealToken($meal);
     $parked = McpFixture::read($token, 'cost_meal', ['question' => 'Kolika je kutija - mala ili velika?']);
     expect($parked['meal']['status'])->toBe('needs_input')->and($parked['meal']['items'])->toBe([])
@@ -152,7 +152,7 @@ it('parks a meal on a question with no numbers, then costs it, and keeps a quest
 
 it('costs a sentence that is one serving of a recipe from its per-serving figures and stamps it', function () {
     $recipe = NutritionFixture::recipe($this->user);
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'dorucak', 'porcija sintetičke kaše');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'breakfast', 'porcija sintetičke kaše');
     $out = McpFixture::read(mealToken($meal), 'cost_meal', ['items' => [['line' => 'porcija sintetičke kaše', 'recipe_id' => $recipe->id, 'servings' => 1.5, 'confidence' => 'high']]]);
 
     expect($out['meal']['items'][0]['kcal'])->toEqual(round(2540 / 4 * 1.5, 1))
@@ -162,7 +162,7 @@ it('costs a sentence that is one serving of a recipe from its per-serving figure
 
 it('writes nothing when any part of the call is refused', function () {
     $bread = NutritionFixture::food($this->user, 'Sintetički hleb', 250.0, 8.0, 49.0, 2.0);
-    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'dorucak', 'hleb i nešto');
+    $meal = NutritionFixture::pending($this->user, '2026-06-17', 'breakfast', 'hleb i nešto');
     $error = McpFixture::error(mealToken($meal), 'cost_meal', [
         'foods' => [['ref' => 'n', 'name' => 'Sintetičko nešto', 'kcal' => 100, 'source' => 'estimate']],
         'items' => [
@@ -262,7 +262,7 @@ it('refuses to parse a manual session', function () {
 
 it('parses an imported session and costs an imported meal like any other, keeping their source', function () {
     $session = StrengthSession::factory()->for($this->user)->create(['source' => 'import', 'sentence' => 'x 3x5']);
-    $meal = Meal::factory()->for($this->user)->create(['local_date' => '2026-06-17', 'slot' => 'dorucak', 'time' => '08:00',
+    $meal = Meal::factory()->for($this->user)->create(['local_date' => '2026-06-17', 'slot' => 'breakfast', 'time' => '08:00',
         'sentence' => 'synthetic kifla', 'status' => 'pending', 'source' => 'import']);
     $item = ['items' => [['line' => 'x 3x5', 'name' => 'Synthetic Move', 'metric' => 'reps', 'basis' => 'text', 'sets' => [['reps' => 5]]]]];
     $cost = ['items' => [['line' => 'synthetic kifla', 'name' => 'kifla', 'kcal' => 280, 'confidence' => 'low', 'assumption' => 'jedna kifla']]];
@@ -311,12 +311,12 @@ it('stores a training plan change as a pending proposal with the exact diff, and
 
 it('stores a meal plan change as a proposal and leaves the plan as it is', function () {
     $mealPlan = MealPlan::factory()->for($this->user)->create(['week_start' => '2026-06-15', 'week_end' => '2026-06-21']);
-    $entry = MealPlanEntry::factory()->for($mealPlan)->create(['local_date' => '2026-06-18', 'slot' => 'rucak', 'servings' => 1.0]);
+    $entry = MealPlanEntry::factory()->for($mealPlan)->create(['local_date' => '2026-06-18', 'slot' => 'lunch', 'servings' => 1.0]);
     $recipe = NutritionFixture::recipe($this->user);
     $token = McpFixture::token($this->user);
 
     $out = McpFixture::read($token, 'propose_meal_plan_change', ['summary' => 'Više proteina u četvrtak.', 'why' => 'Cilj 160 g, planirano 110 g.',
-        'changes' => [['op' => 'change', 'entry_id' => $entry->id, 'servings' => 1.5], ['op' => 'add', 'date' => '2026-06-19', 'slot' => 'vecera', 'recipe_id' => $recipe->id]]]);
+        'changes' => [['op' => 'change', 'entry_id' => $entry->id, 'servings' => 1.5], ['op' => 'add', 'date' => '2026-06-19', 'slot' => 'dinner', 'recipe_id' => $recipe->id]]]);
     $row = PlanProposal::query()->forUser($this->user)->findOrFail($out['proposal_id']);
 
     expect($row->kind->value)->toBe('meal_plan')->and($row->meal_plan_id)->toBe($mealPlan->id)
@@ -326,7 +326,7 @@ it('stores a meal plan change as a proposal and leaves the plan as it is', funct
         ->and(MealPlanEntry::query()->forUser($this->user)->count())->toBe(1);
 
     expect(McpFixture::error($token, 'propose_meal_plan_change', ['summary' => 's', 'why' => 'w',
-        'changes' => [['op' => 'add', 'date' => '2026-06-16', 'slot' => 'rucak', 'sentence' => 'x']]]))->toContain('day_is_over');
+        'changes' => [['op' => 'add', 'date' => '2026-06-16', 'slot' => 'lunch', 'sentence' => 'x']]]))->toContain('day_is_over');
 });
 
 it('caps the proposals one run may store', function () {

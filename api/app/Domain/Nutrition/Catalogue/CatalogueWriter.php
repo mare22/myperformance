@@ -215,7 +215,8 @@ final class CatalogueWriter
     /** @return array<string, mixed> the row in the foods table's columns */
     private function columns(CatalogueRow $row): array
     {
-        $aliases = array_values(array_unique(array_filter(array_map(fn (string $a) => Text::slug($a), $row->aliases), fn ($a) => $a !== 'nepoznato')));
+        // an alias of no letters has only the word slug() gives for that, which names no food (it was "nepoznato" before)
+        $aliases = array_values(array_unique(array_filter(array_map(fn (string $a) => Text::slug($a), $row->aliases), fn ($a) => ! in_array($a, ['unknown', 'nepoznato'], true))));
         sort($aliases);
         $text = FoodText::columns($row->name, $row->nameEn, $row->nameOriginal, $row->brand, $aliases);
         $data = [

@@ -121,7 +121,7 @@ final class WeeksPayload
                     if ($working === 0) {
                         continue;
                     }
-                    $pattern = $l['pattern'] ?? 'ostalo';
+                    $pattern = $l['pattern'] ?? 'other';
                     $patterns[$pattern] = ($patterns[$pattern] ?? 0) + $working;
                     foreach ($l['primary_muscles'] as $m) {
                         $coverage[$m][$k] = ($coverage[$m][$k] ?? 0) + $working * Rules::PRIMARY_SETS;

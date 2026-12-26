@@ -21,7 +21,7 @@ class UserExerciseFactory extends Factory
             'name' => "Synthetic lift {$n}",
             'aliases' => [],
             'metric' => 'weight_reps',
-            'pattern' => 'cucanj',
+            'pattern' => 'squat',
             'source' => 'athlete',
         ];
     }

@@ -23,12 +23,12 @@ beforeEach(function () {
 });
 
 it('leaves unlogged and half-costed days out of the balance and says how many', function () {
-    F::meal($this->user, '2026-06-08', 'rucak', 1800.0, 100.0, 200.0, 60.0);
-    F::meal($this->user, '2026-06-10', 'rucak', 2200.0, 120.0, 250.0, 70.0);
-    F::meal($this->user, '2026-06-12', 'rucak', 900.0, 50.0, 100.0, 30.0);
-    F::pending($this->user, '2026-06-12', 'vecera'); // a floor: not a light day
-    F::meal($this->user, F::TODAY, 'dorucak', 400.0);
-    F::meal(F::user(), '2026-06-09', 'rucak', 5000.0);
+    F::meal($this->user, '2026-06-08', 'lunch', 1800.0, 100.0, 200.0, 60.0);
+    F::meal($this->user, '2026-06-10', 'lunch', 2200.0, 120.0, 250.0, 70.0);
+    F::meal($this->user, '2026-06-12', 'lunch', 900.0, 50.0, 100.0, 30.0);
+    F::pending($this->user, '2026-06-12', 'dinner'); // a floor: not a light day
+    F::meal($this->user, F::TODAY, 'breakfast', 400.0);
+    F::meal(F::user(), '2026-06-09', 'lunch', 5000.0);
 
     $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/stats?range=30d')->assertOk()->json();
     $days = collect($res['days'])->keyBy('date');
@@ -50,9 +50,9 @@ it('leaves unlogged and half-costed days out of the balance and says how many', 
 });
 
 it('shares the macros over the compared days that state them, counting the day left out', function () {
-    F::meal($this->user, '2026-06-08', 'rucak', 1800.0, 100.0, 200.0, 60.0);
-    F::meal($this->user, '2026-06-09', 'rucak', 2000.0, null, null, null); // a quick add without macros
-    F::meal($this->user, '2026-06-10', 'rucak', 2200.0, 120.0, 250.0, 70.0);
+    F::meal($this->user, '2026-06-08', 'lunch', 1800.0, 100.0, 200.0, 60.0);
+    F::meal($this->user, '2026-06-09', 'lunch', 2000.0, null, null, null); // a quick add without macros
+    F::meal($this->user, '2026-06-10', 'lunch', 2200.0, 120.0, 250.0, 70.0);
 
     $shares = $this->actingAs($this->user)->getJson('/api/v1/nutrition/stats?start=2026-06-08&end=2026-06-11')->assertOk()->json('macro_shares');
 
@@ -65,7 +65,7 @@ it('shares the macros over the compared days that state them, counting the day l
 });
 
 it('draws the weight with a rolling mean over measured days only, a weigh-in winning over a check-in', function () {
-    F::meal($this->user, '2026-05-20', 'rucak', 2000.0);
+    F::meal($this->user, '2026-05-20', 'lunch', 2000.0);
     WellnessCheckin::factory()->for($this->user)->create(['local_date' => '2026-06-01', 'weight_kg' => 80.0]);
     WellnessCheckin::factory()->for($this->user)->create(['local_date' => '2026-06-03', 'weight_kg' => 79.0]);
     WellnessCheckin::factory()->for($this->user)->create(['local_date' => '2026-06-10', 'weight_kg' => 90.0]);

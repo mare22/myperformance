@@ -76,7 +76,7 @@ final class Text
         }
         $text = trim((string) preg_replace('/[^a-z0-9]+/', '-', $text), '-');
 
-        return $text === '' ? 'nepoznato' : mb_substr($text, 0, 120);
+        return $text === '' ? 'unknown' : mb_substr($text, 0, 120);
     }
 
     /** A number inside a Serbian sentence: decimal comma, no grouping (an agent reads it back). */

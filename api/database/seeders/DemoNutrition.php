@@ -430,22 +430,22 @@ final class DemoNutrition
             for ($d = 0; $d < 7; $d++) {
                 $date = $start->addDays($d)->format('Y-m-d');
                 $staple = $staples[$d % 2 === 0 ? 'A' : 'B'];
-                $this->entry($plan, $date, 'dorucak', ['title' => $staple->name, 'source_kind' => 'staple', 'source_key' => $staple->key,
+                $this->entry($plan, $date, 'breakfast', ['title' => $staple->name, 'source_kind' => 'staple', 'source_key' => $staple->key,
                     'meal_plan_staple_id' => $staple->getKey()]);
                 $cook = $d < 3 ? $cookA : $cookB;
                 if ($d !== 5) {
-                    $this->entry($plan, $date, 'rucak', ['title' => $cook->name, 'source_kind' => 'cook', 'source_key' => $cook->key,
+                    $this->entry($plan, $date, 'lunch', ['title' => $cook->name, 'source_kind' => 'cook', 'source_key' => $cook->key,
                         'meal_plan_cooking_id' => $cook->getKey(), 'frozen' => $d === 6 && $offset === 7]);
                 }
                 $snack = $this->t('1 kom jabuka, 1 šaka bademi');
-                $this->entry($plan, $date, 'uzina', ['title' => $snack, 'source_kind' => 'free', 'sentence' => $snack]);
+                $this->entry($plan, $date, 'snack', ['title' => $snack, 'source_kind' => 'free', 'sentence' => $snack]);
                 match ($d) {
-                    1 => $this->entry($plan, $date, 'vecera', ['title' => $this->t('Losos sa batatom'), 'source_kind' => 'recipe', 'source_key' => Text::slug($this->t('Losos sa batatom')),
+                    1 => $this->entry($plan, $date, 'dinner', ['title' => $this->t('Losos sa batatom'), 'source_kind' => 'recipe', 'source_key' => Text::slug($this->t('Losos sa batatom')),
                         'recipe_id' => $this->recipes['Losos sa batatom']]),
-                    3 => $this->entry($plan, $date, 'vecera', ['title' => $cookA->name, 'source_kind' => 'cook', 'source_key' => $cookA->key,
+                    3 => $this->entry($plan, $date, 'dinner', ['title' => $cookA->name, 'source_kind' => 'cook', 'source_key' => $cookA->key,
                         'meal_plan_cooking_id' => $cookA->getKey()]),
-                    5 => $this->entry($plan, $date, 'vecera', ['title' => $this->t('Večera napolju'), 'source_kind' => 'out', 'kcal_min' => 800, 'kcal_max' => 1100, 'drinks' => 2]),
-                    default => $this->entry($plan, $date, 'vecera', ['title' => $this->t('Tortilja sa ćuretinom'), 'source_kind' => 'recipe', 'source_key' => Text::slug($this->t('Tortilja sa ćuretinom')),
+                    5 => $this->entry($plan, $date, 'dinner', ['title' => $this->t('Večera napolju'), 'source_kind' => 'out', 'kcal_min' => 800, 'kcal_max' => 1100, 'drinks' => 2]),
+                    default => $this->entry($plan, $date, 'dinner', ['title' => $this->t('Tortilja sa ćuretinom'), 'source_kind' => 'recipe', 'source_key' => Text::slug($this->t('Tortilja sa ćuretinom')),
                         'recipe_id' => $this->recipes['Tortilja sa ćuretinom']]),
                 };
             }
@@ -492,7 +492,7 @@ final class DemoNutrition
                 $unlogged[$date] = true;
             }
         }
-        $pendingDays = [$this->today->subDays(9)->format('Y-m-d') => 'rucak', $this->today->subDays(16)->format('Y-m-d') => 'vecera'];
+        $pendingDays = [$this->today->subDays(9)->format('Y-m-d') => 'lunch', $this->today->subDays(16)->format('Y-m-d') => 'dinner'];
 
         for ($day = $start; $day->format('Y-m-d') < $monday; $day = $day->addDay()) {
             $date = $day->format('Y-m-d');
@@ -516,16 +516,16 @@ final class DemoNutrition
             }
             foreach ($rows as $e) {
                 $slot = $e->slot->value;
-                if ($date === $today && $slot !== 'dorucak') {
+                if ($date === $today && $slot !== 'breakfast') {
                     continue; // today: breakfast so far
                 }
                 $kind = $e->source_kind->value;
-                if ($date !== $today && $past === 1 && $slot === 'uzina') {
+                if ($date !== $today && $past === 1 && $slot === 'snack') {
                     $e->update(['skipped_at' => CarbonImmutable::parse($date.' 16:00', $this->ctx->timezone)]);
 
                     continue;
                 }
-                if ($date !== $today && $past === 0 && $slot === 'uzina') {
+                if ($date !== $today && $past === 0 && $slot === 'snack') {
                     continue; // not logged: unlogged, never "missed"
                 }
                 if ($kind === 'out') {
@@ -533,14 +533,14 @@ final class DemoNutrition
 
                     continue;
                 }
-                if ($date !== $today && $past === 1 && $slot === 'vecera') {
+                if ($date !== $today && $past === 1 && $slot === 'dinner') {
                     $meal = $this->foods($date, $slot, '20:00', self::PLATES[0]);
                     $meal?->update(['meal_plan_entry_id' => $e->getKey(), 'plan_match' => false]); // a swap
 
                     continue;
                 }
                 $meal = match ($kind) {
-                    'cook' => $this->recipe($date, $slot, $slot === 'rucak' ? '13:30' : '20:00', (int) $e->cooking->recipe_id, 1.0),
+                    'cook' => $this->recipe($date, $slot, $slot === 'lunch' ? '13:30' : '20:00', (int) $e->cooking->recipe_id, 1.0),
                     'recipe' => $this->recipe($date, $slot, '20:00', (int) $e->recipe_id, 1.0),
                     'staple' => $this->sentenceFoods($date, $slot, '07:45', (string) $e->staple->sentence),
                     'free' => $this->sentenceFoods($date, $slot, '16:30', (string) $e->sentence),
@@ -552,8 +552,8 @@ final class DemoNutrition
         }
         // today: one sentence waiting to be processed beside an apple (the slot is a floor: "≥"), and a
         // coffee as a quick add
-        $this->foods($today, 'uzina', '10:30', [['Jabuka', 150, 'g']]);
-        $this->sentence($today, 'uzina', '10:30', $this->t('kafa sa mlekom i dva keksa'));
+        $this->foods($today, 'snack', '10:30', [['Jabuka', 150, 'g']]);
+        $this->sentence($today, 'snack', '10:30', $this->t('kafa sa mlekom i dva keksa'));
         $this->quick($today, null, '11:00', 60, 3.0, 5.0, 3.0, $this->t('Kafa sa mlekom'));
     }
 
@@ -563,36 +563,36 @@ final class DemoNutrition
      */
     private function freeDay(string $date, ?string $pendingSlot, bool $feast = false): void
     {
-        $this->foods($date, 'dorucak', sprintf('07:%02d', $this->rng->getInt(10, 55)), self::BREAKFASTS[$this->rng->getInt(0, 4)]);
-        if ($pendingSlot === 'rucak') {
-            $this->sentence($date, 'rucak', '13:15', $this->t('gulaš iz menze i hleb'));
-            $this->foods($date, 'rucak', '13:15', [['Zelena salata', 100, 'g'], ['Paradajz', 120, 'g']]);
+        $this->foods($date, 'breakfast', sprintf('07:%02d', $this->rng->getInt(10, 55)), self::BREAKFASTS[$this->rng->getInt(0, 4)]);
+        if ($pendingSlot === 'lunch') {
+            $this->sentence($date, 'lunch', '13:15', $this->t('gulaš iz menze i hleb'));
+            $this->foods($date, 'lunch', '13:15', [['Zelena salata', 100, 'g'], ['Paradajz', 120, 'g']]);
         } elseif ($this->rng->getInt(0, 2) === 0) {
-            $this->foods($date, 'rucak', '13:20', self::PLATES[$this->rng->getInt(0, 4)]);
+            $this->foods($date, 'lunch', '13:20', self::PLATES[$this->rng->getInt(0, 4)]);
         } else {
             $names = array_keys(self::RECIPES);
-            $this->recipe($date, 'rucak', '13:40', $this->recipes[$names[$this->rng->getInt(0, 8)]], $this->rng->getInt(0, 3) === 0 ? 1.5 : 1.0);
+            $this->recipe($date, 'lunch', '13:40', $this->recipes[$names[$this->rng->getInt(0, 8)]], $this->rng->getInt(0, 3) === 0 ? 1.5 : 1.0);
         }
         if ($this->rng->getInt(0, 3) > 0 || $feast) {
-            $this->foods($date, $this->rng->getInt(0, 9) === 0 ? null : 'uzina', '16:40', self::SNACKS[$this->rng->getInt(0, 4)]);
+            $this->foods($date, $this->rng->getInt(0, 9) === 0 ? null : 'snack', '16:40', self::SNACKS[$this->rng->getInt(0, 4)]);
         } else {
-            $this->quick($date, 'uzina', '16:40', $this->rng->getInt(2, 5) * 100, null, null, null, $this->t('Kolač'));
+            $this->quick($date, 'snack', '16:40', $this->rng->getInt(2, 5) * 100, null, null, null, $this->t('Kolač'));
         }
-        if ($pendingSlot === 'vecera') {
-            $this->sentence($date, 'vecera', '20:10', $this->t('sendvič sa pršutom i sirom, pola'));
+        if ($pendingSlot === 'dinner') {
+            $this->sentence($date, 'dinner', '20:10', $this->t('sendvič sa pršutom i sirom, pola'));
         } else {
-            $this->foods($date, 'vecera', sprintf('20:%02d', $this->rng->getInt(0, 50)), self::PLATES[$this->rng->getInt(0, 4)]);
+            $this->foods($date, 'dinner', sprintf('20:%02d', $this->rng->getInt(0, 50)), self::PLATES[$this->rng->getInt(0, 4)]);
         }
         if ($this->rng->getInt(0, 8) === 0) {
-            $this->foods($date, 'vecera', '21:30', [['Pivo, svetlo', 1, 'flaša']]);
+            $this->foods($date, 'dinner', '21:30', [['Pivo, svetlo', 1, 'flaša']]);
         }
     }
 
     /** A celebration on top of the day: cake and three beers, over the kcal and the fat goal. */
     private function feast(string $date): void
     {
-        $this->quick($date, 'vecera', '21:00', 1450, 22.0, 150.0, 85.0, $this->t('Torta i grickalice na slavlju'));
-        $this->foods($date, 'vecera', '21:40', [['Pivo, svetlo', 3, 'flaša']]);
+        $this->quick($date, 'dinner', '21:00', 1450, 22.0, 150.0, 85.0, $this->t('Torta i grickalice na slavlju'));
+        $this->foods($date, 'dinner', '21:40', [['Pivo, svetlo', 3, 'flaša']]);
         $this->counts['feast_days']++;
     }
 

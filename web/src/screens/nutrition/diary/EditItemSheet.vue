@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+  MEAL_SLOTS,
   useAttachPhotosMutation,
   useDeletePhotoMutation,
   useFoodQuery,
@@ -38,7 +39,7 @@ import { OutboxRejected } from '../../../lib/outbox'
 import { grams as fmtGrams, kcal, num, parseDecimal } from '../../../lib/format'
 import { toast } from '../../../lib/toast'
 import { usePantryWords } from '../pantry/pantry'
-import { SLOT_ORDER, choiceFor, isMassUnit, itemPreview, mealName, recipeByWeight, unitChoices, viewerPhotos, type UnitChoice } from './diary'
+import { choiceFor, isMassUnit, itemPreview, mealName, recipeByWeight, unitChoices, viewerPhotos, type UnitChoice } from './diary'
 import { MAX_PHOTOS, usePhotoDraft } from './usePhotoDraft'
 
 /**
@@ -193,7 +194,7 @@ const tiles = computed(() => {
   ]
 })
 
-const slotOptions = computed(() => SLOT_ORDER.map((s) => ({ value: s, label: t(`nutrition.diary.slot.${s}`) })))
+const slotOptions = computed(() => MEAL_SLOTS.map((s) => ({ value: s, label: t(`nutrition.diary.slot.${s}`) })))
 const slotModel = computed({
   get: () => slot.value ?? undefined,
   set: (v: MealSlot | undefined) => {

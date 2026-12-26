@@ -46,21 +46,21 @@ function planWeek(User $user): array
         'local_date' => $date, 'slot' => $slot, 'n' => 1, 'entry_key' => MealPlanEntry::keyFor($date, $slot, 1), 'servings' => 1.0, 'kcal' => null,
     ]);
     $e = [
-        'mon' => $entry('2026-06-15', 'dorucak', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id]),
-        'tue' => $entry('2026-06-16', 'dorucak', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id]),
-        'thu' => $entry('2026-06-18', 'dorucak', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id]),
-        'fri' => $entry('2026-06-19', 'dorucak', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id, 'frozen' => true]),
-        'rice' => $entry('2026-06-17', 'rucak', ['title' => '200 g pirinač', 'source_kind' => 'free', 'sentence' => '200 g pirinač']),
-        'out' => $entry('2026-06-16', 'vecera', ['title' => 'Restaurant', 'source_kind' => 'out', 'kcal_min' => 700, 'kcal_max' => 900]),
-        'skip' => $entry('2026-06-15', 'vecera', ['title' => '100 g pirinač', 'source_kind' => 'free', 'sentence' => '100 g pirinač', 'skipped_at' => now()]),
-        'eggs' => $entry('2026-06-17', 'uzina', ['title' => 'Eggs', 'source_kind' => 'staple', 'meal_plan_staple_id' => $staple->id]),
+        'mon' => $entry('2026-06-15', 'breakfast', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id]),
+        'tue' => $entry('2026-06-16', 'breakfast', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id]),
+        'thu' => $entry('2026-06-18', 'breakfast', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id]),
+        'fri' => $entry('2026-06-19', 'breakfast', ['title' => 'Porridge', 'source_kind' => 'cook', 'meal_plan_cooking_id' => $pot->id, 'frozen' => true]),
+        'rice' => $entry('2026-06-17', 'lunch', ['title' => '200 g pirinač', 'source_kind' => 'free', 'sentence' => '200 g pirinač']),
+        'out' => $entry('2026-06-16', 'dinner', ['title' => 'Restaurant', 'source_kind' => 'out', 'kcal_min' => 700, 'kcal_max' => 900]),
+        'skip' => $entry('2026-06-15', 'dinner', ['title' => '100 g pirinač', 'source_kind' => 'free', 'sentence' => '100 g pirinač', 'skipped_at' => now()]),
+        'eggs' => $entry('2026-06-17', 'snack', ['title' => 'Eggs', 'source_kind' => 'staple', 'meal_plan_staple_id' => $staple->id]),
     ];
 
     return [$plan, $recipe, $pot, $e];
 }
 
 it('answers a week without a plan with the plain food log, never an error', function () {
-    F::meal($this->user, '2026-06-16', 'rucak', 640.0);
+    F::meal($this->user, '2026-06-16', 'lunch', 640.0);
 
     $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/plan?week=2026-06-19')->assertOk()->json();
 
@@ -69,7 +69,7 @@ it('answers a week without a plan with the plain food log, never an error', func
         ->and($res['days'])->toHaveCount(7)
         ->and($res['days'][1]['eaten_kcal'])->toBe(640)
         ->and($res['days'][1]['entries'])->toBe([])
-        ->and(collect($res['days'][1]['slots'])->firstWhere('slot', 'rucak')['eaten']['kcal'])->toBe(640)
+        ->and(collect($res['days'][1]['slots'])->firstWhere('slot', 'lunch')['eaten']['kcal'])->toBe(640)
         ->and($res['days'][3]['goal_kcal'])->toBeNull() // a day ahead has no goal yet
         ->and($res['days'][3]['base_kcal'])->toBe(2400)
         ->and($res['counts'])->toBe(['eaten' => 0, 'swapped' => 0, 'skipped' => 0, 'open' => 0, 'unlogged' => 0])
@@ -82,9 +82,9 @@ it('answers a week without a plan with the plain food log, never an error', func
 
 it('puts what was logged in a slot under the planned meal and counts statuses without a percentage', function () {
     [$plan, , $pot, $e] = planWeek($this->user);
-    F::meal($this->user, '2026-06-15', 'dorucak', 450.0); // not linked: something else, on a day that is over
-    F::meal($this->user, '2026-06-16', 'dorucak', 635.0, 24.5, 87.0, 17.8, ['meal_plan_entry_id' => $e['tue']->id, 'plan_match' => true]);
-    F::meal($this->user, F::TODAY, 'rucak', 300.0, 6.0, 60.0, 1.0);
+    F::meal($this->user, '2026-06-15', 'breakfast', 450.0); // not linked: something else, on a day that is over
+    F::meal($this->user, '2026-06-16', 'breakfast', 635.0, 24.5, 87.0, 17.8, ['meal_plan_entry_id' => $e['tue']->id, 'plan_match' => true]);
+    F::meal($this->user, F::TODAY, 'lunch', 300.0, 6.0, 60.0, 1.0);
 
     $res = $this->actingAs($this->user)->getJson('/api/v1/nutrition/plan')->assertOk()->json();
     $entries = collect($res['days'])->flatMap(fn ($d) => $d['entries'])->keyBy('id');
@@ -102,7 +102,7 @@ it('puts what was logged in a slot under the planned meal and counts statuses wi
         ->and($res['caveats'])->toContain('unlogged_is_not_missed', 'swap_inferred');
 
     $today = collect($res['days'])->firstWhere('date', F::TODAY);
-    $lunch = collect($today['slots'])->firstWhere('slot', 'rucak');
+    $lunch = collect($today['slots'])->firstWhere('slot', 'lunch');
     expect($lunch['planned']['kcal'])->toBe(260)
         ->and($lunch['eaten']['kcal'])->toBe(300)
         ->and($lunch['delta']['kcal'])->toBe(40)
@@ -132,23 +132,23 @@ it('adds a recipe or a dish in words to a day and slot, makes the week\'s plan, 
     $recipe = F::recipe($this->user);
 
     $res = $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', [
-        'client_id' => 'entry-00000001', 'date' => '2026-06-18', 'slot' => 'vecera', 'recipe_id' => $recipe->id, 'servings' => 2,
+        'client_id' => 'entry-00000001', 'date' => '2026-06-18', 'slot' => 'dinner', 'recipe_id' => $recipe->id, 'servings' => 2,
     ])->assertCreated()->json();
     $again = $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', [
-        'client_id' => 'entry-00000001', 'date' => '2026-06-18', 'slot' => 'vecera', 'recipe_id' => $recipe->id,
+        'client_id' => 'entry-00000001', 'date' => '2026-06-18', 'slot' => 'dinner', 'recipe_id' => $recipe->id,
     ])->assertOk()->json();
 
     $entry = MealPlanEntry::query()->sole();
     expect($res['week']['has_plan'])->toBeTrue()
         ->and($again['entry_id'])->toBe($entry->id)
-        ->and($entry->entry_key)->toBe('2026-06-18:vecera:1')
+        ->and($entry->entry_key)->toBe('2026-06-18:dinner:1')
         ->and($entry->source_kind->value)->toBe('recipe')
         ->and(MealPlan::query()->sole()->week_start->format('Y-m-d'))->toBe('2026-06-15');
 
-    $second = $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', ['date' => '2026-06-18', 'slot' => 'vecera', 'sentence' => 'salata'])->assertCreated()->json('entry_id');
-    expect(MealPlanEntry::query()->find($second)->entry_key)->toBe('2026-06-18:vecera:2');
+    $second = $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', ['date' => '2026-06-18', 'slot' => 'dinner', 'sentence' => 'salata'])->assertCreated()->json('entry_id');
+    expect(MealPlanEntry::query()->find($second)->entry_key)->toBe('2026-06-18:dinner:2');
 
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', ['date' => '2026-06-16', 'slot' => 'rucak', 'sentence' => 'x'])
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', ['date' => '2026-06-16', 'slot' => 'lunch', 'sentence' => 'x'])
         ->assertStatus(422)->assertJsonPath('errors.date', ['day_is_over']);
     PlanWrites::updateEntry(Context::for($this->user), $entry, ['servings' => 3]);
     expect($entry->fresh()->servings)->toEqual(3.0);
@@ -218,10 +218,10 @@ it('gives another user nothing: their entries, wishes and shopping lines are 404
     $wish = MealPlanWish::factory()->for($other)->create(['text' => 'their wish', 'client_id' => 'their-wish-0001']);
     $line = ShoppingListItem::factory()->for($other)->create(['name' => 'their line', 'source' => 'manual', 'client_id' => 'their-line-0001']);
     $theirFood = F::food($other, 'Njihov sir', 300.0, 20.0, 2.0, 24.0);
-    $theirMeal = F::meal($other, '2026-06-15', 'rucak', 400.0, attributes: ['client_id' => 'their-meal-0001']);
+    $theirMeal = F::meal($other, '2026-06-15', 'lunch', 400.0, attributes: ['client_id' => 'their-meal-0001']);
 
     // their recipe or food named in a write of mine is not found, and nothing is written
-    $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', ['date' => '2026-06-18', 'slot' => 'rucak', 'recipe_id' => $theirRecipe->id])
+    $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/entries', ['date' => '2026-06-18', 'slot' => 'lunch', 'recipe_id' => $theirRecipe->id])
         ->assertStatus(422)->assertJsonPath('errors.recipe_id', ['not_found']);
     $this->actingAs($this->user)->postJson('/api/v1/nutrition/plan/wishes', ['recipe_id' => $theirRecipe->id])
         ->assertStatus(422)->assertJsonPath('errors.recipe_id', ['not_found']);
@@ -237,7 +237,7 @@ it('gives another user nothing: their entries, wishes and shopping lines are 404
         ->assertCreated()->assertJsonPath('replayed', false)->json('wish');
     $mineLine = $this->actingAs($this->user)->postJson('/api/v1/nutrition/shopping/items', ['client_id' => 'their-line-0001', 'name' => 'my line'])
         ->assertCreated()->assertJsonPath('replayed', false)->json('item');
-    $mineMeal = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['client_id' => 'their-meal-0001', 'kind' => 'quick', 'kcal' => 250, 'slot' => 'uzina', 'date' => '2026-06-15'])
+    $mineMeal = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals', ['client_id' => 'their-meal-0001', 'kind' => 'quick', 'kcal' => 250, 'slot' => 'snack', 'date' => '2026-06-15'])
         ->assertCreated()->assertJsonPath('replayed', false)->json('meal');
     expect($mineWish['id'])->not->toBe($wish->id)->and($mineWish['text'])->toBe('my wish')
         ->and($mineLine['id'])->not->toBe($line->id)->and($mineLine['name'])->toBe('my line')

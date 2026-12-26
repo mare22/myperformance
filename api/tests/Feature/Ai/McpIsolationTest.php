@@ -39,7 +39,7 @@ beforeEach(function () {
     $this->bRun = Activity::query()->forUser($this->b)->sole();
     $this->bFood = NutritionFixture::food($this->b, 'Tuđi sintetički hleb', 250.0, 8.0, 49.0, 2.0);
     NutritionFixture::portion($this->bFood, 'parče', 45.0);
-    $this->bMeal = NutritionFixture::pending($this->b, '2026-06-17', 'rucak', 'tuđi obrok');
+    $this->bMeal = NutritionFixture::pending($this->b, '2026-06-17', 'lunch', 'tuđi obrok');
     $this->bSession = StrengthSession::factory()->for($this->b)->create(['sentence' => 'tuđi trening 3x5']);
     $plan = TrainingPlan::factory()->for($this->b)->create(['start_date' => '2026-06-15', 'end_date' => '2026-07-12']);
     $week = PlanWeek::factory()->for($plan)->create(['start_date' => '2026-06-15', 'end_date' => '2026-06-21']);
@@ -101,15 +101,15 @@ it('never lets A\'s run propose a change to B\'s plans', function () {
         ->and(McpFixture::error($token, 'propose_meal_plan_change', ['summary' => 's', 'why' => 'w',
             'changes' => [['op' => 'remove', 'entry_id' => $this->bEntry->id]]]))->toContain('not_found')
         ->and(McpFixture::error($token, 'propose_meal_plan_change', ['summary' => 's', 'why' => 'w',
-            'changes' => [['op' => 'add', 'date' => '2026-06-19', 'slot' => 'vecera', 'recipe_id' => $bRecipe->id]]]))->toContain('not_found');
+            'changes' => [['op' => 'add', 'date' => '2026-06-19', 'slot' => 'dinner', 'recipe_id' => $bRecipe->id]]]))->toContain('not_found');
 
     expect(PlanProposal::query()->acrossUsers()->count())->toBe(0)
         ->and(rowsOf($this->b))->toBe($before);
 });
 
 it('lets a meal_parse run cost its one meal only: no other meal, no meal of B, no food of B', function () {
-    $mine = NutritionFixture::pending($this->a, '2026-06-17', 'dorucak', 'moj obrok');
-    $other = NutritionFixture::pending($this->a, '2026-06-17', 'vecera', 'moj drugi obrok');
+    $mine = NutritionFixture::pending($this->a, '2026-06-17', 'breakfast', 'moj obrok');
+    $other = NutritionFixture::pending($this->a, '2026-06-17', 'dinner', 'moj drugi obrok');
     $food = NutritionFixture::food($this->a, 'Moj sintetički hleb', 250.0, 8.0, 49.0, 2.0);
     $before = rowsOf($this->b);
     $token = McpFixture::token($this->a, AiRunToken::SCOPE_MEAL_PARSE, $mine);
@@ -130,7 +130,7 @@ it('lets a meal_parse run cost its one meal only: no other meal, no meal of B, n
 });
 
 it('keeps each scope to its own tools: chat cannot cost a meal, meal_parse cannot touch a session', function () {
-    $mine = NutritionFixture::pending($this->a, '2026-06-17', 'dorucak', 'moj obrok');
+    $mine = NutritionFixture::pending($this->a, '2026-06-17', 'breakfast', 'moj obrok');
     $session = StrengthSession::factory()->for($this->a)->create(['sentence' => 'moj trening 3x5']);
     $chat = McpFixture::token($this->a);
     $meal = McpFixture::token($this->a, AiRunToken::SCOPE_MEAL_PARSE, $mine);
@@ -180,7 +180,7 @@ it('makes the token\'s user the only user in context, even with another user sig
 });
 
 it('keeps A\'s own meal out of reach once it is deleted mid-run', function () {
-    $mine = NutritionFixture::pending($this->a, '2026-06-17', 'dorucak', 'moj obrok');
+    $mine = NutritionFixture::pending($this->a, '2026-06-17', 'breakfast', 'moj obrok');
     $token = McpFixture::token($this->a, AiRunToken::SCOPE_MEAL_PARSE, $mine);
     UserScope::actingAs($this->a, fn () => Meal::query()->whereKey($mine->id)->delete());
     // the token went with its meal (same-user foreign key, cascade): the run is locked out

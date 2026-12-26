@@ -157,7 +157,7 @@ jobs:
           grep -i '^content-security-policy:' <<< "$headers" | grep -q "default-src 'self'"
 
       # As the browser does it (.github/ci/sign-in.sh), over plain http on localhost, so the
-      # cookies must not be Secure. Then the setting Podešavanja saves: the account's time zone,
+      # cookies must not be Secure. Then the screen Settings saves: the account's time zone,
       # by a name as a browser lists it.
       - name: Sign in, change the time zone
         run: |
@@ -675,7 +675,7 @@ jobs:
 
   # The browser check: a phone-sized Chromium signs a throwaway account in, replaces its
   # temporary password, turns two-step verification on and off and changes the language and
-  # the time zone in Podešavanja, and two new accounts go through the first-run setup, one
+  # the time zone in Settings, and two new accounts go through the first-run setup, one
   # skipping it and one saving its steps, against a stack set up the way the README says. Then that
   # stack is backed up, removed, and brought back in a fresh clone by ./mp restore alone.
   e2e:

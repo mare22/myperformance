@@ -87,11 +87,11 @@ beforeEach(function () {
     NutritionFixture::goal($u);
     $this->food = NutritionFixture::food($u, 'Sintetički hleb', 250.0, 8.0, 49.0, 2.0);
     NutritionFixture::portion($this->food, 'parče', 45.0);
-    NutritionFixture::meal($u, '2026-06-17', 'dorucak', 420.0);
-    NutritionFixture::pending($u, '2026-06-17', 'rucak', 'dva sintetička sendviča');
+    NutritionFixture::meal($u, '2026-06-17', 'breakfast', 420.0);
+    NutritionFixture::pending($u, '2026-06-17', 'lunch', 'dva sintetička sendviča');
     NutritionFixture::recipe($u);
     $mealPlan = MealPlan::factory()->for($u)->create(['week_start' => '2026-06-15', 'week_end' => '2026-06-21']);
-    MealPlanEntry::factory()->for($mealPlan)->create(['local_date' => '2026-06-18', 'slot' => 'rucak']);
+    MealPlanEntry::factory()->for($mealPlan)->create(['local_date' => '2026-06-18', 'slot' => 'lunch']);
 
     $cat = StrengthFixture::catalogue();
     StrengthFixture::book($u, $cat['Back_Squat'], ['čučanj']);

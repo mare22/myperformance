@@ -15,7 +15,7 @@ class MealFactory extends Factory
             'user_id' => User::factory(),
             'local_date' => fake()->dateTimeBetween('-30 days', 'now')->format('Y-m-d'),
             'time' => fake()->time('H:i'),
-            'slot' => fake()->randomElement(['dorucak', 'rucak', 'uzina', 'vecera', null]),
+            'slot' => fake()->randomElement(['breakfast', 'lunch', 'snack', 'dinner', null]),
             'sentence' => '2 synthetic eggs, 1 slice of synthetic bread',
             'status' => 'pending',
             'source' => 'app',

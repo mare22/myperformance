@@ -565,7 +565,7 @@
 
   /* =====================================================================
      MEAL - one slot of the day: heading + kcal, item rows, planned row, add
-     <section class="mp-meal" data-slot="dorucak">
+     <section class="mp-meal" data-slot="breakfast">
        <header class="mp-meal__head"><h3 class="mp-meal__title">Doručak</h3><span class="mp-meal__kcal mp-num">612<span class="mp-num__unit">kcal</span></span></header>
        <a class="mp-meal__item" href="#"><span class="mp-meal__name">Ovsene pahuljice</span><span class="mp-meal__serving">80 g</span><span class="mp-meal__item-kcal mp-num">303</span></a>
        <div class="mp-meal__item" data-state="planned">...</div>

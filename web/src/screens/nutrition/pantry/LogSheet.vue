@@ -2,10 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MpBadge, MpButton, MpCardNote, MpChipRow, MpSection, MpSheet, type IconName } from '../../../components/ui'
-import type { MealSlot } from '../../../api/nutrition'
+import { MEAL_SLOTS, type MealSlot } from '../../../api/nutrition'
 import { addDays, todayIso } from '../../../lib/calendar'
 import { kcal as fmtKcal } from '../../../lib/format'
-import { gramsText, MACROS, SLOTS, usePantryWords, type MacroGrams } from './pantry'
+import { gramsText, MACROS, usePantryWords, type MacroGrams } from './pantry'
 
 /**
  * "Dodaj u dnevnik" for a food or a recipe: how much (the default slot: a stepper or an amount with
@@ -72,7 +72,7 @@ function log(slot: MealSlot): void {
     <template #footer>
       <div class="grid grid-cols-2 gap-2 w-full">
         <MpButton
-          v-for="slot in SLOTS"
+          v-for="slot in MEAL_SLOTS"
           :key="slot"
           :variant="pending === slot ? 'primary' : 'secondary'"
           block

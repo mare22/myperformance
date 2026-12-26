@@ -21,6 +21,7 @@
     "test:carry": "node --test scripts/test-carry.mjs",
     "test:body": "node --test scripts/test-body.mjs",
     "test:about": "node --test scripts/test-about.mjs",
+    "test:slots": "node --test scripts/test-slots.mjs",
     "test:zones": "node --test scripts/test-zones.mjs",
     "test:hr-zones": "node --test scripts/test-hr-zones.mjs",
     "test:timezone": "node --test scripts/test-timezone.mjs",

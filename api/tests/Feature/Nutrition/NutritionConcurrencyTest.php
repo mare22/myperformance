@@ -46,10 +46,10 @@ const NUTRITION_OLD_VERSION = '2026-06-01T08:00:00+00:00';
 it('answers 409 with the row as it is now to a stale edit of any nutrition row, and writes nothing', function () {
     $food = F::food($this->user, 'Ovsene pahuljice', 370.0, 13.0, 60.0, 7.0);
     $recipe = F::recipe($this->user);
-    $item = F::meal($this->user, F::TODAY, 'rucak', 500.0)->items()->withoutGlobalScopes()->first();
+    $item = F::meal($this->user, F::TODAY, 'lunch', 500.0)->items()->withoutGlobalScopes()->first();
     $plan = MealPlan::factory()->for($this->user)->create(['week_start' => '2026-06-15', 'week_end' => '2026-06-21']);
-    $entry = MealPlanEntry::factory()->for($plan)->create(['local_date' => '2026-06-18', 'slot' => 'vecera', 'n' => 1,
-        'entry_key' => MealPlanEntry::keyFor('2026-06-18', 'vecera', 1), 'title' => 'Synthetic stew', 'source_kind' => 'free',
+    $entry = MealPlanEntry::factory()->for($plan)->create(['local_date' => '2026-06-18', 'slot' => 'dinner', 'n' => 1,
+        'entry_key' => MealPlanEntry::keyFor('2026-06-18', 'dinner', 1), 'title' => 'Synthetic stew', 'source_kind' => 'free',
         'sentence' => 'synthetic stew', 'servings' => 1.0, 'kcal' => 600]);
     $line = $this->actingAs($this->user)->postJson('/api/v1/nutrition/shopping/items', ['client_id' => 'shop-stale-0001', 'name' => 'Kafa'])
         ->assertCreated()->json('item');
@@ -107,24 +107,24 @@ it('keeps another user\'s foods, meals, weights, wishes and plans out of every r
     F::profile($other);
     F::goal($other);
     $theirFood = F::food($other, 'Ovsene pahuljice', 370.0, 13.0, 60.0, 7.0);
-    F::meal($other, '2026-06-16', 'dorucak', 900.0, 30.0, 120.0, 20.0, ['sentence' => 'Ovsene pahuljice, 100 g']);
-    $theirMeal = F::meal($other, '2026-06-10', 'dorucak', 700.0);
+    F::meal($other, '2026-06-16', 'breakfast', 900.0, 30.0, 120.0, 20.0, ['sentence' => 'Ovsene pahuljice, 100 g']);
+    $theirMeal = F::meal($other, '2026-06-10', 'breakfast', 700.0);
     UserScope::actingAs($other, fn () => $theirMeal->items()->first()->update(['food_id' => $theirFood->id]));
     WellnessCheckin::factory()->for($other)->create(['local_date' => '2026-06-10', 'weight_kg' => 95.0]);
     JournalEntry::factory()->for($other)->create(['local_date' => '2026-06-11', 'type' => 'weight', 'value' => 94.0, 'label' => null, 'note' => null]);
     MealPlanWish::factory()->for($other)->create(['text' => 'their wish']);
     $plan = MealPlan::factory()->for($other)->create(['week_start' => '2026-06-15', 'week_end' => '2026-06-21']);
-    MealPlanEntry::factory()->for($plan)->create(['local_date' => '2026-06-18', 'slot' => 'vecera', 'n' => 1,
-        'entry_key' => MealPlanEntry::keyFor('2026-06-18', 'vecera', 1), 'title' => 'Their stew', 'source_kind' => 'free',
+    MealPlanEntry::factory()->for($plan)->create(['local_date' => '2026-06-18', 'slot' => 'dinner', 'n' => 1,
+        'entry_key' => MealPlanEntry::keyFor('2026-06-18', 'dinner', 1), 'title' => 'Their stew', 'source_kind' => 'free',
         'sentence' => '200 g ovsene pahuljice', 'servings' => 1.0]);
     ShoppingListItem::factory()->for($other)->create(['name' => 'their line', 'source' => 'manual']);
 
-    F::meal($this->user, '2026-06-05', 'rucak', 1500.0); // mine: the stats window opens on it
+    F::meal($this->user, '2026-06-05', 'lunch', 1500.0); // mine: the stats window opens on it
 
     $as = fn (string $url) => $this->actingAs($this->user)->getJson($url)->assertOk()->json();
 
     $search = $as('/api/v1/nutrition/foods/search?q=ovsene');
-    $suggest = $as('/api/v1/nutrition/foods/suggestions?slot=dorucak');
+    $suggest = $as('/api/v1/nutrition/foods/suggestions?slot=breakfast');
     $stats = $as('/api/v1/nutrition/stats?range=30d');
     $week = $as('/api/v1/nutrition/plan?week=2026-06-18');
     $shopping = $this->actingAs($this->user)->postJson('/api/v1/nutrition/shopping/regenerate', ['week' => '2026-06-18'])->assertOk()->json('list');
@@ -166,8 +166,8 @@ it('answers a create that lost the race for its client_id with the row the other
         return $res;
     };
 
-    $meal = $race(fn () => Meal::factory()->for($this->user)->create(['client_id' => 'race-meal-0001', 'local_date' => F::TODAY, 'slot' => 'rucak']),
-        '/api/v1/nutrition/meals', ['client_id' => 'race-meal-0001', 'kind' => 'quick', 'kcal' => 250, 'slot' => 'rucak']);
+    $meal = $race(fn () => Meal::factory()->for($this->user)->create(['client_id' => 'race-meal-0001', 'local_date' => F::TODAY, 'slot' => 'lunch']),
+        '/api/v1/nutrition/meals', ['client_id' => 'race-meal-0001', 'kind' => 'quick', 'kcal' => 250, 'slot' => 'lunch']);
     expect(Meal::query()->where('client_id', 'race-meal-0001')->count())->toBe(1)
         ->and($meal->json('meal.id'))->toBe(Meal::query()->where('client_id', 'race-meal-0001')->value('id'));
 

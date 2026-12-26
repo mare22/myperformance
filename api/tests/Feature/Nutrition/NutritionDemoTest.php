@@ -71,7 +71,7 @@ it('seeds the same food log for the same seed and day, and every nutrition scree
     expect($stats['balance']['days_not_logged'])->toBeGreaterThanOrEqual(5)
         ->and($stats['weight']['n'])->toBeGreaterThan(3);
 
-    $this->getJson('/api/v1/nutrition/foods/suggestions?slot=dorucak')->assertOk()->assertJsonCount(5, 'favourites');
+    $this->getJson('/api/v1/nutrition/foods/suggestions?slot=breakfast')->assertOk()->assertJsonCount(5, 'favourites');
     $this->getJson('/api/v1/nutrition/foods/search?q=sir')->assertOk();
     $this->getJson('/api/v1/nutrition/recipes')->assertOk()->assertJsonPath('count', 10);
 });

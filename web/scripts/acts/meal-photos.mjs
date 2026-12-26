@@ -96,13 +96,13 @@ export default async function act(page, { route, width, shot, api }) {
   // ---- the add panel, Rečenica ----------------------------------------------------------------
   let panel;
   if (phone) {
-    const dinner = page.locator('.mp-meal', { has: page.locator('.mp-meal__title', { hasText: t.diary.slot.vecera }) });
+    const dinner = page.locator('.mp-meal', { has: page.locator('.mp-meal__title', { hasText: t.diary.slot.dinner }) });
     await dinner.locator('.mp-meal__add').first().click();
     panel = page.locator('.mp-sheet');
     await panel.waitFor();
   } else {
     panel = page.locator('.mp-card', { has: page.getByRole('tab', { name: t.diary.add.modeSentence }) }).first();
-    await panel.getByRole('button', { name: t.diary.slot.vecera, exact: true }).click();
+    await panel.getByRole('button', { name: t.diary.slot.dinner, exact: true }).click();
   }
   await panel.getByRole('tab', { name: t.diary.add.modeSentence }).click();
   const zone = phone ? '.mp-sheet .mp-dropzone' : '.mp-shell .mp-dropzone';
@@ -147,7 +147,7 @@ export default async function act(page, { route, width, shot, api }) {
   await page.locator('.mp-viewer').waitFor({ state: 'detached' });
 
   // ---- save: the meal and its photos on the server --------------------------------------------
-  const saveName = t.diary.sentence.save.replace('{slot}', t.diary.slotInto.vecera);
+  const saveName = t.diary.sentence.save.replace('{slot}', t.diary.slotInto.dinner);
   await panel.getByRole('button', { name: saveName }).click();
   const meal = (
     await until('the meal came back with its photos', async () => {

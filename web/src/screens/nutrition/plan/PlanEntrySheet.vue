@@ -18,7 +18,7 @@ const emit = defineEmits<{ added: [] }>()
 const { t, slotName } = usePlanWords()
 const add = useAddPlanEntryMutation()
 
-const slot = ref<MealSlot>('rucak')
+const slot = ref<MealSlot>('lunch')
 const mode = ref<'recipe' | 'words'>('recipe')
 const recipe = ref<RecipeView | null>(null)
 const words = ref('')
@@ -29,7 +29,7 @@ const form = ref<HTMLElement | null>(null)
 
 watch(open, async (o) => {
   if (!o) return
-  slot.value = props.slot ?? 'rucak'
+  slot.value = props.slot ?? 'lunch'
   recipe.value = null
   words.value = ''
   count.value = 1
