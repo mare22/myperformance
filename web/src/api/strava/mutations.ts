@@ -49,7 +49,7 @@ export function useCompleteStravaConnect() {
   })
 }
 
-/** POST /strava/sync: 202, a run is queued ("Sinhronizuj sada"); at most 12 an hour. */
+/** POST /strava/sync: 202, a run is queued ("Sync now"); at most 12 an hour. */
 export function useStravaSyncMutation() {
   const qc = useQueryClient()
   return useMutation({

@@ -9,9 +9,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
 /*
-| GET /api/v1/push/morning/preview: what the morning notification would say now, for Podešavanja
-| -> Obaveštenja. The same facts and words as the real one; nothing is sent, the day is not
-| claimed, and only the caller's own Za upis and plan are read.
+| GET /api/v1/push/morning/preview: what the morning notification would say now, for Settings
+| -> Notifications. The same facts and words as the real one; nothing is sent, the day is not
+| claimed, and only the caller's own To log sheet and plan are read.
 */
 
 uses(RefreshDatabase::class);
@@ -46,7 +46,7 @@ it('says the morning line the caller would get now, without sending or claiming 
     Http::assertNothingSent();
 });
 
-it('reads only the caller\'s own Za upis: another user\'s open sessions never count', function () {
+it('reads only the caller\'s own To log sheet: another user\'s open sessions never count', function () {
     previewRun($this->other);
     previewRun($this->other, 20);
 

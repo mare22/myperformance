@@ -18,8 +18,8 @@ import { applyChanges, changesFrom, clone, EMPTY, NUMBER_KEYS, type Draft, type 
 export type { NumberKey }
 
 /**
- * The morning form as one piece of state with two homes: `/checkin` (the whole form) and the Za
- * upis sheet's check-in card (sleep and the five scales). Everything it draws comes from the
+ * The morning form as one piece of state with two homes: `/checkin` (the whole form) and the To
+ * log sheet's check-in card (sleep and the five scales). Everything it draws comes from the
  * registry on `GET /wellness/checkin`. The rules it keeps:
  *
  * - **Seeded once per day.** What is on file (and whatever this device still has waiting in the

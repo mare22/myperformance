@@ -10,8 +10,8 @@ import { provideField } from './field'
  * MpSelect, MpInputGroup > MpInput, MpSearch...) takes its id, aria-describedby and aria-invalid from
  * here. `error` replaces the hint and marks the control invalid. `info` puts the "i" at the end of
  * the label's line (it emits `info`; the explanation is the screen's sheet) and slot `badge` a small
- * MpBadge beside the label, saying what kind of value the field holds ("procena").
- * `aside` is a value read off the field ("34 god."), at the end of that line too.
+ * MpBadge beside the label, saying what kind of value the field holds ("estimate").
+ * `aside` is a value read off the field ("34 yrs"), at the end of that line too.
  */
 const props = defineProps<{
   label: string
@@ -19,11 +19,11 @@ const props = defineProps<{
   id?: string
   hint?: string
   error?: string
-  /** prints "(opciono)" after the label */
+  /** prints "(optional)" after the label */
   optional?: boolean
   /** `span` for a value that is not a form control (a key to copy): it is then labelled by id */
   labelTag?: 'label' | 'span'
-  /** the "i" button's accessible name ("Šta je maksimalni puls"); emits `info` */
+  /** the "i" button's accessible name ("What the maximum heart rate is"); emits `info` */
   info?: string
   infoOpen?: boolean
   aside?: string

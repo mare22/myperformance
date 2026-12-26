@@ -1,4 +1,4 @@
-// Unit tests of Telo's rules (src/lib/body.ts), node's own test runner:
+// Unit tests of the Body page's rules (src/lib/body.ts), node's own test runner:
 //   node --test scripts/test-body.mjs      (from web/; Node 22.18+ strips the types itself)
 // A record's name, a day's label, a series as bars, a thread with its gaps, the stretch a record
 // is in and the days a row or a closing may carry, the diary's filter, what a row's form sends

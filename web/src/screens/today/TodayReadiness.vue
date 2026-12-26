@@ -8,7 +8,7 @@ import { formText, trendChange, useLoadDelta } from '../../lib/load'
 import { betterOf } from '../../lib/polarity'
 
 /**
- * Danas hero (theme tpl-danas `.mp-readiness`): form (TSB) as the big number with its band in
+ * The Today hero (theme tpl-today `.mp-readiness`): form (TSB) as the big number with its band in
  * words, the morning's sleep / HRV / resting HR against the user's own 28 days. The three come
  * from the morning check-in, so each tile opens it (today's: to write it, or to see and correct
  * what was written), and while it is not in the words end with a link to it. Bands, time

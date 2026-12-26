@@ -5,7 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Nutrition\NutritionFixture as F;
 
 /*
-| Dnevnik: GET /api/v1/nutrition/diary[/{date}]. Goal - Food + Exercise = Remaining with the user's
+| The diary: GET /api/v1/nutrition/diary[/{date}]. Goal - Food + Exercise = Remaining with the user's
 | own base winning over the estimate, training netted at the base's rate, macros against the goal
 | row (never a default), slots summed on the server, a waiting sentence making the slot and the
 | day a floor, an unlogged day absent rather than zero - and nobody else's meals.
@@ -135,7 +135,7 @@ it('puts a meal without a slot in a fifth section and never derives the slot fro
     $slots = $this->actingAs($this->user)->getJson('/api/v1/nutrition/diary')->assertOk()->json('slots');
 
     expect($slots)->toHaveCount(5)
-        ->and($slots[0]['logged'])->toBeFalse() // 07:30 is not "doručak" unless the user said so
+        ->and($slots[0]['logged'])->toBeFalse() // 07:30 is not breakfast unless the user said so
         ->and($slots[4]['slot'])->toBeNull()
         ->and($slots[4]['totals']['kcal'])->toEqual(300.0);
 });

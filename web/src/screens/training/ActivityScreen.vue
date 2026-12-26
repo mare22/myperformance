@@ -25,7 +25,7 @@ import RpeCard from '../wellness/rpe/RpeCard.vue'
 import { useInboxQuery } from '../../api/wellness'
 
 /**
- * One session (theme tpl-aktivnost), `/training/:id`: the route map hero with a one-tap map/numbers
+ * One session (theme tpl-activity), `/training/:id`: the route map hero with a one-tap map/numbers
  * switch (`?view=stats`), the headline numbers, the medals, the exercises of a gym session across the
  * whole width (their editor, `?edit=exercises`, stands in place of this page on the phone, which is
  * only hidden meanwhile and found again as it was left), then two columns from 1024 px - the
@@ -53,7 +53,7 @@ const view = computed<'map' | 'stats'>({
 const marker = ref<[number, number] | null>(null)
 watch(id, () => (marker.value = null))
 /**
- * "Kako je bilo?" leads the session while Za upis asks for its rating (48 h from its start, the
+ * "How was it?" leads the session while To log asks for its rating (48 h from its start, the
  * server's rule: today first), else it sits with how it felt. Decided once per activity, so a
  * rating does not move the card under the thumb.
  */
@@ -80,7 +80,7 @@ const sub = computed(() => (a.value ? `${words.when(a.value)} · ${words.sport(a
 const gym = computed(() => !!payload.value && isGym(payload.value.activity.sport_type))
 const exercises = provideExercises(() => id.value, () => gym.value)
 const phoneEditor = computed(() => exercises.editing.value && !exercises.desktop.value)
-/** "Izmeni": a treadmill session's name, distance and climb, from its display. */
+/** "Edit": a treadmill session's name, distance and climb, from its display. */
 const editOpen = ref(false)
 watch(id, () => (editOpen.value = false))
 const neighbour = (n: number | null | undefined) => (n ? { name: 'activity', params: { id: n }, query: route.query.view ? { view: route.query.view } : {} } : undefined)

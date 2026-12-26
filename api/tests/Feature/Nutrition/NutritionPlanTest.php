@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Nutrition\NutritionFixture as F;
 
 /*
-| Plan ishrane, the wish list and Kupovina: GET /plan?week=, /plan/entries, /plan/wishes,
+| The meal plan, the wish list and the shopping list: GET /plan?week=, /plan/entries, /plan/wishes,
 | /shopping. A week without a plan is the plain food log, never an error; what was logged into a
 | slot shows under the planned meal by itself; statuses are counts, never a percentage; cookings
 | allocate portions and warn about the fridge; the shopping list sums the plan per food and keeps

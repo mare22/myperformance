@@ -13,7 +13,7 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * rating with the day it is from (a dash while nothing was rated: unknown, not zero), and one bar
  * a day for the last two weeks (a dot for a day without a rating, a thin line for a recorded 0, a
  * dashed slot for today while today has none). The day count is of the stretch the record is in
- * (since it last came back), and "od …" beside the bars is that stretch's first day. The header
+ * (since it last came back), and "since …" beside the bars is that stretch's first day. The header
  * is the doorway to the record's page.
  *
  * When the API says so (`ask`) the card asks whether it is over, with the numbers the API sent:

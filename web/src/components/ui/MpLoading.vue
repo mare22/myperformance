@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** theme: `.mp-loading` (feedback.css) - a centred spinner with a word ("Učitavam treninge…"). */
+/** theme: `.mp-loading` (feedback.css) - a centred spinner with a word ("Loading sessions…"). */
 defineProps<{ text: string }>()
 </script>
 

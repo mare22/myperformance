@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Nutrition\NutritionFixture as F;
 
 /*
-| Writes to Dnevnik: POST /meals (food, quick, recipe, sentence), PATCH/DELETE /meals/{id},
+| Writes to the food diary: POST /meals (food, quick, recipe, sentence), PATCH/DELETE /meals/{id},
 | copies, PATCH/DELETE /meal-items/{id}. client_id makes a create idempotent, an edit merges field
 | by field and a stale `updated_at` is a 409, numbers once logged are frozen, and another user's
 | ids are 404s that change nothing.

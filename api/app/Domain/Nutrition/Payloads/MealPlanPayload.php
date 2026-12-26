@@ -21,13 +21,13 @@ use App\Models\MealPlanWish;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
- * Plan ishrane: one week of the meal plan against the food log.
+ * The Meal plan screen: one week of the meal plan against the food log.
  * Any week is reachable; a week without a plan is the plain food log in four
  * slots (`has_plan: false`, every day still with its goal and what was eaten), never an error.
  *
  * The unit of a plan is a cooking: every portion is allocated to a day by an entry, and a portion
  * eaten past the fridge days must be frozen (warnings say so). What was eaten is whatever the user
- * logged in Dnevnik into that slot - no confirm button: `slots[].eaten` sums the slot's meals,
+ * logged in the diary into that slot - no confirm button: `slots[].eaten` sums the slot's meals,
  * `planned` its entries, `delta` exists only when both are whole numbers.
  *
  * Status per entry is `eaten | swapped | skipped | open | unlogged`, and the week ships counts

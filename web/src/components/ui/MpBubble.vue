@@ -31,7 +31,7 @@ const props = defineProps<{
   rated?: 'up' | 'down'
   error?: boolean
   busy?: boolean
-  /** the retry action's name ("Ponovi odgovor") */
+  /** the retry action's name ("Ask again") */
   retryLabel?: string
 }>()
 const emit = defineEmits<{ act: [what: 'copy' | 'up' | 'down' | 'retry'] }>()

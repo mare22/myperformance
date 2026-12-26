@@ -21,7 +21,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 
 /**
- * Za upis: everything waiting for the
+ * The To log sheet: everything waiting for the
  * athlete's input, and the state of today's check-in.
  *
  * What is OPEN is derived here on every read, never stored, from the rules shipped as data

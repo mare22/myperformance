@@ -6,7 +6,7 @@ import type { IconName, Tone } from '../../components/ui'
 import { date, dateLong, monthName, monthYear, num } from '../../lib/format'
 
 /**
- * What the four Statistika tabs share: the view state in the URL (one query key per choice, in
+ * What the four Statistics tabs share: the view state in the URL (one query key per choice, in
  * the API's own spelling), the window presets, and the
  * words for what a payload says it does not know. Display only: no number is computed here that
  * the API could have sent, and no threshold is restated.
@@ -39,7 +39,7 @@ export function useViewParam<T extends string>(key: string, allowed: readonly T[
   })
 }
 
-/** A window preset's words: the chip, the card's window line, the span for "od prethodnih ...". */
+/** A window preset's words: the chip, the card's window line, the span for "vs the previous ...". */
 export function useWindowWords() {
   const { t } = useI18n()
   const short = (w: StatsWindow) => t(`screens.stats.windows.${w}.short`)
@@ -48,7 +48,7 @@ export function useWindowWords() {
   return { short, long, options }
 }
 
-/** "22. avg – 13. nov" with the year when the window crosses one. */
+/** "22 Aug – 13 Nov" with the year when the window crosses one. */
 export function windowRange(start: IsoDate, end: IsoDate): string {
   const sameYear = start.slice(0, 4) === end.slice(0, 4)
   return sameYear ? `${date(start)} – ${date(end)}` : `${dateLong(start)} – ${dateLong(end)}`

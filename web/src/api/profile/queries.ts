@@ -10,7 +10,7 @@ export const profileKeys = {
   nutritionGoal: () => ['profile', 'nutrition-goal'] as const,
 }
 
-/** Podešavanja -> O meni: the text and its version. */
+/** Settings -> About me: the text and its version. */
 export function useAboutQuery() {
   return useQuery({
     queryKey: profileKeys.about(),
@@ -18,7 +18,7 @@ export function useAboutQuery() {
   })
 }
 
-/** Podešavanja -> Profil i zone: the anchors, the zone sets in force and their suggestions. */
+/** Settings -> Profile and zones: the anchors, the zone sets in force and their suggestions. */
 export function useTrainingProfileQuery() {
   return useQuery({
     queryKey: profileKeys.training(),
@@ -26,7 +26,7 @@ export function useTrainingProfileQuery() {
   })
 }
 
-/** Podešavanja -> Profil i zone: the nutrition goal in force and the estimate beside it. */
+/** Settings -> Profile and zones: the nutrition goal in force and the estimate beside it. */
 export function useNutritionGoalQuery() {
   return useQuery({
     queryKey: profileKeys.nutritionGoal(),

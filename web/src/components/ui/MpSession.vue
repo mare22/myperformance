@@ -9,7 +9,7 @@ import { useAction } from './useAction'
  * theme: `.mp-session` (sport.css) - a planned session. States: planned · today (hero) · done ·
  * missed · moved · skipped · unknown (the watch has not synced past the day: never drawn as missed)
  * · rest (counts and words, never an adherence %). `variant="card"` is the
- * Danas hero: no day column, bigger title, `desc` (the coach's sentence) or `steps` (a proportional
+ * Today hero: no day column, bigger title, `desc` (the coach's sentence) or `steps` (a proportional
  * strip of the workout's parts, each in its zone). Stack a week in MpSessionList.
  */
 const props = defineProps<{
@@ -19,7 +19,7 @@ const props = defineProps<{
   tone: Tone
   state?: 'planned' | 'today' | 'done' | 'missed' | 'moved' | 'skipped' | 'unknown' | 'rest'
   variant?: 'card'
-  /** the day column (list variant): "Čet" + "12" */
+  /** the day column (list variant): "Thu" + "12" */
   day?: { wd: string; d: string }
   /** "~50" + unit "min" */
   minutes?: string

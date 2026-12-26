@@ -6,7 +6,7 @@ import type { Tone } from './types'
 import { useAction } from './useAction'
 
 /**
- * theme: `.mp-link` (actions.css) - an action inside a sentence or a "vidi sve" at the end of a card.
+ * theme: `.mp-link` (actions.css) - an action inside a sentence or a "see all" at the end of a card.
  * Without `to`/`href` it is a `<button class="mp-link">`.
  */
 const props = defineProps<{

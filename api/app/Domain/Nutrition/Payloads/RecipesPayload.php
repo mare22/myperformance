@@ -12,7 +12,7 @@ use App\Models\MealPlanWish;
 use App\Models\Recipe;
 
 /**
- * Recepti: the recipe book (RecipeView per recipe) - every recipe with its per-serving figures,
+ * Recipes: the recipe book (RecipeView per recipe) - every recipe with its per-serving figures,
  * whether a serving can be logged without inventing anything (`loggable`), and whether it is on
  * the wish list for next week (`wished`, the heart).
  */

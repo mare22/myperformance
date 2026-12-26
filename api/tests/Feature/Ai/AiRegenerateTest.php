@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Tests\Feature\Ai\AiFixture as F;
 
 /*
-| "Ponovi" in the coach chat: the thread's last answer is asked again. The old answer is replaced
+| "Retry" in the coach chat: the thread's last answer is asked again. The old answer is replaced
 | by a new run on the same athlete's message (its run and cost stay on ai_jobs), its pending
 | proposals are superseded, and nothing else in the thread moves. Only the last answer, only once
 | it has ended, never while a run is going, never after one of its proposals was accepted.

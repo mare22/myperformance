@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Statistika: GET /api/v1/training/stats/{volume,load,zones,efficiency}. Totals and buckets keep
+| Statistics: GET /api/v1/training/stats/{volume,load,zones,efficiency}. Totals and buckets keep
 | a missing figure apart from a real zero, comparisons name their baseline, thresholds and tiers
 | come from Analytics\Load, zone buckets keep their three states - and another user's rows never
 | count.

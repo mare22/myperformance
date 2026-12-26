@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Plan and meal plan changes the coach proposed, waiting for Prihvati or Odbij.
+ * Plan and meal plan changes the coach proposed, waiting for Accept or Reject.
  * Nothing changes in a plan until the athlete accepts here.
  */
 class ProposalController extends Controller

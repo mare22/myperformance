@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A Za upis question the user closed: saved (answered, even half) or skipped. What is open is
+ * A To log question the user closed: saved (answered, even half) or skipped. What is open is
  * derived from the data on every read and never stored; deleting the row puts the question back.
  */
 class InboxState extends Model

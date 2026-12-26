@@ -5,8 +5,8 @@ import type { Tone } from './types'
 /**
  * theme: `.mp-energy` (sport.css) - the kcal equation of the day (goal − food + training = left),
  * MyFitnessPal's model, with the ring of what is left. Terms are already formatted with their sign
- * ("− 1.486"); `note` says where the goal comes from. `ring.floor`: food is a floor (a meal waits);
- * `ring.plan` 0-1: the meal plan's hairline on the ring (Plan ishrane).
+ * ("− 1,486"); `note` says where the goal comes from. `ring.floor`: food is a floor (a meal waits);
+ * `ring.plan` 0-1: the meal plan's hairline on the ring (the Meal plan screen).
  */
 defineProps<{
   ring: { value: number | null; display: string; sub: string; label: string; over?: boolean; floor?: boolean; plan?: number | null }

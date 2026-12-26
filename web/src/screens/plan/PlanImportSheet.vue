@@ -16,13 +16,13 @@ import { date, dateSpan, num } from '../../lib/format'
 import { toast } from '../../lib/toast'
 
 /**
- * "Uvezi plan": a training plan brought in as text (POST /api/v1/plan/import). The text is pasted,
- * read from a `.md` file in the browser, or started from the shipped template; "Proveri" asks the
+ * "Import a plan": a training plan brought in as text (POST /api/v1/plan/import). The text is pasted,
+ * read from a `.md` file in the browser, or started from the shipped template; "Check" asks the
  * server what the text is and shows every error and warning with its line; only a text that was
  * checked as it stands and has no errors can be saved. Editing the text after a check asks for a
  * new one. The same plan again (same name and start) is updated in place, and the check says so
  * before anything is written. A text in the field is never dropped without being asked: closing
- * the sheet and picking a file over it both ask, and only "Odbaci tekst" discards it.
+ * the sheet and picking a file over it both ask, and only "Discard the text" discards it.
  */
 const emit = defineEmits<{ saved: [check: PlanImportCheck] }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -81,7 +81,7 @@ const sheetOpen = computed({
   get: () => open.value,
   set: (next) => {
     if (next || busy.value) return
-    // a text in the field leaves only through "Odbaci tekst": asking to close again asks again
+    // a text in the field leaves only through "Discard the text": asking to close again asks again
     if (text.value.trim() === '') discard()
     else if (leaving.value) guard.value?.scrollIntoView({ block: 'nearest' })
     else leaving.value = true

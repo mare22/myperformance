@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\Feature\Ai\AiFixture as F;
 
 /*
-| Podešavanja -> AI: provider, model, effort, budget, and a write-only secret that no answer
+| Settings -> AI: provider, model, effort, budget, and a write-only secret that no answer
 | and no log line ever shows (only its last four characters). A user's runs use that
 | user's own credential and nobody else's.
 */

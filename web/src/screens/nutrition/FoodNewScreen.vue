@@ -10,7 +10,7 @@ import { toast } from '../../lib/toast'
 import FoodForm from './pantry/FoodForm.vue'
 
 /**
- * Nova namirnica (`/nutrition/foods/new?name=&barcode=`): the food form, empty or with the name
+ * New food (`/nutrition/foods/new?name=&barcode=`): the food form, empty or with the name
  * the search (or the barcode the catalogue) did not find. Saved, it opens the food it made (replacing this page in the history, so
  * back returns to the pantry); kept offline, it goes back to the pantry with a toast.
  */
@@ -19,7 +19,7 @@ const route = useRoute()
 const router = useRouter()
 const qc = useQueryClient()
 const initialName = computed(() => (typeof route.query.name === 'string' ? route.query.name.slice(0, 255) : ''))
-/** a barcode nothing had ("Barkod" -> "Nova namirnica"): the new food carries it */
+/** a barcode nothing had ("Barcode" -> "New food"): the new food carries it */
 const initialBarcode = computed(() => (typeof route.query.barcode === 'string' && /^\d{4,14}$/.test(route.query.barcode) ? route.query.barcode : ''))
 const formRef = ref<InstanceType<typeof FoodForm> | null>(null)
 

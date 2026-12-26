@@ -7,8 +7,8 @@ import { dateLong, duration } from '../../../lib/format'
 import { useTrainingWords } from '../shared'
 
 /**
- * The all-time bests beside the feed on desktop (theme tpl-trening): the classic distances that
- * have one, each a medal that opens its history on Rekordi. Nothing on file = no card.
+ * The all-time bests beside the feed on desktop (theme tpl-training): the classic distances that
+ * have one, each a medal that opens its history on Records. Nothing on file = no card.
  */
 const { t } = useI18n()
 const words = useTrainingWords()

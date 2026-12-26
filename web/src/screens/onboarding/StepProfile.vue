@@ -11,9 +11,9 @@ import { useAnchorsForm } from '../settings/profileForm'
 import { useWizardStep } from './wizardStep'
 
 /**
- * Step 1 of the first-run setup, "O tebi": the name (PATCH /user) and the body the calculations
+ * Step 1 of the first-run setup, "About you": the name (PATCH /user) and the body the calculations
  * start from (sex, date of birth, height, weight: PUT /profile/anchors), with the fields and
- * the validation of Podešavanja -> Profil i zone -> Osnovno. Nothing is required: "Dalje" saves
+ * the validation of Settings -> Profile and zones -> Basics. Nothing is required: "Next" saves
  * what was changed and an empty field stays empty.
  */
 const props = defineProps<{ profile: TrainingProfilePayload }>()

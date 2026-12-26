@@ -11,10 +11,10 @@ import { describeCommonError } from '../auth/describeError'
 import { useWizardStep } from './wizardStep'
 
 /**
- * Step 6 of the first-run setup, "Šta trener treba da zna?": three plain text areas over the
- * "O meni" text the coach reads (GET/PUT /profile/about). Nobody types Markdown here: each area
+ * Step 6 of the first-run setup, "What should the coach know?": three plain text areas over the
+ * "About me" text the coach reads (GET/PUT /profile/about). Nobody types Markdown here: each area
  * is one `##` section of that text, found by its heading in either language (and, for the
- * second, the name Podešavanja -> O meni suggests for it), so a text already on file fills the
+ * second, the name Settings -> About me suggests for it), so a text already on file fills the
  * areas whose headings match and keeps every other section as it is. A filled area without a
  * section adds one under this language's heading; an emptied one takes its section away.
  */

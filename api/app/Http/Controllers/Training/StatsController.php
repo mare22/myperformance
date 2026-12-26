@@ -11,7 +11,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Statistika: volume, load lanes, zones over time, efficiency. */
+/** The Statistics screens: volume, load lanes, zones over time, efficiency. */
 class StatsController extends Controller
 {
     /** GET /api/v1/training/stats/volume */

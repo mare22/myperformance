@@ -23,14 +23,14 @@ import { useOutbox } from '../../../lib/useOutbox'
 import { undoBody } from './diary'
 
 /**
- * Dnevnik's writes with their feedback, made once by the screen and shared (provide/inject) with
+ * The diary's writes with their feedback, made once by the screen and shared (provide/inject) with
  * the add panel and the edit sheet, so an undo toast outlives the sheet that started it.
  *  - `log`: a food, a recipe serving, a quick add or a sentence (optimistic, through the outbox);
- *    the toast says it landed or waits to be sent, and "Poništi" takes it back.
- *  - `remove`: one row (an item, or a sentence still waiting); "Vrati" writes it again with the same
+ *    the toast says it landed or waits to be sent, and "Undo" takes it back.
+ *  - `remove`: one row (an item, or a sentence still waiting); "Restore" writes it again with the same
  *    date, slot, time and amount (diary.ts undoBody). A row still waiting in the outbox is simply
  *    taken out of it.
- *  - `copySlot`: "Kopiraj od juče" (a slot, or the whole day).
+ *  - `copySlot`: "Copy from yesterday" (a slot, or the whole day).
  */
 export interface DiaryWrites {
   log(body: WithoutClientId<AddMealBody>, preview: MealPreview | undefined, what: string): Promise<boolean>

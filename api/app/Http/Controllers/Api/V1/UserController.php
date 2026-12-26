@@ -50,7 +50,7 @@ class UserController extends Controller
     /**
      * POST /api/v1/user/onboarding - the first-run setup is over (finished or skipped). The first
      * call stamps the moment; any later one changes nothing. Nothing is gated on it: the stamp
-     * only tells the app to open on Danas from now on. An account that is through it already is
+     * only tells the app to open on Today from now on. An account that is through it already is
      * answered without a write, so this also works while the column's migration has yet to run.
      */
     public function completeOnboarding(Request $request): UserResource

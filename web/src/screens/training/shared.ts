@@ -13,12 +13,12 @@ export function useTrainingWords() {
 
   const sport = (s: string | null | undefined) => sportName(t, te, s)
 
-  /** "Jutarnje trčanje", else the sport's name. */
+  /** "Morning run", else the sport's name. */
   function title(row: { name: string | null; sport_type: string }): string {
     return row.name?.trim() || sport(row.sport_type)
   }
 
-  /** "sre 11. nov · 12:10" (with the year when it is not this year). */
+  /** "Wed 11 Nov · 12:10" (with the year when it is not this year). */
   function when(row: { local_date: string; start_local: string | null }): string {
     const d = toDate(row.local_date)
     const thisYear = d !== null && d.getFullYear() === new Date().getFullYear()

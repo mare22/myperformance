@@ -10,11 +10,11 @@ import { carryRating, takeRating } from '../carry'
 import RpeFields from '../rpe/RpeFields.vue'
 
 /**
- * One session in Za upis: what it was (name, when, the figures the server lists for it, less what
+ * One session in To log: what it was (name, when, the figures the server lists for it, less what
  * the sport cannot have), the Borg scale and a note when it waits for a rating, the way to the
  * activity's screen when it waits for its exercises (they are typed there). Save hands the rating
- * to the sheet (which writes it and then the `saved` mark); Preskoči is the sheet's (undoable).
- * The draft lives here, so a skip and its Vrati come back to what was entered; the way to the
+ * to the sheet (which writes it and then the `saved` mark); Skip is the sheet's (undoable).
+ * The draft lives here, so a skip and its Undo come back to what was entered; the way to the
  * activity carries it to the next form that rates this session (the activity's own, or this card
  * again).
  */

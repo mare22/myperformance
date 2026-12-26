@@ -31,7 +31,7 @@ const volume = useVolumeQuery(params)
 const data = computed(() => volume.data.value)
 const loading = computed(() => volume.isPending.value)
 
-/** Described, never judged: the same rule as Statistika -> Trčanje (lib/volume.ts). */
+/** Described, never judged: the same rule as Statistics -> Running (lib/volume.ts). */
 function deltaOf(key: string, format: (abs: number) => string): DeltaProps | undefined {
   const c = data.value?.compare
   if (!c?.baseline) return undefined

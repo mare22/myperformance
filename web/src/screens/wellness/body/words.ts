@@ -5,7 +5,7 @@ import { dayLabel, followupWord, recordTitle, relativeDay } from '../../../lib/b
 import { dateWeekday, num } from '../../../lib/format'
 
 /**
- * Telo's words and marks, shared by its screens: one icon and tone per type (an injury or an
+ * The Body page's words and marks, shared by its screens: one icon and tone per type (an injury or an
  * illness is `watch`: something to keep an eye on, never a red verdict), what a record is called
  * and the line under it, how a day is named, what a row of a thread says beside its day, and the
  * words of a refusal. The rules themselves are in lib/body.ts; this file only puts the catalogue's
@@ -31,7 +31,7 @@ export function useBodyWords() {
 
   const title = (entry: Named) => recordTitle(entry, { type, area })
 
-  /** "Povreda · desno · 9. dan": the type, the side, and the day it is on (or the days it lasted). */
+  /** "Injury · right · day 9": the type, the side, and the day it is on (or the days it lasted). */
   function sub(entry: Named, options: { closed?: boolean } = {}): string {
     const parts = [type(entry.type)]
     if (entry.side) parts.push(t(`wellness.body.record.sides.${entry.side}`))
@@ -41,11 +41,11 @@ export function useBodyWords() {
     return parts.join(' · ')
   }
 
-  /** A day block's heading: "Danas · uto 12. jan". */
+  /** A day block's heading: "Today · Tue 12 Jan". */
   const heading = (date: string, today: string) =>
     dayLabel(date, today, { today: t('wellness.body.day.today'), yesterday: t('wellness.body.day.yesterday'), date: dateWeekday })
 
-  /** A day inside a sentence: "danas", "juče", otherwise "ned 10. jan". */
+  /** A day inside a sentence: "today", "yesterday", otherwise "Sun 10 Jan". */
   function day(date: string, today: string): string {
     const rel = relativeDay(date, today)
     return rel === 'today' ? t('wellness.body.day.lastToday') : rel === 'yesterday' ? t('wellness.body.day.lastYesterday') : dateWeekday(date)
@@ -59,7 +59,7 @@ export function useBodyWords() {
     return parts.length ? parts.join(' · ') : undefined
   }
 
-  /** "počelo", "prošlo je", "vratilo se": the word of a row that is also an event of its record. */
+  /** "began", "it is over", "it came back": the word of a row that is also an event of its record. */
   function rowWord(row: Pick<JournalFollowup, 'kind' | 'opens'>): string | undefined {
     const word = followupWord(row)
     return word ? t(`wellness.body.words.${word}`) : undefined

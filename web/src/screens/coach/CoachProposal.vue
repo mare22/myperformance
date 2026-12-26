@@ -10,8 +10,8 @@ import { useCoachWords } from './coach'
 
 /**
  * A plan change the coach proposed, inside the answer that made it:
- * the diff, why and what it gives up, then Prihvati / Odbij - or what became of it. Nothing in a
- * plan changes before Prihvati; Prihvati applies all of it or nothing, and only while the plan is
+ * the diff, why and what it gives up, then Accept / Reject - or what became of it. Nothing in a
+ * plan changes before Accept; Accept applies all of it or nothing, and only while the plan is
  * as the coach saw it (otherwise the server says what moved, drawn on the changed rows).
  */
 const props = defineProps<{ proposal: ChangeProposal }>()

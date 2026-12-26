@@ -26,7 +26,7 @@ use RuntimeException;
  *
  * Everything is invented: a fictional runner ("Nikola Primer"), routes on public paths around
  * Lake Bled (DemoRoutes), numbers from a seeded generator. The same seed and the same "today" give
- * the same files byte for byte. Dates are relative to today, so Danas and the last weeks always
+ * the same files byte for byte. Dates are relative to today, so Today and the last weeks always
  * have data: a 10 km race seven weeks ago, a half marathon six weeks ahead, and the plan that
  * leads to it (two weeks done, the rest ahead).
  *

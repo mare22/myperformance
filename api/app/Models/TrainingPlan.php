@@ -43,7 +43,7 @@ class TrainingPlan extends Model
      * the plan comes in, and nothing rewrites it as days pass: a stored draft or archived stays
      * what it is, and a stored upcoming or active is what the dates say on $today - upcoming
      * before the start, active from the start to the end, archived after it. Every reader asks
-     * here, so Plan, Danas, Sezona and the coach agree on which plan is in force.
+     * here, so Plan, Today, Season and the coach agree on which plan is in force.
      */
     public function statusOn(string $today): PlanStatus
     {

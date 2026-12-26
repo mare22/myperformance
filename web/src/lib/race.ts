@@ -102,7 +102,7 @@ export function clockParts(seconds: number): { h: number; m: number; s: number }
   return { h: Math.floor(total / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 }
 }
 
-/** Kilometres as typed to metres, to the decimetre (21,0975 km is 21097,5 m, without float noise). */
+/** Kilometres as typed to metres, to the decimetre (21.0975 km is 21097.5 m, without float noise). */
 export function kmToMetres(km: number): number {
   return Math.round(km * 10000) / 10
 }

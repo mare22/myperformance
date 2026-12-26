@@ -2,7 +2,7 @@ import type { Delta } from '../api/training/types'
 import type { DeltaProps } from '../components/ui/types'
 
 /**
- * One rule for every delta of stats/volume (the feed's four numbers, Statistika -> Trčanje): the
+ * One rule for every delta of stats/volume (the feed's four numbers, Statistics -> Running): the
  * direction is the payload's own `better`, never a screen's. The API sets it only for pace and
  * GAP (lower is faster) and leaves it null for volume - sessions, distance, time, climb, load are
  * described, never judged (a taper or a sick week is not "worse") - and for average HR. A null

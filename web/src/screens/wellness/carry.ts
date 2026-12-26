@@ -1,7 +1,7 @@
 import type { CheckinPatch } from '../../api/wellness/types'
 
 /**
- * Unsaved answers handed from a Za upis card to the form that continues it. A card's draft goes
+ * Unsaved answers handed from a To log card to the form that continues it. A card's draft goes
  * away with the sheet, so a card that leads elsewhere leaves here what the athlete changed in it
  * and the next form takes it, once. Held in this tab's memory only: nothing is written to the
  * server until the athlete saves, and a reload starts from the server. Only changed fields are

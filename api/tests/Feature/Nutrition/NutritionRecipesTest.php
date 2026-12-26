@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Nutrition\NutritionFixture as F;
 
 /*
-| Recepti: a recipe is a template - energy per serving exact, mass per serving and per 100 g only
+| Recipes: a recipe is a template - energy per serving exact, mass per serving and per 100 g only
 | once the cooked dish was weighed; version moves when what a serving is changes; deleting
 | retires it; the heart is a wish for next week. Another user's recipes are 404s.
 */

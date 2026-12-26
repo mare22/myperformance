@@ -20,8 +20,8 @@ use Tests\Support\WebPushReceiver;
 
 /*
 | The morning notification: opt-in, at the user's own local minute, once a local day, never late,
-| not when today's check-in is already done or closed; one line with the Za upis count and
-| today's session; a tap to /checkin or the Za upis sheet.
+| not when today's check-in is already done or closed; one line with the To log count and
+| today's session; a tap to /checkin or the To log sheet.
 */
 
 uses(RefreshDatabase::class);
@@ -72,7 +72,7 @@ it('is due from the chosen local minute for two hours, in the user\'s own time z
     expect(Morning::due($user->refresh(), morningAt(5)->addDay()))->toBeFalse();
 });
 
-it('sends one line with the Za upis count and claims the day, so a second run sends nothing', function () {
+it('sends one line with the To log count and claims the day, so a second run sends nothing', function () {
     $this->travelTo(morningAt(3));
     Activity::factory()->for($this->user)->create(['sport_type' => 'Run', 'moving_time_s' => 3000, 'commute' => false,
         'start_utc' => now()->subHours(14), 'local_date' => now()->subHours(14)->setTimezone('America/New_York')->toDateString(),

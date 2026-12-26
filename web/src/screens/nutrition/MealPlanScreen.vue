@@ -44,11 +44,11 @@ import { capital, shiftWeek, usePlanWords, weekRange } from './plan/plan'
 import ProposalsSection from '../ai/ProposalsSection.vue'
 
 /**
- * Plan ishrane (`/nutrition/plan`; MealPlanPayload): it opens on today - the day as Dnevnik
+ * Meal plan (`/nutrition/plan`; MealPlanPayload): it opens on today - the day as the diary
  * draws it with the plan as a hairline
  * on the ring and each bar, then one card per meal (the dish, a small ring of eaten against
  * planned, macro chips; detail on tap), then tomorrow. Nothing here confirms a meal: what is logged
- * in Dnevnik with a slot shows under the planned meal by itself. Nedelja and Kuvanje (with the wish
+ * in the diary with a slot shows under the planned meal by itself. Week and Cooking (with the wish
  * list) are one tap away (`?view=`) and sit in the side column from 1024 px. Any week is
  * reachable (‹ › in the top bar, `?week=` any day of it, `?day=` the day open in it); a week with no
  * plan is the plain food log, never an error. Statuses are counts only, never a percentage.
@@ -99,7 +99,7 @@ const tomorrowTo = computed(() => {
   return lastDay.value ? { query: { ...route.query, week: d.date, day: undefined, meal: undefined } } : { query: { ...route.query, day: d.date, meal: undefined } }
 })
 
-/** the selected day's diary: the same equation Dnevnik draws (today shares Dnevnik's cache) */
+/** the selected day's diary: the same equation the diary draws (today shares the diary's cache) */
 const diaryDate = computed(() => (!selected.value || selected.value === plan.value?.today ? null : selected.value))
 const diaryQuery = useDiaryQuery(diaryDate)
 const diary = computed(() => {
@@ -124,7 +124,7 @@ function selectDay(date: string): void {
 }
 const onToday = computed(() => !!plan.value && plan.value.is_current_week && selected.value === plan.value.today)
 
-/** ← → move a day (across into the next week at its edge) on a keyboard, as Dnevnik does */
+/** ← → move a day (across into the next week at its edge) on a keyboard, as the diary does */
 function stepDay(by: number): void {
   const p = plan.value
   if (!p || !selected.value) return
@@ -349,9 +349,9 @@ const showCook = computed(() => !wide.value && view.value === 'cooking')
     </MpEmpty>
 
     <template v-else>
-      <!-- the coach's meal plan changes waiting for Prihvati / Odbij -->
+      <!-- the coach's meal plan changes waiting for Accept / Reject -->
       <ProposalsSection kind="meal_plan" />
-      <!-- Dan -->
+      <!-- Day -->
       <template v-if="showDay">
         <MpEmpty v-if="!plan.has_plan && !day?.logged" variant="card" tone="kcal" icon="duotone-calendar-dots" :title="t('nutrition.plan.none.title')" :text="t('nutrition.plan.none.text')">
           <template #actions>
@@ -383,10 +383,10 @@ const showCook = computed(() => !wide.value && view.value === 'cooking')
         </template>
       </template>
 
-      <!-- Nedelja (phone) -->
+      <!-- Week (phone) -->
       <PlanWeekCard v-if="showWeek" :plan="plan" :selected="selected ?? ''" @select="selectDay" />
 
-      <!-- Kuvanje (phone) -->
+      <!-- Cooking (phone) -->
       <template v-if="showCook">
         <MpEmpty v-if="plan.has_plan && !plan.cookings.length" size="sm" variant="dashed" icon="duotone-cooking-pot" tone="kcal" :title="t('nutrition.plan.cook.none')" />
         <MpEmpty v-else-if="!plan.has_plan" variant="card" icon="duotone-cooking-pot" tone="kcal" :title="t('nutrition.plan.none.title')" :text="t('nutrition.plan.cook.noPlan')" />

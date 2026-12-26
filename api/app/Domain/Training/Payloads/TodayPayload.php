@@ -17,7 +17,7 @@ use App\Models\TrainingPlan;
 use App\Models\WellnessCheckin;
 
 /**
- * Danas: the last activity (with the feed
+ * The Today screen: the last activity (with the feed
  * card's zone shares and medals), this week against the same days of last week (every sport, with
  * the sessions by sport; and the runs alone in `week_runs`, so kilometres never add a ride to a
  * run), the morning recovery against the user's own baseline, fitness / fatigue / form
@@ -147,7 +147,7 @@ final class TodayPayload
         }
 
         // the plan the plan screen shows (PlanPayload::choose), when it reaches this week: two plans
-        // meeting mid-week never put one plan's dots on Danas and the other's on Plan
+        // meeting mid-week never put one plan's dots on Today and the other's on Plan
         $plan = PlanPayload::choose($ctx, TrainingPlan::query()->orderBy('start_date')->orderBy('id')->get(), null);
         if ($plan !== null && ($plan->start_date->format('Y-m-d') > $end || $plan->end_date->format('Y-m-d') < $start)) {
             $plan = null;

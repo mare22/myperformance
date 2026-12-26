@@ -3,16 +3,16 @@ import { inject, onBeforeUnmount, provide, shallowRef, type InjectionKey, type R
 /**
  * What a step of the first-run setup tells the shell that draws its buttons.
  *
- * `form`: the step has fields that "Dalje" saves. The shell calls `save()` only while `dirty`
+ * `form`: the step has fields that "Next" saves. The shell calls `save()` only while `dirty`
  * is true and moves on only when it answers true (saved, or nothing to save); on false the step
- * stays open with the errors on its fields. With nothing changed "Dalje" just moves on, and
- * "Preskoči" always moves on and saves nothing. While a form says it is not `valid` (what is
- * typed cannot be saved as it stands) "Dalje" is off; a form that does not say is asked by
- * `save()`. This is the contract of the forms shared with Podešavanja (`useHrZonesForm`,
+ * stays open with the errors on its fields. With nothing changed "Next" just moves on, and
+ * "Skip" always moves on and saves nothing. While a form says it is not `valid` (what is
+ * typed cannot be saved as it stands) "Next" is off; a form that does not say is asked by
+ * `save()`. This is the contract of the forms shared with Settings (`useHrZonesForm`,
  * `useGoalForm`), so such a form is passed as it is.
  *
  * `foot`: which of the two buttons the step has. A step that is done by a button of its own
- * (connecting a source or the coach) shows only "Preskoči" until that is done and only "Dalje"
+ * (connecting a source or the coach) shows only "Skip" until that is done and only "Next"
  * after; every other step shows both.
  *
  * `busy`: a request of the step's own button is under way. Every way out the shell draws waits for

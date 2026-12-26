@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * The athlete's races, added and edited on Sezona: every race on file with all its fields (the
+ * The athlete's races, added and edited on Season: every race on file with all its fields (the
  * season payload shows only the ones in its window that are not cancelled), created, edited field
  * by field and deleted.
  *

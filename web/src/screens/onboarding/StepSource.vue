@@ -12,16 +12,16 @@ import StepInfo from './StepInfo.vue'
 import { useWizardStep, type WizardFoot } from './wizardStep'
 
 /**
- * Step 4 of the first-run setup, "Odakle stižu treninzi?": Garmin (the personal API key and
+ * Step 4 of the first-run setup, "Where do your workouts come from?": Garmin (the personal API key and
  * how long it is valid) or Strava (its connect page, when this install has Strava's application
- * set up; otherwise the one command that sets it up). The logic is the one of Podešavanja ->
+ * set up; otherwise the one command that sets it up). The logic is the one of Settings ->
  * Garmin and -> Strava (`useGarminKeyForm`, `useStravaConnect`). Strava's page sends the browser
  * back to the callback screen, which returns here: connected, or with the refusal's code in
  * `?strava=`, said in words under the button.
  * Activities come from one source: with the other one live the server refuses (`source_in_use`),
  * the refusal is shown and the button then asks for the switch itself.
- * The step is done by its own buttons, so it has "Preskoči" until a source is connected and
- * "Dalje" after.
+ * The step is done by its own buttons, so it has "Skip" until a source is connected and
+ * "Next" after.
  */
 const props = defineProps<{ sources: SourcesStatus; refreshing?: boolean }>()
 const emit = defineEmits<{ refresh: [] }>()
@@ -36,7 +36,7 @@ const live = computed<SourceProvider | null>(() => (garmin.value.connected ? 'ga
 // the source whose card is open: the one tapped, else the connected one, else the first
 const picked = ref<SourceProvider | null>(null)
 const source = computed<SourceProvider>(() => picked.value ?? live.value ?? 'garmin')
-/** "Promeni" on a connected Garmin: the key's form is open again (Strava has nothing to retype; the other option is the way to switch) */
+/** "Change" on a connected Garmin: the key's form is open again (Strava has nothing to retype; the other option is the way to switch) */
 const changing = ref(false)
 function pick(value: string | number | null | undefined): void {
   if (value !== 'garmin' && value !== 'strava') return
@@ -63,7 +63,7 @@ const stravaSwitch = computed(() => toStrava.code.value === 'source_in_use')
 /** what the callback screen came back with, in words */
 const returned = ref('')
 const stravaError = computed(() => toStrava.error.value || returned.value)
-/** "Proveri ponovo" was pressed and Strava is still not set up */
+/** "Check again" was pressed and Strava is still not set up */
 const rechecked = ref(false)
 function recheck(): void {
   rechecked.value = true
@@ -81,7 +81,7 @@ onMounted(() => {
 
 useWizardStep({
   foot: computed<WizardFoot>(() => (live.value ? 'next' : 'skip')),
-  // not while the browser is on its way to Strava: if it never gets there, "Preskoči" is the way on
+  // not while the browser is on its way to Strava: if it never gets there, "Skip" is the way on
   busy: computed(() => key.saving.value || toStrava.pending.value),
 })
 </script>

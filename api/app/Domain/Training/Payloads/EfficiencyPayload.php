@@ -7,7 +7,7 @@ namespace App\Domain\Training\Payloads;
 use App\Domain\Training\Analytics\Num;
 
 /**
- * Statistika -> efficiency: month by
+ * Statistics -> Efficiency: month by
  * month over ordinary runs - Strava's default workout type (no race, long run or workout tag; null
  * included), 30 minutes or more, commutes out - the median efficiency factor with its quartiles,
  * the median decoupling, and the same runs held to a fixed heart-rate band: how fast (GAP pace)

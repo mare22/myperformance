@@ -8,7 +8,7 @@ import { refusal, usePlanWords } from './plan'
 /**
  * Skip a session with a reason (travel, illness, work...) and an optional note, on any day: a
  * missed session marked "illness" later is still the truth. Undo is one tap away (the toast, and
- * "Vrati" on the session). The reasons are the API's closed set (`vocab.skip_reasons`).
+ * "Put back" on the session). The reasons are the API's closed set (`vocab.skip_reasons`).
  */
 const props = defineProps<{ session: PlanSession | null; reasons: SkipReason[] }>()
 const open = defineModel<boolean>('open', { default: false })

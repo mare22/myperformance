@@ -56,7 +56,7 @@ export function usePlanQuery(params: MaybeRefOrGetter<PlanQueryParams> = {}) {
   })
 }
 
-/** Sezona: the season week by week (`until` extends it past the goal race). */
+/** Season: the season week by week (`until` extends it past the goal race). */
 export function useSeasonQuery(params: MaybeRefOrGetter<SeasonQueryParams> = {}) {
   const key = computed(() => planKeys.season(toQuery(toValue(params))))
   return useQuery({
@@ -66,7 +66,7 @@ export function useSeasonQuery(params: MaybeRefOrGetter<SeasonQueryParams> = {})
   })
 }
 
-/** Every race on file with all its fields: what Sezona lists and the race sheet edits. */
+/** Every race on file with all its fields: what Season lists and the race sheet edits. */
 export function useRacesQuery() {
   return useQuery({
     queryKey: planKeys.races,

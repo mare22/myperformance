@@ -12,7 +12,7 @@ import { useI18n } from 'vue-i18n'
  */
 const props = withDefaults(
   defineProps<{
-    /** the group's accessible name ("Šestocifreni kod") */
+    /** the group's accessible name ("Six-digit code") */
     label: string
     id?: string
     length?: number

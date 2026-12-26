@@ -6,7 +6,7 @@ import MpLogo from './MpLogo.vue'
 
 /**
  * theme: `.mp-wizard` (wizard.css) - a run of steps on its own screen, outside the app's shell.
- * A step: the head (`backTo`, `count` "Korak 2 od 6", `total` segments of which `done` are
+ * A step: the head (`backTo`, `count` "Step 2 of 6", `total` segments of which `done` are
  * filled), the `title` (slot `title-end`: its "i"), the fields (default slot) and the foot (slot
  * `foot`: the primary button, then the quiet one). From 1024 px the head gives way to a rail
  * that lists `steps` (each a link; the open one is marked) with `stepsLabel` above them and slot

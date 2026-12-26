@@ -10,10 +10,10 @@ import CoachQuestions from './CoachQuestions.vue'
 
 /**
  * One answer of the coach, as it streams and once it is stored: what it has read (one line,
- * "Pročitano: Plan, Statistika", that opens to a chip per tool), the text as Markdown with a caret
- * while it arrives, what it is doing right now ("Čitam treninge…"), why it failed in plain words
+ * "Read: Plan, Stats", that opens to a chip per tool), the text as Markdown with a caret
+ * while it arrives, what it is doing right now ("Reading your sessions…"), why it failed in plain words
  * with the way out, the questions it asked as a form, the plan it drafted and the plan changes it
- * proposed (Prihvati / Odbij), and copy / "Ponovi" once it has ended.
+ * proposed (Accept / Reject), and copy / "Retry" once it has ended.
  */
 const props = defineProps<{
   blocks: MessageBlock[]
@@ -25,7 +25,7 @@ const props = defineProps<{
   proposals?: Proposal[]
   /** the stop was asked for */
   stopping?: boolean
-  /** draw "Ponovi" (the thread's last answer) */
+  /** draw "Retry" (the thread's last answer) */
   regenerate?: boolean
   /** the stream cannot be followed (refused): the answer goes on on the server */
   lost?: boolean
@@ -91,7 +91,7 @@ const failure = computed(() => {
   if (props.status === 'cancelled') return words.error('cancelled')
   return null
 })
-/** a failed answer a second try can fix gets a button; then the small "Ponovi" is not drawn twice */
+/** a failed answer a second try can fix gets a button; then the small "Retry" is not drawn twice */
 const retryButton = computed(() => props.status === 'error' && !!failure.value?.retry && !!props.regenerate)
 const actions = computed<Array<'copy' | 'retry'>>(() => {
   if (live.value) return []

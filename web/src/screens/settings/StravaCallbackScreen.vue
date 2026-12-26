@@ -14,8 +14,8 @@ import { setStravaReturn, stravaReturn } from './stravaConnect'
  * `/settings/strava/callback?code=&state=&scope=` (or `?error=access_denied&state=`): where
  * Strava sends the browser back after the athlete decides. Posts the
  * query exactly once - the server consumes the state either way, so a second post could only be a
- * `state_mismatch` - then leaves for Podešavanja -> Strava with the code gone from the address bar.
- * A refusal stays here, in words, with "Pokušaj ponovo" (a new connect) and the way back.
+ * `state_mismatch` - then leaves for Settings -> Strava with the code gone from the address bar.
+ * A refusal stays here, in words, with "Try again" (a new connect) and the way back.
  * A connection the first-run setup started goes back to its step instead, connected or refused
  * (the refusal's code rides along as `?strava=`, and the step says it in words).
  */

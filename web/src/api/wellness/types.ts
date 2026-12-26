@@ -1,6 +1,6 @@
 /**
  * The wellness API's payloads, mirrored from api/app/Domain/Wellness: the
- * morning check-in, session RPE, the journal and Za upis. Three stores never merged.
+ * morning check-in, session RPE, the journal and To log. Three stores never merged.
  *
  * Scales are fixed and ship as data (`registry`): Likert 1-5 where 5 is ALWAYS good (soreness 5 =
  * none), Borg CR10 0-10 for RPE (sRPE = RPE x minutes). Missing is not zero: an unanswered field is
@@ -411,7 +411,7 @@ export interface JournalWriteResult {
   replayed: boolean
 }
 
-// ------------------------------------------------------------------------------- Za upis
+// ------------------------------------------------------------------------------- To log
 
 export type InboxNeed = 'rpe' | 'strength' | 'checkin'
 export type InboxFigure = 'distance' | 'moving_time' | 'pace' | 'elevation' | 'average_heartrate' | 'max_heartrate'

@@ -41,21 +41,21 @@ import { useDiaryWrites } from './useDiaryWrites'
 import { MAX_PHOTOS, usePhotoDraft } from './usePhotoDraft'
 
 /**
- * "Dodaj hranu": the add flow of Dnevnik, the same in the phone's full-height sheet and in the
- * desktop side column. Three ways in (Pretraga · Brzo dodavanje · Rečenica) under the slot it goes
+ * "Add food": the add flow of the diary, the same in the phone's full-height sheet and in the
+ * desktop side column. Three ways in (Search · Quick add · Sentence) under the slot it goes
  * into (the user's choice, never derived from the clock):
- *  - Pretraga: before typing, Nedavno · Često · Omiljeno · Recepti for this slot (the last serving
- *    shown and prefilled), and "Kopiraj od juče" when yesterday had this slot; while typing, the
+ *  - Search: before typing, Recent · Frequent · Favourites · Recipes for this slot (the last serving
+ *    shown and prefilled), and "Copy from yesterday" when yesterday had this slot; while typing, the
  *    autosuggest (the user's own foods first, diacritics folded both ways - it only proposes; the pick is
  *    by id). A pick opens the portion step (ServingStep): amount, unit chips, live kcal and macros,
  *    one tap or Enter. Nothing found -> a new food right here (NewFoodForm).
- *  - Brzo dodavanje: kcal and, if known, macros (an empty macro is unknown, never 0).
- *  - Rečenica: the user's words, stored verbatim and waiting for processing, with photos if any - the
+ *  - Quick add: kcal and, if known, macros (an empty macro is unknown, never 0).
+ *  - Sentence: the user's words, stored verbatim and waiting for processing, with photos if any - the
  *    dish (the coach judges the portion) or a nutrition label (it reads the figures): the photo
  *    button (an iPhone offers the camera or the library), a picture pasted anywhere in the panel,
  *    or dropped on it (desktop). Each goes up as soon as it is added (usePhotoDraft); the meal
  *    may be photos alone. Photos need the network; a sentence without them keeps the outbox.
- * Speed: a repeat food is three taps (Dodaj hranu, the food, Dodaj); on desktop the search has the
+ * Speed: a repeat food is three taps (Add food, the food, Add); on desktop the search has the
  * focus, Enter picks the first match and Enter again logs it.
  */
 const props = defineProps<{ date: string; today: string; yesterday?: DiaryPayload; inline?: boolean; focusSignal?: number }>()
@@ -90,7 +90,7 @@ const listEl = ref<HTMLElement | null>(null)
 const quickEl = ref<HTMLElement | null>(null)
 const sentenceEl = ref<{ $el: HTMLElement } | null>(null)
 
-/** the search gets the focus; `reveal` also brings it into view (desktop: "Dodaj hranu" far down the day) */
+/** the search gets the focus; `reveal` also brings it into view (desktop: "Add food" far down the day) */
 async function focusSearch(reveal = false): Promise<void> {
   await nextTick()
   const input = searchEl.value?.querySelector('input')
@@ -180,7 +180,7 @@ const copyRow = computed<Row | null>(() => {
   const items = block.meals.reduce((n, m) => n + Math.max(1, m.items.length), 0)
   return {
     key: 'copy',
-    // "od juče" only when it is yesterday; another day's day before is "od dana pre"
+    // "from yesterday" only when it is yesterday; another day's day before is "from the day before"
     title: t(y.date === addDays(props.today, -1) ? 'nutrition.diary.add.copyTitle' : 'nutrition.diary.add.copyTitlePrev', { slot: t(`nutrition.diary.slotInto.${s}`) }),
     sub: t('nutrition.diary.add.copySub', { n: items }, items),
     trailing: block.totals.kcal === null ? null : (block.floor ? '≥ ' : '') + kcal(block.totals.kcal),
@@ -241,7 +241,7 @@ function added(): void {
   dq.value = ''
   back()
 }
-/** "Barkod": the code nothing had becomes a new food of one's own, with the code on it */
+/** "Barcode": the code nothing had becomes a new food of one's own, with the code on it */
 function createFromBarcode(code: string): void {
   newBarcode.value = code
   step.value = 'new'
@@ -465,7 +465,7 @@ const tabEmpty = computed(() => t(`nutrition.diary.add.empty.${tab.value}`))
     <template v-else>
       <MpTabs v-model="mode" :label="t('nutrition.diary.add.modes')" :items="modes" variant="pill" block />
 
-      <!-- Pretraga -->
+      <!-- Search -->
       <template v-if="mode === 'search'">
         <div ref="searchEl">
           <MpInputGroup icon="regular-magnifying-glass" size="lg" tone="kcal">
@@ -544,7 +544,7 @@ const tabEmpty = computed(() => t(`nutrition.diary.add.empty.${tab.value}`))
         </div>
       </template>
 
-      <!-- Brzo dodavanje -->
+      <!-- Quick add -->
       <template v-else-if="mode === 'quick'">
         <div ref="quickEl"><MpQuickadd v-model="quick" :hint="t('nutrition.diary.quick.hint')" :invalid="quickInvalid" @submit="saveQuick" /></div>
         <MpField :label="t('nutrition.diary.quick.label')" optional>
@@ -553,7 +553,7 @@ const tabEmpty = computed(() => t(`nutrition.diary.add.empty.${tab.value}`))
         <MpButton variant="primary" size="lg" block icon="bold-plus" :disabled="!quickReady" :loading="busy" @click="saveQuick">{{ addLabel }}</MpButton>
       </template>
 
-      <!-- Rečenica -->
+      <!-- Sentence -->
       <template v-else>
         <MpField ref="sentenceEl" :label="t('nutrition.diary.sentence.label')" :hint="t('nutrition.diary.sentence.hint')">
           <MpInput v-model="sentence" multiline mono :rows="3" :placeholder="t('nutrition.diary.sentence.placeholder')" maxlength="2000" @keydown.enter.meta.prevent="saveSentence" @keydown.enter.ctrl.prevent="saveSentence" />

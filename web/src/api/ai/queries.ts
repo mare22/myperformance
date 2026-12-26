@@ -51,7 +51,7 @@ export const fetchProposal = async (id: number, signal?: AbortSignal) =>
 
 // ------------------------------------------------------------------------------- hooks
 
-/** Podešavanja -> AI: provider, model, effort, budget, the secret's hint and this month's usage. */
+/** Settings -> AI: provider, model, effort, budget, the secret's hint and this month's usage. */
 export function useAiSettingsQuery() {
   return useQuery({ queryKey: aiKeys.settings(), queryFn: ({ signal }) => fetchAiSettings(signal) })
 }
@@ -95,7 +95,7 @@ export function useProcessingRunsQuery(pollMs = 3000) {
   })
 }
 
-/** Plan changes the coach proposed (default: those waiting for Prihvati / Odbij). */
+/** Plan changes the coach proposed (default: those waiting for Accept / Reject). */
 export function useProposalsQuery(params: MaybeRefOrGetter<{ status?: ProposalStatus | 'all'; threadId?: number | null }> = {}) {
   const key = computed(() => aiKeys.proposals(toValue(params).status ?? 'pending', toValue(params).threadId ?? null))
   return useQuery({ queryKey: key, queryFn: ({ queryKey, signal }) => fetchProposals(queryKey[3], queryKey[4], signal) })

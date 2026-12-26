@@ -7,11 +7,11 @@ import { kcal as fmtKcal } from '../../../lib/format'
 import { usePantryWords } from './pantry'
 
 /**
- * "Barkod": a food by the number on its package - typed (8 or 13 digits; 4-14 accepted), or read
+ * "Barcode": a food by the number on its package - typed (8 or 13 digits; 4-14 accepted), or read
  * by the camera where the browser has the native BarcodeDetector (no third-party script, nothing
  * loaded from another site; the camera button is not there elsewhere, nor where the page may not
  * use the camera). The API answers the user's own food first, then the shared catalogue (Open
- * Food Facts products, USDA), and a 404 when nothing has it: then "Nova namirnica" with the code.
+ * Food Facts products, USDA), and a 404 when nothing has it: then "New food" with the code.
  * The parent decides what a found food does (the add flow opens its portion step, the pantry its
  * page).
  */

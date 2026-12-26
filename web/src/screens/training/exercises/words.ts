@@ -13,7 +13,7 @@ import { liftKg } from '../../strength/strength'
 export function useExerciseWords() {
   const { t } = useI18n()
 
-  /** Metres as they are on file: 40, 12,5. */
+  /** Metres as they are on file: 40, 12.5. */
   const metres = (value: number) => num(value, Number.isInteger(value) ? 0 : Number.isInteger(value * 10) ? 1 : 2)
 
   /** "7 sets · 40 reps", "2 sets · 20 reps per leg", "4 sets · Body weight", "3 sets". */

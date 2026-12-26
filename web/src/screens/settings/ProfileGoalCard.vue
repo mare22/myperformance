@@ -5,7 +5,7 @@ import { useNutritionGoalQuery } from '../../api/profile'
 import { MpButton, MpEmpty, MpSkeleton } from '../../components/ui'
 import ProfileGoalForm from './ProfileGoalForm.vue'
 
-/** Profil i zone -> Cilj ishrane: reads the goal (GET /api/v1/profile/nutrition-goal); the form is drawn once there is one to fill it from. */
+/** Profile and zones -> Nutrition goal: reads the goal (GET /api/v1/profile/nutrition-goal); the form is drawn once there is one to fill it from. */
 const { t } = useI18n()
 const query = useNutritionGoalQuery()
 const goal = computed(() => query.data.value)

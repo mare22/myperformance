@@ -4,7 +4,7 @@ import { addDays } from '../../../lib/calendar'
 import { DASH, currentLocale, date, dateLong, grams, kcal, num, signed, toDate } from '../../../lib/format'
 
 /**
- * Plan ishrane's words and small pure helpers. Nothing here sums a slot or a day: every figure is
+ * The meal plan's words and small pure helpers. Nothing here sums a slot or a day: every figure is
  * the API's (MealPlanPayload, DiaryPayload); this file only says them.
  */
 
@@ -14,7 +14,7 @@ export const MACROS = [
   { key: 'fat_g', tone: 'fat', short: 'f' },
 ] as const
 
-/** "9.–15. nov" · "26. okt – 1. nov" · "29. dec 2025. – 4. jan 2026." (en: "9–15 Nov"). */
+/** "9–15 Nov" · "26 Oct – 1 Nov" · "29 Dec 2025 – 4 Jan 2026" (sr: "9.–15. nov"). */
 export function weekRange(start: string, end: string): string {
   const a = toDate(start)
   const b = toDate(end)
@@ -29,7 +29,7 @@ export function shiftWeek(day: string, by: number): string {
   return addDays(day, 7 * by)
 }
 
-/** Planned kcal of a slot or an entry as text: "642", "800–1.100", or the dash. */
+/** Planned kcal of a slot or an entry as text: "642", "800–1,100", or the dash. */
 export function plannedText(p: { kcal: number | null; kcal_range: [number, number] | null } | null | undefined): string {
   if (!p) return DASH
   if (p.kcal_range) return `${kcal(p.kcal_range[0])}–${kcal(p.kcal_range[1])}`
@@ -43,7 +43,7 @@ export function plannedRingText(p: { kcal: number | null; kcal_range: [number, n
   return p.kcal === null ? DASH : kcal(p.kcal)
 }
 
-/** A day's planned kcal: "1.525", "~1.662" (a range counted at its midpoint), "≥ 1.200" (a dish not costed). */
+/** A day's planned kcal: "1,525", "~1,662" (a range counted at its midpoint), "≥ 1,200" (a dish not costed). */
 export function dayPlannedText(d: { planned_kcal: number | null; planned_kcal_partial: boolean; planned_kcal_range: [number, number] | null }): string | null {
   if (d.planned_kcal === null) return null
   return `${d.planned_kcal_partial ? '≥ ' : d.planned_kcal_range ? '~' : ''}${kcal(d.planned_kcal)}`
@@ -76,7 +76,7 @@ export function usePlanWords() {
   const { t } = useI18n()
   const slotName = (slot: MealSlot | null) => t(`nutrition.plan.slot.${slot ?? 'none'}`)
   const servings = (n: number) => t('nutrition.plan.servings', { n: num(n, Number.isInteger(n) ? 0 : 1) }, servingsChoice(n))
-  /** what an entry is, in a few words: "porcija 2 od 5 · zamrzivač", "recept", "napolju · 2 pića" */
+  /** what an entry is, in a few words: "portion 2 of 5 · freezer", "recipe", "eating out · 2 drinks" */
   function entryInfo(e: PlanEntry): string {
     const parts: string[] = []
     if (e.servings !== 1) parts.push(servings(e.servings))
@@ -90,7 +90,7 @@ export function usePlanWords() {
     if (e.info) parts.push(e.info)
     return parts.join(' · ')
   }
-  /** "P 20 · UH 94 · M 13 g" */
+  /** "P 20 · C 94 · F 13 g" */
   function macroLine(m: MacroFigures | null | undefined): string {
     if (!m) return ''
     return `${t('nutrition.plan.short.p')} ${g(m.protein_g)} · ${t('nutrition.plan.short.c')} ${g(m.carb_g)} · ${t('nutrition.plan.short.f')} ${g(m.fat_g)} g`

@@ -13,7 +13,7 @@ use App\Models\Race;
 use App\Models\WellnessCheckin;
 
 /**
- * Statistika -> Opterećenje:
+ * Statistics -> Load:
  * the daily load lanes over a window - daily load, CTL, ATL, TSB, ACWR,
  * ramp, monotony, strain - with every number's evidence tier and the band edges it is placed
  * against, the latest values as positions (never verdicts), how settled the curves are, the
@@ -159,7 +159,7 @@ final class LoadPayload
 
     /**
      * Morning recovery (sleep, rMSSD, resting HR) against the user's own 28 days before today;
-     * shared with Danas (TodayPayload).
+     * shared with the Today screen (TodayPayload).
      *
      * @return array<string, mixed>
      */

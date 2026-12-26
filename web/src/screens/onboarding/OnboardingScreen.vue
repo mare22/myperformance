@@ -25,20 +25,20 @@ import { provideWizardStep } from './wizardStep'
 
 /**
  * The first-run setup (`/onboarding/:step?`): the welcome, six steps, the end. A new account
- * is sent here by the router's guard until the setup is marked done ("Preskoči sve" on the
- * welcome and on the rail, "Otvori aplikaciju" at the end: POST /user/onboarding, then Danas);
+ * is sent here by the router's guard until the setup is marked done ("Skip all" on the
+ * welcome and on the rail, "Open the app" at the end: POST /user/onboarding, then Today);
  * an account that has been through it may open it by its address and finds it filled with what
  * is on file. The step is in the address, so back and a reload stay on it.
  *
  * This screen is the shell: where the run is, the step's title and "i", and the two buttons.
  * It loads what the steps work on once, on the way in, and hands each step its part; a step
- * tells the shell through `useWizardStep` whether it has something for "Dalje" to save and
- * which of the two buttons it has. "Dalje" saves a changed step and moves on only when the
- * save succeeded, and is off while the step's form cannot be saved as it stands; "Preskoči"
+ * tells the shell through `useWizardStep` whether it has something for "Next" to save and
+ * which of the two buttons it has. "Next" saves a changed step and moves on only when the
+ * save succeeded, and is off while the step's form cannot be saved as it stands; "Skip"
  * moves on and saves nothing. While a request of the step is under way both wait, and so do the
  * arrow and the rail.
- * The screen has no toast stack, and the forms shared with Podešavanja confirm a save with a
- * toast: those are dropped on every move, so none of them turns up on Danas later.
+ * The screen has no toast stack, and the forms shared with Settings confirm a save with a
+ * toast: those are dropped on every move, so none of them turns up on Today later.
  */
 const route = useRoute()
 const router = useRouter()
@@ -64,9 +64,9 @@ const open = provideWizardStep()
 const foot = computed(() => open.value?.foot?.value ?? 'both')
 const saving = ref(false)
 const busy = computed(() => saving.value || (open.value?.form?.saving.value ?? false))
-/** a request of the step is under way, from "Dalje" or from a button of its own: every way out waits for it */
+/** a request of the step is under way, from "Next" or from a button of its own: every way out waits for it */
 const held = computed(() => busy.value || (open.value?.busy?.value ?? false))
-/** what is typed cannot be saved as it stands: the fields say what is wrong and "Dalje" waits for it */
+/** what is typed cannot be saved as it stands: the fields say what is wrong and "Next" waits for it */
 const blocked = computed(() => open.value?.form?.valid?.value === false)
 
 async function go(to: Stage): Promise<void> {

@@ -4,7 +4,7 @@
  * edit sends only the fields that changed plus the `updated_at` it was made against, and a write
  * resolves as
  *   { status: 'sent', data }  the server has it (data = its answer), or
- *   { status: 'queued' }      kept on the device, sent on reconnect ("čeka slanje").
+ *   { status: 'queued' }      kept on the device, sent on reconnect ("waiting to be sent").
  * A refusal (422 with codes per field, 409 stale with `current`, 403, 404) rejects with
  * OutboxRejected (`error.error.status`, `.code`, `.data`); writeErrorFields() reads the codes.
  *
@@ -609,7 +609,7 @@ function dropPhoto(d: DiaryPayload, photoId: number): DiaryPayload {
   return d
 }
 
-/** Add uploaded photos to a meal that exists (Dnevnik's edit sheet). */
+/** Add uploaded photos to a meal that exists (the diary's edit sheet). */
 export function useAttachPhotosMutation() {
   const qc = useQueryClient()
   return useMutation({

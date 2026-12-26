@@ -7,9 +7,9 @@ import { dateSpan, distance, num } from '../../lib/format'
 import { kindTone, plannedKm, stripDays, usePlanWords, weekNotes } from './plan'
 
 /**
- * "Ova nedelja" (theme tpl-plan): the week's running km against the plan's, the week strip with
+ * "This week" (theme tpl-plan): the week's running km against the plan's, the week strip with
  * planned against done per day (tap a day: its sessions in full), the week's one-line purpose, the
- * counts ("4 od 6 urađeno", then what moved, was skipped, is not done or not synced yet - only the
+ * counts ("4 of 6 done", then what moved, was skipped, is not done or not synced yet - only the
  * ones that happened; never a percentage), the week's load against the plan's band (a position,
  * said once the week is over, never a verdict), and the notes behind a tap.
  */

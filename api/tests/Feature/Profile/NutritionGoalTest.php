@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Podešavanja -> Profil i zone, the nutrition goal: GET /api/v1/profile/nutrition-goal shows the
+| Settings -> Profile and zones, the nutrition goal: GET /api/v1/profile/nutrition-goal shows the
 | goal in force with what Nutrition\Goals would estimate from the profile (or what it lacks), PUT
 | writes the row dated today in the user's time zone and never an older one. What is written is
 | what Nutrition\Goals and the diary read. Synthetic athletes only.

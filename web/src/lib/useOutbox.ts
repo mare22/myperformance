@@ -31,7 +31,7 @@ import {
  *     body: { client_id, kind: 'quick', kcal: 420 }, invalidate: [['nutrition', 'diary']] })
  *   if (r.status === 'sent') use(r.data) else showWaiting()   // OutboxRejected on a 4xx
  *
- *   const { pending, failed } = useOutbox()   // "N čeka slanje", per scope in byScope
+ *   const { pending, failed } = useOutbox()   // "N waiting to be sent", per scope in byScope
  *
  * Mutations in api/nutrition (and the strength module's) go through submitWrite; nothing writes
  * food, sets or a check-in past it.
@@ -130,7 +130,7 @@ export function submitWrite(request: OutboxRequest): Promise<SubmitResult> {
   return outbox().submit(request)
 }
 
-/** Pending / failed counts (for "N čeka slanje"), per scope, and the entries themselves. */
+/** Pending / failed counts (for "N waiting to be sent"), per scope, and the entries themselves. */
 export function useOutbox() {
   startOutbox()
   const box = outbox()

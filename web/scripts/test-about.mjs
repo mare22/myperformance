@@ -1,4 +1,4 @@
-// Unit tests of the "O meni" sections (src/lib/about.ts), node's own test runner:
+// Unit tests of the "About me" sections (src/lib/about.ts), node's own test runner:
 //   node --test scripts/test-about.mjs      (from web/; Node 22.18+ strips the types itself)
 // Splitting and joining never change a text, and an edit touches only its own section.
 import { test } from 'node:test'

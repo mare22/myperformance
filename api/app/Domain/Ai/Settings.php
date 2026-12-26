@@ -12,7 +12,7 @@ use App\Models\User;
 use Illuminate\Validation\Rule;
 
 /**
- * A user's AI settings (Podešavanja -> AI): whose credential runs
+ * A user's AI settings (Settings -> AI): whose credential runs
  * their AI (their own Claude subscription token, their own API key, or none), the model and the
  * effort, and a monthly budget for an API key.
  *
@@ -84,9 +84,9 @@ final class Settings
     }
 
     /**
-     * Whether Claude has answered on the credential on file ("Test veze" or any other run): of the
-     * runs made since it was stored, the last one that says anything about it - an answer, or a
-     * refusal of the credential itself - was an answer. A run that failed for another reason
+     * Whether Claude has answered on the credential on file ("Test connection" or any other run):
+     * of the runs made since it was stored, the last one that says anything about it - an answer,
+     * or a refusal of the credential itself - was an answer. A run that failed for another reason
      * proves nothing either way.
      */
     private static function proved(AiSetting $s): bool

@@ -8,7 +8,7 @@ import { useAction } from './useAction'
 /**
  * theme: `.mp-row[data-variant="session"]` (lists.css) - an earlier session of one exercise: the
  * date (`when`, formatted), a bar per set (`bars`: numbers in one unit, `barsMax` what they are
- * measured against, `barsLabel` their reading: "3 serije") and the best set - `value` with its
+ * measured against, `barsLabel` their reading: "3 sets") and the best set - `value` with its
  * `unit` and a `note` beside it ("× 5"). A null value is the dash. A row with `to`/`href` is a
  * link to that session.
  */

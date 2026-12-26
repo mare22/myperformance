@@ -7,7 +7,7 @@ import { sportIcon, sportName, sportTone } from '../../lib/sport'
 import { planTitle, plannedKm, plannedMinutes } from './today'
 
 /**
- * "Danas po planu" (theme tpl-danas): today's planned sessions as the hero session card. The
+ * "Today in the plan" (theme tpl-today): today's planned sessions as the hero session card. The
  * dose is the plan's own (distance range, a ceiling, minutes); nothing is estimated. A rest day
  * reads as rest. Plan vs actual is not matched here (that is the plan screen's).
  */

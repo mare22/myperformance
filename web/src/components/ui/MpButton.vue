@@ -19,7 +19,7 @@ const props = withDefaults(
     tone?: Tone
     /** full width */
     block?: boolean
-    /** spinner before the label; the label should say what is happening ("Čuvam…") */
+    /** spinner before the label; the label should say what is happening ("Saving…") */
     loading?: boolean
     disabled?: boolean
     /** leading icon */

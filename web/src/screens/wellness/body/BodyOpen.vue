@@ -11,7 +11,7 @@ import OpenCard from './OpenCard.vue'
 import { bodyIcon, bodyTone } from './words'
 
 /**
- * The head of the Body page: "Još traje", every open injury and illness as a card, or, while
+ * The head of the Body page: "Still ongoing", every open injury and illness as a card, or, while
  * nothing is open and nothing was ever written, the page introducing itself with the three things
  * that can be started. The page draws it at the top on a phone and in the side column from
  * 1024 px, so it holds no state: a card's buttons are passed on.

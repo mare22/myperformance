@@ -1,6 +1,6 @@
-// Telo before the morning check-in (preview.mjs --mocks scripts/preview-mocks/body-inbox.mjs):
+// The Body page before the morning check-in (preview.mjs --mocks scripts/preview-mocks/body-inbox.mjs):
 // Tuesday 12 January of the story in body-story.mjs with today's check-in still to be written and
-// yesterday unwritten, so "Za upis" has the check-in card waiting and saving it leads to the step
+// yesterday unwritten, so "To log" has the check-in card waiting and saving it leads to the step
 // after it. Routes: /body?inbox=open (the sheet over the page), /checkin.
 import { createBodyStory } from './body-story.mjs'
 

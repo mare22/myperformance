@@ -31,13 +31,13 @@ import StatsTabs from './StatsTabs.vue'
 import { WINDOWS, useViewParam, useWindowWords, windowRange, type InfoContent, type StatsWindow } from './stats'
 
 /**
- * Statistika -> Ishrana (`/stats/nutrition?range=&bucket=`; NutritionStatsPayload):
+ * Statistics -> Nutrition (`/stats/nutrition?range=&bucket=`; NutritionStatsPayload):
  * kcal against the goal by day or by week, what the window was made of
  * (macro shares against the goal's), and the weight with its 7-day mean - over the same window
  * presets as the other tabs. Only whole days count: an unlogged day is a gap (never 0), a day with a
  * meal still waiting is a floor drawn hatched and left out of every mean, and every average says how
  * many days are behind it. Over the goal is the same hue hatched, never red; the balance in kg is a
- * convention (7.700 kcal per kg), said so behind the "i".
+ * convention (7,700 kcal per kg), said so behind the "i".
  */
 const { t } = useI18n()
 const desktop = useMedia(DESKTOP)

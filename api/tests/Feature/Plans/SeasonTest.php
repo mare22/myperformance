@@ -9,7 +9,7 @@ use Tests\Feature\Plans\PlanFixture;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Sezona (GET /api/v1/plan/season) and the life events it shows (created, edited and deleted under /api/v1/plan/events):
+| Season (GET /api/v1/plan/season) and the life events it shows (created, edited and deleted under /api/v1/plan/events):
 | weeks from the plan's first to the goal race and past it, kinds, planned vs actual, counts
 | (never a percentage), races with a prediction when predictable, the fitness projection as a
 | described Tier C line; another user's rows never in it.

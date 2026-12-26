@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\DB;
  * - `plan`: what the plan is (title, dates, status, weeks, sessions, the goal race when it is on
  *   file); `replaces`: the plan on file it is a new version of, with how many of its sessions
  *   carry a hand edit that the text replaces; `overlaps`: other plans in force on the same days
- *   (both stay); `shown`: the plan Plan and Danas would show today (PlanPayload::choose);
+ *   (both stay); `shown`: the plan the Plan and Today screens would show now (PlanPayload::choose);
  * - `notes`: every error and warning with its line, a code, the value as written and the line's
  *   text. Errors refuse the save; warnings do not.
  *
@@ -543,7 +543,7 @@ final class PlanImport
     }
 
     /**
-     * The plan Plan and Danas would show today once this one is on file, by their own rule
+     * The plan the Plan and Today screens would show now once this one is on file, by their own rule
      * (PlanPayload::choose over the plans in start order): `this` says whether it is this plan.
      *
      * @param  Collection<int, TrainingPlan>  $plans  the plans on file, by start date and id

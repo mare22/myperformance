@@ -18,7 +18,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The coach chat (Trener): threads, their messages, and sending one -
+ * The coach chat: threads, their messages, and sending one -
  * which stores the athlete's message, an empty assistant message that the run fills, and the
  * run itself, then queues it. One run at a time per thread. The assistant message is written
  * once, when the run ends (RunFinisher), from the run's events: its text and one compact block

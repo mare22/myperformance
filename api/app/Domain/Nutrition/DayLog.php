@@ -118,7 +118,7 @@ final class DayLog
     }
 
     /**
-     * The day in its four slots, in the day's order, plus `slot: null` ("Bez obroka") when a meal
+     * The day in its four slots, in the day's order, plus `slot: null` ("No meal") when a meal
      * has none. Each: {slot, logged, totals (costed meals only), unparsed, floor, meals[]}.
      *
      * @return list<array<string, mixed>>

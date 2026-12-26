@@ -7,7 +7,7 @@ import { num } from '../../lib/format'
  * A session's workout on MpWorkout's terms: the parts on one HR
  * scale (the zones' own bounds, from the API), the chosen part's pills, and a done session's HR per
  * minute as a polyline. Nothing here invents a number: a part without a target sits low and says
- * "lagano", a cool-down without a length is drawn open and says "ostatak".
+ * "easy", a cool-down without a length is drawn open and says "the rest".
  */
 
 /** Height of a part with no target (easy, a walk backwards) on the 0-1 scale. */

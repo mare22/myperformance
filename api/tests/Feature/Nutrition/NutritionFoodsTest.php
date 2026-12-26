@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Nutrition\NutritionFixture as F;
 
 /*
-| Namirnice and the add flow's lookups: search (diacritics folded both ways, own foods first,
+| Foods and the add flow's lookups: search (diacritics folded both ways, own foods first,
 | prefix before contains), suggestions per slot, favourites, and the pantry's writes with the
 | source rank (a weaker source never overwrites a stronger one, and the refusal is reported).
 | Another user's foods are never found and their ids are 404s; shared foods are read-only.

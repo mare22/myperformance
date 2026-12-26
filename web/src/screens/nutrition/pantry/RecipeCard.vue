@@ -8,7 +8,7 @@ import { dominantMacro, gramsText, macrosOf, MACROS, usePantryWords } from './pa
 
 /**
  * One recipe in the book: per serving kcal (exact) and protein, the servings it makes, the heart
- * (a wish for next week's plan) and "Upiši" one tap away. A recipe with an uncosted line has no
+ * (a wish for next week's plan) and "Log" one tap away. A recipe with an uncosted line has no
  * per-serving number - it says so instead of guessing, and cannot be logged yet.
  */
 const props = defineProps<{ recipe: RecipeView }>()

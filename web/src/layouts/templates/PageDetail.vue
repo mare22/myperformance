@@ -4,7 +4,7 @@ import { MpPage } from '../../components/ui'
 import PageTopbar from './PageTopbar.vue'
 
 /**
- * Page template "Detail" (theme tpl-aktivnost): a top bar with the back arrow, title and when
+ * Page template "Detail" (theme tpl-activity): a top bar with the back arrow, title and when
  * (`title`, `sub`, `back` or a control of the screen's own in slot `lead`, slot `actions`), the
  * hero (slot `hero`: the MpMap route), the headline numbers (slot `headline`: an MpKpiGrid), then
  * two equal columns from 1024 px: default slot (splits, laps, pace) and `aside` (zones, medals,

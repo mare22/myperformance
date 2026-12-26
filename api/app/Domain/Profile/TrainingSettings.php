@@ -11,7 +11,7 @@ use App\Models\JournalEntry;
 use App\Models\WellnessCheckin;
 
 /**
- * GET /api/v1/profile/training: what Podešavanja -> Profil i zone edits. The anchors as they
+ * GET /api/v1/profile/training: what Settings -> Profile and zones edits. The anchors as they
  * are on file (null where nothing is), the heart-rate and pace zone sets in force today with
  * every set's date and a suggestion from the anchors, the limits the writes enforce, the last
  * weight the athlete logged, and an estimate of the maximum heart rate from the athlete's age

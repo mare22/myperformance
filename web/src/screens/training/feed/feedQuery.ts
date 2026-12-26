@@ -6,7 +6,7 @@ import type { ActivitySort, ExtentKey } from '../../../api/training/types'
 /**
  * The feed's state lives in the URL query, in the API's own spelling (min_km, has_rpe, sport...),
  * so a filtered feed is a link, the back button undoes a change and a reload keeps it. The feed
- * opens on the last four weeks (theme tpl-trening: the period's numbers then have a period before
+ * opens on the last four weeks (theme tpl-training: the period's numbers then have a period before
  * them to compare with); that one default is the feed's own and is always sent to the server as
  * `range=4w`, and the whole history is `range=all` in the URL. Every other absent key is the
  * server's default (every sport, newest first). Values are raw numbers in the units the key names,
@@ -94,7 +94,7 @@ function feedQueryOf(state: FeedState): LocationQueryRaw {
   return q
 }
 
-/** How many narrowings beyond sport and window are on (the Filteri button's count). */
+/** How many narrowings beyond sport and window are on (the Filters button's count). */
 export function activeCount(filters: TrainingFilters): number {
   const bag = filters as Record<string, unknown>
   let n = 0

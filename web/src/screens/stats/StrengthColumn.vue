@@ -11,13 +11,13 @@ import StrengthMuscleSheet from './StrengthMuscleSheet.vue'
 import { exerciseLink, sessionLink, useLiftWords } from './strengthTab'
 
 /**
- * The Strength page itself (theme tpl-snaga), one column: the search, the pinned muscles as
+ * The Strength page itself (theme tpl-strength), one column: the search, the pinned muscles as
  * rings, the last session with all its exercises, the records of the last weeks, then every other
- * regular exercise with the rest folded under "Ostalo". A muscle (a ring, or a name in the sheet
- * behind "Svi") narrows the list to that muscle's exercises, the ones it leads and the ones it
+ * regular exercise with the rest folded under "Other". A muscle (a ring, or a name in the sheet
+ * behind "All") narrows the list to that muscle's exercises, the ones it leads and the ones it
  * only helps in; that choice is the URL's `muscle`. Typing in the search shows the matching
  * exercises alone. `beside`: an exercise is open next to the column, and `openId` is its row.
- * What was typed (`search`) and whether "Ostalo" is open (`otherOpen`) are the screen's to keep:
+ * What was typed (`search`) and whether "Other" is open (`otherOpen`) are the screen's to keep:
  * the column goes away while an exercise fills a phone's screen, and comes back as it was.
  */
 const props = defineProps<{ page: StrengthOverviewPayload; beside?: boolean; openId?: number | null }>()

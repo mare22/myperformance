@@ -6,11 +6,11 @@ import { MpCard, MpEnergy } from '../../../components/ui'
 import { kcal } from '../../../lib/format'
 
 /**
- * The day's energy as MyFitnessPal lays it out: Cilj − Hrana + Trening = Preostalo, with the ring
+ * The day's energy as MyFitnessPal lays it out: Goal − Food + Exercise = Remaining, with the ring
  * of what is eaten against the goal plus training. Every number is the API's (DiaryPayload.energy):
  * nothing logged is a dash (never 0 eaten), a meal still waiting makes food a floor ("≥") and what is
  * left an upper bound ("≤", the ring's open part segmented) - also below zero: "≤ −630" left is
- * "≥ 630" over -, over the goal is the same hue hatched with the words "preko cilja" - never red.
+ * "≥ 630" over -, over the goal is the same hue hatched with the words "over goal" - never red.
  * The goal's makings sit behind the "i".
  */
 const props = defineProps<{ day: DiaryPayload; window: string; pendingSums: boolean; infoOpen?: boolean; wide?: boolean }>()

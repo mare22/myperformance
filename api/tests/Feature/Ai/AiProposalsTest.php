@@ -17,9 +17,9 @@ use Tests\Feature\Ai\AiFixture as F;
 use Tests\Feature\Ai\McpFixture;
 
 /*
-| A plan change the coach proposed is a stored row until the athlete taps Prihvati: accepting
+| A plan change the coach proposed is a stored row until the athlete taps Accept: accepting
 | applies the exact diff through the plan writers, all or nothing, and only while the plan is as
-| the proposal saw it (409 stale / day_is_over otherwise); Odbij closes it. Each proposal links
+| the proposal saw it (409 stale / day_is_over otherwise); Reject closes it. Each proposal links
 | back to the chat message whose run made it.
 */
 
@@ -62,7 +62,7 @@ function proposeTraining(array $changes): int
     return (int) $out['proposal_id'];
 }
 
-it('lists a pending proposal with its link to the chat message, and applies it all on Prihvati', function () {
+it('lists a pending proposal with its link to the chat message, and applies it all on Accept', function () {
     $id = proposeTraining([
         ['op' => 'move', 'session_id' => $this->tempo->id, 'date' => '2026-06-12'],
         ['op' => 'change', 'session_id' => $this->long->id, 'dose' => '16km', 'load_planned' => 100],
@@ -97,7 +97,7 @@ it('lists a pending proposal with its link to the chat message, and applies it a
     $this->postJson("/api/v1/ai/proposals/{$id}/reject")->assertStatus(409);
 });
 
-it('refuses Prihvati with 409 when the plan changed since, and applies nothing', function () {
+it('refuses Accept with 409 when the plan changed since, and applies nothing', function () {
     $id = proposeTraining([
         ['op' => 'change', 'session_id' => $this->long->id, 'dose' => '16km'],
         ['op' => 'move', 'session_id' => $this->tempo->id, 'date' => '2026-06-12'],
@@ -117,7 +117,7 @@ it('refuses Prihvati with 409 when the plan changed since, and applies nothing',
     $this->postJson("/api/v1/ai/proposals/{$other}/accept")->assertStatus(409)->assertJsonPath('problems.0.problem', 'gone');
 });
 
-it('refuses Prihvati for a day that is over by now', function () {
+it('refuses Accept for a day that is over by now', function () {
     $id = proposeTraining([['op' => 'move', 'session_id' => $this->tempo->id, 'date' => '2026-06-12']]);
     $this->travelTo(CarbonImmutable::parse('2026-06-12 10:00', 'UTC'));
 
@@ -165,7 +165,7 @@ it('applies a meal plan proposal through the meal plan\'s writer, and never move
     expect(MealPlanEntry::forUser($this->user)->find($today->id)->slot->value)->toBe('dinner');
 });
 
-it('closes a proposal on Odbij with the athlete\'s note', function () {
+it('closes a proposal on Reject with the athlete\'s note', function () {
     $id = proposeTraining([['op' => 'skip', 'session_id' => $this->long->id, 'skip_reason' => 'choice']]);
 
     $this->postJson("/api/v1/ai/proposals/{$id}/reject", ['note' => 'ipak trčim'])->assertOk()

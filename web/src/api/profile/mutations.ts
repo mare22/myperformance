@@ -1,6 +1,6 @@
 /**
  * The profile writes. Straight to the server, not through the offline outbox: each is made
- * against a version of what was read ("O meni": `version`; anchors and the goal: `updated_at`),
+ * against a version of what was read ("About me": `version`; anchors and the goal: `updated_at`),
  * so a save that waited offline would only come back as a conflict.
  * Refusals: 409 `stale` (with `current`, the state as it is now), 422 with field codes.
  */
@@ -21,7 +21,7 @@ import type {
   ZoneWriteMode,
 } from './types'
 
-/** Replace the "O meni" text (PUT /profile/about with the version that was read). */
+/** Replace the "About me" text (PUT /profile/about with the version that was read). */
 export function usePutAboutMutation() {
   const qc = useQueryClient()
   return useMutation({

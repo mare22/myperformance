@@ -27,7 +27,7 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
  * One row of a record's thread, as a form: a new day's row (its day, the 0-10 rating, the taps,
- * the text), the edit of one, or "Vratilo se" (a row of kind `reopened`, which opens a closed
+ * the text), the edit of one, or "It came back" (a row of kind `reopened`, which opens a closed
  * record again and carries that day's rating like any row). A closing is edited here too: its day
  * and what helped. A new row goes out with a client_id made once for this form, so a second tap
  * or a retry is the same write and never a second row; an edit sends only what changed with the
@@ -36,8 +36,8 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * the days the thread's order allows (lib/body.ts `rowDays`). A row is deleted from here; deleting
  * a closing opens the record again, deleting a reopening closes it again.
  *
- * Under a new row: "Prošlo je" (the closing sheet; what was typed is saved first) and, when another
- * open record has nothing for the same day, "Sledeće": save this one and go on to that one.
+ * Under a new row: "It is over" (the closing sheet; what was typed is saved first) and, when another
+ * open record has nothing for the same day, "Next": save this one and go on to that one.
  */
 const props = defineProps<{
   detail: JournalEntryDetail
@@ -161,7 +161,7 @@ async function destroy(): Promise<void> {
   }
 }
 
-// ---- "Prošlo je" from a new row: what was typed is saved first, then the closing sheet opens
+// ---- "It is over" from a new row: what was typed is saved first, then the closing sheet opens
 const closeOpen = ref(false)
 const rowSaved = ref<'sent' | 'queued' | null>(null)
 /** the day of the row this form wrote: the closing cannot stand before it, and the thread may not hold it yet */
@@ -186,7 +186,7 @@ function onClosed(): void {
   leave.done()
 }
 
-// ---- "Sledeće": another open record with nothing written for this day (a day the Body page holds the rows of)
+// ---- "Next": another open record with nothing written for this day (a day the Body page holds the rows of)
 const bodyQuery = useBodyQuery({}, { enabled: () => kind === 'log' && !props.row })
 const next = computed(() => {
   const data = bodyQuery.data.value

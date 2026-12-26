@@ -8,12 +8,12 @@ import { dateLong, dateWeekdayLong } from '../../../lib/format'
 import { useAuthStore } from '../../../stores/auth'
 
 /**
- * The day a form is about, the same control in every form of Telo: Danas | Juče | Drugi dan,
- * with the chosen day spelled out under it. "Drugi dan" shows a month to pick from: never after
- * today, never before `min` (the day a record began). The month is on screen whenever "Drugi dan"
- * is the chosen one, so also from the start in a form that opens on an older day, where it is the
- * only way to another day. "Today" is the API's (`today`: the user's local date), not the
- * browser's. With `label` it is a labelled field ("Od kada?"); without, the control alone at the
+ * The day a form is about, the same control in every form of the Body page: Today | Yesterday |
+ * Another day, with the chosen day spelled out under it. "Another day" shows a month to pick from:
+ * never after today, never before `min` (the day a record began). The month is on screen whenever
+ * "Another day" is the chosen one, so also from the start in a form that opens on an older day, where
+ * it is the only way to another day. "Today" is the API's (`today`: the user's local date), not the
+ * browser's. With `label` it is a labelled field ("Since when?"); without, the control alone at the
  * top of a form.
  */
 const props = defineProps<{
@@ -37,7 +37,7 @@ const weekStart = computed(() => WEEK_START_ISO[auth.user?.week_start ?? 'monday
 type Mode = 'today' | 'yesterday' | 'other'
 const yesterday = computed(() => shiftDay(props.today, -1))
 const last = computed(() => (props.max && props.max < props.today ? props.max : props.today))
-/** "Drugi dan" was tapped: it stays the chosen one while the day picked in the month is today or yesterday */
+/** "Another day" was tapped: it stays the chosen one while the day picked in the month is today or yesterday */
 const asked = ref(false)
 const mode = computed<Mode | undefined>({
   get: () => (asked.value ? 'other' : model.value === props.today ? 'today' : model.value === yesterday.value ? 'yesterday' : 'other'),
@@ -47,7 +47,7 @@ const mode = computed<Mode | undefined>({
     if (next !== 'other') model.value = next === 'today' ? props.today : yesterday.value
   },
 })
-/** the month is shown with "Drugi dan", however that came to be the chosen one */
+/** the month is shown with "Another day", however that came to be the chosen one */
 const picking = computed(() => mode.value === 'other')
 const allowed = (day: string) => day <= last.value && (!props.min || day >= props.min)
 const options = computed(() => [
@@ -62,7 +62,7 @@ const picked = computed<string | null>({
     if (value) model.value = value
   },
 })
-/** "ponedeljak 11. jan"; a day of another year carries the year instead of the weekday */
+/** "Monday 11 Jan"; a day of another year carries the year instead of the weekday */
 const spelled = computed(() => (model.value.slice(0, 4) === props.today.slice(0, 4) ? dateWeekdayLong(model.value) : dateLong(model.value)))
 const caption = computed(() => (props.hint ? `${spelled.value} · ${props.hint}` : spelled.value))
 const name = computed(() => props.label ?? t('wellness.body.day.label'))

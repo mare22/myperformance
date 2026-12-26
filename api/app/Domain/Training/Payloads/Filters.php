@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * The window and every dimension a training report may narrow it by.
  * One contract for the activity list,
- * the calendar, Statistika and the zones, so the screens narrow by the same dimensions the same
+ * the calendar, Statistics and the zones, so the screens narrow by the same dimensions the same
  * way, spelled the same in every query string:
  *
  *   range      30d 12w 6m 2y ytd this-week last-week this-month last-month this-year all

@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * Writes to the food log (Dnevnik). Every create is a meal with a client_id: a food in an amount
+ * Writes to the food log (the diary). Every create is a meal with a client_id: a food in an amount
  * (`food`), kcal and maybe macros without a food (`quick`), a frozen recipe serving (`recipe`), or
  * a sentence stored verbatim and left waiting to be processed (`sentence`; processing costs it).
  * The slot is the user's choice, never derived from the time.
@@ -38,7 +38,7 @@ use Illuminate\Validation\Rule;
  * them. Editing an amount rescales the item's own numbers; a sentence the user typed is never
  * edited (a structured entry's sentence is a description the server writes and keeps in step).
  *
- * Every answer carries the day as Dnevnik draws it (`day`), so a phone never follows a write with
+ * Every answer carries the day as the diary draws it (`day`), so a phone never follows a write with
  * a read.
  *
  * Any create may carry `photos` ([{id, kind?}], uploads of POST /api/v1/photos; PhotoWrites::attach),

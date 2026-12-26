@@ -6,8 +6,8 @@ import { dateSpan, distance, num } from '../../lib/format'
 import { kindTone, plannedKm, usePlanWords } from './plan'
 
 /**
- * The block (theme tpl-plan "Blok"): where this week sits in it, the finished weeks as a count
- * beside a count ("12 od 14 urađeno"), then every week as a compact row - its kind as a chip, its
+ * The block (theme tpl-plan "Block"): where this week sits in it, the finished weeks as a count
+ * beside a count ("12 of 14 done"), then every week as a compact row - its kind as a chip, its
  * dates and purpose, km done against planned (or what is planned ahead) and its counts. Each row
  * opens that week. A long plan shows the weeks around this one first; the rest is one tap away.
  */

@@ -7,11 +7,11 @@ import { parseDecimal } from '../../../lib/format'
 import { toast } from '../../../lib/toast'
 
 /**
- * "Nema je u ostavi": a new food of one's own, right in the add flow - its name (what was typed),
+ * "Not in the pantry": a new food of one's own, right in the add flow - its name (what was typed),
  * composition per 100 g (kcal required; an empty macro is unknown, never 0) and, if it is counted in
  * pieces, one portion (unit -> grams). Saved as the user's own (source athlete); then the portion
  * step opens with it. Everything else about a food (aliases, label photo, more portions) lives on
- * Namirnice: "Otvori celu formu" hands the typed name over to its form.
+ * Foods: "Open the full form" hands the typed name over to its form.
  */
 const props = defineProps<{ name: string; barcode?: string | null }>()
 const emit = defineEmits<{ back: []; created: [food: FoodRow] }>()

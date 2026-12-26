@@ -3,7 +3,7 @@ import type { Tone } from './types'
 
 /**
  * theme: `.mp-thread` (lists.css) - a list of MpThreadRows divided by hairlines. It has no surface of
- * its own: put it in an MpList (whose `foot` takes "Prikaži ceo tok") or an MpCard. `tone` colours
+ * its own: put it in an MpList (whose `foot` takes "Show the whole thread") or an MpCard. `tone` colours
  * every row that does not bring its own.
  */
 defineProps<{

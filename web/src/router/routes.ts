@@ -40,7 +40,7 @@ const routes: RouteRecordRaw[] = [
     props: true,
     meta: { titleKey: 'screens.stats.title', tab: 'training', section: 'stats' },
   },
-  // an address under Statistika that names no tab it has opens the first one
+  // an address under Statistics that names no tab it has opens the first one
   { path: '/stats/:other(.*)', redirect: statsLink('running') },
   {
     // one exercise of the Strength tab: the same screen as the tab, which draws it alone on a phone
@@ -57,7 +57,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../screens/records/RecordsScreen.vue'),
     meta: { titleKey: 'screens.records.title', tab: 'training', section: 'records' },
   },
-  // ---- Nutrition: Dnevnik · Plan · Namirnice · Recepti; Kupovina from Plan ----
+  // ---- Nutrition: Diary · Plan · Foods · Recipes; Shopping from Plan ----
   {
     path: '/nutrition',
     name: 'nutrition',
@@ -121,7 +121,7 @@ const routes: RouteRecordRaw[] = [
     props: true,
     meta: { titleKey: 'nutrition.recipe.title', tab: 'nutrition' },
   },
-  // ---- Trener: the coach chat; a new conversation, then one by its id ----
+  // ---- Coach: the coach chat; a new conversation, then one by its id ----
   {
     path: '/coach',
     name: 'coach',
@@ -160,7 +160,7 @@ const routes: RouteRecordRaw[] = [
     props: true,
     meta: { titleKey: 'nav.plan', tab: 'plan' },
   },
-  // ---- Wellness: Telo (what is open, the diary, a record's page), its full-page forms, the morning check-in ----
+  // ---- Wellness: Body (what is open, the diary, a record's page), its full-page forms, the morning check-in ----
   {
     path: '/body',
     name: 'body',
@@ -181,7 +181,7 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'wellness.body.closed.title', tab: 'home', section: 'body' },
   },
   {
-    // chromeless, like every form of Telo: "Upis" asks what the entry is about
+    // chromeless, like every form of the Body page: "Entry" asks what the entry is about
     path: '/body/new',
     name: 'body-new',
     component: () => import('../screens/wellness/body/BodyChooserScreen.vue'),
@@ -195,7 +195,7 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'wellness.body.chooser.title', layout: 'bare' },
   },
   {
-    // a new row in a record; ?log=<row> edits one, ?reopen=1 is "Vratilo se"
+    // a new row in a record; ?log=<row> edits one, ?reopen=1 is "It came back"
     path: '/body/:id(\\d+)/log',
     name: 'body-log',
     component: () => import('../screens/wellness/body/BodyLogScreen.vue'),
@@ -232,35 +232,35 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'settings.title', section: 'settings' },
   },
   {
-    // Podešavanja -> O meni: the text the coach reads about the athlete, edited by its sections
+    // Settings -> About me: the text the coach reads about the athlete, edited by its sections
     path: '/settings/about',
     name: 'settings-about',
     component: () => import('../screens/settings/AboutSettingsScreen.vue'),
     meta: { titleKey: 'aboutSettings.title', section: 'settings' },
   },
   {
-    // Podešavanja -> Profil i zone: the anchors, the zone sets and the nutrition goal
+    // Settings -> Profile and zones: the anchors, the zone sets and the nutrition goal
     path: '/settings/profile',
     name: 'settings-profile',
     component: () => import('../screens/settings/ProfileSettingsScreen.vue'),
     meta: { titleKey: 'profileSettings.title', section: 'settings' },
   },
   {
-    // Podešavanja -> AI: whose Claude account runs the coach, model and effort, budget, usage
+    // Settings -> AI: whose Claude account runs the coach, model and effort, budget, usage
     path: '/settings/ai',
     name: 'settings-ai',
     component: () => import('../screens/settings/AiSettingsScreen.vue'),
     meta: { titleKey: 'aiSettings.title', section: 'settings' },
   },
   {
-    // Podešavanja -> Garmin: the key, the last sync, the backfill; connecting it switches from Strava
+    // Settings -> Garmin: the key, the last sync, the backfill; connecting it switches from Strava
     path: '/settings/garmin',
     name: 'settings-garmin',
     component: () => import('../screens/settings/GarminSettingsScreen.vue'),
     meta: { titleKey: 'garminSettings.title', section: 'settings' },
   },
   {
-    // Podešavanja -> Strava: connect, the last sync, the backfill, Strava's limits
+    // Settings -> Strava: connect, the last sync, the backfill, Strava's limits
     path: '/settings/strava',
     name: 'settings-strava',
     component: () => import('../screens/settings/StravaSettingsScreen.vue'),
@@ -274,7 +274,7 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'stravaSettings.callback.title', section: 'settings' },
   },
   {
-    // Podešavanja -> Obaveštenja: this device, the morning notification, devices, a test
+    // Settings -> Notifications: this device, the morning notification, devices, a test
     path: '/settings/notifications',
     name: 'settings-notifications',
     component: () => import('../screens/settings/NotificationsScreen.vue'),
@@ -344,7 +344,7 @@ declare module 'vue-router' {
     layout?: 'app' | 'bare'
     /** the tab bar item the screen belongs to */
     tab?: Tab
-    /** the sidebar link ("Više" group, settings) the screen is */
+    /** the sidebar link ("More" group, settings) the screen is */
     section?: Section
   }
 }

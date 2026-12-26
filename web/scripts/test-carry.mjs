@@ -1,4 +1,4 @@
-// Unit tests of unsaved answers handed from a Za upis card to the form that continues it
+// Unit tests of unsaved answers handed from a To log card to the form that continues it
 // (src/screens/wellness/carry.ts and checkin/draft.ts), node's own test runner:
 //   node --test scripts/test-carry.mjs      (from web/; Node 22.18+ strips the types itself)
 // What was changed arrives as an unsaved change, once; what was not touched stays as it was.

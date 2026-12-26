@@ -13,7 +13,7 @@ export function tileColumns(count: number): 1 | 2 | 3 | 4 | 5 {
   return Math.min(5, Math.ceil(count / rows)) as 1 | 2 | 3 | 4 | 5
 }
 
-/** A number of five characters or more ("142,5") takes the smaller type in a row of four or five tiles. */
+/** A number of five characters or more ("142.5") takes the smaller type in a row of four or five tiles. */
 export function tilesTight(values: ReadonlyArray<string | null | undefined>, cols: number): boolean {
   return cols >= 4 && values.some((value) => (value ?? '').length >= 5)
 }

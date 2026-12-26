@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** GET /api/v1/training/today - the Danas screen. */
+/** GET /api/v1/training/today - the Today screen. */
 class TodayController extends Controller
 {
     public function __invoke(Request $request): JsonResponse

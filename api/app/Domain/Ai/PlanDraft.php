@@ -67,7 +67,7 @@ final class PlanDraft
             throw ToolError::of('invalid_arguments', 'end_date is before start_date.');
         }
         // a new version of a draft may keep its first day after that day has passed, but not after
-        // its week has: Prihvati would refuse it (isPast)
+        // its week has: accepting it would be refused (isPast)
         if ($start < $ctx->today && ($start !== ($base['start_date'] ?? null) || self::isPast($ctx, ['start_date' => $start]))) {
             throw ToolError::of('day_is_over', "The plan starts on a day that is over ({$start}); send start_date {$ctx->today} or later."
                 .($base === null ? '' : ' Weeks and sessions of the draft before that day are dropped.'));

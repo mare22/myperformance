@@ -19,7 +19,7 @@ use App\Models\ShoppingListItem;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Kupovina: the shopping list of a week's meal plan. Lines come from the plan - each cooking's
+ * The Shopping screen: the list of a week's meal plan. Lines come from the plan - each cooking's
  * recipe items times cooking servings over recipe servings, each recipe entry's items times its
  * servings, and the sentences of staples and dishes in words read against the pantry - summed per
  * food in grams, and counted in the food's portion where the pantry knows one ("≈ 6 kom"). A line

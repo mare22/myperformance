@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Podešavanja -> AI. The secret is write-only: no answer of this API
+ * Settings -> AI. The secret is write-only: no answer of this API
  * (nor any other) carries it, only its last four characters.
  */
 class SettingsController extends Controller

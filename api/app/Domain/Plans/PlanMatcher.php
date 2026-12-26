@@ -128,8 +128,8 @@ final class PlanMatcher
     /**
      * Match a whole block at once, as every surface must (a session's flex window may reach into
      * the next week, an explicit link may point anywhere in the plan): the activities from the
-     * first day less the longest flex window to the last day plus it. PlanPayload and Danas's
-     * week strip (TodayPayload) both read their statuses from here, so the two never disagree.
+     * first day less the longest flex window to the last day plus it. PlanPayload and the week
+     * strip on Today (TodayPayload) both read their statuses from here, so the two never disagree.
      *
      * @param  list<array<string, mixed>>  $sessions  rows from row(), changed in place
      * @param  array{last_activity_date: ?string, stale: bool}  $fresh
@@ -532,7 +532,7 @@ final class PlanMatcher
      * The planned side is `$sessions` (the span's own). The actual side is every activity that
      * happened on the day, whichever session of the block took it (`$block`, default
      * `$sessions`): last week's Sunday run done on this Monday by flex counts on this Monday, as
-     * Danas's strip draws it and as the week's actual sums already count it. `activities[]` lists
+     * the Today strip draws it and as the week's actual sums already count it. `activities[]` lists
      * them all with the session each counted for (`session_id`, `counted_for`; null = outside
      * the plan): the plan's own first, then those outside it.
      *

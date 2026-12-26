@@ -27,14 +27,14 @@ import { useStravaConnect } from './stravaConnect'
 import { ago, at } from './when'
 
 /**
- * Podešavanja -> Strava (`/settings/strava`; GET /api/v1/strava). One of three
+ * Settings -> Strava (`/settings/strava`; GET /api/v1/strava). One of three
  * states, the one this account is in, and nothing else:
- *  - not_configured: the server has no Strava application yet ("nije podešeno");
+ *  - not_configured: the server has no Strava application yet ("Not set up");
  *  - connect: what connecting does and the button (Strava's page, then /settings/strava/callback);
  *    while Garmin brings the activities it says so and asks first: connecting Strava switches
  *    (Garmin's key is forgotten);
  *  - connected: the last sync and its counts, the backfill while it owes anything, Strava's rate
- *    limit in words, "Sinhronizuj sada" and "Prekini vezu".
+ *    limit in words, "Sync now" and "Disconnect".
  * Writes go straight to the server (connecting needs Strava itself); refusals are said in words.
  */
 const { t, te } = useI18n()

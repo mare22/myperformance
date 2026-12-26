@@ -27,7 +27,7 @@ use Illuminate\Validation\Rule;
  *   bytes uploaded again while the first is still unattached answer that photo (a retried upload
  *   is never a second file).
  * - An unattached upload older than a day is swept (PhotoSweep); so is a photo a deleted meal let
- *   go, a day after - which is what lets "Vrati" re-attach it.
+ *   go, a day after - which is what lets "Restore" re-attach it.
  */
 final class PhotoWrites
 {
@@ -223,7 +223,7 @@ final class PhotoWrites
     }
 
     /**
-     * A copy of a waiting meal's photos on its copy (Kopiraj: the picture is part of what is
+     * A copy of a waiting meal's photos on its copy (Copy: the picture is part of what is
      * still to be costed). New files under new names; runs inside the caller's transaction, and
      * a rollback removes the copied files.
      */

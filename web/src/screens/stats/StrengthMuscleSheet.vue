@@ -11,7 +11,7 @@ import type { InfoContent } from './stats'
 import { useLiftWords } from './strengthTab'
 
 /**
- * The sheet "Mišići" of the Strength page: all seventeen muscles in their groups, each with the
+ * The sheet "Muscles" of the Strength page: all seventeen muscles in their groups, each with the
  * hard sets of its last day and the days since. A star pins a muscle to the page (the API's
  * `max_pins` at most: one more star does nothing until another is released), a tap on a name
  * filters the page's list to that muscle. Its "i" stands in for the sheet while it is read: one

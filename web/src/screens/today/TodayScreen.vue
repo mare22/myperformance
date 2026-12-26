@@ -20,11 +20,11 @@ import ProposalsSection from '../ai/ProposalsSection.vue'
 import { capital, firedSpike } from './today'
 
 /**
- * Danas (theme tpl-danas, page template PageDashboard): readiness put into words with the
+ * Today (theme tpl-today, page template PageDashboard): readiness put into words with the
  * morning's recovery as doorways, what is stale and the spike rule when it fires, today's planned
- * session, this week's strip with today inside it, the key numbers as doorways to Statistika, the
+ * session, this week's strip with today inside it, the key numbers as doorways to Statistics, the
  * last activity, the next race and six weeks of recovery; the coach's plan changes waiting for
- * Prihvati / Odbij sit above today's session when any wait. Phone: one column in that order;
+ * Accept / Reject sit above today's session when any wait. Phone: one column in that order;
  * from 1024 px the numbers, the race and recovery move to the side column. One payload
  * (GET /training/today); every caveat it sends is drawn or sits behind an "i".
  */
@@ -100,9 +100,9 @@ const stale = computed(() => {
       <MpSkeletonRow />
     </div>
     <template v-else-if="data && !empty">
-      <!-- Za upis: what waits for the athlete today (a rating, the gym's exercises, the morning); opens the app-level sheet -->
+      <!-- To log: what waits for the athlete today (a rating, the gym's exercises, the morning); opens the app-level sheet -->
       <InboxEntry />
-      <!-- the coach's plan changes waiting for Prihvati / Odbij (none: nothing drawn) -->
+      <!-- the coach's plan changes waiting for Accept / Reject (none: nothing drawn) -->
       <ProposalsSection />
       <TodayPlanToday v-if="todayDay && todayDay.planned.length" :day="todayDay" />
       <TodayWeek :data="data" />

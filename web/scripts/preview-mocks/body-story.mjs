@@ -1,4 +1,4 @@
-// The synthetic story behind the Telo mocks (preview.mjs --mocks scripts/preview-mocks/body*.mjs):
+// The synthetic story behind the Body page mocks (preview.mjs --mocks scripts/preview-mocks/body*.mjs):
 // one invented runner with a knee that hurt for two weeks, a cold, a tight hamstring, an old
 // calf, an Achilles that was over and came back, two notes and a morning check-in every day.
 // Nothing here is anybody's data.

@@ -8,15 +8,15 @@ import { useGoalForm } from '../settings/goalForm'
 import { useWizardStep } from './wizardStep'
 
 /**
- * Step 3 of the first-run setup, "Cilj ishrane": what the athlete wants (lose, keep, gain, or a
- * number of calories to eat) and what that comes to in a day. It is the form of Podešavanja ->
- * Profil i zone -> Cilj ishrane without that card's "Još opcija" and its button: "Dalje" is the
+ * Step 3 of the first-run setup, "Nutrition goal": what the athlete wants (lose, keep, gain, or a
+ * number of calories to eat) and what that comes to in a day. It is the form of Settings ->
+ * Profile and zones -> Nutrition goal without that card's "More options" and its button: "Next" is the
  * save, and it writes only the adjustment, so everything else of a goal on file stays.
  *
- * "Dalje" accepts what is on the screen. An account without a goal gets the one that is chosen,
- * "Da održim težinu" when nothing was touched; while the profile is too empty for the estimate a
+ * "Next" accepts what is on the screen. An account without a goal gets the one that is chosen,
+ * "Keep my weight" when nothing was touched; while the profile is too empty for the estimate a
  * direction can still be saved and the own number, which is kept as a distance from the estimate,
- * is closed. "Preskoči" writes nothing, so the account stays without a goal.
+ * is closed. "Skip" writes nothing, so the account stays without a goal.
  * `goal` is the goal as loaded (GET /profile/nutrition-goal); it is read again after the profile
  * step saved, so its estimate counts with the body typed there.
  */

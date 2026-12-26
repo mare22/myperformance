@@ -6,7 +6,7 @@ import type { PhotoTile } from '../../../components/ui'
 import { PhotoError, preparePhoto } from '../../../lib/photo'
 
 /**
- * Photos on their way to a meal (Dnevnik's add panel, the meal's edit sheet). Each picture is made
+ * Photos on their way to a meal (the diary's add panel, the meal's edit sheet). Each picture is made
  * ready on the device (lib/photo.ts: upright JPEG, 2048 px, no metadata) and sent at once, so by
  * the time the sentence is typed it is there; Save waits for what is still going up (`settled`).
  *

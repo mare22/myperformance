@@ -7,7 +7,7 @@ import { grams } from '../../../lib/format'
 
 /**
  * Protein, carbs and fat in three columns, each a bar against the goal row's macro goal
- * (DiaryPayload.macros). No goal row sets one -> the eaten grams with "bez cilja", never a gram per
+ * (DiaryPayload.macros). No goal row sets one -> the eaten grams with "no goal", never a gram per
  * kilo assumed here. A macro some item does not state is a dash; a meal still waiting makes it a
  * floor ("≥", hatched); over the goal is hatched in the same hue with the words, never red.
  */

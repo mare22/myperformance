@@ -7,7 +7,7 @@ namespace App\Domain\Strength;
 use App\Domain\Training\Payloads\Dates;
 
 /**
- * Which sets of one exercise were hard ("teška serija"): near the limit, so they count for the
+ * Which sets of one exercise were hard: near the limit, so they count for the
  * muscle they train. Pure: one exercise's sessions in, a flag per set out. An exercise that
  * trains no muscle that way (Rules::trainsMuscles: a stretch, cardio) has no hard set at all. For
  * any other, the first rule that fits a set decides:

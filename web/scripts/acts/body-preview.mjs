@@ -1,8 +1,8 @@
-// The states of the Telo screens that a route alone does not show, for the mocked preview:
+// The states of the Body screens that a route alone does not show, for the mocked preview:
 //   node scripts/preview.mjs shoot --dir <build> --mocks scripts/preview-mocks/body.mjs --tall \
 //     --act scripts/acts/body-preview.mjs --routes "/body,/body/1,/body/1?scene=offline,/body/1/log?log=1008"
 // It acts by the route it is given and by what the page offers (the same route under another mock
-// is another state): the diary's filter and "Starije"; a card that asks, its closing sheet and
+// is another state): the diary's filter and "Older"; a card that asks, its closing sheet and
 // its snooze; a record's closing sheet, menu and delete dialog; a row that went stale (409: the
 // mock answers it to a note containing "409"); a new injury started; on "/body/5?scene=delete"
 // a record without rows deleted and put back from the toast; on "/body/1?scene=offline" a

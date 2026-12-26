@@ -10,7 +10,7 @@ namespace App\Domain\Strength;
  * created from its sets has no typed sentence, so the server composes one from
  * the sets, one line per movement, in the user's own shorthand:
  *
- *   Back Squat: 1x5 40 kg (zagrevanje), 3x5 80 kg
+ *   Back Squat: 1x5 40 kg (warm-up), 3x5 80 kg
  *   Pullups: 3x8
  *   Plank: 3x60 s
  *   Bulgarian Split Squat: 3x8/8 20 kg          (per side: 8 each side, 20 kg in both hands)

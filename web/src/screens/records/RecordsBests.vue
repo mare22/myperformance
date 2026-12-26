@@ -7,8 +7,8 @@ import { date, dateLong, duration, num } from '../../lib/format'
 import { bestEffortName } from './records'
 
 /**
- * "Lični rekordi" (Strava's medals): one gold medal per standard distance with its all-time best,
- * shortest first; a record set in the last seven days glows "Novo". A medal is a button: it picks
+ * "Personal bests" (Strava's medals): one gold medal per standard distance with its all-time best,
+ * shortest first; a record set in the last seven days glows "New". A medal is a button: it picks
  * that distance for the history below. What best efforts are and how complete they are sits behind
  * the "i"; a partial coverage is said on the card.
  */

@@ -6,7 +6,7 @@ import { dateWeekday, num } from '../../../lib/format'
 import { capital, usePlanWords } from './plan'
 
 /**
- * One cooking of the week (Kuvanje): when, what, how many portions, which day and meal eats each
+ * One cooking of the week: when, what, how many portions, which day and meal eats each
  * one (a frozen portion says so), how long the fridge keeps it and what the payload warns about.
  * "Is there a portion for Thursday" is answered by looking, not by counting.
  */

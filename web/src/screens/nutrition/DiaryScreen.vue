@@ -42,21 +42,21 @@ import ProcessingStrip from '../ai/ProcessingStrip.vue'
 import { provideProcessing } from '../ai/useProcessing'
 
 /**
- * Dnevnik (`/nutrition` today, `/nutrition/:date`): the day as MyFitnessPal lays it out (theme
- * tpl-ishrana; DiaryPayload).
+ * The diary (`/nutrition` today, `/nutrition/:date`): the day as MyFitnessPal lays it out (theme
+ * tpl-nutrition; DiaryPayload).
  *  - The day: ‹ › and a date picker in the top bar, the week strip (logged days dotted), a swipe on
  *    the day, ← → on a keyboard; neighbouring days are fetched ahead so a swipe is instant.
- *  - Cilj − Hrana + Trening = Preostalo (the goal's range and basis behind "i"), then the macro card
- *    (three columns, bars against the goal row's grams), then one section per slot - doručak,
- *    ručak, užina, večera, and "Bez obroka" only when a meal has no slot - with the server's kcal
+ *  - Goal − Food + Exercise = Remaining (the goal's range and basis behind "i"), then the macro card
+ *    (three columns, bars against the goal row's grams), then one section per slot - breakfast,
+ *    lunch, snack, dinner, and "No meal" only when a meal has no slot - with the server's kcal
  *    and macros in the head and the foods under it; a sentence still waiting is hatched and makes
  *    its slot and the day a floor ("≥"). A tap on a row edits it (amount, unit, slot) or deletes it
- *    (with "Vrati"); "Dodaj hranu" per slot; "Kopiraj od juče" on an empty slot.
+ *    (with "Restore"); "Add food" per slot; "Copy from yesterday" on an empty slot.
  *  - Adding: a full-height sheet on phone, the side column from 1024 px (AddFoodPanel), beside the
  *    day's week.
  *  - A meal's photos (the dish, a nutrition label) as a small strip under its last row; a tap opens
  *    them full screen (MpPhotoViewer - never the raw file: the installed app has no back button).
- *    A meal that is only a picture is named "Obrok sa slike". Writes go through the offline outbox; what waits to be sent is said, never hidden.
+ *    A meal that is only a picture is named "Meal from the photo". Writes go through the offline outbox; what waits to be sent is said, never hidden.
  * Missing is not zero: an unlogged day is dashes, not 0 kcal; nothing here sums a slot or a day.
  */
 const props = defineProps<{ date?: string }>()
@@ -73,7 +73,7 @@ const processing = provideProcessing()
 
 const query = useDiaryQuery(() => props.date ?? null)
 const day = computed(() => query.data.value)
-/** the day before (for "Kopiraj od juče"); asked for once the day itself has said which date that is */
+/** the day before (for "Copy from yesterday"); asked for once the day itself has said which date that is */
 const prev = useQuery({
   queryKey: computed(() => nutritionKeys.diary(day.value?.prev_date ?? 'pending')),
   queryFn: ({ queryKey, signal }) => fetchDiary(queryKey[2], signal),
@@ -164,7 +164,7 @@ const picked = ref<string | null>(null)
 watch(pickerOpen, (open) => {
   if (open) picked.value = day.value?.date ?? null
 })
-/** a tap on a day goes there (the footer's "Danas" too): one tap, no confirm */
+/** a tap on a day goes there (the footer's "Today" too): one tap, no confirm */
 watch(picked, (value) => {
   if (pickerOpen.value && value && value !== day.value?.date) pickDay(value)
 })

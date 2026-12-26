@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { MpTabs } from '../../components/ui'
 
 /**
- * The Ishrana module's sections (routed tabs): Dnevnik · Plan · Namirnice · Recepti. Kupovina is
- * reached from Plan ishrane, a food from Namirnice, a recipe from Recepti; their screens mark the
+ * The Nutrition module's sections (routed tabs): Diary · Plan · Foods · Recipes. Shopping is
+ * reached from the meal plan, a food from Foods, a recipe from Recipes; their screens mark the
  * section they belong to. Every nutrition screen puts this at the top of its template.
  */
 export type NutritionSection = 'diary' | 'plan' | 'foods' | 'recipes'

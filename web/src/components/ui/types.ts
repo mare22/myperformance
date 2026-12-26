@@ -59,7 +59,7 @@ export interface SearchItem {
   icon?: IconName
   tone?: Tone
   recent?: boolean
-  /** group header the item sits under ("Nedavno") - items of a group must be adjacent */
+  /** group header the item sits under ("Recent") - items of a group must be adjacent */
   group?: string
 }
 
@@ -91,7 +91,7 @@ export interface NavItem {
   kbd?: string
 }
 
-/** A secondary destination under the sidebar's group label ("Više"): one regular icon. */
+/** A secondary destination under the sidebar's group label ("More"): one regular icon. */
 export interface NavLink {
   to: import('vue-router').RouteLocationRaw
   label: string
@@ -152,7 +152,7 @@ export interface DayBar {
 /** One day of `MpWeekstrip`. */
 export interface WeekDay {
   key: string
-  /** "Pon" */
+  /** "Mon" */
   name: string
   state?: 'done' | 'gym' | 'today' | 'planned' | 'rest' | 'missed' | 'moved' | 'skipped' | 'unknown'
   /** inside the dot: an icon (done = check, gym = barbell, moved = arrow) or a short text (planned km) */
@@ -185,7 +185,7 @@ export interface MealItemProps {
   to?: import('vue-router').RouteLocationRaw
   /** the row is a button (opens an edit sheet): MpMeal emits `select` with its key */
   select?: boolean
-  /** accessible name of a selectable row ("Izmeni: Ovsene pahuljice") */
+  /** accessible name of a selectable row ("Edit: Rolled oats") */
   label?: string
   /** the action button's look: a planned item's is soft; "Process" on a waiting sentence is soft in the coach's tone */
   actionTone?: Tone
@@ -198,19 +198,19 @@ export interface MealItemProps {
 /** One tool call of a coach answer in `MpToolChips` (label already in words). */
 export interface ToolChip {
   key: string | number
-  /** "Čitam treninge…" while it runs, "Treninzi" once done */
+  /** "Reading your sessions…" while it runs, "Sessions" once done */
   label: string
   state: 'running' | 'ok' | 'error' | 'refused'
-  /** how long it took, formatted ("0,2 s"), or a short word on an error */
+  /** how long it took, formatted ("0.2 s"), or a short word on an error */
   meta?: string
 }
 
 /** One change of an `MpProposal` (values already formatted). */
 export interface ProposalChange {
   key: string | number
-  /** the operation in words ("Pomeri") */
+  /** the operation in words ("Move") */
   op: string
-  /** what it is about, unchanged ("sub 13. jun · Dugo") */
+  /** what it is about, unchanged ("Sat 13 Jun · Long") */
   subject?: string
   /** the value that goes away (struck through) */
   from?: string
@@ -236,7 +236,7 @@ export interface PhotoTile {
 export interface ViewerPhoto {
   key: string | number
   src: string
-  /** what a screen reader says for it ("Fotografija 2 od 3: deklaracija") */
+  /** what a screen reader says for it ("Photo 2 of 3: nutrition label") */
   alt: string
   /** the line in the bar (the kind, the meal) */
   caption?: string
@@ -276,7 +276,7 @@ export interface MuscleRing {
   /** the days since, already formatted */
   display?: string
   fade?: MuscleFade
-  /** the whole reading for assistive technology ("Kvadriceps, pre 2 dana, 8 teških serija") */
+  /** the whole reading for assistive technology ("Quadriceps, 2 days ago, hard sets: 8") */
   label: string
 }
 
@@ -290,13 +290,13 @@ export interface MuscleRow {
   /** the meter, 0-1 */
   progress?: number | null
   fade?: MuscleFade
-  /** the star's accessible name ("Kvadriceps na početnoj") */
+  /** the star's accessible name ("Quadriceps on the page") */
   starLabel: string
   /** the whole reading of the row, said for its name button */
   label?: string
 }
 
-/** A group of `MpMuscleList` ("Noge") with its rows. */
+/** A group of `MpMuscleList` ("Legs") with its rows. */
 export interface MuscleGroup {
   key: string
   title: string

@@ -21,8 +21,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * The athlete's answer to a change the AI proposed: Prihvati
- * applies it, Odbij closes it. The MCP server only stores proposals (App\Domain\Ai\Proposals);
+ * The athlete's answer to a change the AI proposed: Accept
+ * applies it, Reject closes it. The MCP server only stores proposals (App\Domain\Ai\Proposals);
  * this class is reachable from the athlete's own requests only, never from /mcp.
  *
  * Accepting is all or nothing, in one transaction, and only while the plan is as the proposal
@@ -78,7 +78,7 @@ final class ProposalDecisions
             'thread_id' => $p->chat_thread_id === null ? null : (int) $p->chat_thread_id,
             'run_id' => $p->ai_job_id === null ? null : (int) $p->ai_job_id,
             'message_id' => $messageId === null ? null : (int) $messageId,
-            // pending only: what would refuse Prihvati right now (empty = it applies)
+            // pending only: why accepting it right now would be refused (empty = it applies)
             'applicable' => $pending ? $problems === [] : null,
             'problems' => $problems,
             // a waiting draft: the plan it would replace and the plans it would stand beside

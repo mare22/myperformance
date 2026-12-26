@@ -2,7 +2,7 @@ import type { AddMealBody, FoodPortion, FoodRow, Meal, MealItem, PhotoRef, Photo
 import type { PhotoTile, ViewerPhoto } from '../../../components/ui'
 
 /**
- * Dnevnik's pure helpers: the units a food can be counted in, grams and the live preview of a
+ * The diary's pure helpers: the units a food can be counted in, grams and the live preview of a
  * serving, the default serving (last time first), and the body that puts a deleted row back (undo).
  * No sums of a slot or a day live here - those are the server's (DiaryPayload); the preview is one
  * serving's own arithmetic, shown before it is written.
@@ -186,7 +186,7 @@ export function servingsChoice(n: number): number {
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
-/** A meal's name in a row or a title: its sentence in quotes, or - a picture and no words - "Obrok sa slike". */
+/** A meal's name in a row or a title: its sentence in quotes, or - a picture and no words - "Meal from the photo". */
 export function mealName(meal: Pick<Meal, 'sentence' | 'photos'>, t: Translate, quoted = 'nutrition.diary.quoted'): string {
   const text = meal.sentence.trim()
   return text ? t(quoted, { text: meal.sentence }) : t('nutrition.photos.mealName')

@@ -8,7 +8,7 @@ import { capital } from '../today/today'
 import { bestForDistance, estimateLines, noPredictionReason } from './records'
 
 /**
- * The next race (theme tpl-plan race card + tpl-statistika "Procena trke"): the countdown, today's
+ * The next race (theme tpl-plan race card + tpl-stats "Race prediction"): the countdown, today's
  * prediction with its range and goal, the delta from the personal best at that distance (named),
  * and the prediction band per upcoming race (preset `racePrediction`, drawn when it adds something
  * to the number: a second race, or a personal best to set the band against). Every model, input and

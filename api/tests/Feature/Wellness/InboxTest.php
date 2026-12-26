@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| Za upis (GET /api/v1/wellness/inbox, PUT/DELETE /api/v1/wellness/inbox/{kind}/{ident}): what is
+| To log (GET /api/v1/wellness/inbox, PUT/DELETE /api/v1/wellness/inbox/{kind}/{ident}): what is
 | open is derived on the server from the rules it ships - unrated sessions over five minutes from
 | the last 48 h counted from the activity's START (never from when it arrived), a gym session
 | with no exercises, today's check-in from 04:00 to 14:00 - and only what the user closed is

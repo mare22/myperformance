@@ -9,7 +9,7 @@ use App\Models\ActivityZoneTime;
 use Illuminate\Database\Query\JoinClause;
 
 /**
- * Statistika -> Zone: time in each zone
+ * Statistics -> Zones: time in each zone
  * over a window, in total and per week or month, under the full filter contract (default runs).
  *
  * A bucket is one of three facts, kept apart:

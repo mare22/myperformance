@@ -9,7 +9,7 @@ import CheckinFields from '../checkin/CheckinFields.vue'
 import { useCheckinForm, type SaveOutcome } from '../checkin/useCheckinForm'
 
 /**
- * The morning check-in as a Za upis card: sleep and the five 1-5 scales (5 is always good), the
+ * The morning check-in as a To log card: sleep and the five 1-5 scales (5 is always good), the
  * same form as /checkin (`useCheckinForm`, written to the card's own date, so a card left open
  * past midnight still saves that morning). Resting HR, HRV, weight, flags and a note are one tap
  * away on the full form, which opens with what was answered here, still unsaved. Save writes the

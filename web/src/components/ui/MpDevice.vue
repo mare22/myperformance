@@ -3,7 +3,7 @@ import MpIconTile from './MpIconTile.vue'
 
 /**
  * theme: `.mp-device` (auth.css) - a signed-in device: icon (`kind`), name, place and time, the
- * "this device" badge (`current` + `badge`), or an action in the slot (a ghost sm "Odjavi").
+ * "this device" badge (`current` + `badge`), or an action in the slot (a ghost sm "Sign out").
  */
 defineProps<{
   name: string

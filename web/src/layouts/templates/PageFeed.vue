@@ -4,14 +4,14 @@ import { MpPage, MpPageHeader, type Tone } from '../../components/ui'
 import PageTopbar from './PageTopbar.vue'
 
 /**
- * Page template "List / Feed" (theme tpl-trening): the top bar (`title`, slot `actions`: search,
+ * Page template "List / Feed" (theme tpl-training): the top bar (`title`, slot `actions`: search,
  * filters; slot `lead` in place of `back`: a week's ‹), the page header from 1024 px (`eyebrow`, `heading`, `window`, slot `header-actions`),
  * the sticky filter row (slot `filters`: an MpSubbar), then the list (default slot: MpActivityCards
  * or an MpList) beside a summary column from 1024 px (slot `aside`).
  */
 defineProps<{
   title: string
-  /** the top bar's second line (a week: "9.–15. nov") */
+  /** the top bar's second line (a week: "9–15 Nov") */
   sub?: string
   back?: RouteLocationRaw
   eyebrow?: string

@@ -94,7 +94,7 @@ const indentOf = (line: string) => line.length - line.trimStart().length
 function startsBlock(line: string, next: string | undefined): boolean {
   if (FENCE.test(line) || HEADING.test(line) || RULE.test(line) || QUOTE.test(line)) return true
   const item = ITEM.exec(line)
-  // a list interrupts a paragraph when it is a bullet or starts at 1 (not "2023. godine")
+  // a list interrupts a paragraph when it is a bullet or starts at 1 (not "2023. godine", a Serbian year)
   if (item && item[3] !== undefined && (!/\d/.test(item[2] ?? '') || parseInt(item[2] ?? '', 10) === 1)) return true
   return isTableStart(line, next)
 }

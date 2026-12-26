@@ -2,7 +2,7 @@
 import MpIcon from './MpIcon.vue'
 
 /**
- * theme: `.mp-disclosure` (cards.css) - "Još opcija": one line of a card that unfolds the fields few
+ * theme: `.mp-disclosure` (cards.css) - "More options": one line of a card that unfolds the fields few
  * people change, in place, so they are saved with the rest of the card. A native `<details>`
  * (keyboard and screen reader for free); v-model:open follows it and can open it from outside,
  * for a field inside that has an error to show.

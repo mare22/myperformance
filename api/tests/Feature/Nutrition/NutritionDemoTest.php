@@ -46,7 +46,7 @@ it('seeds the same food log for the same seed and day, and every nutrition scree
     expect($diary['logged'])->toBeTrue()
         ->and($diary['unparsed'])->toBe(1)
         ->and($diary['energy']['goal_source'])->toBe('athlete')
-        ->and($diary['macros']['protein_g']['goal'])->toBe(145); // 2,0 g/kg of 72,5 kg
+        ->and($diary['macros']['protein_g']['goal'])->toBe(145); // 2.0 g/kg of 72.5 kg
 
     // a celebration goes over the goal (kcal and fat): the over state has something to draw
     $feast = $this->getJson('/api/v1/nutrition/diary/'.$today->subDays(8)->format('Y-m-d'))->assertOk()->json();

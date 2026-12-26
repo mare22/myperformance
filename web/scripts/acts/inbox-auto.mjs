@@ -1,5 +1,5 @@
 // ./mp shots inbox-auto --act web/scripts/acts/inbox-auto.mjs /
-// Za upis opening by itself: turned back on for this browser, a reload opens it; closed, a reload
+// The To log sheet opening by itself: turned back on for this browser, a reload opens it; closed, a reload
 // within the cooldown does not; the check-in form never gets it on top.
 export default async function act(page, { shot, api }) {
   const sheet = page.locator('.mp-sheet')

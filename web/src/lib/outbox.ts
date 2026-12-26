@@ -65,7 +65,7 @@ export interface OutboxRequest {
   lane?: string
   /** TanStack query keys to refetch once the write lands (the app instance does it) */
   invalidate?: unknown[][]
-  /** a short human description for the "waiting" list ("Ovsene pahuljice, 60 g") */
+  /** a short human description for the "waiting" list ("Rolled oats, 60 g") */
   label?: string
   /**
    * What the screen draws while the write waits, when the body does not say it (a body names an
@@ -122,7 +122,7 @@ export interface OutboxStore {
 }
 
 export interface OutboxState {
-  /** entries still to be delivered (the "N čeka slanje" indicator) */
+  /** entries still to be delivered (the "N waiting to be sent" indicator) */
   pending: number
   /** entries the server refused for good (shown, discardable) */
   failed: number

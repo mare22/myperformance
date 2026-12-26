@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Training\TrainingFixture as F;
 
 /*
-| GET /api/v1/training/today and /records (+ /records/efforts): the Danas screen and Rekordi.
+| GET /api/v1/training/today and /records (+ /records/efforts): the Today and Records screens.
 | Form as positions with tiers, the week strip with the plan, what waits for input; bests,
 | progression, predictions that refuse a format with no predictable finish - and nothing of
 | another user's in any of it.

@@ -6,12 +6,12 @@ import { statsLink } from './router/links'
 import { useAuthStore } from './stores/auth'
 
 /**
- * Where the app's navigation goes. Phone: the five tabs of the tab bar (Danas, Trening, Ishrana,
- * Trener, Plan); a screen belongs to one of them through route meta `tab` (Statistika and Rekordi
- * are part of Trening, Telo of Danas) and is reached from a doorway on that module's screens,
- * since the phone draws no "Više" (Statistika: Danas's numbers; Rekordi: the race and bests cards;
- * Telo: Danas's Oporavak card; Podešavanja: the avatar). Desktop: the sidebar has the same five
- * plus the "Više" group, where the screen's own `section` is the current item.
+ * Where the app's navigation goes. Phone: the five tabs of the tab bar (Today, Training, Nutrition,
+ * Coach, Plan); a screen belongs to one of them through route meta `tab` (Statistics and Records
+ * are part of Training, Body of Today) and is reached from a doorway on that module's screens,
+ * since the phone draws no "More" (Statistics: the numbers on Today; Records: the race and bests cards;
+ * Body: the Recovery card on Today; Settings: the avatar). Desktop: the sidebar has the same five
+ * plus the "More" group, where the screen's own `section` is the current item.
  */
 export type Tab = 'home' | 'training' | 'nutrition' | 'coach' | 'plan'
 export type Section = 'stats' | 'records' | 'body' | 'settings'
@@ -32,7 +32,7 @@ export function useNavigation() {
     { to: { name: 'plan' }, label: t('nav.plan'), icon: 'calendar-dots', current: tab.value === 'plan' },
   ])
 
-  // the sidebar marks the most specific item: Statistika, not Trening, on /stats
+  // the sidebar marks the most specific item: Statistics, not Training, on /stats
   const sidebarItems = computed<NavItem[]>(() =>
     tabs.value.map((item, i) => ({ ...item, current: item.current && !section.value, kbd: String(i + 1) })),
   )

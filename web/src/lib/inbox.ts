@@ -1,5 +1,5 @@
 /**
- * Za upis on this device: what this screen has shown,
+ * To log on this device: what this screen has shown,
  * when the sheet was last closed, the order a sheet shows, and the one open state the app shares.
  *
  * Everything that must agree across devices - what is waiting, what was saved or skipped - is on
@@ -12,11 +12,11 @@
  *   component keeps that list until it closes (a card answered elsewhere greys out, it does not
  *   jump);
  * - Save is explicit (the data write, then the `saved` mark - two outbox writes), Skip writes the
- *   `skipped` mark and is undoable (Vrati deletes it), Close writes nothing;
+ *   `skipped` mark and is undoable (Undo deletes it), Close writes nothing;
  * - a key whose mark waits in the outbox counts as closed here (`queuedKeys`), so the badge and
  *   the next sheet do not ask again about a card saved in a lift.
  *
- * Opened from Danas, from `?inbox=open` (or `?inbox=checkin`, `?inbox=<key>`: a notification tap
+ * Opened from Today, from `?inbox=open` (or `?inbox=checkin`, `?inbox=<key>`: a notification tap
  * lands there), by `openInbox()`, and by itself (`autoOpenVeto`, run by the sheet on launch and on a
  * return to the app after FOREGROUND_AFTER_MS away); the sheet itself is mounted once, in the app
  * layout.
@@ -148,7 +148,7 @@ function checkinItem(payload: InboxPayload): InboxCheckinItem | null {
 
 /**
  * What a sheet shows, in order, and how many wait beyond its cap:
- * 1. the item asked for (`?inbox=checkin`, a row on Danas) when it is still open;
+ * 1. the item asked for (`?inbox=checkin`, a row on Today) when it is still open;
  * 2. items never shown on this device, oldest first;
  * 3. items shown before, oldest first;
  * 4. the first `rules.cap` - the rest counted, never dropped.
@@ -178,7 +178,7 @@ export function sheetOrder(
 
 /**
  * Routes the sheet never opens over by itself: a form is already on screen there (the morning
- * check-in, Telo's chooser and its full-page forms, the step after the check-in).
+ * check-in, the Body page's chooser and its full-page forms, the step after the check-in).
  */
 export function quietRoute(path: string): boolean {
   const at = path.split(/[?#]/)[0] ?? ''
@@ -193,7 +193,7 @@ function editing(el: Element | null = typeof document === 'undefined' ? null : d
   return (el as HTMLElement).isContentEditable === true
 }
 
-/** Is a dialog of the page's own on screen (a sheet, a modal, the photo viewer)? The Za upis sheet
+/** Is a dialog of the page's own on screen (a sheet, a modal, the photo viewer)? The To log sheet
  *  is not counted: it is in the DOM only while open, and the caller asks only while it is shut. */
 function otherDialogOpen(): boolean {
   if (typeof document === 'undefined') return false
@@ -215,7 +215,7 @@ function autoOff(): boolean {
  * other dialog is open, and the sheet was not closed here in the last COOLDOWN_MS. The list must be
  * a network answer, never the cache: a cached list is how a session rated on another device gets
  * asked about again. A veto costs nothing: the items stay unseen, so the next launch or return asks,
- * and Danas still counts them.
+ * and Today still counts them.
  */
 export function autoOpenVeto(args: {
   items: InboxItem[]

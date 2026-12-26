@@ -21,7 +21,7 @@ use App\Models\TrainingPlan;
 use Illuminate\Support\Collection;
 
 /**
- * Sezona: from the plan's first week (or this week) to the goal race and past it to the season's
+ * Season: from the plan's first week (or this week) to the goal race and past it to the season's
  * end - one row per week with the plan's kind, what it asks (km, load, time; floors when a row
  * said "-"), what happened, the counts (never a percentage), the races of that week (priority,
  * distance, climb, a prediction when the race is predictable) and the life events the athlete added

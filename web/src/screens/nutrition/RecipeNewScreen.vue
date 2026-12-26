@@ -10,7 +10,7 @@ import { toast } from '../../lib/toast'
 import RecipeForm from './pantry/RecipeForm.vue'
 
 /**
- * Novi recept (`/nutrition/recipes/new`): the builder, empty. Saved, it opens the recipe it made
+ * New recipe (`/nutrition/recipes/new`): the builder, empty. Saved, it opens the recipe it made
  * (replacing this page in the history); kept offline, it returns to the book with a toast.
  */
 const { t } = useI18n()

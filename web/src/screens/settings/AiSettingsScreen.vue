@@ -30,13 +30,13 @@ import { toast } from '../../lib/toast'
 import { useAiCredential } from './aiCredential'
 
 /**
- * Podešavanja -> AI (`/settings/ai`; GET/PUT /api/v1/ai/settings):
+ * Settings -> AI (`/settings/ai`; GET/PUT /api/v1/ai/settings):
  *  - whose Claude account runs the coach: a Claude subscription (a token the athlete makes with
  *    `claude setup-token` on their own computer), an Anthropic API key, or off - with the honest
  *    note that everyone uses their own (a friend never runs on someone else's);
  *  - the credential is write-only: pasted once, never shown again, only its last four characters;
- *    "Test veze" is a tiny real run through the whole path;
- *  - model (Sonnet by default, Opus, Haiku) and effort (niska / srednja / visoka), one line each on
+ *    "Test connection" is a tiny real run through the whole path;
+ *  - model (Sonnet by default, Opus, Haiku) and effort (low / medium / high), one line each on
  *    what changes; a monthly budget for an API key;
  *  - this month's runs, tokens and cost, with the caveat that a subscription is not billed here.
  * Every save sends only the field that changed.
@@ -96,7 +96,7 @@ function keepProvider(): void {
 }
 const providerIcon = { subscription: 'duotone-chat-circle-dots', api_key: 'duotone-key', disabled: 'duotone-plugs-connected' } as const
 
-// ------------------------------------------------------------------ the credential and "Test veze"
+// ------------------------------------------------------------------ the credential and "Test connection"
 const credential = useAiCredential()
 const { secretError, testRun, testState, errorText } = credential
 const secretText = ref('')
@@ -171,7 +171,7 @@ async function saveBudget(): Promise<void> {
 
 // ------------------------------------------------------------------ usage
 const usage = computed(() => s.value?.usage)
-/** dollars: never "0,00" for a run that cost a fraction of a cent */
+/** dollars: never "0.00" for a run that cost a fraction of a cent */
 function usd(v: number | null | undefined): string | null {
   if (v === null || v === undefined) return null
   if (v > 0 && v < 0.01) return t('aiSettings.usage.underCent')

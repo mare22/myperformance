@@ -8,7 +8,7 @@ import { useCoachWords } from './coach'
 /**
  * The coach's conversations, newest activity first: the side column on desktop, the drawer on a
  * phone. One row per thread (its title, when it last moved, a plan change waiting for a decision,
- * an answer being written), the current one selected; "Arhivirani" switches to the archived ones.
+ * an answer being written), the current one selected; "Archived" switches to the archived ones.
  * Emits `pick` when a row is followed (the drawer closes).
  */
 const props = defineProps<{ current: number | null; today: string }>()

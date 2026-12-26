@@ -1,5 +1,5 @@
 /**
- * The arithmetic of the heart-rate zones form (Profil i zone -> Puls i zone, and the first-run
+ * The arithmetic of the heart-rate zones form (Profile and zones -> Heart rate and zones, and the first-run
  * step). On the wire a zone is `lo` inclusive and `hi` exclusive, each zone's `lo` the `hi` of the
  * one below and the top zone open. The athlete never sees `hi`: the screen prints and edits the
  * LAST beat of a zone (`hi - 1`), so "110–144" is followed by "145–161" and two zones can neither

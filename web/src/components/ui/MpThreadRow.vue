@@ -22,7 +22,7 @@ const props = withDefaults(
     /** the rating; null = the entry has none, which is not a 0 */
     value?: number | null
     tone?: Tone
-    /** after the day, on the same line ("nije bilo treninga"); wraps */
+    /** after the day, on the same line ("no training"); wraps */
     meta?: string
     /** the small icon of an `event` */
     icon?: IconName

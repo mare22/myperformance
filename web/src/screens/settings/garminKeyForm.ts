@@ -8,7 +8,7 @@ import { garminError, keyDaysLabel } from './sources'
 const DEFAULT_DAYS = 365
 
 /**
- * The Garmin key as it is pasted, in Podešavanja -> Garmin and in the first-run setup: the key,
+ * The Garmin key as it is pasted, in Settings -> Garmin and in the first-run setup: the key,
  * how long it is valid, and the two ways it is sent. `connect` checks it with Garmin and
  * connects the account (`replace`: the athlete agreed to switch from Strava); `replaceKey` gives
  * the connected account a new one. A refusal is left in `error`, in words, and the typed key

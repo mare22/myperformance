@@ -4,7 +4,7 @@ import { MpCardGrid, MpPage, MpPageHeader, type Tone } from '../../components/ui
 import PageTopbar from './PageTopbar.vue'
 
 /**
- * Page template "Analytics" (theme tpl-statistika): the top bar (`title`, `back`), the page header
+ * Page template "Analytics" (theme tpl-stats): the top bar (`title`, `back`), the page header
  * from 1024 px (`eyebrow`, `heading`, `window`; slot `header-actions` holds the window presets
  * there), the section tabs (slot `tabs`), the filters (slot `filters`: on phone the window presets
  * sit here, in thumb reach), the averages (slot `kpis`: an MpKpiGrid), the one chart that owns the

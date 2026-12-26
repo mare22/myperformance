@@ -26,7 +26,7 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
  * second row. One tap skips it. Done or skipped, it is not shown again that day on this device
  * (morning.ts), and it ends where the check-in was saved from: the screen under the inbox sheet
  * (which opens again when cards were left in it), otherwise the screen before the check-in. The
- * page is left once: a second tap, or the answer of a save after "Preskoči", only shows its toast.
+ * page is left once: a second tap, or the answer of a save after "Skip", only shows its toast.
  */
 const { t } = useI18n()
 const router = useRouter()

@@ -1,5 +1,5 @@
 /**
- * "O meni" is one Markdown text; the screen shows it as its `##` sections. Splitting and joining
+ * "About me" is one Markdown text; the screen shows it as its `##` sections. Splitting and joining
  * are lossless: a text that was only split and joined again is the same text, byte for byte, so
  * editing one section never rewrites another (a text of blank lines only has no sections and
  * joins to nothing). A `##` line inside a code fence is not a heading.

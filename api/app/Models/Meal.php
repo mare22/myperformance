@@ -34,7 +34,7 @@ class Meal extends Model
 
     /**
      * A meal deleted through the model lets its photos go rather than deleting them: unattached,
-     * they stay a day (so "Vrati" can put them back on the meal it writes again) and the sweep
+     * they stay a day (so "Restore" can put them back on the meal it writes again) and the sweep
      * deletes them after that (App\Domain\Photos\PhotoSweep, which also catches a meal deleted by
      * a query, where no event fires).
      */

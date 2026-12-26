@@ -6,7 +6,7 @@ import type { ToolChip } from './types'
  * theme: `.mp-bubble__tools` / `.mp-bubble__tool` and `.mp-bubble__used` (chat.css) - what the coach
  * reads while it answers: one chip per tool call (running with a spinner, ok, error, refused - a
  * tool the model asked for and was not given). With `summary` the chips fold into a `<details>`
- * line ("Korišćeno: 3 alata"), the quiet form once the answer has ended. Put it in an MpBubble's
+ * line ("Used: 3 tools"), the quiet form once the answer has ended. Put it in an MpBubble's
  * `tools` slot.
  */
 defineProps<{

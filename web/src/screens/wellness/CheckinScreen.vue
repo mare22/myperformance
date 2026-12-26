@@ -12,12 +12,12 @@ import CheckinSummary from './checkin/CheckinSummary.vue'
 import { useCheckinForm } from './checkin/useCheckinForm'
 
 /**
- * Jutarnji unos (/checkin, chromeless: the morning notification lands here; `?date=` another
+ * Morning check-in (/checkin, chromeless: the morning notification lands here; `?date=` another
  * day). One fast screen: sleep with a half-hour picker, the five 1-5 scales as big tap rows (5 is
  * ALWAYS good), resting HR / HRV / weight optional, flags and a note one tap away; yesterday's
  * answers faint beside today's. Save is the sticky bar at the bottom (field by field through the
  * outbox: offline it is kept and sent later). A saved morning folds into what it says against the
- * 30 days before it (CheckinSummary); "Izmeni" opens the form again. While an injury or an illness
+ * 30 days before it (CheckinSummary); "Edit" opens the form again. While an injury or an illness
  * is open, saving this morning's check-in goes on to the step that asks about them (/body/morning),
  * once a day.
  */

@@ -32,7 +32,7 @@ export function garminRunNote(run: StravaRunView, t: Translate, te: Exists): str
   return garminCode(note, t, te)
 }
 
-/** A key's validity as Garmin offers it: "30 dana" ... "1 godina". */
+/** A key's validity as Garmin offers it: "30 days" ... "1 year". */
 export function keyDaysLabel(days: number, t: Translate): string {
   return days >= 365 ? t('garminSettings.key.year') : t('garminSettings.key.days', { n: days })
 }

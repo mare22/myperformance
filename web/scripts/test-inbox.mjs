@@ -1,4 +1,4 @@
-// Unit tests of Za upis opening by itself (src/lib/inbox.ts autoOpenVeto), node's own test runner:
+// Unit tests of the To log sheet opening by itself (src/lib/inbox.ts autoOpenVeto), node's own test runner:
 //   node --test scripts/test-inbox.mjs      (from web/; Node 22.18+ strips the types itself)
 // The rule: open only for something new to this device, never over the
 // check-in form, a field being typed in or another dialog, and not within ten minutes of a close.

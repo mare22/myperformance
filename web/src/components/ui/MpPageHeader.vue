@@ -3,9 +3,9 @@ import MpIcon from './MpIcon.vue'
 import type { Tone } from './types'
 
 /**
- * theme: `.mp-page-header` (shell.css) - the title block of a list or analytics screen (not Danas).
+ * theme: `.mp-page-header` (shell.css) - the title block of a list or analytics screen (not Today).
  * The top bar holds the h1, so this title is an h2 unless `level` says otherwise. `window` is the
- * period ("14. okt – 12. nov · 28 dana"). Slot `actions`.
+ * period ("14 Oct – 12 Nov · 28 days"). Slot `actions`.
  */
 defineProps<{
   title: string

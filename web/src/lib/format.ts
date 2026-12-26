@@ -15,7 +15,7 @@ import { i18n, type Locale } from '../i18n'
  */
 
 export const DASH = '—'
-/** U+2212: the typographic minus the theme prints (−0,7), never a hyphen. */
+/** U+2212: the typographic minus the theme prints (−0.7), never a hyphen. */
 const MINUS = '−'
 const NBSP = ' '
 
@@ -63,7 +63,7 @@ function minus(text: string): string {
 
 /* ---- Numbers ------------------------------------------------------------------------------- */
 
-/** 2.340 · 42,2 · −0,7 (digits = fraction digits, fixed). */
+/** 2,340 · 42.2 · −0.7 (digits = fraction digits, fixed). */
 export function num(value: Num, digits = 0): string {
   if (!ok(value)) return DASH
   // -0 after rounding prints as 0, not −0
@@ -71,7 +71,7 @@ export function num(value: Num, digits = 0): string {
   return minus(numberFormat(digits).format(rounded === 0 ? 0 : rounded))
 }
 
-/** Always signed: +1,2 · −0,7 · 0 (a delta's amount, a form value). */
+/** Always signed: +1.2 · −0.7 · 0 (a delta's amount, a form value). */
 export function signed(value: Num, digits = 0): string {
   if (!ok(value)) return DASH
   const rounded = Number(value.toFixed(digits))
@@ -88,13 +88,13 @@ export function pct(share: Num, digits = 0): string {
 /**
  * Shares of one whole (0-1 each; null = unknown) as whole-percent numbers that add up: largest
  * remainder rounding, so "Z1 1 % + Z2 100 %" or "83 % + 18 %" cannot happen. A sliver (not zero,
- * under 0,5 %) prints "<1" and takes no part in the rounding, so two equal slivers always print
+ * under 0.5 %) prints "<1" and takes no part in the rounding, so two equal slivers always print
  * alike; the others round to their own rounded sum. A share that is not zero never prints 0 and
  * never 100 beside another non-zero share (it is ">99"). Number text only, no % sign (for a
- * message like "{pct} % vremena"); null stays null.
+ * message like "{pct}% of the time"); null stays null.
  */
 export function shareNumbers(shares: Num[]): Array<string | null> {
-  // percent points, cleaned of float noise (0,29 * 100 = 28,999...)
+  // percent points, cleaned of float noise (0.29 * 100 = 28.999...)
   const values = shares.map((v) => (ok(v) && v > 0 ? Math.round(v * 1e8) / 1e6 : ok(v) ? 0 : null))
   const counted = (v: number | null): v is number => v !== null && v >= 0.5
   const whole = values.map((v) => (counted(v) ? Math.floor(v) : 0))
@@ -163,13 +163,13 @@ export function hoursMinutes(seconds: Num): string {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
 }
 
-/** Distance from metres, in km: 42,2 (unit "km" separate). `digits` 1 by default, 2 for short ones. */
+/** Distance from metres, in km: 42.2 (unit "km" separate). `digits` 1 by default, 2 for short ones. */
 export function distance(meters: Num, digits = 1): string {
   if (!ok(meters)) return DASH
   return num(meters / 1000, digits)
 }
 
-/** Climb or descent in metres: 412 · 4.120. */
+/** Climb or descent in metres: 412 · 4,120. */
 export function climb(meters: Num): string {
   return num(meters, 0)
 }
@@ -179,12 +179,12 @@ export function hr(bpm: Num): string {
   return num(bpm, 0)
 }
 
-/** Energy: 2.340. */
+/** Energy: 2,340. */
 export function kcal(value: Num): string {
   return num(value, 0)
 }
 
-/** Body weight: 73,4. */
+/** Body weight: 73.4. */
 export function kg(value: Num, digits = 1): string {
   return num(value, digits)
 }
@@ -218,7 +218,7 @@ function fmtDate(value: DateInput, options: Intl.DateTimeFormatOptions): string 
   return d ? dateFormat(options).format(d) : DASH
 }
 
-/** A short date is one token: a line never breaks inside "10. nov" or "16. maj 2026." (NBSP). */
+/** A short date is one token: a line never breaks inside "10 Nov" or "16 May 2026" (NBSP). */
 function oneToken(text: string): string {
   return text.replace(/ /g, NBSP)
 }
@@ -251,7 +251,7 @@ export const monthName = (value: DateInput) => fmtDate(value, { month: 'short' }
 /** 9:05 (local time of a timestamp) */
 export const time = (value: DateInput) => fmtDate(value, { hour: 'numeric', minute: '2-digit' })
 
-/** "12. – 18. nov" style window label: two dates joined by an en dash. */
+/** "12 Nov – 18 Nov" style window label: two dates joined by an en dash. */
 export function dateRange(from: DateInput, to: DateInput): string {
   const a = toDate(from)
   const b = toDate(to)
@@ -259,7 +259,7 @@ export function dateRange(from: DateInput, to: DateInput): string {
   return `${date(a)} – ${date(b)}`
 }
 
-/** A week in the fewest words: "9.–15. nov" / "9–15 Nov" inside one month, else "26. okt – 1. nov". */
+/** A week in the fewest words: "9.–15. nov" / "9–15 Nov" inside one month, else "26. okt – 1. nov" / "26 Oct – 1 Nov". */
 export function dateSpan(from: DateInput, to: DateInput): string {
   const a = toDate(from)
   const b = toDate(to)

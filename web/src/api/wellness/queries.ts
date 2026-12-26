@@ -2,12 +2,12 @@
  * TanStack Query hooks for the wellness API.
  *
  * Keying rule: a check-in is keyed by its date and a rating by its activity (never show another
- * day's answers while loading); Telo by its window (a view: the previous answer stays while the
- * next loads, "Starije" widens it); an injury's or illness's page by its id; the closed records
- * are one key. Za upis is one key. Every key starts with 'wellness'; writes (mutations.ts)
+ * day's answers while loading); the Body page by its window (a view: the previous answer stays while the
+ * next loads, "Older" widens it); an injury's or illness's page by its id; the closed records
+ * are one key. To log is one key. Every key starts with 'wellness'; writes (mutations.ts)
  * refetch by prefix.
  *
- * What says "today" (Za upis, Telo, a record's page, the closed records: day counts, "danas",
+ * What says "today" (To log, Body, a record's page, the closed records: day counts, the word "today",
  * which days a form offers) is asked again when the app comes back to the front, so a page left
  * open overnight does not go on showing yesterday's day.
  */
@@ -37,7 +37,7 @@ async function get<T>(path: string, params: Query = {}, signal?: AbortSignal): P
 }
 
 export const fetchInbox = (signal?: AbortSignal) => get<InboxPayload>('/wellness/inbox', {}, signal)
-/** Telo with its default window (the last 14 days): what is open, and the diary. */
+/** The Body page with its default window (the last 14 days): what is open, and the diary. */
 export const fetchBody = (signal?: AbortSignal) => get<BodyPayload>('/wellness/body', {}, signal)
 
 /** The morning check-in of a day (null = today), with the registry and the 30-day baselines. */
@@ -58,7 +58,7 @@ export function useRpeQuery(activityId: MaybeRefOrGetter<number | null | undefin
   })
 }
 
-/** Telo: the open injuries and illnesses with their day bars, and the diary of a window, day by day (`from` reaches further back). */
+/** The Body page: the open injuries and illnesses with their day bars, and the diary of a window, day by day (`from` reaches further back). */
 export function useBodyQuery(params: MaybeRefOrGetter<{ from?: string | null; to?: string | null }> = {}, options: { enabled?: MaybeRefOrGetter<boolean> } = {}) {
   const key = computed(() => wellnessKeys.body(toQuery(toValue(params))))
   return useQuery({
@@ -93,7 +93,7 @@ export function useClosedJournalQuery() {
   })
 }
 
-/** Za upis: what is open, settled and in the backlog, with the rules as data. */
+/** To log: what is open, settled and in the backlog, with the rules as data. */
 export function useInboxQuery(options: { enabled?: MaybeRefOrGetter<boolean> } = {}) {
   return useQuery({
     queryKey: wellnessKeys.inbox(),

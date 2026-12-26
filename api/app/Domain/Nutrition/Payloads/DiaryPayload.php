@@ -11,7 +11,7 @@ use App\Domain\Training\Payloads\Context;
 use App\Domain\Training\Payloads\Dates;
 
 /**
- * Dnevnik: one day as MyFitnessPal lays it out - Goal - Food + Exercise = Remaining, the three
+ * The diary: one day as MyFitnessPal lays it out - Goal - Food + Exercise = Remaining, the three
  * macros against their goals, then the day in its meal slots with each slot's sums (the one
  * server-side slot_totals), plus a compact strip of the day's week.
  *

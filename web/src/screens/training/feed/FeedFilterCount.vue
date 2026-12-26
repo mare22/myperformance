@@ -7,8 +7,8 @@ import type { TrainingFilters } from '../../../api/training/filters'
 import { num } from '../../../lib/format'
 
 /**
- * The sheet's primary button, saying how many sessions the draft would show ("Prikaži 42
- * treninga"). It lives only while the sheet is open (it is in the sheet's footer), asks for one
+ * The sheet's primary button, saying how many sessions the draft would show ("Show 42
+ * sessions"). It lives only while the sheet is open (it is in the sheet's footer), asks for one
  * row without route shapes, and waits for the typing to settle before it asks.
  */
 const props = defineProps<{ filters: TrainingFilters; disabled?: boolean }>()

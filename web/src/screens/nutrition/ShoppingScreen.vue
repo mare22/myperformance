@@ -37,11 +37,11 @@ import { usePantryWords } from './pantry/pantry'
 import { shiftWeek, weekRange } from './plan/plan'
 
 /**
- * Kupovina (`/nutrition/shopping?week=`; ShoppingPayload): the week's list made
+ * Shopping (`/nutrition/shopping?week=`; ShoppingPayload): the week's list made
  * from the meal plan, grouped by dish, each line in grams and - where the pantry knows one - in
  * portions ("≈ 6 kom"). A whole row is the tap target for its check (in a shop the network comes and
  * goes: the check is drawn at once and sent through the outbox); a ticked line steps back but never
- * moves. The user's own lines, "Osveži" when the plan changed (it keeps every check and every own line),
+ * moves. The user's own lines, "Refresh" when the plan changed (it keeps every check and every own line),
  * and the list as text to share or copy.
  */
 const route = useRoute()
@@ -212,7 +212,7 @@ const loading = computed(() => !list.value && query.isPending.value)
 
 <template>
   <PageFeed :title="t('nutrition.shopping.title')" :sub="sub">
-    <!-- the week bar as on Plan ishrane: ‹ week › (Plan is the tab under it) -->
+    <!-- the week bar as on the meal plan: ‹ week › (Plan is the tab under it) -->
     <template #lead><MpTopbarButton icon="regular-caret-left" :label="t('nutrition.shopping.prevWeek')" @click="stepWeek(-1)" /></template>
     <template #actions>
       <MpTopbarButton icon="regular-caret-right" :label="t('nutrition.shopping.nextWeek')" @click="stepWeek(1)" />

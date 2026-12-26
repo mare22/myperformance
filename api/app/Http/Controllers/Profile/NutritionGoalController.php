@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * The signed-in user's nutrition goal settings (Podešavanja -> Profil i zone -> Cilj ishrane).
+ * The signed-in user's nutrition goal settings (Settings -> Profile and zones -> Nutrition goal).
  * Never takes a user id: the rows are the caller's own, through the user scope.
  */
 class NutritionGoalController extends Controller

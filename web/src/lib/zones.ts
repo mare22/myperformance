@@ -1,5 +1,5 @@
 /**
- * The pace zone editor's arithmetic (Podešavanja -> Profil i zone -> Tempo). A zone set is
+ * The pace zone editor's arithmetic (Settings -> Profile and zones -> Pace). A zone set is
  * contiguous, so what the athlete types is only the bounds BETWEEN neighbouring zones, slowest
  * pair first: four paces for five zones, m:ss per km, each faster than the one before; the
  * slowest and the fastest zone are open. A bound the athlete did not retype is sent as the number

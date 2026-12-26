@@ -9,7 +9,7 @@ import { MACROS, capital, g, plannedLimit, plannedText, signedKcal, usePlanWords
 /**
  * The detail of one meal slot (a tap on its card): eaten against planned per figure - kcal and the
  * three macros, each a bar against the plan with the difference in words - then the plan's lines
- * and what the user logged in Dnevnik with this slot. Lines can be added or taken out of a day that is
+ * and what the user logged in the diary with this slot. Lines can be added or taken out of a day that is
  * not over; nothing here confirms a meal.
  */
 const props = defineProps<{ day: PlanDay | null; slot: MealSlot | null; canEdit: boolean }>()

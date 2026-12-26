@@ -43,12 +43,12 @@ import { deviceName, serviceName } from './push'
 import { ago } from './when'
 
 /**
- * Podešavanja -> Obaveštenja (`/settings/notifications`). One notification a
+ * Settings -> Notifications (`/settings/notifications`). One notification a
  * morning and a test button, nothing more. Today first: can THIS device receive it (and how to
  * get there: the iPhone's "Add to Home Screen" first, a browser that cannot, a permission said no
  * to), then the morning notification (on/off, the minute, what it would say now and when it stays
  * silent), then every device with remove and the test. Declarative Web Push, no service worker:
- * the permission prompt comes only from the tap on "Uključi obaveštenja".
+ * the permission prompt comes only from the tap on "Turn on notifications".
  */
 const { t, te } = useI18n()
 const qc = useQueryClient()

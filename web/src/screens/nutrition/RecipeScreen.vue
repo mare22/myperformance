@@ -44,7 +44,7 @@ import { dominantMacro, fieldCodes, gramsText, macrosOf, MACROS, refusal, setWis
 
 /**
  * One recipe (`/nutrition/recipes/:id`): what a serving is - exact, the costed total over the
- * servings - with its macros and their energy split, then "Dodaj u dnevnik" one tap away; the
+ * servings - with its macros and their energy split, then "Add to diary" one tap away; the
  * ingredients with their grams and their share of the pot; per 100 g only once the cooked dish was
  * weighed (and why not otherwise, with the scale's number one field away); the heart for next
  * week's plan. `?edit=1` opens the builder (a view in the URL: back leaves the form).

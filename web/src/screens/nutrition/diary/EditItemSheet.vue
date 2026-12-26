@@ -48,7 +48,7 @@ import { MAX_PHOTOS, usePhotoDraft } from './usePhotoDraft'
  * The preview is the item's own numbers times the new amount (what the server will store); the
  * save sends only what changed, with the version it was made against (409 = changed elsewhere). A
  * sentence still waiting is shown verbatim (it is never edited): its slot can move, or it goes.
- * The meal's photos: open one full screen, say what it is (Jelo / Deklaracija), delete it (asked
+ * The meal's photos: open one full screen, say what it is (Dish / Label), delete it (asked
  * first), add more - the button, a paste or a drop; each goes up and onto the meal at once.
  */
 const props = defineProps<{ row: { meal: Meal; item: MealItem | null } | null }>()

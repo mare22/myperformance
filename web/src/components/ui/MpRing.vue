@@ -5,7 +5,7 @@ import type { MuscleFade, Tone } from './types'
 /**
  * theme: `.mp-ring` (sport.css) - progress ring. `value` 0-1 (null = grey ring with a dash);
  * `over` fills it and the `sub` line says by how much (in words, in the tone colour). `label` is
- * the accessible reading ("651 kcal ostalo"). An empty ring with a `display` prints it in the
+ * the accessible reading ("651 kcal left"). An empty ring with a `display` prints it in the
  * disabled tier (a figure not reached yet: the plan's kcal before anything is eaten). Sizes: sm 44 (value only) · md 84 · lg 120 · xl 160.
  * `over` is drawn hatched (segmented) in the same hue; `floor` (a meal still waits) segments the
  * track - the part that is not known yet. `plan` 0-1 draws the meal plan's hairline across the track

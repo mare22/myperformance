@@ -455,7 +455,7 @@ it('never reads a yield from a pound as one piece; one chop cooked from one raw 
         ->and(UsdaUnits::portion(1, '', 'piece', '', 30.0))->toMatchArray(['unit' => 'kom', 'grams' => 30.0]);
 });
 
-it('finds a food by every word in any order, punctuation or not, in the search and in Namirnice', function () {
+it('finds a food by every word in any order, punctuation or not, in the search and on Foods', function () {
     Food::factory()->shared()->create(['key' => 'syn-krompir', 'name' => 'Krompir, kuvan (oljušten)', 'kcal' => 86.0, 'dataset' => 'usda_fdc', 'external_id' => '990001', 'language' => 'sr']);
     Food::factory()->shared()->create(['key' => 'syn-hleb', 'name' => 'Integralni hleb', 'kcal' => 250.0, 'dataset' => 'usda_fdc', 'external_id' => '990002', 'language' => 'sr']);
     Food::factory()->shared()->create(['key' => 'syn-feta', 'name' => 'Beli sir (FETA)', 'brand' => 'Probna mlekara', 'kcal' => 260.0, 'dataset' => 'off', 'external_id' => '8600000000901']);
@@ -476,7 +476,7 @@ it('finds a food by every word in any order, punctuation or not, in the search a
     // a word of one or two letters narrows what a longer word found
     expect($search('hleb i'))->toBe(['Integralni hleb'])
         ->and($search('hleb x'))->toBe([]);
-    // Namirnice's search reads the text the same way
+    // the search on Foods reads the text the same way
     $list = $this->actingAs($this->user)->getJson('/api/v1/nutrition/foods?q='.urlencode('kuvan krompir'))->assertOk();
     expect(collect($list->json('foods'))->pluck('name')->all())->toBe(['Krompir, kuvan (oljušten)'])->and($list->json('total'))->toBe(1);
 });

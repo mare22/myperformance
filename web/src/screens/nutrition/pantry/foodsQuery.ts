@@ -4,10 +4,10 @@ import type { FoodListParams, FoodSort, FoodSource } from '../../../api/nutritio
 import { SOURCES } from './pantry'
 
 /**
- * Namirnice keeps what it shows in the URL query, in the API's own spelling (q, source,
+ * Foods keeps what it shows in the URL query, in the API's own spelling (q, source,
  * has_portions, used_days, favourite, archived, sort), so a filtered pantry is a link, the back
  * button from a food returns to it and a reload keeps it. Absent keys are the server's defaults
- * (every food, A-Z). "Korišćeno nedavno" is the last 30 days.
+ * (every food, A-Z). "Used lately" is the last 30 days.
  */
 
 export const FOOD_SORTS: readonly FoodSort[] = ['name', 'recent', 'uses', 'kcal'] as const

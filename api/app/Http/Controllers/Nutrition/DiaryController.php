@@ -7,7 +7,7 @@ use App\Domain\Nutrition\Payloads\StatsPayload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Dnevnik (one day) and Statistika -> Ishrana. */
+/** The food diary (one day) and Statistics -> Nutrition. */
 class DiaryController extends NutritionController
 {
     /** GET /api/v1/nutrition/diary - today */

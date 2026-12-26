@@ -8,8 +8,8 @@ import type { DeltaProps, Tone } from './types'
 
 /**
  * theme: `.mp-bignum` (kpi.css) - the hero number: label, the number (null = the dash
- * in the disabled tier), its unit or goal ("/ 2.137 kcal"), a delta pill with its baseline and a
- * status chip, a basis line (`base`: "na osnovu 14 trčanja u 90 dana") and words (slot `words`:
+ * in the disabled tier), its unit or goal ("/ 2,137 kcal"), a delta pill with its baseline and a
+ * status chip, a basis line (`base`: "from 14 runs in 90 days") and words (slot `words`:
  * over a target is said here, never in red). `info`: the number is a form's answer, so the label is
  * an eyebrow in the tone with the "i" at the end of its line (emits `info`). `prefix`: a quiet sign
  * before the number ("≈": the number is an estimate).

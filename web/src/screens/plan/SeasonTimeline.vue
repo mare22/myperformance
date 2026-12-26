@@ -13,7 +13,7 @@ import { capital, kindTone, plannedKm, usePlanWords } from './plan'
  * and the week's counts; the races (countdown, prediction) and the life events of a week sit under
  * it. The weeks behind this one are one tap away. A week of the plan opens that week on Plan; a
  * life event opens itself to edit, and so does a race when `raceEdit` is set (the
- * races are loaded; without it its row leads to Rekordi).
+ * races are loaded; without it its row leads to Records).
  */
 const props = defineProps<{ data: SeasonPayload; all?: boolean; raceEdit?: boolean }>()
 const emit = defineEmits<{ event: [event: LifeEvent]; race: [id: number] }>()
@@ -99,7 +99,7 @@ const items = computed<Item[]>(() => {
   })
   return out
 })
-/** What a race row shows, whether it opens the race to edit or leads to Rekordi. */
+/** What a race row shows, whether it opens the race to edit or leads to Records. */
 function raceRow(it: Extract<Item, { type: 'race' }>) {
   return { title: it.title, sub: it.sub, icon: 'duotone-flag-checkered' as IconName, tone: 'prediction' as Tone, trailing: it.trailing, trailingUnit: it.unit, trailingSub: it.trailingSub, trailingTone: 'prediction' as Tone }
 }

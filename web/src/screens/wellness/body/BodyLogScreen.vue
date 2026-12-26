@@ -12,7 +12,7 @@ import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
  * A row of a record as a full page (/body/:id/log): a new one (`?date=` starts it on that day),
- * the edit of one (`?log=<row id>`), or "Vratilo se" (`?reopen=1`, also what a closed record gets
+ * the edit of one (`?log=<row id>`), or "It came back" (`?reopen=1`, also what a closed record gets
  * when asked for a new row). The page reads the record with its thread and hands it to the form,
  * which is made anew for each record and row. A note has no rows: its page is its own form.
  */

@@ -16,19 +16,19 @@ import InboxCheckinCard from './inbox/InboxCheckinCard.vue'
 import { useInboxAuto } from './inbox/useInboxAuto'
 
 /**
- * Za upis (GET /api/v1/wellness/inbox), mounted once in the app
+ * To log (GET /api/v1/wellness/inbox), mounted once in the app
  * layout: one bottom sheet with everything that waits for the athlete - sessions of the last 48 h
  * with no rating, a gym session with no exercises (the way to its activity, where they are
  * typed), this morning's check-in - each answered inline or skipped.
  *
- * - Opens from Danas ("Za upis: N"), from `?inbox=open | checkin | <key>` (a notification tap),
+ * - Opens from Today ("To log: N"), from `?inbox=open | checkin | <key>` (a notification tap),
  *   from openInbox(), and by itself on launch or on a return to the app when something new to this
  *   device waits (inbox/useInboxAuto.ts, rules in lib/inbox.ts `autoOpenVeto`).
  * - The order is fixed when it opens (lib/inbox.ts sheetOrder: the item asked for, then what this
  *   device has not shown, oldest first, at most `rules.cap`) and never re-sorts while open: a card
  *   answered here folds into one line where it stood; one answered on another device says so.
  * - Save writes the data (the rating, the morning) and then the `saved` mark: two outbox writes,
- *   kept and sent later when offline. Preskoči writes the `skipped` mark and is undoable (Vrati
+ *   kept and sent later when offline. Skip writes the `skipped` mark and is undoable (Undo
  *   deletes it, the card comes back with what was entered). Close writes nothing.
  * - A saved morning is followed, while an injury or an illness is open and once a day, by the step
  *   that asks about them (/body/morning).
@@ -221,7 +221,7 @@ const emptyText = computed(() => {
               </template>
             </MpRow>
           </MpList>
-          <!-- kept mounted while folded: Vrati brings the card back with what was entered -->
+          <!-- kept mounted while folded: Undo brings the card back with what was entered -->
           <InboxActivityCard
             v-if="item.kind === 'activity'"
             v-show="!done[item.key]"
