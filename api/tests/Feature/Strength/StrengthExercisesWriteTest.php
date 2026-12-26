@@ -102,6 +102,44 @@ it('writes the session exactly as sent: another order, sets moved, added and gon
         ->and($session->refresh()->parsed_by)->toBe('ai')->and($session->context)->toBe(['noge:']);
 });
 
+it('joins the notes of an exercise written on several lines, also when only the first line is named', function (bool $all) {
+    $session = parsedSession();
+    [$squat, $pullups, $heavy] = $session->exercises()->pluck('id')->all();
+    StrengthSessionExercise::query()->findOrFail($heavy)->update(['note' => 'bez pojasa']);
+    $notes = fn () => $session->exercises()->pluck('note', 'id')->all();
+    $send = function (array $body, array $exercises) use ($session, $all): void {
+        $exercises = array_map(fn (array $e) => ['line_ids' => $all ? $e['line_ids'] : [$e['line_ids'][0]]] + $e, $exercises);
+        $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", ['version' => $body['version'], 'exercises' => $exercises])->assertOk();
+    };
+
+    // only the pull-ups change: the squat's second line goes, its note does not
+    $body = bodyOf($session);
+    $body['exercises'][1]['sets'][] = ['reps' => 6];
+    $send($body, $body['exercises']);
+    expect($notes())->toBe([$squat => 'pojas; bez pojasa', $pullups => 'nadhvat']);
+
+    // another edit joins nothing twice, and a removed exercise leaves its note to nobody
+    $body = bodyOf($session);
+    $body['exercises'][0]['sets'][0]['reps'] = 6;
+    $send($body, [$body['exercises'][0]]);
+    expect($notes())->toBe([$squat => 'pojas; bez pojasa']);
+})->with(['every line named' => true, 'the first line named' => false]);
+
+it('gives the same note once, and none where no line had one', function () {
+    $session = parsedSession();
+    $session->exercises()->update(['note' => 'pojas']);
+    $body = bodyOf($session);
+    $body['exercises'][0]['sets'][0]['reps'] = 6;
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk();
+    expect($session->exercises()->pluck('note')->all())->toBe(['pojas', 'pojas']);
+
+    $session->exercises()->update(['note' => null]);
+    $body = bodyOf($session);
+    $body['exercises'][0]['sets'][0]['reps'] = 7;
+    $this->putJson("/api/v1/strength/sessions/{$session->id}/exercises", $body)->assertOk();
+    expect($session->exercises()->pluck('note')->all())->toBe([null, null]);
+});
+
 it('changes the exercise of a line, how it is counted and its sides, and stores the metric that follows', function () {
     $session = parsedSession();
     $body = bodyOf($session);
