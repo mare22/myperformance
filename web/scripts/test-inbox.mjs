@@ -32,7 +32,7 @@ test('never over the check-in form, typing, another dialog, or a device that tur
   assert.equal(autoOpenVeto({ ...base, items: [run], device: fresh, off: true }), 'off on this device')
 })
 
-test("a form of Telo is a route with its own form; its pages that only show are not", () => {
+test("a form of Body is a route with its own form; its pages that only show are not", () => {
   for (const path of ['/checkin', '/checkin?date=2026-11-19', '/body/new', '/body/new/injury', '/body/new/note', '/body/12/log', '/body/12/log?log=4', '/body/12/edit', '/body/morning']) {
     assert.equal(quietRoute(path), true, path)
     assert.equal(autoOpenVeto({ ...base, items: [run], device: fresh, path }), 'route has its own form', path)
