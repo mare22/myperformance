@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import type { NavItem, NavLink } from './components/ui'
+import { statsLink } from './router/links'
 import { useAuthStore } from './stores/auth'
 
 /**
@@ -31,13 +32,13 @@ export function useNavigation() {
     { to: { name: 'plan' }, label: t('nav.plan'), icon: 'calendar-dots', current: tab.value === 'plan' },
   ])
 
-  // the sidebar marks the most specific item: Statistika, not Trening, on /statistika
+  // the sidebar marks the most specific item: Statistika, not Trening, on /stats
   const sidebarItems = computed<NavItem[]>(() =>
     tabs.value.map((item, i) => ({ ...item, current: item.current && !section.value, kbd: String(i + 1) })),
   )
 
   const links = computed<NavLink[]>(() => [
-    { to: { name: 'stats', params: { tab: 'trcanje' } }, label: t('nav.stats'), icon: 'regular-chart-line-up', current: section.value === 'stats' },
+    { to: statsLink('running'), label: t('nav.stats'), icon: 'regular-chart-line-up', current: section.value === 'stats' },
     { to: { name: 'records' }, label: t('nav.records'), icon: 'regular-trophy', current: section.value === 'records' },
     { to: { name: 'body' }, label: t('nav.body'), icon: 'regular-notebook', current: section.value === 'body' },
   ])

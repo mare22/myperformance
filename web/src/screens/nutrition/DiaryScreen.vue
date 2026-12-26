@@ -42,7 +42,7 @@ import ObradiStrip from '../ai/ObradiStrip.vue'
 import { provideObradi } from '../ai/useObradi'
 
 /**
- * Dnevnik (`/ishrana` today, `/ishrana/:date`): the day as MyFitnessPal lays it out (theme
+ * Dnevnik (`/nutrition` today, `/nutrition/:date`): the day as MyFitnessPal lays it out (theme
  * tpl-ishrana; DiaryPayload).
  *  - The day: ‹ › and a date picker in the top bar, the week strip (logged days dotted), a swipe on
  *    the day, ← → on a keyboard; neighbouring days are fetched ahead so a swipe is instant.

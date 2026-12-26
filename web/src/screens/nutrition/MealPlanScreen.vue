@@ -43,7 +43,7 @@ import { capital, shiftWeek, usePlanWords, weekRange } from './plan/plan'
 import ProposalsSection from '../ai/ProposalsSection.vue'
 
 /**
- * Plan ishrane (`/ishrana/plan`; MealPlanPayload): it opens on today - the day as Dnevnik
+ * Plan ishrane (`/nutrition/plan`; MealPlanPayload): it opens on today - the day as Dnevnik
  * draws it with the plan as a hairline
  * on the ring and each bar, then one card per meal (the dish, a small ring of eaten against
  * planned, macro chips; detail on tap), then tomorrow. Nothing here confirms a meal: what is logged
@@ -62,9 +62,9 @@ const weekParam = computed(() => qs('week'))
 const query = useMealPlanQuery(weekParam)
 const plan = computed(() => query.data.value)
 
-type View = 'dan' | 'nedelja' | 'kuvanje'
-const VIEWS: View[] = ['dan', 'nedelja', 'kuvanje']
-const view = computed<View>(() => (VIEWS as string[]).includes(qs('view') ?? '') ? (qs('view') as View) : 'dan')
+type View = 'day' | 'week' | 'cooking'
+const VIEWS: View[] = ['day', 'week', 'cooking']
+const view = computed<View>(() => (VIEWS as string[]).includes(qs('view') ?? '') ? (qs('view') as View) : 'day')
 
 function replace(patch: Record<string, string | null | undefined>): void {
   const next: LocationQueryRaw = { ...route.query }
@@ -147,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 const viewOptions = computed(() => VIEWS.map((v) => ({ value: v, label: t(`nutrition.plan.view.${v}`) })))
 const viewModel = computed({
   get: () => view.value,
-  set: (v: View) => replace({ view: v === 'dan' ? null : v }),
+  set: (v: View) => replace({ view: v === 'day' ? null : v }),
 })
 
 const sub = computed(() => {
@@ -312,9 +312,9 @@ const sections = computed(() =>
 )
 
 const loading = computed(() => !plan.value && query.isPending.value)
-const showDay = computed(() => wide.value || view.value === 'dan')
-const showWeek = computed(() => !wide.value && view.value === 'nedelja')
-const showCook = computed(() => !wide.value && view.value === 'kuvanje')
+const showDay = computed(() => wide.value || view.value === 'day')
+const showWeek = computed(() => !wide.value && view.value === 'week')
+const showCook = computed(() => !wide.value && view.value === 'cooking')
 </script>
 
 <template>
@@ -403,7 +403,7 @@ const showCook = computed(() => !wide.value && view.value === 'kuvanje')
       <!-- a week with no plan and nothing logged: the main column already says so -->
       <PlanWeekCard v-if="plan.has_plan || anyLogged" :plan="plan" :selected="selected ?? ''" @select="selectDay" />
       <template v-if="plan.has_plan">
-        <MpSection :title="t('nutrition.plan.view.kuvanje')" title-tag="h2" size="sm" />
+        <MpSection :title="t('nutrition.plan.view.cooking')" title-tag="h2" size="sm" />
         <MpEmpty v-if="!plan.cookings.length" size="sm" variant="dashed" icon="duotone-cooking-pot" tone="kcal" :title="t('nutrition.plan.cook.none')" />
         <PlanCookCard v-for="c in plan.cookings" :key="c.id" :cook="c" />
         <MpCard v-for="s in sections" :key="s.key" :title="s.title ?? t('nutrition.plan.fromPlan')" icon="duotone-notebook" tone="kcal">

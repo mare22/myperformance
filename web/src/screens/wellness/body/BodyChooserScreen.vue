@@ -7,11 +7,12 @@ import { MpCardNote, MpList, MpPage, MpRow, MpSection, MpTopbarButton } from '..
 import { PageTopbar } from '../../../layouts/templates'
 import { writtenOn } from '../../../lib/body'
 import { num } from '../../../lib/format'
+import { newEntryLink } from '../../../router/links'
 import { cameFromApp, formLink, useLeave } from './leave'
 import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
- * "Upis" (/telo/novo): what the athlete is about to write about. What is still open comes first
+ * "Upis" (/body/new): what the athlete is about to write about. What is still open comes first
  * (a tap opens a new row in that record, and each says whether today already has one), then what
  * can be started: an injury, an illness, a note. Each choice opens one full-page form, which ends
  * on the screen this chooser was opened from.
@@ -37,9 +38,9 @@ function openSub(card: BodyOpenCard): string {
 }
 
 const fresh = computed(() => [
-  { kind: 'povreda', type: 'injury' as const, sub: t('wellness.body.chooser.injurySub') },
-  { kind: 'bolest', type: 'illness' as const, sub: t('wellness.body.chooser.illnessSub') },
-  { kind: 'beleska', type: 'note' as const, sub: t('wellness.body.chooser.noteSub') },
+  { type: 'injury' as const, sub: t('wellness.body.chooser.injurySub') },
+  { type: 'illness' as const, sub: t('wellness.body.chooser.illnessSub') },
+  { type: 'note' as const, sub: t('wellness.body.chooser.noteSub') },
 ])
 </script>
 
@@ -64,12 +65,12 @@ const fresh = computed(() => [
       <MpList :title="t('wellness.body.chooser.fresh')">
         <MpRow
           v-for="item in fresh"
-          :key="item.kind"
+          :key="item.type"
           :title="words.type(item.type)"
           :sub="item.sub"
           :icon="bodyIcon(item.type)"
           :tone="bodyTone(item.type)"
-          :to="to({ name: 'body-new-entry', params: { kind: item.kind } })"
+          :to="to(newEntryLink(item.type))"
         />
       </MpList>
       <MpCardNote>{{ t('wellness.body.chooser.note') }}</MpCardNote>

@@ -5,6 +5,7 @@ import type { TodayPayload } from '../../api/training'
 import { MpKpi, MpKpiGrid, MpSection, MpSpark, type DeltaProps } from '../../components/ui'
 import { hoursMinutes, num } from '../../lib/format'
 import { trendChange, useLoadDelta } from '../../lib/load'
+import { statsLink } from '../../router/links'
 import { card } from './today'
 
 /**
@@ -30,7 +31,6 @@ function weekDelta(key: 'moving_time_s' | 'load', format: (v: number) => string)
 
 const tiles = computed(() => {
   const f = form.value
-  const load = (tab: string) => ({ name: 'stats', params: { tab } })
   const ctl28 = f?.ctl_change_28d ?? null
   const atl7 = trendChange(trend.value, 'atl', 7)
   const time = card(props.data.week, 'moving_time_s')
@@ -45,7 +45,7 @@ const tiles = computed(() => {
       delta: loadDelta(ctl28, 28),
       spark: trend.value.map((r) => r.ctl),
       sparkLabel: t('screens.today.kpi.spark', { name: t('screens.today.kpi.fitness'), days: trendDays.value }),
-      to: load('opterecenje'),
+      to: statsLink('load'),
     },
     {
       key: 'fatigue',
@@ -55,7 +55,7 @@ const tiles = computed(() => {
       delta: loadDelta(atl7, 7),
       spark: trend.value.map((r) => r.atl),
       sparkLabel: t('screens.today.kpi.spark', { name: t('screens.today.kpi.fatigue'), days: trendDays.value }),
-      to: load('opterecenje'),
+      to: statsLink('load'),
     },
     {
       key: 'time',
@@ -65,7 +65,7 @@ const tiles = computed(() => {
       unit: 'h',
       delta: weekDelta('moving_time_s', hoursMinutes),
       sub: t('screens.today.kpi.sessions', { n: props.data.week.sessions }, props.data.week.sessions),
-      to: load('trcanje'),
+      to: statsLink('running'),
     },
     {
       key: 'load',
@@ -77,7 +77,7 @@ const tiles = computed(() => {
         target && target.load_target_min !== null && target.load_target_max !== null
           ? t('screens.today.kpi.planLoad', { min: num(target.load_target_min, 0), max: num(target.load_target_max, 0) })
           : undefined,
-      to: load('opterecenje'),
+      to: statsLink('load'),
     },
   ]
 })
@@ -85,7 +85,7 @@ const tiles = computed(() => {
 
 <template>
   <div class="flex flex-col gap-3">
-    <MpSection size="sm" :eyebrow="t('screens.today.kpi.eyebrow')" :action-label="t('screens.today.kpi.action')" :action-to="{ name: 'stats', params: { tab: 'trcanje' } }" />
+    <MpSection size="sm" :eyebrow="t('screens.today.kpi.eyebrow')" :action-label="t('screens.today.kpi.action')" :action-to="statsLink('running')" />
     <MpKpiGrid :cols="2">
       <MpKpi v-for="k in tiles" :key="k.key" :label="k.label" :value="k.value" :unit="k.unit" :tone="k.tone" :delta="k.delta" :sub="k.sub" :to="k.to">
         <template v-if="k.spark" #spark><MpSpark :values="k.spark" :tone="k.tone" :label="k.sparkLabel" /></template>

@@ -33,11 +33,11 @@ test('never over the check-in form, typing, another dialog, or a device that tur
 })
 
 test("a form of Telo is a route with its own form; its pages that only show are not", () => {
-  for (const path of ['/checkin', '/checkin?date=2026-11-19', '/telo/novo', '/telo/novo/povreda', '/telo/novo/beleska', '/telo/12/zapis', '/telo/12/zapis?log=4', '/telo/12/izmena', '/telo/jutro']) {
+  for (const path of ['/checkin', '/checkin?date=2026-11-19', '/body/new', '/body/new/injury', '/body/new/note', '/body/12/log', '/body/12/log?log=4', '/body/12/edit', '/body/morning']) {
     assert.equal(quietRoute(path), true, path)
     assert.equal(autoOpenVeto({ ...base, items: [run], device: fresh, path }), 'route has its own form', path)
   }
-  for (const path of ['/', '/telo', '/telo/12', '/telo/proslo', '/trening/12']) assert.equal(quietRoute(path), false, path)
+  for (const path of ['/', '/body', '/body/12', '/body/closed', '/training/12']) assert.equal(quietRoute(path), false, path)
 })
 
 test('closed a moment ago: shut until the cooldown has passed', () => {

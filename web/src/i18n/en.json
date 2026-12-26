@@ -2483,9 +2483,9 @@
       "strip": "Days of this week",
       "view": {
         "label": "View",
-        "dan": "Day",
-        "nedelja": "Week",
-        "kuvanje": "Cooking"
+        "day": "Day",
+        "week": "Week",
+        "cooking": "Cooking"
       },
       "trainingLine": "{n} workout | {n} workouts",
       "addDish": "Add a dish to the plan",
@@ -4958,7 +4958,7 @@
       "loadFailed": "The check-in did not load.",
       "loadFailedText": "It will appear as soon as there is a connection.",
       "edit": "Edit",
-      "toDanas": "Today",
+      "toToday": "Today",
       "done": "Done",
       "save": "Save",
       "status": {

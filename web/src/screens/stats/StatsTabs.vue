@@ -2,16 +2,13 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MpTabs } from '../../components/ui'
-import type { StatsTab } from '../../router'
+import { STATS_TABS, statsLink, type StatsTab } from '../../router/links'
 
 /** The Statistika tab strip (routed tabs): every tab file puts it in PageAnalytics' `tabs` slot. */
 const props = defineProps<{ current: StatsTab }>()
 const { t } = useI18n()
 
-const LABEL: Record<StatsTab, string> = { trcanje: 'running', opterecenje: 'load', zone: 'zones', efikasnost: 'efficiency', snaga: 'strength', ishrana: 'nutrition' }
-const items = computed(() =>
-  (Object.keys(LABEL) as StatsTab[]).map((tab) => ({ value: tab, label: t(`screens.stats.${LABEL[tab]}`), to: { name: 'stats', params: { tab } } })),
-)
+const items = computed(() => STATS_TABS.map((tab) => ({ value: tab, label: t(`screens.stats.${tab}`), to: statsLink(tab) })))
 const model = computed(() => props.current)
 
 /** a tab past the phone's edge (Snaga, Ishrana) is scrolled into the strip when its screen opens */

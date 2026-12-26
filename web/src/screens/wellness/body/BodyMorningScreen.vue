@@ -18,7 +18,7 @@ import { readRefusal } from './refusal'
 import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
- * The step after the morning check-in (/telo/jutro), shown only while something is open: one card
+ * The step after the morning check-in (/body/morning), shown only while something is open: one card
  * for each open injury and illness that has nothing written for the chosen day (yesterday, unless
  * another is picked), with the 0-10 scale and one line of text. Only what was touched is written,
  * each as a row of its record; the rest stays empty, which is not a zero. A card's row has one

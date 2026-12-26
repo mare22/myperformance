@@ -3,7 +3,7 @@ import { fetchBody, wellnessKeys, type BodyPayload } from '../../../api/wellness
 import { morningDue, type MorningMark } from '../../../lib/body'
 
 /**
- * The step after the morning check-in (/telo/jutro) is asked once a day on a device: the day it
+ * The step after the morning check-in (/body/morning) is asked once a day on a device: the day it
  * was last finished or skipped is kept here, in localStorage. Whether there is anything to ask is
  * the Body page's answer (what is open, and what yesterday already holds); the rule is
  * lib/body.ts `morningDue`.

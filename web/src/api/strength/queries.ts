@@ -51,7 +51,7 @@ const fetchProgress = (id: RowRef, q: Query, signal?: AbortSignal) => get<Exerci
 
 // ------------------------------------------------------------------------------- hooks
 
-/** The strength block of an activity (/trening/:id: the sentence to type, the one that waits, or its sets). */
+/** The strength block of an activity (/training/:id: the sentence to type, the one that waits, or its sets). */
 export function useActivityStrengthQuery(id: MaybeRefOrGetter<number | null | undefined>) {
   const key = computed(() => strengthKeys.activity(toValue(id) ?? 0))
   return useQuery({

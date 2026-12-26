@@ -33,7 +33,7 @@ import StatsTabs from './StatsTabs.vue'
 import { WINDOWS, bucketLabel, bucketTitle, useFreshnessWords, useViewParam, useWindowWords, windowRange, type InfoContent, type StatsWindow } from './stats'
 
 /**
- * Statistika -> Zone (`/statistika/zone`, theme tpl-statistika): time in each zone over the window,
+ * Statistika -> Zone (`/stats/zones`, theme tpl-statistika): time in each zone over the window,
  * by week or month, under the zone model the derive wrote (heart rate, GAP or pace). A bucket with
  * sessions but no zone data is a gap, never a zero bar; a bucket with no sessions is a real zero;
  * the sessions missing from the numbers are listed by name. The bounds are the set in force at the
@@ -222,7 +222,7 @@ const emptyKey = computed(() => unavailable.value?.code ?? null)
     <template #header-actions>
       <MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" />
     </template>
-    <template #tabs><StatsTabs current="zone" /></template>
+    <template #tabs><StatsTabs current="zones" /></template>
     <template #filters>
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between min-w-0">
         <div class="lg:hidden"><MpRange v-model="range" :label="t('screens.stats.window')" :options="windows.options.value" /></div>

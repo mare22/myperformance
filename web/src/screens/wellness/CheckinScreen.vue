@@ -18,7 +18,7 @@ import { useCheckinForm } from './checkin/useCheckinForm'
  * answers faint beside today's. Save is the sticky bar at the bottom (field by field through the
  * outbox: offline it is kept and sent later). A saved morning folds into what it says against the
  * 30 days before it (CheckinSummary); "Izmeni" opens the form again. While an injury or an illness
- * is open, saving this morning's check-in goes on to the step that asks about them (/telo/jutro),
+ * is open, saving this morning's check-in goes on to the step that asks about them (/body/morning),
  * once a day.
  */
 const { t } = useI18n()
@@ -96,7 +96,7 @@ const intro = computed(() => (form.answered.value === 0 ? t('wellness.checkin.in
         <CheckinSummary :payload="payload" />
         <div class="grid grid-cols-2 gap-2">
           <MpButton variant="secondary" icon="regular-pencil-simple" @click="editing = true">{{ t('wellness.checkin.edit') }}</MpButton>
-          <MpButton variant="primary" icon-end="regular-caret-right" :to="{ name: 'today' }">{{ t('wellness.checkin.toDanas') }}</MpButton>
+          <MpButton variant="primary" icon-end="regular-caret-right" :to="{ name: 'today' }">{{ t('wellness.checkin.toToday') }}</MpButton>
         </div>
         <div class="flex justify-between gap-2">
           <MpButton variant="ghost" size="sm" icon="regular-caret-left" @click="go(payload.prev_date)">{{ t('wellness.checkin.prevDay') }}</MpButton>

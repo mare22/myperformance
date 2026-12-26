@@ -3,6 +3,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import type { Direction, IsoDate, LiftSet, LiftUnit, Limb, Muscle } from '../../api/strength'
 import { num } from '../../lib/format'
 import { ageText, kgText, setParts as partsOf, type SetParts, type SetStyle, type SetWords } from '../../lib/strengthPage'
+import { statsLink } from '../../router/links'
 import { liftDate, liftKg } from '../strength/strength'
 
 /**
@@ -10,7 +11,7 @@ import { liftDate, liftKg } from '../strength/strength'
  * age and a direction are written. Display only: every bound a word depends on is the API's.
  */
 
-export const STRENGTH_TAB: RouteLocationRaw = { name: 'stats', params: { tab: 'snaga' } }
+export const STRENGTH_TAB: RouteLocationRaw = statsLink('strength')
 
 /**
  * An exercise's screen. Beside the list (`beside`) the link carries the list's muscle filter and

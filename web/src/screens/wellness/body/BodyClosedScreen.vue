@@ -9,7 +9,7 @@ import { dateLong, dateWeekday, num } from '../../../lib/format'
 import { bodyIcon, bodyTone, useBodyWords } from './words'
 
 /**
- * "Prošlo" (/telo/proslo, GET /wellness/journal/closed): every injury and illness that is over,
+ * "Prošlo" (/body/closed, GET /wellness/journal/closed): every injury and illness that is over,
  * the most recently closed first, each a doorway to its page, where the whole thread still is
  * and "Vratilo se" continues it. A row says the days of the stretch that was closed (since the
  * record last came back, when it ever did): the days the API's count beside them is about.

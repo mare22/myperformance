@@ -20,11 +20,12 @@ import ExercisesSection from './exercises/ExercisesSection.vue'
 import { provideExercises } from './exercises/useExercises'
 import { useTrainingWords } from './shared'
 import { isGym } from '../../lib/sport'
+import { beforeActivity } from '../../router/previous'
 import RpeCard from '../wellness/rpe/RpeCard.vue'
 import { useInboxQuery } from '../../api/wellness'
 
 /**
- * One session (theme tpl-aktivnost), `/trening/:id`: the route map hero with a one-tap map/numbers
+ * One session (theme tpl-aktivnost), `/training/:id`: the route map hero with a one-tap map/numbers
  * switch (`?view=stats`), the headline numbers, the medals, the exercises of a gym session across the
  * whole width (their editor, `?edit=exercises`, stands in place of this page on the phone, which is
  * only hidden meanwhile and found again as it was left), then two columns from 1024 px - the
@@ -72,7 +73,7 @@ const rpePlaced = computed(() => rateFirst.value?.id === id.value)
 /** Back to the feed as the user left it (its filters are in its URL), else the plain feed. */
 const back = computed<RouteLocationRaw>(() => {
   const prev = typeof window !== 'undefined' ? (window.history.state?.back as string | null | undefined) : null
-  return prev && prev.startsWith('/trening') && !/^\/trening\/\d/.test(prev) ? prev : { name: 'feed' }
+  return prev && beforeActivity(prev) ? prev : { name: 'feed' }
 })
 const title = computed(() => (a.value ? words.title(a.value) : t('screens.activity.title')))
 const sub = computed(() => (a.value ? `${words.when(a.value)} · ${words.sport(a.value.sport_type)}` : undefined))

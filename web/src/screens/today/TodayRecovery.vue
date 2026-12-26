@@ -8,7 +8,7 @@ import { MpCard, MpChart } from '../../components/ui'
  * "Oporavak" (theme tpl-danas desktop column): HRV and sleep of the last six weeks in two lanes
  * (preset `sleepHrv`). A day without a check-in is a gap, never a zero. No normal band is drawn:
  * the API sends a mean, not a range, and the screen invents none. The card's action opens Telo
- * (/telo: open injuries and illnesses, and the diary with the mornings): Telo belongs to Danas (route meta
+ * (/body: open injuries and illnesses, and the diary with the mornings): Telo belongs to Danas (route meta
  * `tab: 'home'`), and this is its doorway on the phone, where the sidebar's "Više" is not drawn -
  * the way Feed's bests card opens Rekordi.
  */

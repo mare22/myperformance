@@ -36,13 +36,14 @@ import { toApiError } from '../../api/errors'
 import { PageDetail } from '../../layouts/templates'
 import { dateWeekday, kcal as fmtKcal, num, parseDecimal, pct } from '../../lib/format'
 import { toast } from '../../lib/toast'
+import { beforeRecipe } from '../../router/previous'
 import MacroSplit from './pantry/MacroSplit.vue'
 import RecipeForm from './pantry/RecipeForm.vue'
 import RecipeLogSheet from './pantry/RecipeLogSheet.vue'
 import { dominantMacro, fieldCodes, gramsText, macrosOf, MACROS, refusal, setWishedInCache, usePantryWords, type MacroKey } from './pantry/pantry'
 
 /**
- * One recipe (`/ishrana/recepti/:id`): what a serving is - exact, the costed total over the
+ * One recipe (`/nutrition/recipes/:id`): what a serving is - exact, the costed total over the
  * servings - with its macros and their energy split, then "Dodaj u dnevnik" one tap away; the
  * ingredients with their grams and their share of the pot; per 100 g only once the cooked dish was
  * weighed (and why not otherwise, with the scale's number one field away); the heart for next
@@ -69,7 +70,7 @@ const editing = computed({
 })
 const back = computed<RouteLocationRaw>(() => {
   const prev = typeof window !== 'undefined' ? (window.history.state?.back as string | null | undefined) : null
-  return prev && /^\/ishrana\/(recepti(\?|$)|namirnice)/.test(prev) ? prev : { name: 'nutrition-recipes' }
+  return prev && beforeRecipe(prev) ? prev : { name: 'nutrition-recipes' }
 })
 const sub = computed(() => {
   const r = recipe.value
