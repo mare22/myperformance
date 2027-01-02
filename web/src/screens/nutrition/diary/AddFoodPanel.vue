@@ -539,7 +539,7 @@ const tabEmpty = computed(() => t(`nutrition.diary.add.empty.${tab.value}`))
               </MpList>
               <MpEmpty v-if="noResults" size="sm" variant="dashed" icon="duotone-magnifying-glass" tone="kcal" :title="t('nutrition.diary.add.noMatch', { q: dq })" :text="t('nutrition.diary.add.noMatchText')" />
             </template>
-            <MpButton variant="secondary" block icon="regular-plus-circle" @click="step = 'new'">{{ t('nutrition.diary.add.newFood', { name: q.trim() }) }}</MpButton>
+            <MpButton variant="secondary" block wrap icon="regular-plus-circle" @click="step = 'new'">{{ t('nutrition.diary.add.newFood', { name: q.trim() }) }}</MpButton>
           </template>
         </div>
       </template>

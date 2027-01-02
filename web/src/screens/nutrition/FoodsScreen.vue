@@ -238,7 +238,7 @@ const newFood = computed(() => ({ name: 'nutrition-food-new', query: state.value
       :text="state.q ? t('nutrition.foods.none.textQ') : t('nutrition.foods.none.text')"
     >
       <template #actions>
-        <MpButton v-if="state.q" variant="secondary" icon="bold-plus" :to="newFood">{{ t('nutrition.foods.none.add', { q: state.q }) }}</MpButton>
+        <MpButton v-if="state.q" variant="secondary" wrap icon="bold-plus" :to="newFood">{{ t('nutrition.foods.none.add', { q: state.q }) }}</MpButton>
         <MpButton v-if="narrowed" variant="secondary" icon="regular-funnel-simple-x" @click="resetAll">{{ t('nutrition.foods.none.reset') }}</MpButton>
       </template>
     </MpEmpty>

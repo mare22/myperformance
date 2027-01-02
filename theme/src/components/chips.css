@@ -182,6 +182,12 @@
   .mp-chip-row::-webkit-scrollbar { display: none; }
   .mp-chip-row > .mp-chip { flex: none; }
   .mp-chip-row[data-wrap] { flex-wrap: wrap; overflow: visible; }
+  /* A chip can carry text somebody typed (a portion's name, another name of a food): one longer
+     than the row breaks inside the chip instead of running past the card. A chip of one line looks
+     as it does in a row that scrolls: the leading and the padding fit in its height, the remove
+     button adds none, and the radius is a full pill up to 44 px. */
+  .mp-chip-row[data-wrap] > .mp-chip { max-width: 100%; padding-block: 6px; border-radius: calc(var(--control-h) / 2); line-height: calc(1em + 4px); white-space: normal; overflow-wrap: anywhere; text-align: start; }
+  .mp-chip-row[data-wrap] > .mp-chip > .mp-chip__remove { margin-block: -6px; }
 
   /* ---- Delta pill --------------------------------------------------------
      The pill holds the glyph and the value; the baseline is a line of text

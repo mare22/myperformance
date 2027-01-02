@@ -2,6 +2,7 @@
    ACTIONS
    .mp-btn        data-variant="primary|secondary|ghost|danger|soft"
                   data-size="sm|md|lg"  data-state="loading"  data-block
+                  data-wrap: a label that carries typed text, up to three lines
                   text: <span class="mp-btn__label"> (never a bare text node, so a
                   button with text can never match the icon-only rule)
                   icon-only: aria-label + a single .mp-icon child
@@ -57,7 +58,7 @@
   .mp-btn > .mp-num,
   .mp-btn__label > .mp-num { display: contents; }
   /* .mp-btn__label is the text of a button: one flex item (like the bare text it
-     replaces), so the 8 px gap sits only between an icon and the label. No box rules. */
+     replaces), so the 8 px gap sits only between an icon and the label. Only data-wrap gives it box rules. */
   .mp-btn:hover { background: var(--_bg-hover); }
   .mp-btn:active { transform: translateY(1px) scale(0.985); }
   .mp-btn:focus-visible {
@@ -144,6 +145,13 @@
 
   /* Full width */
   .mp-btn[data-block] { display: flex; width: 100%; }
+
+  /* Wrap: the label carries text somebody typed (New food “…”), so its length is unknown. It
+     breaks inside the button, a long unbroken word too, and the button grows with it up to three
+     lines; the rest ends in an ellipsis. A label of one line looks as it does without data-wrap:
+     the button keeps its size's height, and 2 px of leading above and below leave the text in place. */
+  .mp-btn[data-wrap] { height: auto; min-height: var(--_h); max-width: 100%; padding-block: 8px; line-height: calc(1em + 4px); white-space: normal; text-align: center; }
+  .mp-btn[data-wrap] > .mp-btn__label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
 
   /* Loading: the spinner joins the label; the label says what is happening */
   .mp-btn > .mp-spinner { width: 18px; height: 18px; }
