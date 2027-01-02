@@ -409,6 +409,8 @@ export interface LiftRecord {
   reps: number | null
   set: LiftSet
   local_date: IsoDate
+  /** the activity of the session it was set in; null for a max on file and for a session without an activity */
+  activity_id: number | null
 }
 
 export interface ProgressPoint {

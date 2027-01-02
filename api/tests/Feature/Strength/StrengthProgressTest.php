@@ -54,10 +54,10 @@ it('ships a weighed exercise: the last session, records, the estimate and its li
         'top' => wireSet(110, 3),
     ]);
 
-    // a record per repetition count nothing beats, heaviest first: only what was lifted
+    // a record per repetition count nothing beats, heaviest first: only what was lifted, with the activity it was lifted in
     expect($r->json('records'))->toBe([
-        ['reps' => 3, 'set' => wireSet(110, 3), 'local_date' => F::ago(1)],
-        ['reps' => 5, 'set' => wireSet(107.5, 5), 'local_date' => F::ago(1)],
+        ['reps' => 3, 'set' => wireSet(110, 3), 'local_date' => F::ago(1), 'activity_id' => $this->history['gym']->id],
+        ['reps' => 5, 'set' => wireSet(107.5, 5), 'local_date' => F::ago(1), 'activity_id' => $this->history['gym']->id],
     ]);
 
     // the estimate is the line's last value: 5 x 107.5
@@ -110,7 +110,7 @@ it('ships a hold in seconds, with no estimate and no zero for a weight it never 
             wireSet(seconds: 75) + ['kind' => 'normal', 'top' => true],
             wireSet(seconds: 60) + ['kind' => 'normal', 'top' => false],
         ])
-        ->and($r->json('records'))->toBe([['reps' => null, 'set' => wireSet(seconds: 75), 'local_date' => F::ago(1)]])
+        ->and($r->json('records'))->toBe([['reps' => null, 'set' => wireSet(seconds: 75), 'local_date' => F::ago(1), 'activity_id' => $this->history['gym']->id]])
         ->and($r->json('total'))->toBe(1);
 });
 
@@ -120,8 +120,8 @@ it('ships a bodyweight exercise in repetitions and a carry in kilograms', functi
         ->and($pull->json('estimate'))->toBeNull()
         ->and($pull->json('chart'))->toMatchArray(['kind' => 'top', 'unit' => 'reps'])
         ->and(array_column($pull->json('chart.points'), 'value'))->toBe([8, 8, 10, 10, 10])
-        // the first ten, not the latest
-        ->and($pull->json('records'))->toBe([['reps' => null, 'set' => wireSet(reps: 10), 'local_date' => F::ago(27)]]);
+        // the first ten, not the latest; its session has no activity, so neither has the record
+        ->and($pull->json('records'))->toBe([['reps' => null, 'set' => wireSet(reps: 10), 'local_date' => F::ago(27), 'activity_id' => null]]);
 
     $carry = ($this->progress)('Farmers_Walk')->assertOk();
     expect($carry->json('exercise.measure'))->toBe('distance')
@@ -150,7 +150,8 @@ it('reads a tested single on file as a set of its day: a point and a record, not
         ->and($r->json('chart.points.3'))->toBe(['local_date' => F::ago(20), 'value' => 125, 'breaks_before' => false, 'top' => wireSet(125, 1)])
         // the single is the best of the 42 days ending yesterday
         ->and($r->json('estimate'))->toBe(['kg' => 125])
-        ->and($r->json('records.0'))->toBe(['reps' => 1, 'set' => wireSet(125, 1), 'local_date' => F::ago(20)])
+        // a max on file was set in no activity
+        ->and($r->json('records.0'))->toBe(['reps' => 1, 'set' => wireSet(125, 1), 'local_date' => F::ago(20), 'activity_id' => null])
         ->and($r->json('total'))->toBe(4)
         ->and(array_column($r->json('sessions'), 'local_date'))->not->toContain(F::ago(20));
 });

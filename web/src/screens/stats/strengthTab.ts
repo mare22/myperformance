@@ -22,7 +22,7 @@ export function exerciseLink(id: number, beside = false, muscle: Muscle | null =
   return beside ? { ...to, query: muscle ? { muscle } : {}, state: { keepScroll: true } } : to
 }
 
-/** Where a session opens: the screen of its watch activity. One without an activity has no screen (no link). */
+/** Where a session, or a record set in one, opens: the screen of its watch activity. One without an activity has no screen (no link). */
 export function sessionLink(session: { activity_id: number | null }): RouteLocationRaw | undefined {
   return session.activity_id ? { name: 'activity', params: { id: session.activity_id } } : undefined
 }

@@ -173,7 +173,7 @@ final class Progress
      * The records (Records), from the second session on: one session is a first time, not a
      * record.
      *
-     * @return list<array{reps: int|null, set: array<string, mixed>, local_date: string}>
+     * @return list<array{reps: int|null, set: array<string, mixed>, local_date: string, activity_id: int|null}>
      */
     public function records(): array
     {
@@ -246,17 +246,18 @@ final class Progress
     }
 
     /**
-     * The working sets of some sessions as Records reads them, in order.
+     * The working sets of some sessions as Records reads them, in order, each with the activity
+     * of its session.
      *
      * @param  array<array<string, mixed>>  $sessions
-     * @return list<array{set: array<string, mixed>, local_date: string}>
+     * @return list<array{set: array<string, mixed>, local_date: string, activity_id: int|null}>
      */
     private static function candidates(array $sessions): array
     {
         $out = [];
         foreach ($sessions as $session) {
             foreach (array_filter($session['sets'], [SetMath::class, 'isWorking']) as $set) {
-                $out[] = ['set' => $set, 'local_date' => $session['local_date']];
+                $out[] = ['set' => $set, 'local_date' => $session['local_date'], 'activity_id' => $session['activity_id'] ?? null];
             }
         }
 
@@ -280,7 +281,7 @@ final class Progress
      * The record of the last WINDOW_DAYS days to announce. A record dated on the day of the first
      * session, or before it (a max on file), beat nothing, so it is in the table and is not news.
      *
-     * @return array{reps: int|null, set: array<string, mixed>, local_date: string}|null
+     * @return array{reps: int|null, set: array<string, mixed>, local_date: string, activity_id: int|null}|null
      */
     public function newRecord(): ?array
     {

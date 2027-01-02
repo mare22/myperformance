@@ -127,6 +127,18 @@ it('announces no record that was set on the first day: it beat nothing', functio
         ->and($rose->newRecord()['local_date'])->toBe(Lift::day(11));
 });
 
+it('names the activity a record was set in, and none for a max on file', function () {
+    $p = progress([
+        ['activity_id' => 7] + Lift::session(30, Lift::kg(100.0, 5)),
+        Lift::session(20, Lift::kg(90.0, 8)),
+        // the same five again: the record stays with the session that did it first
+        ['activity_id' => 9] + Lift::session(10, [Lift::kg(100.0, 5), Lift::kg(80.0, 12)]),
+    ], [[15, 120.0, 1]]);
+
+    expect(array_map(fn (array $r) => [$r['reps'], $r['activity_id']], $p->records()))->toBe([[1, null], [5, 7], [8, null], [12, 9]])
+        ->and($p->newRecord()['activity_id'])->toBeNull();
+});
+
 it('counts a max on file as a set of its day, never as a session', function () {
     $sessions = [Lift::session(60, Lift::kg(100.0, 5)), Lift::session(50, Lift::kg(100.0, 5)), Lift::session(10, Lift::kg(100.0, 5))];
     $p = progress($sessions, [[20, 130.0, 1], [10, 105.0, 3]]);

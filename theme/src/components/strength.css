@@ -146,6 +146,8 @@
      the wide one (an exercise with a single record: a hold, a carry, bodyweight repetitions; what a
      weight was carried or lifted for goes in .mp-record__note inside the value, as in the card):
        <div class="mp-record" data-variant="wide"><span class="mp-icon-tile" data-size="md" data-tone="gold">...</span><span class="mp-record__value mp-num">90<span class="mp-num__unit">s</span></span><span class="mp-record__date">3 Oct</span></div>
+     Any of the three is an <a> when it leads somewhere (a cell or the wide one to the activity the
+     record was set in) and a <div> when it does not.
      .mp-records lays them out: a strip that scrolls sideways (default), or a grid of cells
      (data-variant="grid": as many columns as fit, or data-cols="2|4").
      ===================================================================== */
