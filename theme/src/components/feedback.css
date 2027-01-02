@@ -134,7 +134,8 @@
   .mp-empty[data-variant="card"] { background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--border-1); }
   .mp-empty > .mp-icon-tile { margin-bottom: 10px; }
   .mp-empty > .mp-icon-tile[data-size="xl"] { border-radius: var(--radius-lg); }
-  .mp-empty__title { font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.01em; color: var(--text-1); }
+  /* it can quote what somebody typed (No “…”): a long unbroken word breaks instead of leaving the card */
+  .mp-empty__title { font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.01em; color: var(--text-1); overflow-wrap: anywhere; }
   .mp-empty__text { max-width: 36ch; font-size: var(--text-label); color: var(--text-2); line-height: 1.45; }
   .mp-empty__text > .mp-dash { font-family: var(--font-display); }
   .mp-empty__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 12px; }
