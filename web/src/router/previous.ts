@@ -8,6 +8,13 @@
 /** An activity: the feed, not another activity. */
 export const beforeActivity = (address: string) => address.startsWith('/training') && !/^\/training\/\d/.test(address)
 
+/**
+ * An activity opened from the Strength page or one exercise of it (a session, a record). The
+ * exercise's own arrow is a step back in the history, so the activity's is one too: a link there
+ * would put the activity behind the exercise, and the two arrows would lead to each other.
+ */
+export const strengthBeforeActivity = (address: string) => /^\/(stats\/strength|strength\/exercises\/\d+)(\?|$)/.test(address)
+
 /** A food: the pantry, or a recipe it is part of. */
 export const beforeFood = (address: string) => /^\/nutrition\/(foods(\?|$)|recipes)/.test(address)
 

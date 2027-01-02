@@ -19,13 +19,15 @@ use App\Domain\Training\Payloads\Dates;
  *   unweighed one weighs nothing.
  * - **An added-load exercise**: the most repetitions unloaded, then the unbeaten loaded sets.
  *
- * Equal sets: the earliest date holds the record. Heaviest first.
+ * Equal sets: the earliest date holds the record. Heaviest first. A record names the activity of
+ * the session it was set in (`activity_id`), which a max on file and a session off the watch do
+ * not have.
  */
 final class Records
 {
     /**
-     * @param  list<array{set: array<string, mixed>, local_date: string}>  $candidates  every working set of the exercise (and its maxes on file, as sets) with its date
-     * @return list<array{reps: int|null, set: array<string, mixed>, local_date: string}> `reps` is the count a weighed record is for, null for any other
+     * @param  list<array{set: array<string, mixed>, local_date: string, activity_id?: int|null}>  $candidates  every working set of the exercise (and its maxes on file, as sets) with its date and its session's activity
+     * @return list<array{reps: int|null, set: array<string, mixed>, local_date: string, activity_id: int|null}> `reps` is the count a weighed record is for, null for any other
      */
     public static function of(Measure $measure, array $candidates, bool $addedLoad): array
     {
@@ -52,8 +54,8 @@ final class Records
      * The record to announce: the heaviest of those set within the last Rules::WINDOW_DAYS days
      * (today is day 1), or for an unweighed measure the one there is. Null when none is that new.
      *
-     * @param  list<array{reps: int|null, set: array<string, mixed>, local_date: string}>  $records
-     * @return array{reps: int|null, set: array<string, mixed>, local_date: string}|null
+     * @param  list<array{reps: int|null, set: array<string, mixed>, local_date: string, activity_id: int|null}>  $records
+     * @return array{reps: int|null, set: array<string, mixed>, local_date: string, activity_id: int|null}|null
      */
     public static function newest(array $records, string $today): ?array
     {
@@ -75,8 +77,8 @@ final class Records
     /**
      * The most repetitions in one set, as a list of at most one record.
      *
-     * @param  list<array{set: array<string, mixed>, local_date: string}>  $candidates
-     * @return list<array{reps: null, set: array<string, mixed>, local_date: string}>
+     * @param  list<array{set: array<string, mixed>, local_date: string, activity_id?: int|null}>  $candidates
+     * @return list<array{reps: null, set: array<string, mixed>, local_date: string, activity_id: int|null}>
      */
     private static function most(array $candidates): array
     {
@@ -87,14 +89,14 @@ final class Records
             }
         }
 
-        return $best === null ? [] : [['reps' => null, 'set' => $best['set'], 'local_date' => $best['local_date']]];
+        return $best === null ? [] : [self::record(null, $best)];
     }
 
     /**
      * The pairs (kilograms, $field) no other pair beats, heaviest first.
      *
-     * @param  list<array{set: array<string, mixed>, local_date: string}>  $candidates
-     * @return list<array{reps: int|null, set: array<string, mixed>, local_date: string}>
+     * @param  list<array{set: array<string, mixed>, local_date: string, activity_id?: int|null}>  $candidates
+     * @return list<array{reps: int|null, set: array<string, mixed>, local_date: string, activity_id: int|null}>
      */
     private static function unbeaten(array $candidates, string $field, bool $perReps): array
     {
@@ -114,10 +116,21 @@ final class Records
                     continue 2;
                 }
             }
-            $kept[] = [[$kg, $other], ['reps' => $perReps ? (int) $c['set']['reps'] : null, 'set' => $c['set'], 'local_date' => $c['local_date']]];
+            $kept[] = [[$kg, $other], self::record($perReps ? (int) $c['set']['reps'] : null, $c)];
         }
         usort($kept, fn (array $a, array $b) => $b[0] <=> $a[0]);
 
         return array_column($kept, 1);
+    }
+
+    /**
+     * The candidate that holds a record, as a record.
+     *
+     * @param  array{set: array<string, mixed>, local_date: string, activity_id?: int|null}  $candidate
+     * @return array{reps: int|null, set: array<string, mixed>, local_date: string, activity_id: int|null}
+     */
+    private static function record(?int $reps, array $candidate): array
+    {
+        return ['reps' => $reps, 'set' => $candidate['set'], 'local_date' => $candidate['local_date'], 'activity_id' => $candidate['activity_id'] ?? null];
     }
 }

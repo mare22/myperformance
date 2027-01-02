@@ -47,6 +47,18 @@ it('keeps the earliest date of equal sets', function () {
         ->and($records[0]['local_date'])->toBe(Lift::day(40));
 });
 
+it('keeps the activity of the set that holds the record, and none where the set has none', function () {
+    $done = [
+        ['set' => Lift::kg(100.0, 5), 'local_date' => Lift::day(40), 'activity_id' => 7],
+        ['set' => Lift::kg(100.0, 5), 'local_date' => Lift::day(10), 'activity_id' => 9],
+        ['set' => Lift::kg(80.0, 12), 'local_date' => Lift::day(10), 'activity_id' => null],
+        ['set' => Lift::kg(60.0, 20), 'local_date' => Lift::day(5)],
+    ];
+
+    expect(array_column(Records::of(Measure::of('weight_reps'), $done, false), 'activity_id'))->toBe([7, null, null])
+        ->and(array_column(Records::of(Measure::of('reps'), [['set' => Lift::reps(15), 'local_date' => Lift::day(10), 'activity_id' => 9]], false), 'activity_id'))->toBe([9]);
+});
+
 it('lets a warm-up and another series set no record', function () {
     $records = Records::of(Measure::of('weight_reps'), done([
         [30, Lift::kg(60.0, 5)],

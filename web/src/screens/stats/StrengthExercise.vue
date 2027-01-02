@@ -15,15 +15,16 @@ import { STRENGTH_TAB, sessionLink, useLiftWords } from './strengthTab'
 
 /**
  * One exercise (theme tpl-strength): its last session as set tiles, its records (real sets, in
- * gold), the line over time with a range switch, and the sessions before the last as rows of
- * bars. A weighed lift's line is the estimated maximum, headed by "≈" and explained behind the
- * "i"; a hold, a carry and a bodyweight exercise draw their top set in their own unit and have no
- * estimate. An exercise done once is its first card alone. One request
- * (`strength/exercises/{id}/progress`) is the screen; the range is cut out of the year it sends,
- * and older sessions are further pages of the same query. `pane`: beside the list on a wide
- * window, where it carries its own heading; `row`: the pane is wide enough for the records to
- * stand beside the last session. It tells its parent what it shows: the exercise's name and the
- * id its payload carries (an address may name another book entry of the same exercise).
+ * gold, each a link to the activity it was set in), the line over time with a range switch, and
+ * the sessions before the last as rows of bars. A weighed lift's line is the estimated maximum,
+ * headed by "≈" and explained behind the "i"; a hold, a carry and a bodyweight exercise draw
+ * their top set in their own unit and have no estimate. An exercise done once is its first card
+ * alone. One request (`strength/exercises/{id}/progress`) is the screen; the range is cut out of
+ * the year it sends, and older sessions are further pages of the same query. `pane`: beside the
+ * list on a wide window, where it carries its own heading; `row`: the pane is wide enough for the
+ * records to stand beside the last session. It tells its parent what it shows: the exercise's
+ * name and the id its payload carries (an address may name another book entry of the same
+ * exercise).
  */
 const props = defineProps<{ id: number; pane?: boolean; row?: boolean }>()
 const emit = defineEmits<{ named: [name: string | null]; shown: [id: number | null] }>()
@@ -69,7 +70,7 @@ function recordView(r: LiftRecord) {
   const set = lift.setParts(r.set, { added: exercise.value?.added_load, side: 'slash', shortReps: true })
   // two records can share a day (two holds, neither beating the other): the set itself tells them apart
   const key = [r.local_date, r.reps, r.set.weight_kg, r.set.reps, r.set.seconds, r.set.distance_m, r.set.per_side].join('|')
-  return { key, value: set.value, unit: set.unit, note: set.sub, date: liftDate(r.local_date, today.value) }
+  return { key, value: set.value, unit: set.unit, note: set.sub, date: liftDate(r.local_date, today.value), to: sessionLink(r) }
 }
 const records = computed(() => (once.value ? [] : (data.value?.records ?? []).map(recordView)))
 const recordCols = computed(() => (props.row ? 2 : records.value.length === 4 ? 4 : undefined))
@@ -216,9 +217,9 @@ const sessionRows = computed(() => {
         </div>
         <div v-if="records.length" class="flex min-w-0 flex-col gap-3">
           <MpSection variant="rule" :eyebrow="records.length === 1 ? t('screens.stats.strengthTab.record') : t('screens.stats.strengthTab.records')" />
-          <MpRecord v-if="records.length === 1" variant="wide" :value="records[0]!.value" :unit="records[0]!.unit" :note="records[0]!.note" :date="records[0]!.date" />
+          <MpRecord v-if="records.length === 1" variant="wide" :value="records[0]!.value" :unit="records[0]!.unit" :note="records[0]!.note" :date="records[0]!.date" :to="records[0]!.to" />
           <MpRecords v-else variant="grid" :cols="recordCols" :label="t('screens.stats.strengthTab.records')">
-            <MpRecord v-for="r in records" :key="r.key" variant="cell" :pill="r.note" :value="r.value" :unit="r.unit" :date="r.date" />
+            <MpRecord v-for="r in records" :key="r.key" variant="cell" :pill="r.note" :value="r.value" :unit="r.unit" :date="r.date" :to="r.to" />
           </MpRecords>
         </div>
       </div>

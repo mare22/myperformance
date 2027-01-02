@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { MpAlert, MpButton, MpCard, MpCardNote, MpEmpty, MpSkeleton } from '../../components/ui'
+import { MpAlert, MpButton, MpCard, MpCardNote, MpEmpty, MpSkeleton, MpTopbarButton } from '../../components/ui'
 import { PageDetail } from '../../layouts/templates'
 import { useActivityQuery } from '../../api/training/queries'
 import { toApiError } from '../../api/errors'
@@ -20,7 +20,8 @@ import ExercisesSection from './exercises/ExercisesSection.vue'
 import { provideExercises } from './exercises/useExercises'
 import { useTrainingWords } from './shared'
 import { isGym } from '../../lib/sport'
-import { beforeActivity } from '../../router/previous'
+import { beforeActivity, strengthBeforeActivity } from '../../router/previous'
+import { useStepBack } from '../strength/stepBack'
 import RpeCard from '../wellness/rpe/RpeCard.vue'
 import { useInboxQuery } from '../../api/wellness'
 
@@ -70,11 +71,20 @@ watch(
 const rpeFirst = computed(() => rateFirst.value?.id === id.value && rateFirst.value.first)
 const rpePlaced = computed(() => rateFirst.value?.id === id.value)
 
+/** The address the screen was opened from. */
+const opener = () => (typeof window !== 'undefined' ? ((window.history.state?.back as string | null | undefined) ?? null) : null)
 /** Back to the feed as the user left it (its filters are in its URL), else the plain feed. */
 const back = computed<RouteLocationRaw>(() => {
-  const prev = typeof window !== 'undefined' ? (window.history.state?.back as string | null | undefined) : null
+  const prev = opener()
   return prev && beforeActivity(prev) ? prev : { name: 'feed' }
 })
+/**
+ * Opened from the Strength page or one exercise of it (a session, a record), the arrow is a step
+ * back in the history instead: that screen is found as it was left, and its own arrow, a step back
+ * too, still leads where it led.
+ */
+const fromStrength = strengthBeforeActivity(opener() ?? '')
+const stepBack = useStepBack(back)
 const title = computed(() => (a.value ? words.title(a.value) : t('screens.activity.title')))
 const sub = computed(() => (a.value ? `${words.when(a.value)} · ${words.sport(a.value.sport_type)}` : undefined))
 const gym = computed(() => !!payload.value && isGym(payload.value.activity.sport_type))
@@ -89,6 +99,7 @@ const neighbour = (n: number | null | undefined) => (n ? { name: 'activity', par
 <template>
   <div :class="phoneEditor ? 'hidden' : 'contents'">
     <PageDetail :title="title" :sub="sub" :back="back">
+      <template v-if="fromStrength" #lead><MpTopbarButton icon="regular-caret-left" :label="t('ui.back')" @click="stepBack" /></template>
       <template v-if="payload" #actions>
         <MpButton v-if="payload.edit.editable" variant="ghost" size="sm" icon="regular-pencil-simple" @click="editOpen = true">{{ t('screens.activity.edit.button') }}</MpButton>
         <div class="hidden lg:flex items-center gap-2">

@@ -15,7 +15,7 @@ import { createMemoryHistory } from 'vue-router'
 import { quietRoute } from '../src/lib/inbox.ts'
 import { ENTRY_KINDS, MEAL_PLAN_VIEWS, STATS_TABS } from '../src/router/links.ts'
 import { oldAddresses } from '../src/router/oldAddresses.ts'
-import { beforeActivity, beforeBodyEntry, beforeFood, beforeRecipe } from '../src/router/previous.ts'
+import { beforeActivity, beforeBodyEntry, beforeFood, beforeRecipe, strengthBeforeActivity } from '../src/router/previous.ts'
 import { routerOver } from '../src/router/routes.ts'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
@@ -191,6 +191,9 @@ test('the back arrow of a detail knows the lists it is opened from', () => {
 
   for (const address of [at('feed'), at('feed', {}, filtered)]) assert.equal(beforeActivity(address), true, address)
   for (const address of [at('activity', { id: 3 }), at('today'), at('body')]) assert.equal(beforeActivity(address), false, address)
+
+  for (const address of [at('stats', { tab: 'strength' }), at('strength-exercise', { id: 3 }), at('strength-exercise', { id: 3 }, { muscle: 'chest' })]) assert.equal(strengthBeforeActivity(address), true, address)
+  for (const address of [at('stats', { tab: 'load' }), at('feed'), at('activity', { id: 3 }), at('records'), at('today')]) assert.equal(strengthBeforeActivity(address), false, address)
 
   for (const address of [at('nutrition-foods'), at('nutrition-foods', {}, filtered), at('nutrition-recipes', {}, filtered), at('nutrition-recipe', { id: 3 })]) assert.equal(beforeFood(address), true, address)
   for (const address of [at('nutrition-food', { id: 3 }), at('nutrition-food-new'), at('nutrition'), at('nutrition-plan')]) assert.equal(beforeFood(address), false, address)

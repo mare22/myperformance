@@ -24,7 +24,9 @@ use App\Models\UserExercise;
  *   `top` on a set marks the heaviest ones, `top` on the session is its top set. Null when it
  *   was never trained.
  * - `records`: all time, from the second session on, heaviest first. `reps` is the repetition
- *   count a weighed record is for and null for any other (most repetitions, a hold, a carry).
+ *   count a weighed record is for and null for any other (most repetitions, a hold, a carry);
+ *   `activity_id` is the activity of the session it was set in, null for a max on file and for a
+ *   session that has no activity.
  * - `chart`: `kind` estimate (the line is the rolling best estimated one-rep max, `unit` kg) or
  *   top (each day's top set in `unit`); one point per day trained in the last `days` days, oldest
  *   first (two sessions of one day are one point), with the best real set of that day (`top`) and
@@ -59,7 +61,7 @@ final class ProgressPayload
             'bounds' => ['window_days' => Rules::WINDOW_DAYS, 'est_max_reps' => Rules::EST_MAX_REPS],
             'exercise' => self::exercise($movement, $progress),
             'last' => $last === null ? null : self::session($progress, $last),
-            'records' => array_map(fn (array $r) => ['reps' => $r['reps'], 'set' => self::set($r['set']), 'local_date' => $r['local_date']], $progress->records()),
+            'records' => array_map(fn (array $r) => ['reps' => $r['reps'], 'set' => self::set($r['set']), 'local_date' => $r['local_date'], 'activity_id' => $r['activity_id']], $progress->records()),
             'estimate' => $estimate === null ? null : ['kg' => round($estimate, 2)],
             'chart' => [
                 'kind' => $progress->estimated() ? 'estimate' : 'top',
