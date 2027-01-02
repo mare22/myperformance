@@ -19,6 +19,8 @@ const props = withDefaults(
     tone?: Tone
     /** full width */
     block?: boolean
+    /** the label carries typed text (a name, a search): it wraps inside the button, three lines at most */
+    wrap?: boolean
     /** spinner before the label; the label should say what is happening ("Saving…") */
     loading?: boolean
     disabled?: boolean
@@ -55,6 +57,7 @@ const iconOnly = computed(() => !slots.default && props.label !== undefined)
     :data-size="size"
     :data-tone="tone"
     :data-block="flag(block)"
+    :data-wrap="flag(wrap)"
     :data-state="loading ? 'loading' : undefined"
     :aria-busy="loading ? 'true' : undefined"
     :aria-pressed="pressed === undefined ? undefined : bool(pressed)"

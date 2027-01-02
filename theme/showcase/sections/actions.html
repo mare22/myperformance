@@ -41,7 +41,7 @@
 <!-- ============ SIZES ============ -->
 <div class="sc-sub">
   <h3>Sizes</h3>
-  <p><span class="sc-kbd">data-size="sm | md | lg"</span> - 36 / 44 / 52 px. <strong>sm</strong> is 36 px for a mouse only; on touch it stays 44 px with smaller letters. <span class="sc-kbd">data-block</span> takes the full width.</p>
+  <p><span class="sc-kbd">data-size="sm | md | lg"</span> - 36 / 44 / 52 px. <strong>sm</strong> is 36 px for a mouse only; on touch it stays 44 px with smaller letters. <span class="sc-kbd">data-block</span> takes the full width. <span class="sc-kbd">data-wrap</span> is for a label that carries typed text.</p>
   <div class="sc-specimen">
     <div class="sc-row">
       <button class="mp-btn" data-variant="primary" data-size="sm"><span class="mp-btn__label">Save</span></button>
@@ -73,6 +73,13 @@
       <div class="flex gap-2">
         <button class="mp-btn" data-variant="secondary" data-block><span class="mp-btn__label">Back</span></button>
         <button class="mp-btn" data-variant="primary" data-block><span class="mp-btn__label">Next</span><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-arrow-right"/></svg></button>
+      </div>
+    </div>
+    <div class="sc-specimen">
+      <div class="sc-label" style="margin-bottom:12px">data-wrap · typed text · three lines at most</div>
+      <div class="flex flex-col gap-2">
+        <button class="mp-btn" data-variant="secondary" data-block data-wrap><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-plus-circle"/></svg><span class="mp-btn__label">New food “Skyr”</span></button>
+        <button class="mp-btn" data-variant="secondary" data-block data-wrap><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-plus-circle"/></svg><span class="mp-btn__label">New food “Protein potato salad with sour cream and light mayonnaise instead of skyr”</span></button>
       </div>
     </div>
   </div>
