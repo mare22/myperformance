@@ -51,6 +51,12 @@
   @media (min-width: 1024px) {
     .mp-toast-stack { inset-inline: auto 24px; bottom: 24px; width: 400px; }
   }
+  /* while a sheet is open the stack stands in it, in the slot between the body and the footer
+     (`.mp-sheet__toasts`, at the sheet's foot when there is no footer). It takes its own room
+     there, however tall it is: the body gives way and nothing in the sheet is covered. */
+  .mp-sheet > .mp-sheet__toasts { flex: none; }
+  .mp-sheet > .mp-sheet__toasts > .mp-toast-stack { position: static; width: auto; }
+  .mp-sheet > .mp-sheet__toasts > .mp-toast-stack:not(:empty) { padding: 8px 12px; }
   .mp-toast {
     display: flex;
     align-items: center;

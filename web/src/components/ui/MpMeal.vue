@@ -19,10 +19,11 @@ import { useSwipeRows } from './useSwipeRows'
  * "Process") it is a `<div>` whose `.mp-meal__hit` button carries the edit and the action sits
  * beside it - nothing interactive nests. `fresh` makes a row that just arrived glow once. The
  * `item-after` slot (`{ item }`) draws under a row: the `MpProcessing` strip of a waiting sentence.
- * An item with `copyable` or `removable` slides left over "Copy" / "Delete" (`.mp-meal__swipe`,
- * useSwipeRows: one open row on the page, a tap elsewhere closes it, a drag never selects); they
- * emit `copy` / `remove` with its key. Closed, the actions are inert: the edit sheet is the way
- * to them for a mouse, a keyboard or a screen reader.
+ * An item with `copyable` or `removable`, swiped left, brings in "Copy" / "Delete" from the right
+ * over its amount and kcal, its name left readable (`.mp-meal__swipe`, useSwipeRows: one open row
+ * on the page, a tap elsewhere closes it, a drag never selects); they emit `copy` / `remove` with
+ * its key. Closed, the actions are inert: the edit sheet is the way to them for a mouse, a keyboard
+ * or a screen reader.
  * `macros` puts the slot's macros under the title
  * (values formatted; null = dash). Emits `add`, `secondary` (a second foot action beside "add",
  * `secondaryLabel`), and `action` for a planned item's button. Item shape: `MealItemProps`.
@@ -69,7 +70,7 @@ function wrapper(item: MealItemProps): Record<string, unknown> {
     'data-drag': rows.isDragging(item.key) ? '' : undefined,
     'data-peek': rows.state.peek === item.key ? '' : undefined,
     style: rows.offset(item.key),
-    // on the wrapper: a drag that starts on the open actions moves the row too
+    // on the wrapper: a drag that starts on the open actions counts too (to the right, it closes them)
     onPointerdown: (event: PointerEvent) => rows.down(event, item.key),
   }
 }

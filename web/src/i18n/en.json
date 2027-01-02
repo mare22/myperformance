@@ -2380,6 +2380,7 @@
         "slot": "Meal",
         "delete": "Delete",
         "copy": "Copy",
+        "copyWaits": "Save or undo the change first: the copy is of what is saved.",
         "save": "Save",
         "pendingNote": "This sentence is waiting to be processed; until then the meal and the day are a floor.",
         "notRescalable": "This item has no mass, so its amount cannot change. Delete it and log it again.",

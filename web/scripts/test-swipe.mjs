@@ -1,5 +1,5 @@
-// Unit tests of a diary row that slides over Copy and Delete (src/lib/swipe.ts), with node's own
-// test runner:
+// Unit tests of a diary row whose Copy and Delete slide in on a swipe (src/lib/swipe.ts), with
+// node's own test runner:
 //   node --test scripts/test-swipe.mjs        (from web/; Node 22.18+ strips the types itself)
 // The gesture is felt, not seen: a row that opens on a scroll, a swipe that also changes the day,
 // or a slow drag that snaps shut are bugs no typecheck or screenshot shows.
@@ -17,7 +17,7 @@ test('a drag has no direction inside the slop, and is sideways only when mostly 
   assert.equal(axisOf(2, 30), 'y')
 })
 
-test('the row follows the finger between closed and open, and at a third past either end', () => {
+test('the actions follow the finger between closed and open, and at a third past either end', () => {
   assert.equal(rubber(-40, 152), -40)
   assert.equal(rubber(0, 152), 0)
   assert.equal(rubber(30, 152), 10)

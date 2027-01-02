@@ -2,17 +2,18 @@ import { onBeforeUnmount, onMounted, reactive } from 'vue'
 import { axisOf, rubber, settle, type RowGesture } from '../../lib/swipe'
 
 /**
- * Rows that slide left over their actions (`.mp-meal__swipe`, MpMeal): one state for the whole
- * page, so only one row is ever open. The decisions are lib/swipe.ts; this feeds them pointer
- * events.
- *  - A row starts following the pointer once the drag is sideways (pointer capture from then on);
- *    a vertical drag lets go and the browser scrolls (the wrapper has `touch-action: pan-y`).
+ * Rows whose actions slide in from the right over them (`.mp-meal__swipe`, MpMeal; the row itself
+ * never moves, so its name stays readable): one state for the whole page, so only one row is ever
+ * open. The decisions are lib/swipe.ts; this feeds them pointer events.
+ *  - The actions start following the pointer once the drag is sideways (pointer capture from then
+ *    on); a vertical drag lets go and the browser scrolls (the wrapper has `touch-action: pan-y`).
  *  - While a row is open, a press anywhere outside it closes it and the click that follows does
  *    nothing else (a toast's button still works); Escape closes it too.
  *  - After a drag the click that ends it is swallowed (`consumeClick`), so a swipe never opens the
  *    edit sheet, and one that starts on an action never runs it.
  *  - `gesture()` says how the last press began, for the day column's own swipe (`dayMayTake`).
- *  - `peek(key)` slides a row once and back (the one-time hint; the theme's `data-peek`).
+ *  - `peek(key)` brings a row's actions in a little and back once (the one-time hint; the
+ *    theme's `data-peek`).
  * The listeners on the document are there only while a component using it is mounted.
  */
 

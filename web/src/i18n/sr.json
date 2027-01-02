@@ -2380,6 +2380,7 @@
         "slot": "Obrok",
         "delete": "Obriši",
         "copy": "Kopiraj",
+        "copyWaits": "Prvo sačuvaj ili poništi izmenu: kopira se ono što je sačuvano.",
         "save": "Sačuvaj",
         "pendingNote": "Ova rečenica čeka obradu; dok ne bude obrađena, obrok i dan su donja granica.",
         "notRescalable": "Ova stavka nema masu, pa joj se količina ne menja. Obriši je i upiši ponovo.",

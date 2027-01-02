@@ -57,10 +57,10 @@ import { provideProcessing } from '../ai/useProcessing'
  *    its slot and the day a floor ("≥"). A tap on a row edits it (amount, unit, slot), copies it or
  *    deletes it (with "Restore"); "Add food" per slot; "Copy from yesterday" on an empty slot,
  *    "Copy meal" on one with food.
- *  - A food swiped left shows Copy and Delete (MpMeal, useSwipeRows): Delete acts at once, the
- *    toast's "Restore" is the undo; a waiting sentence, or a row still waiting to be sent, only
- *    Delete. A right swipe on a closed row is still the previous day. The first such row on a touch
- *    screen peeks once (diary/swipeHint.ts).
+ *  - A food swiped left brings in Copy and Delete over its amount and kcal, its name left readable
+ *    (MpMeal, useSwipeRows): Delete acts at once, the toast's "Restore" is the undo; a waiting
+ *    sentence, or a row still waiting to be sent, only Delete. A right swipe on a closed row is
+ *    still the previous day. The first such row on a touch screen hints once (diary/swipeHint.ts).
  *  - Copy (the copy sheet): one row or a slot's ticked items into a slot of any day, the user's
  *    today by default; copies landing on the day on screen glow once.
  *  - Adding: a full-height sheet on phone, the side column from 1024 px (AddFoodPanel), beside the
@@ -114,7 +114,7 @@ watch(day, (d) => {
 })
 
 const column = ref<HTMLElement | null>(null)
-/** a food row slides left over Copy and Delete; the day's own swipe keeps the rest (lib/swipe.ts dayMayTake) */
+/** a food row swiped left shows Copy and Delete; the day's own swipe keeps the rest (lib/swipe.ts dayMayTake) */
 const rows = useSwipeRows()
 useSwipe(column, { left: goNext, right: goPrev, allow: (dx) => dayMayTake(rows.gesture(), dx) })
 watch(() => day.value?.date, () => rows.close())
@@ -459,9 +459,9 @@ async function onCopy(chosen: CopyChosen): Promise<void> {
 // ---- the one-time peek -------------------------------------------------------------------------
 
 /**
- * On a touch screen, the first time the diary shows a row that slides: once that row is wholly in
- * view it slides 64 px and back, and never again on this device (nor after a row was opened by
- * hand). Never with reduced motion.
+ * On a touch screen, the first time the diary shows a row with swipe actions: once that row is
+ * wholly in view its actions come in 64 px and go back, and never again on this device (nor after
+ * a row was opened by hand). Never with reduced motion.
  */
 const firstSwipe = computed(() => slots.value.flatMap((s) => s.items).find((i) => i.copyable || i.removable)?.key ?? null)
 let hintWatch: IntersectionObserver | null = null

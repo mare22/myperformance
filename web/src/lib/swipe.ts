@@ -1,11 +1,11 @@
 /**
- * The decisions of a row that slides over its actions (the diary's Copy and Delete), pure so they
+ * The decisions of a row whose actions slide in over it (the diary's Copy and Delete), pure so they
  * can be tested without a browser; components/ui/useSwipeRows.ts feeds them pointer events.
  *  - `axisOf`: a drag is sideways once it has moved past the slop mostly sideways; vertical past
- *    the slop is the page's scroll, and the row lets go.
- *  - `rubber`: past either end (closed, or fully open) the row follows at a third: it resists
+ *    the slop is the page's scroll, and the gesture lets go.
+ *  - `rubber`: past either end (closed, or fully open) the actions follow at a third: they resist
  *    instead of stopping dead.
- *  - `settle`: where the row comes to rest when the finger lifts - a flick decides by its
+ *  - `settle`: where the actions come to rest when the finger lifts - a flick decides by its
  *    direction, otherwise open when dragged past OPEN_AT (or 40 % of a narrow row's actions).
  *  - `dayMayTake`: whether the day column's own swipe (the previous or next day) may act on a
  *    gesture: not when it started with a row open (it closed the row, nothing else) and not on a
@@ -43,7 +43,7 @@ export function settle(x: number, v: number, width: number): 'open' | 'closed' {
 }
 
 export interface RowGesture {
-  /** it began on a row that slides */
+  /** it began on a row whose actions slide in */
   onRow: boolean
   /** a row was open when it began */
   hadOpen: boolean
