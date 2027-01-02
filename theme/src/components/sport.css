@@ -263,6 +263,8 @@
   }
   .mp-daystrip::-webkit-scrollbar { display: none; }
   .mp-card .mp-daystrip { margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
+  /* in a sheet (picking a day to copy to) it scrolls from edge to edge of the sheet, as in a card */
+  .mp-sheet__body .mp-daystrip { margin-inline: -20px; padding-inline: 20px; }
   .mp-daystrip__day {
     flex: none;
     scroll-snap-align: center;
@@ -681,6 +683,83 @@
   .mp-meal__actions > .mp-meal__add + .mp-meal__add { border-inline-start: 1px solid var(--border-1); }
   .mp-meal__add[data-variant="secondary"] { color: var(--text-2); }
   .mp-meal__add[data-variant="secondary"]:hover { color: var(--text-1); }
+  /* a row whose actions slide in from the right over it (Diary: Copy, Delete)
+     <div class="mp-meal__swipe" [data-open] [data-drag] [data-peek] style="--mp-swipe-x: -152px">
+       <div class="mp-meal__swipe-actions" [inert]>
+         <button class="mp-meal__swipe-btn" type="button" data-act="copy">…copy icon…Copy</button>
+         <button class="mp-meal__swipe-btn" type="button" data-act="delete">…trash icon…Delete</button>
+       </div>
+       <button class="mp-meal__item" type="button">…the row as above…</button>
+     </div>
+     The row never moves: its name stays where it is and readable, so it is clear what is being
+     deleted. The actions (opaque, above the row) come in over the amount and kcal column as the
+     finger drags left: --mp-swipe-x is how far (px, from 0 to minus their width; set while dragging
+     or open), and pulled past fully open the last one stretches, so no row shows at the edge. The
+     wrapper spans the card's side padding (16 px) so they reach the card's edge, and clips them
+     while they wait off it. A name too long for what is left beside them ends in an ellipsis there,
+     never under a button (`cqw`: the wrapper's width); the row's hairline and hatching stay inside
+     the padding like the other rows. data-drag drops the transition while a finger leads.
+     touch-action: pan-y on the whole wrapper leaves vertical scrolling to the browser and sideways
+     drags to the gesture, wherever they start (on the open actions too). data-peek brings them in 64 px and back once, to show
+     they are there. The focus ring is drawn inside: the wrapper would clip one drawn outside. */
+  .mp-meal__swipe { position: relative; overflow: hidden; margin-inline: -16px; touch-action: pan-y; container-type: inline-size; }
+  .mp-meal__swipe:is([data-open], [data-drag]) > .mp-meal__item > :is(.mp-meal__name, .mp-meal__serving) { max-width: calc(100cqw - 26px + var(--mp-swipe-x, 0px)); }
+  /* a waiting sentence wraps, and must not wrap again as Delete (76 px) comes in: it keeps clear of it at rest too */
+  .mp-meal__swipe > .mp-meal__item[data-state="pending"] > .mp-meal__name { max-width: calc(100cqw - 102px); }
+  .mp-meal__swipe > .mp-meal__item {
+    --_line: linear-gradient(var(--border-1), var(--border-1)) 16px 0 / calc(100% - 32px) 1px no-repeat;
+    border-top: 0;
+    padding-inline: 16px;
+    background: var(--_line), var(--surface-1);
+    /* a layer of its own: the hover shape (::before, z-index -1) stays above the row's surface */
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .mp-meal__swipe > .mp-meal__item[data-state="pending"] {
+    border-radius: 0;
+    background: var(--_line), repeating-linear-gradient(135deg, color-mix(in oklab, var(--status-watch) 9%, transparent) 0 6px, transparent 6px 12px) 16px 0 / calc(100% - 32px) 100% no-repeat, var(--surface-1);
+  }
+  .mp-meal__swipe > button.mp-meal__item::before, .mp-meal__swipe > .mp-meal__item > .mp-meal__hit { inset: 2px 8px; }
+  /* the focus ring sits on the inset shape of the hover, like the other rows' */
+  .mp-meal__swipe > .mp-meal__item:focus-visible { box-shadow: none; border-radius: 0; }
+  .mp-meal__swipe > button.mp-meal__item:focus-visible::before, .mp-meal__swipe > .mp-meal__item > .mp-meal__hit:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+  /* the glow of a row that just arrived animates the colour only, so its hairline stays */
+  .mp-meal__swipe > .mp-meal__item[data-fresh] { animation-name: mp-meal-fresh-solid; }
+  @keyframes mp-meal-fresh-solid { from { background-color: color-mix(in oklab, var(--accent) 14%, var(--surface-1)); } to { background-color: var(--surface-1); } }
+  .mp-meal__swipe-actions {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 1;
+    display: flex;
+    transform: translateX(calc(100% + var(--mp-swipe-x, 0px)));
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .mp-meal__swipe[data-drag] > .mp-meal__swipe-actions { transition: none; }
+  .mp-meal__swipe-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 76px;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  /* pulled past fully open, the last action's colour runs on to the edge */
+  .mp-meal__swipe-btn:last-child::after { content: ""; position: absolute; inset: 0 auto 0 100%; width: 200px; background: inherit; }
+  .mp-meal__swipe-btn > .mp-icon { width: 20px; height: 20px; }
+  .mp-meal__swipe-btn[data-act="copy"] { background: var(--surface-3); color: var(--text-1); }
+  .mp-meal__swipe-btn[data-act="delete"] { background: var(--danger); color: var(--text-on-color); }
+  .mp-meal__swipe-btn:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+  .mp-meal__swipe[data-peek] > .mp-meal__swipe-actions { animation: mp-meal-peek 1.3s var(--ease-out) 1; }
+  @keyframes mp-meal-peek { 0%, 100% { transform: translateX(100%); } 35%, 60% { transform: translateX(calc(100% - 64px)); } }
+  @media (prefers-reduced-motion: reduce) {
+    .mp-meal__swipe-actions { transition: none; }
+    .mp-meal__swipe[data-peek] > .mp-meal__swipe-actions { animation: none; }
+  }
   /* a day of meals */
   .mp-meal-list { display: flex; flex-direction: column; gap: var(--card-gap); }
 

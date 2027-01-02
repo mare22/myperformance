@@ -601,7 +601,11 @@
       "removeContext": "Ukloni kontekst"
     },
     "meal": {
-      "planned": "Po planu:"
+      "planned": "Po planu:",
+      "copy": "Kopiraj",
+      "delete": "Obriši",
+      "copyItem": "Kopiraj: {name}",
+      "deleteItem": "Obriši: {name}"
     },
     "quickadd": {
       "kcal": "kcal",
@@ -2207,6 +2211,7 @@
       "pickDay": "Izaberi dan",
       "addFood": "Dodaj hranu",
       "copyYesterday": "Kopiraj od juče",
+      "copyMeal": "Kopiraj obrok",
       "copyPrev": "Kopiraj od dana pre",
       "copyDay": "Kopiraj dan pre",
       "copyDayKcal": "Kopiraj dan pre · {kcal} kcal",
@@ -2374,6 +2379,8 @@
         "servings": "Porcije",
         "slot": "Obrok",
         "delete": "Obriši",
+        "copy": "Kopiraj",
+        "copyWaits": "Prvo sačuvaj ili poništi izmenu: kopira se ono što je sačuvano.",
         "save": "Sačuvaj",
         "pendingNote": "Ova rečenica čeka obradu; dok ne bude obrađena, obrok i dan su donja granica.",
         "notRescalable": "Ova stavka nema masu, pa joj se količina ne menja. Obriši je i upiši ponovo.",
@@ -2465,9 +2472,30 @@
         "copied": "Kopiran {n} obrok | Kopirana {n} obroka | Kopirano {n} obroka",
         "copiedQueued": "Kopija čeka slanje",
         "copyFailed": "Nije kopirano",
+        "copiedTo": "Kopirano u {where}",
+        "copiedItems": "{n} namirnica | {n} namirnice | {n} namirnica",
         "saveFailed": "Nije sačuvano",
         "saveFailedText": "Server ne odgovara ili je odbio upis. Pokušaj ponovo.",
         "stale": "Ovo je u međuvremenu promenjeno na drugom uređaju - dan je osvežen."
+      },
+      "copy": {
+        "title": "Kopiraj namirnicu",
+        "titleSlot": "Kopiraj {slot}",
+        "from": "Iz: {slot} · {day}",
+        "what": "Šta",
+        "day": "Dan",
+        "otherDate": "Drugi datum",
+        "meal": "Obrok",
+        "where": "{slot} · {day}",
+        "go": "Kopiraj u {where}",
+        "goSome": "Kopiraj {n} u {where}",
+        "noneChosen": "Ništa nije izabrano",
+        "pickMeal": "Izaberi obrok",
+        "when": {
+          "today": "danas",
+          "yesterday": "juče",
+          "tomorrow": "sutra"
+        }
       }
     },
     "plan": {

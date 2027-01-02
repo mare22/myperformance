@@ -33,6 +33,8 @@
     "test:exercise-layout": "node --test scripts/test-exercise-layout.mjs",
     "test:exercise-cards": "node --test scripts/test-exercise-cards.mjs",
     "test:names": "node --test scripts/test-names.mjs",
+    "test:swipe": "node --test scripts/test-swipe.mjs",
+    "test:copy": "node --test scripts/test-copy.mjs",
     "preview:build": "node scripts/preview.mjs build",
     "preview:shoot": "node scripts/preview.mjs shoot"
   },

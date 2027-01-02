@@ -191,8 +191,12 @@ export interface MealItemProps {
   actionTone?: Tone
   actionIcon?: import('./icons').IconName
   actionLoading?: boolean
-  /** just arrived (costed by the coach): the row glows once */
+  /** just arrived (costed by the coach, or copied here): the row glows once */
   fresh?: boolean
+  /** swiped left, the row shows "Copy" (MpMeal emits `copy` with its key) */
+  copyable?: boolean
+  /** swiped left, the row shows "Delete" (MpMeal emits `remove` with its key) */
+  removable?: boolean
 }
 
 /** One tool call of a coach answer in `MpToolChips` (label already in words). */

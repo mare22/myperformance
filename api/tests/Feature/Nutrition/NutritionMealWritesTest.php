@@ -2,6 +2,8 @@
 
 use App\Models\Meal;
 use App\Models\MealItem;
+use App\Models\Scopes\UserScope;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Nutrition\NutritionFixture as F;
@@ -208,6 +210,85 @@ it('copies yesterday\'s slot into today, idempotently', function () {
 
     $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', ['from_date' => '2026-06-16', 'from_slot' => 'dinner'])
         ->assertStatus(422)->assertJsonPath('errors.from_slot', ['nothing_to_copy']);
+});
+
+/** A costed meal of several items (as processing leaves a sentence): one item per [name, kcal, line]. */
+function costedMeal(User $user, string $date, string $slot, array $items): Meal
+{
+    $meal = Meal::factory()->for($user)->parsed()->create([
+        'local_date' => $date, 'slot' => $slot, 'time' => '08:30', 'sentence' => 'synthetic oats, yogurt and a banana', 'source' => 'ai',
+    ]);
+    UserScope::actingAs($user, function () use ($meal, $items) {
+        foreach ($items as $n => [$name, $kcal, $line]) {
+            $meal->items()->create(['position' => $n, 'name' => $name, 'line' => $line, 'qty' => 100, 'unit' => 'g', 'grams' => 100,
+                'kcal' => $kcal, 'protein_g' => 12.5, 'carb_g' => 20.0, 'fat_g' => 4.0, 'basis' => 'pantry', 'confidence' => 'medium']);
+        }
+    });
+
+    return $meal;
+}
+
+it('copies only the chosen items of a slot, into another slot and day, idempotently', function () {
+    $this->actingAs($this->user);
+    $bowl = costedMeal($this->user, '2026-06-16', 'breakfast', [['Synthetic oats', 300.0, '80 g synthetic oats'], ['Synthetic yogurt', 150.0, 'a cup of synthetic yogurt'], ['Synthetic banana', 100.0, null]]);
+    $single = F::meal($this->user, '2026-06-16', 'breakfast', 400.0);
+    F::pending($this->user, '2026-06-16', 'breakfast', 'synthetic coffee with milk');
+    [$oats, $yogurt, $banana] = $bowl->items()->get()->all();
+    $whole = $single->items()->sole();
+
+    $body = ['client_id' => 'copy-items-0001', 'from_date' => '2026-06-16', 'from_slot' => 'breakfast', 'to_date' => '2026-06-18', 'to_slot' => 'dinner',
+        'item_ids' => [$yogurt->id, $banana->id, $whole->id]];
+    $res = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', $body)->assertCreated()->json();
+
+    // two meals in the source order, each with just the chosen items; the waiting sentence stays behind
+    expect($res['meals'])->toHaveCount(2)
+        ->and($res['meals'][0])->toMatchArray(['local_date' => '2026-06-18', 'slot' => 'dinner', 'time' => '08:30', 'status' => 'parsed',
+            'sentence' => 'a cup of synthetic yogurt, Synthetic banana', 'client_id' => 'copy-items-0001:1'])
+        ->and(collect($res['meals'][0]['items'])->pluck('name')->all())->toBe(['Synthetic yogurt', 'Synthetic banana'])
+        ->and($res['meals'][1]['sentence'])->toBe('Synthetic food, 100 g')
+        ->and($res['meals'][1]['items'][0])->toMatchArray(['kcal' => 400.0, 'protein_g' => 10.0, 'grams' => 100.0])
+        ->and(collect($res['day']['slots'])->firstWhere('slot', 'dinner')['totals']['kcal'])->toEqual(650.0)
+        ->and(collect($res['day']['slots'])->firstWhere('slot', 'dinner')['floor'])->toBeFalse();
+    // the numbers are the stored ones, not recomputed from a food
+    expect($res['meals'][0]['items'][0])->toMatchArray(['kcal' => 150.0, 'protein_g' => 12.5, 'carb_g' => 20.0, 'fat_g' => 4.0]);
+
+    $again = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', $body)->assertOk()->json();
+    expect($again['replayed'])->toBeTrue()
+        ->and(array_column($again['meals'], 'id'))->toBe(array_column($res['meals'], 'id'))
+        ->and(Meal::query()->where('local_date', '2026-06-18')->count())->toBe(2)
+        ->and(MealItem::query()->count())->toBe(4 + 3);
+
+    // one item into the same day and slot it came from: a second serving of it
+    $one = $this->actingAs($this->user)->postJson('/api/v1/nutrition/meals/copy-slot', ['client_id' => 'copy-items-0002', 'from_date' => '2026-06-16',
+        'from_slot' => 'breakfast', 'to_date' => '2026-06-16', 'to_slot' => 'breakfast', 'item_ids' => [$oats->id]])->assertCreated()->json();
+    expect($one['meals'])->toHaveCount(1)
+        ->and($one['meals'][0]['sentence'])->toBe('80 g synthetic oats')
+        ->and(collect($one['day']['slots'])->firstWhere('slot', 'breakfast')['totals']['kcal'])->toEqual(300.0 + 150.0 + 100.0 + 400.0 + 300.0);
+    expect($bowl->fresh()->items()->count())->toBe(3);
+});
+
+it('refuses an item id that is not the user\'s, not in that date and slot, or not an id, and copies nothing', function () {
+    $this->actingAs($this->user);
+    $mine = F::meal($this->user, '2026-06-16', 'breakfast', 300.0)->items()->sole();
+    $lunch = F::meal($this->user, '2026-06-16', 'lunch', 500.0)->items()->sole();
+    $otherDay = F::meal($this->user, '2026-06-15', 'breakfast', 200.0)->items()->sole();
+    $other = F::user();
+    $theirs = F::meal($other, '2026-06-16', 'breakfast', 777.0)->items()->withoutGlobalScopes()->sole();
+    $before = Meal::query()->withoutGlobalScopes()->count();
+    $url = '/api/v1/nutrition/meals/copy-slot';
+    $copy = fn (array $ids) => $this->actingAs($this->user)->postJson($url, ['from_date' => '2026-06-16', 'from_slot' => 'breakfast', 'to_slot' => 'dinner', 'item_ids' => $ids]);
+
+    foreach ([[$theirs->id], [$mine->id, $theirs->id], [$lunch->id], [$otherDay->id], [$mine->id, 999999]] as $ids) {
+        $copy($ids)->assertStatus(422)->assertJsonPath('errors.item_ids', ['not_found']);
+    }
+    $copy([])->assertStatus(422)->assertJsonPath('errors.item_ids', ['min']);
+    $copy(['oats'])->assertStatus(422);
+    $copy([$mine->id, $mine->id])->assertStatus(422);
+
+    expect(Meal::query()->withoutGlobalScopes()->count())->toBe($before)
+        ->and(Meal::query()->withoutGlobalScopes()->where('user_id', $other->id)->count())->toBe(1);
+    // and the one of their own goes through
+    $copy([$mine->id])->assertCreated()->assertJsonCount(1, 'meals')->assertJsonPath('meals.0.slot', 'dinner');
 });
 
 it('gives another user nothing: their meal and item ids are 404s and nothing changes', function () {

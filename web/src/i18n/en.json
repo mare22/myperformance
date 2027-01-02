@@ -601,7 +601,11 @@
       "removeContext": "Remove context"
     },
     "meal": {
-      "planned": "Planned:"
+      "planned": "Planned:",
+      "copy": "Copy",
+      "delete": "Delete",
+      "copyItem": "Copy: {name}",
+      "deleteItem": "Delete: {name}"
     },
     "quickadd": {
       "kcal": "kcal",
@@ -2207,6 +2211,7 @@
       "pickDay": "Pick a day",
       "addFood": "Add food",
       "copyYesterday": "Copy from yesterday",
+      "copyMeal": "Copy meal",
       "copyPrev": "Copy from the day before",
       "copyDay": "Copy the day before",
       "copyDayKcal": "Copy the day before · {kcal} kcal",
@@ -2374,6 +2379,8 @@
         "servings": "Servings",
         "slot": "Meal",
         "delete": "Delete",
+        "copy": "Copy",
+        "copyWaits": "Save or undo the change first: the copy is of what is saved.",
         "save": "Save",
         "pendingNote": "This sentence is waiting to be processed; until then the meal and the day are a floor.",
         "notRescalable": "This item has no mass, so its amount cannot change. Delete it and log it again.",
@@ -2465,9 +2472,30 @@
         "copied": "Copied {n} meal | Copied {n} meals",
         "copiedQueued": "The copy is waiting to be sent",
         "copyFailed": "Not copied",
+        "copiedTo": "Copied to {where}",
+        "copiedItems": "{n} food | {n} foods",
         "saveFailed": "Not saved",
         "saveFailedText": "The server did not answer or refused the write. Try again.",
         "stale": "This was changed on another device meanwhile - the day was refreshed."
+      },
+      "copy": {
+        "title": "Copy food",
+        "titleSlot": "Copy {slot}",
+        "from": "From: {slot} · {day}",
+        "what": "What",
+        "day": "Day",
+        "otherDate": "Other date",
+        "meal": "Meal",
+        "where": "{slot} · {day}",
+        "go": "Copy to {where}",
+        "goSome": "Copy {n} to {where}",
+        "noneChosen": "Nothing chosen",
+        "pickMeal": "Pick a meal",
+        "when": {
+          "today": "today",
+          "yesterday": "yesterday",
+          "tomorrow": "tomorrow"
+        }
       }
     },
     "plan": {

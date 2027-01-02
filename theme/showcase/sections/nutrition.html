@@ -134,6 +134,69 @@
   </div>
 </div>
 
+<!-- ============ DIARY: SWIPE A ROW ============ -->
+<div class="sc-sub">
+  <h3>Diary · swipe a row to copy or delete it</h3>
+  <p>Swipe a food left and two actions slide in from the right edge over its amount and kcal (<span class="sc-kbd">.mp-meal__swipe</span>, open with <span class="sc-kbd">data-open</span> and <span class="sc-kbd">--mp-swipe-x</span>): <b>Copy</b> on the raised surface and <b>Delete</b> in the destructive colour, both opaque. The row itself stays put, so its name can still be read - what is about to go is never hidden. Delete acts at once - the toast's “Restore” is the undo, never a confirm. A sentence still waiting has nothing to copy, so it gets only Delete. Only one row is open at a time and a tap anywhere closes it; a closed row's actions are inert, and the same two actions sit in the row's edit sheet for a mouse, a keyboard and a screen reader. A slot with food offers “Copy meal” at the bottom.</p>
+  <div class="sc-grid" data-min="360" style="align-items:start">
+    <section class="mp-meal">
+      <header class="mp-meal__head"><h3 class="mp-meal__title">Breakfast</h3><span class="mp-meal__kcal mp-num">556<span class="mp-num__unit">kcal</span></span><span class="mp-meal__macros"><span data-tone="protein">P <b>32</b></span><span data-tone="carbs">C <b>88</b></span><span data-tone="fat">F <b>10</b></span></span></header>
+      <div class="mp-meal__swipe">
+        <div class="mp-meal__swipe-actions" inert>
+          <button class="mp-meal__swipe-btn" type="button" data-act="copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy</button>
+          <button class="mp-meal__swipe-btn" type="button" data-act="delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button>
+        </div>
+        <button class="mp-meal__item" type="button" aria-label="Edit: Rolled oats"><span class="mp-meal__name">Rolled oats</span><span class="mp-meal__serving">80 g</span><span class="mp-meal__item-kcal mp-num">303</span></button>
+      </div>
+      <div class="mp-meal__swipe" data-open style="--mp-swipe-x: -152px">
+        <div class="mp-meal__swipe-actions">
+          <button class="mp-meal__swipe-btn" type="button" data-act="copy" aria-label="Copy: Greek yogurt 2%"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy</button>
+          <button class="mp-meal__swipe-btn" type="button" data-act="delete" aria-label="Delete: Greek yogurt 2%"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button>
+        </div>
+        <button class="mp-meal__item" type="button" aria-label="Edit: Greek yogurt 2%"><span class="mp-meal__name">Greek yogurt 2%</span><span class="mp-meal__serving">200 g</span><span class="mp-meal__item-kcal mp-num">146</span></button>
+      </div>
+      <div class="mp-meal__swipe">
+        <div class="mp-meal__swipe-actions" inert>
+          <button class="mp-meal__swipe-btn" type="button" data-act="copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy</button>
+          <button class="mp-meal__swipe-btn" type="button" data-act="delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button>
+        </div>
+        <button class="mp-meal__item" type="button" aria-label="Edit: Banana"><span class="mp-meal__name">Banana</span><span class="mp-meal__serving">1 pc · 120 g</span><span class="mp-meal__item-kcal mp-num">107</span></button>
+      </div>
+      <div class="mp-meal__actions"><button class="mp-meal__add" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add food</button><button class="mp-meal__add" type="button" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy meal</button></div>
+    </section>
+    <section class="mp-meal">
+      <header class="mp-meal__head"><h3 class="mp-meal__title">Snack</h3><span class="mp-meal__kcal mp-num" data-state="floor">210<span class="mp-num__unit">kcal</span></span><span class="mp-meal__macros" data-state="floor"><span data-tone="protein">P <b>4</b></span><span data-tone="carbs">C <b>29</b></span><span data-tone="fat">F <b>10</b></span></span></header>
+      <div class="mp-meal__swipe">
+        <div class="mp-meal__swipe-actions" inert>
+          <button class="mp-meal__swipe-btn" type="button" data-act="copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy</button>
+          <button class="mp-meal__swipe-btn" type="button" data-act="delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button>
+        </div>
+        <button class="mp-meal__item" type="button" aria-label="Edit: Apple"><span class="mp-meal__name">Apple</span><span class="mp-meal__serving">1 pc · 180 g</span><span class="mp-meal__item-kcal mp-num">94</span></button>
+      </div>
+      <div class="mp-meal__swipe" data-open style="--mp-swipe-x: -76px">
+        <div class="mp-meal__swipe-actions">
+          <button class="mp-meal__swipe-btn" type="button" data-act="delete" aria-label="Delete: and one croissant from the bakery"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button>
+        </div>
+        <div class="mp-meal__item" data-state="pending">
+          <button class="mp-meal__hit" type="button" aria-label="Edit: and one croissant from the bakery"></button>
+          <span class="mp-meal__name">“and one croissant from the bakery”</span><span class="mp-meal__serving">waiting to be processed</span>
+          <span class="mp-meal__item-kcal mp-num"><span class="mp-dash">—</span></span>
+          <button class="mp-btn mp-meal__item-action" data-variant="soft" data-tone="coach" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-chat-circle-dots"/></svg><span class="mp-btn__label">Process</span></button>
+        </div>
+      </div>
+      <div class="mp-meal__swipe">
+        <div class="mp-meal__swipe-actions" inert>
+          <button class="mp-meal__swipe-btn" type="button" data-act="copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy</button>
+          <button class="mp-meal__swipe-btn" type="button" data-act="delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button>
+        </div>
+        <button class="mp-meal__item" type="button" aria-label="Edit: Almonds"><span class="mp-meal__name">Almonds</span><span class="mp-meal__serving">20 g</span><span class="mp-meal__item-kcal mp-num">116</span></button>
+      </div>
+      <div class="mp-meal__actions"><button class="mp-meal__add" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add food</button><button class="mp-meal__add" type="button" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy meal</button></div>
+    </section>
+  </div>
+  <p class="sc-note">The actions follow the finger, resist past either end, and settle open past 56 px or on a quick flick; a swipe to the right, on the row or on the actions, closes them. A swipe to the right on a closed row is still the day's own swipe (the previous day). The first time the diary shows such a row on a touch screen, its actions come in 64 px and back once (<span class="sc-kbd">data-peek</span>) - never with reduced motion.</p>
+</div>
+
 <!-- ============ MEAL PLAN: THE PLAN AS A HAIRLINE ============ -->
 <div class="sc-sub">
   <h3>Meal plan · the plan as a line on the ring and the bars</h3>

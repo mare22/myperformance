@@ -294,7 +294,11 @@ export function useDeleteMealMutation() {
   })
 }
 
-/** Copy a slot of one day into another (e.g. yesterday's breakfast into today). */
+/**
+ * Copy a slot of one day into another (e.g. yesterday's breakfast into today), or only some of its
+ * items (`item_ids`: a row of the diary, or the ticked part of a meal). Not drawn ahead: the copies
+ * appear with the server's day (queued offline, the toast says so and its undo drops the write).
+ */
 export function useCopySlotMutation() {
   const qc = useQueryClient()
   return useMutation({

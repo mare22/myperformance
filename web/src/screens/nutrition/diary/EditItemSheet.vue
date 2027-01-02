@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   MEAL_SLOTS,
@@ -50,10 +50,14 @@ import { MAX_PHOTOS, usePhotoDraft } from './usePhotoDraft'
  * sentence still waiting is shown verbatim (it is never edited): its slot can move, or it goes.
  * The meal's photos: open one full screen, say what it is (Dish / Label), delete it (asked
  * first), add more - the button, a paste or a drop; each goes up and onto the meal at once.
+ * "Copy" (a costed row, not a waiting sentence: it has no numbers yet) hands the row to the copy
+ * sheet - the way to it for a mouse, a keyboard and a screen reader, where the diary's swipe is not.
+ * A copy is of the row as saved, so while the sheet holds a change not saved (`unsaved`) Copy waits,
+ * and says why to a screen reader.
  */
 const props = defineProps<{ row: { meal: Meal; item: MealItem | null } | null }>()
 const open = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ remove: [meal: Meal, item: MealItem | null] }>()
+const emit = defineEmits<{ remove: [meal: Meal, item: MealItem | null]; copy: [meal: Meal, item: MealItem] }>()
 const { t, te } = useI18n()
 const words = usePantryWords()
 
@@ -252,6 +256,8 @@ const invalid = computed(
     Object.values(quickInvalid.value).some(Boolean),
 )
 const dirty = computed(() => slotChanged.value || itemPatch.value !== null)
+/** anything typed and not saved: also what cannot be saved as it stands (an emptied amount), which `dirty` leaves out */
+const unsaved = computed(() => dirty.value || invalid.value || (kind.value === 'recipe' && !byGrams.value && servings.value === null))
 
 const servingsDigits = computed(() => (servings.value !== null && !Number.isInteger(servings.value) ? 1 : 0))
 
@@ -288,6 +294,14 @@ async function save(): Promise<void> {
 function remove(): void {
   if (!meal.value) return
   emit('remove', meal.value, item.value)
+  open.value = false
+}
+
+/** the row as saved goes to the copy sheet; with a change not saved, Copy is disabled until it is saved or undone */
+const copyWaitsId = `copy-waits-${useId()}`
+function copy(): void {
+  if (!meal.value || !item.value || unsaved.value) return
+  emit('copy', meal.value, item.value)
   open.value = false
 }
 
@@ -490,6 +504,8 @@ function openPhoto(index: number): void {
     </MpDropzone>
     <template #footer>
       <MpButton variant="danger" icon="regular-trash" @click="remove">{{ t('nutrition.diary.edit.delete') }}</MpButton>
+      <MpButton v-if="item" variant="secondary" icon="regular-copy" :disabled="unsaved" :aria-describedby="unsaved ? copyWaitsId : undefined" @click="copy">{{ t('nutrition.diary.edit.copy') }}</MpButton>
+      <span v-if="item && unsaved" :id="copyWaitsId" class="sr-only">{{ t('nutrition.diary.edit.copyWaits') }}</span>
       <MpButton variant="primary" :disabled="!dirty || invalid" :loading="saving" @click="save">{{ t('nutrition.diary.edit.save') }}</MpButton>
     </template>
   </MpSheet>

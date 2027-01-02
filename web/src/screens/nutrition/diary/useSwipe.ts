@@ -5,9 +5,10 @@ import { onBeforeUnmount, onMounted, type Ref } from 'vue'
  * Passive listeners only and no `touch-action` change, so vertical scrolling is never trapped; a
  * swipe counts when it is long (> 64 px), mostly sideways (|dx| > 1.6 |dy|) and quick (< 600 ms).
  * A swipe that starts inside something that scrolls sideways itself (the week strip, a chip row) or
- * in a form control is ignored.
+ * in a form control is ignored, and so is one `allow` refuses (asked with dx when the finger lifts:
+ * the diary's rows keep a left swipe that opens one, and a gesture that closed one).
  */
-export function useSwipe(target: Ref<HTMLElement | null>, handlers: { left: () => void; right: () => void }) {
+export function useSwipe(target: Ref<HTMLElement | null>, handlers: { left: () => void; right: () => void; allow?: (dx: number) => boolean }) {
   let x0 = 0
   let y0 = 0
   let t0 = 0
@@ -32,6 +33,7 @@ export function useSwipe(target: Ref<HTMLElement | null>, handlers: { left: () =
     const dx = touch.clientX - x0
     const dy = touch.clientY - y0
     if (Date.now() - t0 > 600 || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return
+    if (handlers.allow && !handlers.allow(dx)) return
     if (dx < 0) handlers.left()
     else handlers.right()
   }
