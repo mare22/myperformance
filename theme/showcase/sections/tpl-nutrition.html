@@ -1,4 +1,4 @@
-<!-- Template · Nutrition: the day's food - kcal against the goal with the three macros, meals by slot, and the add flow (search with autosuggest, the athlete's sentence, quick add) in a bottom sheet. Two phone frames + desktop. -->
+<!-- Template · Nutrition: the day's food - kcal against the goal with the three macros, meals by slot, and the add flow (search with autosuggest, the athlete's sentence, quick add) in a bottom sheet, and copying a meal to another slot or day. Three phone frames + desktop. -->
 <div class="sc-section__head">
   <span class="mp-eyebrow" data-tone="accent">Template · Nutrition</span>
   <h2>The day in calories and three macros, meals by slot, three taps to log</h2>
@@ -187,6 +187,86 @@
       </div>
     </div>
     <figcaption>Add to lunch · search with suggestions + quick add in a bottom sheet</figcaption>
+  </figure>
+
+  <figure>
+    <div class="mp-phone">
+      <span class="mp-phone__notch"></span>
+      <div class="mp-phone__screen">
+        <div class="mp-shell">
+          <div class="mp-shell__main">
+            <div class="mp-phone__status"><span>13:24</span><span class="flex items-center gap-1"><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-cell-signal-full"/></svg><svg class="mp-icon" data-size="sm" aria-hidden="true"><use href="#ph-fill-wifi-high"/></svg><svg class="mp-icon" data-size="md" aria-hidden="true"><use href="#ph-fill-battery-full"/></svg></span></div>
+            <header class="mp-topbar">
+              <div class="mp-topbar__lead"></div>
+              <h1 class="mp-topbar__title">Today<span class="mp-topbar__sub">Thursday 12 Nov</span></h1>
+              <div class="mp-topbar__actions"></div>
+            </header>
+            <main class="mp-page">
+              <div class="mp-meal-list">
+                <section class="mp-meal">
+                  <header class="mp-meal__head"><h3 class="mp-meal__title">Breakfast</h3><span class="mp-meal__kcal mp-num">556<span class="mp-num__unit">kcal</span></span></header>
+                  <div class="mp-meal__swipe">
+                    <div class="mp-meal__swipe-actions" inert><button class="mp-meal__swipe-btn" type="button" data-act="copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy</button><button class="mp-meal__swipe-btn" type="button" data-act="delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button></div>
+                    <button class="mp-meal__item" type="button"><span class="mp-meal__name">Rolled oats</span><span class="mp-meal__serving">80 g</span><span class="mp-meal__item-kcal mp-num">303</span></button>
+                  </div>
+                  <div class="mp-meal__swipe">
+                    <div class="mp-meal__swipe-actions" inert><button class="mp-meal__swipe-btn" type="button" data-act="copy"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy</button><button class="mp-meal__swipe-btn" type="button" data-act="delete"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-trash"/></svg>Delete</button></div>
+                    <button class="mp-meal__item" type="button"><span class="mp-meal__name">Greek yogurt 2%</span><span class="mp-meal__serving">200 g</span><span class="mp-meal__item-kcal mp-num">146</span></button>
+                  </div>
+                  <div class="mp-meal__actions"><button class="mp-meal__add" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-plus"/></svg>Add food</button><button class="mp-meal__add" type="button" data-variant="secondary"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg>Copy meal</button></div>
+                </section>
+              </div>
+            </main>
+          </div>
+          <div class="mp-scrim"></div>
+          <div class="mp-sheet" role="dialog" aria-modal="true" aria-labelledby="nut-copy-title">
+            <div class="mp-sheet__handle" aria-hidden="true"></div>
+            <header class="mp-sheet__header">
+              <span class="mp-icon-tile" data-tone="kcal" data-size="sm"><svg class="mp-icon" aria-hidden="true"><use href="#ph-duotone-copy"/></svg></span>
+              <h3 class="mp-sheet__title" id="nut-copy-title">Copy breakfast<span class="mp-sheet__subtitle">From: breakfast · today</span></h3>
+              <button class="mp-btn" data-variant="ghost" aria-label="Close"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-x"/></svg></button>
+            </header>
+            <div class="mp-sheet__body">
+              <div class="flex flex-col gap-4">
+                <div class="mp-field">
+                  <span class="mp-field__label">What</span>
+                  <div class="mp-check-list">
+                    <label class="mp-check" data-layout="row"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Rolled oats <span class="mp-check__hint">80 g · 303 kcal</span></span></label>
+                    <label class="mp-check" data-layout="row"><input type="checkbox" checked><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Greek yogurt 2% <span class="mp-check__hint">200 g · 146 kcal</span></span></label>
+                    <label class="mp-check" data-layout="row"><input type="checkbox"><span class="mp-check__box"><svg class="mp-icon" aria-hidden="true"><use href="#ph-bold-check"/></svg></span><span class="mp-check__label">Banana <span class="mp-check__hint">1 pc · 120 g · 107 kcal</span></span></label>
+                  </div>
+                </div>
+                <div class="mp-field">
+                  <span class="mp-field__label">Day</span>
+                  <div class="mp-daystrip" role="group" aria-label="Day">
+                    <button class="mp-daystrip__day" type="button"><span class="mp-daystrip__name">Mon</span><span class="mp-daystrip__num mp-num">9</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+                    <button class="mp-daystrip__day" type="button"><span class="mp-daystrip__name">Tue</span><span class="mp-daystrip__num mp-num">10</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+                    <button class="mp-daystrip__day" type="button"><span class="mp-daystrip__name">Wed</span><span class="mp-daystrip__num mp-num">11</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+                    <button class="mp-daystrip__day" type="button" aria-current="date"><span class="mp-daystrip__name">Thu</span><span class="mp-daystrip__num mp-num">12</span><span class="mp-daystrip__dots"><i data-tone="kcal"></i></span></button>
+                    <button class="mp-daystrip__day" type="button" aria-selected="true" data-state="future"><span class="mp-daystrip__name">Fri</span><span class="mp-daystrip__num mp-num">13</span><span class="mp-daystrip__dots"></span></button>
+                    <button class="mp-daystrip__day" type="button" data-state="future"><span class="mp-daystrip__name">Sat</span><span class="mp-daystrip__num mp-num">14</span><span class="mp-daystrip__dots"></span></button>
+                    <button class="mp-daystrip__day" type="button" data-state="future"><span class="mp-daystrip__name">Sun</span><span class="mp-daystrip__num mp-num">15</span><span class="mp-daystrip__dots"></span></button>
+                    <button class="mp-daystrip__day" type="button" data-state="future"><span class="mp-daystrip__name">Mon</span><span class="mp-daystrip__num mp-num">16</span><span class="mp-daystrip__dots"></span></button>
+                  </div>
+                  <button class="mp-btn self-start" data-variant="ghost" data-size="sm" type="button" aria-expanded="false"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-calendar-blank"/></svg><span class="mp-btn__label">Other date</span></button>
+                </div>
+                <div class="mp-field">
+                  <span class="mp-field__label">Meal</span>
+                  <div class="mp-segmented" role="group" aria-label="Meal" data-variant="accent" data-block data-tone="accent">
+                    <button class="mp-segmented__item" type="button" aria-pressed="false">Breakfast</button>
+                    <button class="mp-segmented__item" type="button" aria-pressed="false">Lunch</button>
+                    <button class="mp-segmented__item" type="button" aria-pressed="false">Snack</button>
+                    <button class="mp-segmented__item" type="button" aria-pressed="true">Dinner</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <footer class="mp-sheet__footer"><button class="mp-btn" data-variant="primary" type="button"><svg class="mp-icon" aria-hidden="true"><use href="#ph-regular-copy"/></svg><span class="mp-btn__label">Copy 2 to dinner · tomorrow</span></button></footer>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Copy meal · the ticked part into a slot of any day - today and the same slot by default; the one button says where it goes</figcaption>
   </figure>
 </div>
 

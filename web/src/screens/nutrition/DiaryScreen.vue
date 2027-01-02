@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { fetchDiary, fetchNutritionStats, nutritionKeys, useDiaryQuery, type DaySlot, type Meal, type MealItem, type MealSlot } from '../../api/nutrition'
@@ -21,18 +21,22 @@ import {
   type MealItemProps,
   type Tone,
 } from '../../components/ui'
+import { useSwipeRows } from '../../components/ui/useSwipeRows'
 import { PageDashboard } from '../../layouts/templates'
 import { WEEK_START_ISO, addDays } from '../../lib/calendar'
 import { date as fmtDate, dateFull, dateWeekday, grams as fmtGrams, kcal, num, toDate, weekday } from '../../lib/format'
+import { dayMayTake } from '../../lib/swipe'
 import { useOutbox } from '../../lib/useOutbox'
 import { DESKTOP, useMedia } from '../training/useMedia'
 import AddFoodPanel from './diary/AddFoodPanel.vue'
+import CopySheet, { type CopyChosen, type CopyFrom } from './diary/CopySheet.vue'
 import DiaryEnergyCard from './diary/DiaryEnergyCard.vue'
 import DiaryInfoSheet from './diary/DiaryInfoSheet.vue'
 import DiaryMacroCard from './diary/DiaryMacroCard.vue'
 import DiaryWeekCard from './diary/DiaryWeekCard.vue'
 import EditItemSheet from './diary/EditItemSheet.vue'
 import { isMassUnit, mealName, photoTiles, recipeByWeight, servingsChoice, viewerPhotos } from './diary/diary'
+import { hintDue, hintShown } from './diary/swipeHint'
 import { provideDiaryWrites } from './diary/useDiaryWrites'
 import { useSwipe } from './diary/useSwipe'
 import NutritionTabs from './NutritionTabs.vue'
@@ -50,8 +54,15 @@ import { provideProcessing } from '../ai/useProcessing'
  *    (three columns, bars against the goal row's grams), then one section per slot - breakfast,
  *    lunch, snack, dinner, and "No meal" only when a meal has no slot - with the server's kcal
  *    and macros in the head and the foods under it; a sentence still waiting is hatched and makes
- *    its slot and the day a floor ("≥"). A tap on a row edits it (amount, unit, slot) or deletes it
- *    (with "Restore"); "Add food" per slot; "Copy from yesterday" on an empty slot.
+ *    its slot and the day a floor ("≥"). A tap on a row edits it (amount, unit, slot), copies it or
+ *    deletes it (with "Restore"); "Add food" per slot; "Copy from yesterday" on an empty slot,
+ *    "Copy meal" on one with food.
+ *  - A food swiped left shows Copy and Delete (MpMeal, useSwipeRows): Delete acts at once, the
+ *    toast's "Restore" is the undo; a waiting sentence, or a row still waiting to be sent, only
+ *    Delete. A right swipe on a closed row is still the previous day. The first such row on a touch
+ *    screen peeks once (diary/swipeHint.ts).
+ *  - Copy (the copy sheet): one row or a slot's ticked items into a slot of any day, the user's
+ *    today by default; copies landing on the day on screen glow once.
  *  - Adding: a full-height sheet on phone, the side column from 1024 px (AddFoodPanel), beside the
  *    day's week.
  *  - A meal's photos (the dish, a nutrition label) as a small strip under its last row; a tap opens
@@ -103,7 +114,10 @@ watch(day, (d) => {
 })
 
 const column = ref<HTMLElement | null>(null)
-useSwipe(column, { left: goNext, right: goPrev })
+/** a food row slides left over Copy and Delete; the day's own swipe keeps the rest (lib/swipe.ts dayMayTake) */
+const rows = useSwipeRows()
+useSwipe(column, { left: goNext, right: goPrev, allow: (dx) => dayMayTake(rows.gesture(), dx) })
+watch(() => day.value?.date, () => rows.close())
 
 function overlayOpen(): boolean {
   return !!document.querySelector('.mp-sheet, .mp-modal, .mp-drawer')
@@ -160,6 +174,8 @@ const strip = computed(() => {
 // ---- the date picker ---------------------------------------------------------------------------
 
 const pickerOpen = ref(false)
+/** the copy sheet (below) dots its day strip from the same history */
+const copyOpen = ref(false)
 const picked = ref<string | null>(null)
 watch(pickerOpen, (open) => {
   if (open) picked.value = day.value?.date ?? null
@@ -173,7 +189,7 @@ const weekStart = computed(() => WEEK_START_ISO[day.value?.week_start ?? 'monday
 const history = useQuery({
   queryKey: computed(() => nutritionKeys.stats({ start: addDays(day.value?.today ?? '2000-01-01', -183), end: day.value?.today ?? '2000-01-01' })),
   queryFn: ({ queryKey, signal }) => fetchNutritionStats(queryKey[2], signal),
-  enabled: computed(() => pickerOpen.value && !!day.value),
+  enabled: computed(() => (pickerOpen.value || copyOpen.value) && !!day.value),
   staleTime: 60_000,
 })
 const dots = computed(() => {
@@ -223,10 +239,15 @@ function macro(v: number | null): string {
   return v === null ? '—' : fmtGrams(v)
 }
 
+/** meals copied onto the day on screen a moment ago: their rows glow once */
+const copiedFresh = ref(new Set<number>())
+
 function rowsOf(slot: DaySlot): MealItemProps[] {
   const out: MealItemProps[] = []
   for (const meal of slot.meals) {
     const editable = meal.id > 0 && !meal.optimistic && !meal.queued
+    // a row still in the outbox can be taken out of it (useDiaryWrites.remove); one on its way can not
+    const removable = editable || !!meal.queued
     if (!meal.items.length) {
       const status = meal.status === 'needs_input' ? t('nutrition.diary.needsInput') : t('nutrition.diary.pending')
       // "Process" in the row while nothing is under way; the strip under it says the rest
@@ -238,12 +259,13 @@ function rowsOf(slot: DaySlot): MealItemProps[] {
         kcal: null,
         state: 'pending',
         select: editable,
+        removable,
         label: editable ? t('nutrition.diary.editLabel', { name: meal.sentence.trim() || t('nutrition.photos.mealName') }) : undefined,
         ...(view?.state === 'idle' ? { action: t('processing.action'), actionTone: 'coach' as const, actionIcon: 'regular-chat-circle-dots' as const, actionLoading: view.busy } : {}),
       })
       continue
     }
-    const fresh = processing.fresh('meal', meal.id)
+    const fresh = processing.fresh('meal', meal.id) || copiedFresh.value.has(meal.id)
     for (const item of meal.items) {
       const name = item.name || t('nutrition.diary.quickName')
       out.push({
@@ -256,6 +278,8 @@ function rowsOf(slot: DaySlot): MealItemProps[] {
         select: editable,
         label: editable ? t('nutrition.diary.editLabel', { name }) : undefined,
         fresh,
+        copyable: editable,
+        removable,
       })
     }
   }
@@ -269,6 +293,8 @@ const slots = computed(() => {
     const floor = (s.floor || !!s.optimistic) && s.totals.kcal !== null
     const prevBlock = prevDay.value?.slots.find((b) => b.slot === s.slot)
     const canCopy = !!s.slot && !s.meals.length && !!prevBlock?.meals.length
+    // an empty slot copies the day before's; one with food copies (the ticked part of) its own
+    const canCopyMeal = !!s.slot && copyRowsOf(s).length > 0
     return {
       key: s.slot ?? 'none',
       slot: s.slot,
@@ -278,7 +304,8 @@ const slots = computed(() => {
       macros: s.logged && s.totals.kcal !== null ? { p: s.totals.protein_g === null ? null : fmtGrams(s.totals.protein_g), c: s.totals.carb_g === null ? null : fmtGrams(s.totals.carb_g), f: s.totals.fat_g === null ? null : fmtGrams(s.totals.fat_g) } : undefined,
       items: rowsOf(s),
       add: s.slot !== null,
-      copy: canCopy ? copyLabel.value : undefined,
+      secondary: canCopy ? copyLabel.value : canCopyMeal ? t('nutrition.diary.copyMeal') : undefined,
+      block: s,
     }
   })
 })
@@ -291,6 +318,11 @@ const copyLabel = computed(() => {
 function copySlot(slot: MealSlot | null): void {
   if (!slot || !prevDay.value || !day.value) return
   void writes.copySlot(prevDay.value.date, slot, day.value.date, slot)
+}
+/** the slot's foot: "Copy from yesterday" on an empty slot, else "Copy meal" (the copy sheet) */
+function onSecondary(block: DaySlot): void {
+  if (block.meals.length) openCopySlot(block)
+  else copySlot(block.slot)
 }
 const copyDay = computed(() => {
   const d = day.value
@@ -354,6 +386,123 @@ function select(key: string | number): void {
 function removeRow(meal: Meal, item: MealItem | null): void {
   void writes.remove(meal, item)
 }
+
+/** the meal and item of a row's key (`i:<meal>:<item>`, or `m:<meal>` for a sentence) */
+function rowOf(key: string | number): { meal: Meal; item: MealItem | null } | null {
+  const [kind, mealId, itemId] = String(key).split(':')
+  const meal = day.value?.slots.flatMap((s) => s.meals).find((m) => m.id === Number(mealId))
+  if (!meal) return null
+  const item = kind === 'i' ? (meal.items.find((it) => it.id === Number(itemId)) ?? null) : null
+  return kind === 'i' && !item ? null : { meal, item }
+}
+/** the swipe's Delete: at once, no question - the toast's "Restore" is the undo */
+function removeKey(key: string | number): void {
+  const row = rowOf(key)
+  if (row) removeRow(row.meal, row.item)
+}
+
+// ---- copying -----------------------------------------------------------------------------------
+
+const copySource = ref<CopyFrom | null>(null)
+
+function copyRow(meal: Meal, item: MealItem): CopyFrom['rows'][number] {
+  return { id: item.id, name: item.name || t('nutrition.diary.quickName'), serving: servingOf(item, meal), kcal: kcal(item.kcal) }
+}
+/** what a slot's "Copy meal" offers: the costed items of meals on the server (not a waiting sentence, nothing in the outbox) */
+function copyRowsOf(block: DaySlot): CopyFrom['rows'] {
+  return block.meals.filter((m) => m.id > 0 && !m.optimistic && !m.queued).flatMap((m) => m.items.map((it) => copyRow(m, it)))
+}
+function openCopy(meal: Meal, item: MealItem): void {
+  rows.close()
+  copySource.value = { date: meal.local_date, slot: meal.slot, rows: [copyRow(meal, item)], whole: false }
+  copyOpen.value = true
+}
+function openCopySlot(block: DaySlot): void {
+  if (!day.value) return
+  rows.close()
+  copySource.value = { date: day.value.date, slot: block.slot, rows: copyRowsOf(block), whole: true }
+  copyOpen.value = true
+}
+function copyKey(key: string | number): void {
+  const row = rowOf(key)
+  if (row?.item) openCopy(row.meal, row.item)
+}
+/** the edit sheet's "Copy": that sheet closes first, so focus returns to the row before the copy sheet takes it */
+async function copyFromEdit(meal: Meal, item: MealItem): Promise<void> {
+  editOpen.value = false
+  await nextTick()
+  openCopy(meal, item)
+}
+async function onCopy(chosen: CopyChosen): Promise<void> {
+  const from = copySource.value
+  if (!from) return
+  const copies = await writes.copyItems({ date: from.date, slot: from.slot, itemIds: chosen.itemIds }, { date: chosen.date, slot: chosen.slot }, { where: chosen.where, what: chosen.what })
+  if (!copies?.length || chosen.date !== day.value?.date) return
+  // onto the day on screen: the new rows glow once, and the first is brought into view
+  const ids = copies.map((m) => m.id)
+  copiedFresh.value = new Set([...copiedFresh.value, ...ids])
+  window.setTimeout(() => {
+    const next = new Set(copiedFresh.value)
+    for (const id of ids) next.delete(id)
+    copiedFresh.value = next
+  }, 4000)
+  await nextTick()
+  // brought to the middle only when it is not already clear of the top bar, and of the tab bar and
+  // the toast at the foot (both float over the page)
+  const row = column.value?.querySelector<HTMLElement>('.mp-meal__item[data-fresh]')
+  const box = row?.getBoundingClientRect()
+  if (row && box && (box.top < 80 || box.bottom > window.innerHeight - 200)) {
+    row.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+}
+
+// ---- the one-time peek -------------------------------------------------------------------------
+
+/**
+ * On a touch screen, the first time the diary shows a row that slides: once that row is wholly in
+ * view it slides 64 px and back, and never again on this device (nor after a row was opened by
+ * hand). Never with reduced motion.
+ */
+const firstSwipe = computed(() => slots.value.flatMap((s) => s.items).find((i) => i.copyable || i.removable)?.key ?? null)
+let hintWatch: IntersectionObserver | null = null
+let hintTimer = 0
+function stopHint(): void {
+  hintWatch?.disconnect()
+  hintWatch = null
+  window.clearTimeout(hintTimer)
+}
+watch(
+  firstSwipe,
+  async (key) => {
+    stopHint()
+    if (key === null || !hintDue() || typeof IntersectionObserver === 'undefined') return
+    if (!matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    await nextTick()
+    const el = column.value?.querySelector('.mp-meal__swipe')
+    if (!el) return
+    hintWatch = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return
+        stopHint()
+        hintTimer = window.setTimeout(() => {
+          if (overlayOpen() || rows.state.open !== null || !hintDue()) return
+          rows.peek(key)
+          hintShown()
+        }, 600)
+      },
+      { threshold: 1 },
+    )
+    hintWatch.observe(el)
+  },
+  { immediate: true },
+)
+watch(
+  () => rows.state.open,
+  (key) => {
+    if (key !== null) hintShown()
+  },
+)
+onBeforeUnmount(stopHint)
 
 // ---- Process -----------------------------------------------------------------------------------
 
@@ -482,11 +631,13 @@ const loading = computed(() => !day.value && query.isPending.value)
             :items="s.items"
             :macro-labels="{ p: t('nutrition.diary.short.p'), c: t('nutrition.diary.short.c'), f: t('nutrition.diary.short.f') }"
             :add-label="s.add ? t('nutrition.diary.addFood') : undefined"
-            :secondary-label="s.copy"
+            :secondary-label="s.secondary"
             @add="openAdd(s.slot)"
-            @secondary="copySlot(s.slot)"
+            @secondary="onSecondary(s.block)"
             @select="select"
             @action="processMeal"
+            @copy="copyKey"
+            @remove="removeKey"
           >
             <template #item-after="{ item }">
               <ProcessingStrip v-if="String(item.key).startsWith('m:')" kind="meal" :item="mealOf(item.key)" variant="inline" />
@@ -518,7 +669,8 @@ const loading = computed(() => !day.value && query.isPending.value)
     </template>
   </MpSheet>
 
-  <EditItemSheet v-model:open="editOpen" :row="editRow" @remove="removeRow" />
+  <EditItemSheet v-model:open="editOpen" :row="editRow" @remove="removeRow" @copy="copyFromEdit" />
+  <CopySheet v-if="day" v-model:open="copyOpen" :source="copySource" :today="day.today" :week-start="weekStart" :dots="dots" @copy="onCopy" />
   <MpPhotoViewer v-model:open="viewerOpen" v-model:index="viewerIndex" :photos="viewerList" :label="t('nutrition.photos.viewer')" />
   <AiSetupSheet v-model:open="processing.setupOpen.value" />
   <DiaryInfoSheet v-model:open="infoOpen" :day="day" :kind="infoKind" />

@@ -50,10 +50,12 @@ import { MAX_PHOTOS, usePhotoDraft } from './usePhotoDraft'
  * sentence still waiting is shown verbatim (it is never edited): its slot can move, or it goes.
  * The meal's photos: open one full screen, say what it is (Dish / Label), delete it (asked
  * first), add more - the button, a paste or a drop; each goes up and onto the meal at once.
+ * "Copy" (a costed row, not a waiting sentence: it has no numbers yet) hands the row to the copy
+ * sheet - the way to it for a mouse, a keyboard and a screen reader, where the diary's swipe is not.
  */
 const props = defineProps<{ row: { meal: Meal; item: MealItem | null } | null }>()
 const open = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ remove: [meal: Meal, item: MealItem | null] }>()
+const emit = defineEmits<{ remove: [meal: Meal, item: MealItem | null]; copy: [meal: Meal, item: MealItem] }>()
 const { t, te } = useI18n()
 const words = usePantryWords()
 
@@ -291,6 +293,13 @@ function remove(): void {
   open.value = false
 }
 
+/** the row as stored goes to the copy sheet (an edit not saved here is not part of it) */
+function copy(): void {
+  if (!meal.value || !item.value) return
+  emit('copy', meal.value, item.value)
+  open.value = false
+}
+
 const title = computed(() => {
   const it = item.value
   if (!it) return meal.value ? mealName(meal.value, t) : ''
@@ -490,6 +499,7 @@ function openPhoto(index: number): void {
     </MpDropzone>
     <template #footer>
       <MpButton variant="danger" icon="regular-trash" @click="remove">{{ t('nutrition.diary.edit.delete') }}</MpButton>
+      <MpButton v-if="item" variant="secondary" icon="regular-copy" @click="copy">{{ t('nutrition.diary.edit.copy') }}</MpButton>
       <MpButton variant="primary" :disabled="!dirty || invalid" :loading="saving" @click="save">{{ t('nutrition.diary.edit.save') }}</MpButton>
     </template>
   </MpSheet>

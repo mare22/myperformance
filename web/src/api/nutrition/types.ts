@@ -971,6 +971,8 @@ export interface CopySlotBody extends CreateBase {
   from_slot: MealSlot | null | 'all'
   to_date?: string
   to_slot?: MealSlot | null
+  /** only these items of the slot (a costed meal's; an id not there is a 422 and nothing is copied) */
+  item_ids?: number[]
 }
 
 export interface FoodBody {

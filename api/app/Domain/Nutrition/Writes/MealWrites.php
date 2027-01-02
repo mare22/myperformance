@@ -137,6 +137,11 @@ final class MealWrites
      * e.g. yesterday's breakfast into today. Each copied meal takes `<client_id>:<n>`, so a replay
      * answers the same copies.
      *
+     * `item_ids` copies only those items of the slot (one food from the diary's row, or the ticked
+     * part of a meal): every id must be an item of a costed meal on from_date in from_slot, or it is
+     * a 422 and nothing is copied. A meal keeps its place and time with just the chosen items; a
+     * waiting sentence has no items, so it is never part of such a copy.
+     *
      * @param  array<string, mixed>  $body
      */
     public static function copySlot(Context $ctx, array $body): WriteResult
@@ -148,6 +153,8 @@ final class MealWrites
             'from_slot' => ['nullable', Rule::in([...MealShape::SLOTS, 'all'])],
             'to_date' => ['nullable', 'date_format:Y-m-d'],
             'to_slot' => ['nullable', Rule::in(MealShape::SLOTS)],
+            'item_ids' => ['sometimes', 'array', 'min:1', 'max:200'],
+            'item_ids.*' => ['integer', 'distinct'],
         ]);
         $to = $data['to_date'] ?? $ctx->today;
         self::checkDate($ctx, $to, 'to_date');
@@ -169,14 +176,24 @@ final class MealWrites
             $query->where('slot', $fromSlot);
         }
         $source = $query->get();
+        $itemIds = isset($data['item_ids']) ? array_map('intval', $data['item_ids']) : null;
+        if ($itemIds !== null) {
+            // the query is the user's own (BelongsToUser): another user's id is simply not among these
+            $known = $source->filter(fn (Meal $m) => $m->status?->value === 'parsed')
+                ->flatMap(fn (Meal $m) => $m->items->map(fn (MealItem $i) => (int) $i->getKey()))->all();
+            if (array_diff($itemIds, $known) !== []) {
+                Input::fail('item_ids', 'not_found');
+            }
+            $source = $source->filter(fn (Meal $m) => $m->items->contains(fn (MealItem $i) => in_array((int) $i->getKey(), $itemIds, true)));
+        }
         if ($source->isEmpty()) {
             Input::fail('from_slot', 'nothing_to_copy');
         }
-        [$copies, $replayed] = ClientId::once($cid, function () use ($source, $to, $fromSlot, $data, $body, $cid) {
+        [$copies, $replayed] = ClientId::once($cid, function () use ($source, $to, $fromSlot, $data, $body, $cid, $itemIds) {
             $out = [];
             foreach ($source->values() as $n => $meal) {
                 $slot = $fromSlot === 'all' || ! Input::present($body, 'to_slot') ? $meal->slot?->value : ($data['to_slot'] ?? null);
-                $out[] = self::duplicate($meal, $to, $slot, $meal->time, $cid === null ? null : ClientId::child($cid, $n + 1));
+                $out[] = self::duplicate($meal, $to, $slot, $meal->time, $cid === null ? null : ClientId::child($cid, $n + 1), $itemIds);
             }
 
             return $out;
@@ -799,15 +816,21 @@ final class MealWrites
         return Meal::query()->create($meal + ['sentence' => $text, 'status' => 'pending', 'source' => 'app']);
     }
 
-    private static function duplicate(Meal $meal, string $date, ?string $slot, mixed $time, ?string $clientId): Meal
+    /** @param  list<int>|null  $itemIds  only these of its items (null = all of them) */
+    private static function duplicate(Meal $meal, string $date, ?string $slot, mixed $time, ?string $clientId, ?array $itemIds = null): Meal
     {
         $pending = $meal->status?->value !== 'parsed';
+        $items = $pending ? collect() : $meal->items()->get();
+        $chosen = $itemIds === null ? $items : $items->filter(fn (MealItem $i) => in_array((int) $i->getKey(), $itemIds, true))->values();
+        // part of a costed meal: the copy's words are those of the items it holds, so the sentence
+        // never names a food that is not in it
+        $sentence = $chosen->count() < $items->count() ? $chosen->map(fn (MealItem $i) => $i->line ?: $i->name)->implode(', ') : $meal->sentence;
         $copy = Meal::query()->create([
             'client_id' => $clientId,
             'local_date' => $date,
             'time' => $time,
             'slot' => $slot,
-            'sentence' => $meal->sentence,
+            'sentence' => $sentence,
             'status' => $pending ? 'pending' : 'parsed',
             'source' => $pending ? 'app' : 'manual',
             'note' => $meal->note,
@@ -822,7 +845,7 @@ final class MealWrites
             // a waiting meal's photos are part of what is still to be costed
             PhotoWrites::copyTo($meal, $copy);
         } else {
-            foreach ($meal->items()->get() as $item) {
+            foreach ($chosen as $item) {
                 $copy->items()->create($item->only([
                     'position', 'name', 'food_id', 'food_key', 'recipe_id', 'qty', 'unit', 'grams', 'servings', 'kcal',
                     'protein_g', 'carb_g', 'fat_g', 'fiber_g', 'sugar_g', 'ethanol_g', 'basis', 'confidence',

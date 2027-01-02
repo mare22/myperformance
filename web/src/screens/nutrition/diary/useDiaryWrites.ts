@@ -31,11 +31,23 @@ import { undoBody } from './diary'
  *    date, slot, time and amount (diary.ts undoBody). A row still waiting in the outbox is simply
  *    taken out of it.
  *  - `copySlot`: "Copy from yesterday" (a slot, or the whole day).
+ *  - `copyItems`: the copy sheet - one row, or the ticked part of a slot, into a slot of any day;
+ *    the toast says where it went ("Copied to dinner · tomorrow"), and "Undo" deletes the copies
+ *    (or drops the write still waiting to be sent). Resolves with the copies the server made ([]
+ *    while queued), null when it was refused.
  */
 export interface DiaryWrites {
   log(body: WithoutClientId<AddMealBody>, preview: MealPreview | undefined, what: string): Promise<boolean>
   remove(meal: Meal, item: MealItem | null): Promise<void>
   copySlot(fromDate: string, fromSlot: MealSlot | 'all', toDate: string, toSlot?: MealSlot | null): Promise<boolean>
+  copyItems(from: CopySource, to: { date: string; slot: MealSlot }, words: { where: string; what: string }): Promise<Meal[] | null>
+}
+
+/** What the copy sheet copies: items of one slot of one day. */
+export interface CopySource {
+  date: string
+  slot: MealSlot | null
+  itemIds: number[]
 }
 
 const KEY: InjectionKey<DiaryWrites> = Symbol('diary-writes')
@@ -135,6 +147,14 @@ function createDiaryWrites(): DiaryWrites {
     }
   }
 
+  type CopyOutcome = Awaited<ReturnType<typeof copy.mutateAsync>>
+
+  /** "Undo" of a copy: the copies go, or the write still waiting in the outbox is dropped. */
+  function undoCopy(outcome: CopyOutcome, clientId: string): void {
+    if (outcome.status === 'sent') for (const m of outcome.data.meals) delMeal.mutate({ id: m.id, date: m.local_date })
+    else dropQueued(clientId)
+  }
+
   async function copySlot(fromDate: string, fromSlot: MealSlot | 'all', toDate: string, toSlot?: MealSlot | null): Promise<boolean> {
     const clientId = newClientId()
     try {
@@ -143,13 +163,7 @@ function createDiaryWrites(): DiaryWrites {
       toast({
         title: outcome.status === 'sent' ? t('nutrition.diary.toast.copied', { n }, n) : t('nutrition.diary.toast.copiedQueued'),
         tone: outcome.status === 'sent' ? 'ok' : 'info',
-        action: {
-          label: t('nutrition.diary.toast.undo'),
-          run: () => {
-            if (outcome.status === 'sent') for (const m of outcome.data.meals) delMeal.mutate({ id: m.id, date: m.local_date })
-            else dropQueued(clientId)
-          },
-        },
+        action: { label: t('nutrition.diary.toast.undo'), run: () => undoCopy(outcome, clientId) },
       })
       return true
     } catch (error) {
@@ -158,5 +172,26 @@ function createDiaryWrites(): DiaryWrites {
     }
   }
 
-  return { log, remove, copySlot }
+  async function copyItems(from: CopySource, to: { date: string; slot: MealSlot }, words: { where: string; what: string }): Promise<Meal[] | null> {
+    const clientId = newClientId()
+    try {
+      const outcome = await copy.mutateAsync({ client_id: clientId, from_date: from.date, from_slot: from.slot, item_ids: from.itemIds, to_date: to.date, to_slot: to.slot })
+      const sent = outcome.status === 'sent'
+      toast({
+        title: sent ? t('nutrition.diary.toast.copiedTo', { where: words.where }) : t('nutrition.diary.toast.copiedQueued'),
+        text: words.what,
+        tone: sent ? 'ok' : 'info',
+        action: { label: t('nutrition.diary.toast.undo'), run: () => undoCopy(outcome, clientId) },
+      })
+      return sent ? outcome.data.meals : []
+    } catch (error) {
+      // an item that went meanwhile (deleted on another device): the day is read again, so the
+      // refusal's words ("the day was refreshed") hold
+      if (writeErrorFields(error).item_ids) void qc.invalidateQueries({ queryKey: nutritionKeys.diaryAll })
+      toast({ title: t('nutrition.diary.toast.copyFailed'), text: refusal(error), tone: 'watch' })
+      return null
+    }
+  }
+
+  return { log, remove, copySlot, copyItems }
 }
